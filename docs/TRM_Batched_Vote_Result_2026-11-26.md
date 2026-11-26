@@ -13,6 +13,10 @@ explicitly, prompt restructured so the invariant block precedes the per-agent ta
 | G3 prefix reuse | ≥70% prompt_n drop, agents 3–14 | **68%** (cold median 1,119 → warm median 354) | **FAIL** (narrow) |
 | G4 latency | <30 s per proposal | **median 85.2 s** (60.3–108.3) | **FAIL** |
 
+*Arithmetic note: the benchmark script prints `walls[len//2]`, which for 12 samples is the upper-middle
+value, **86.2 s**. The median of the twelve walls (mean of the two middle values, 84.2 and 86.2) is **85.2 s**,
+which is the figure used here. Both are above the gate; neither is an estimate.*
+
 Cold prefill stayed at **512 tok/s**, so the `-ub 256` starvation in Run #1 is fixed — `-ub 1024` alone
 recovered the prefill regression (185 → 512 tok/s).
 
