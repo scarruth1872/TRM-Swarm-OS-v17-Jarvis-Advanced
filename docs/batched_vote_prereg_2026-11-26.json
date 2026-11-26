@@ -1,0 +1,33 @@
+{
+  "written_at_utc": "2026-11-26T11:50:00Z",
+  "round": "Batched-vote / prefix-reuse round",
+  "written_before": "the test server was launched and before any prompt_n or wall-clock number was taken",
+  "starting_facts": {
+    "already_in_place": "llm_agent_vote pads the invariant block FIRST (comment records the 2026-11-24 measurement: identity line ahead of the axioms cost 1,167-2,311 prompt tokens x14). Layout work is therefore a delta, not a rewrite.",
+    "observed_defects": [
+      "sovereign_axioms::prompt_block() is appended TWICE per agent, once at the top and once again after the evidence",
+      "each agent retrieves its OWN evidence block, so the largest prompt component is not shared across the 14",
+      "the kernel POSTs /completion with only {prompt, n_predict, temperature}: cache_prompt is not sent, so reuse relies on llama.cpp defaults"
+    ],
+    "measured_constraint": "Run #1 log line: 'cache_reuse is not supported by this context, it will be disabled'. --cache-reuse 256 is inert in this build, so reuse must come from LCP slot matching, not the flag."
+  },
+  "configuration_to_test": {
+    "server": "-ub 1024 -np 2 --jinja -c 16384 -fa on -t 12 (CPU arm: no -ngl, same weights as the :8587 baseline)",
+    "request": "identical byte prefix, agent persona appended last; cache_prompt sent explicitly",
+    "fallback": "if the sliding-window layers evict the shared prefix across slots (-np 2 shows no cache_n), pin -np 1 and re-measure before judging the round"
+  },
+  "gates": {
+    "G1_parse": ">=13/14 agents parsed on each of the 12 benchmark proposals",
+    "G2_agreement": "100% phase agreement (CONSENSUS / REJECTED / NO_CONSENSUS) with the recorded CPU baseline on the same 12 v4 proposals",
+    "G3_prefix_reuse": "prompt_n on agents 3-14 at least 70% lower than agent 1, with cache_n > 0 shown in the server timings",
+    "G4_latency": "full 14-agent deliberation under 30 s per proposal, with cold prefill staying >= 300 tok/s"
+  },
+  "instrumentation": "gate G3 is measured twice: (a) mechanically, 14 direct requests with an identical 1.8k-token prefix and distinct tails, reading timings.prompt_n and timings.cache_n from each response; (b) end to end, from the server log during the 12-proposal run",
+  "abort": [
+    "cold prefill below 300 tok/s means the -ub 1024 change did not recover the Run #1 loss and the round is failing on mechanism, not on reuse",
+    "fewer than 13/14 parse on the first three proposals",
+    "any proposal over 120 s (the kernel's own vote read timeout: a timeout is a failed vote, not a slow one)"
+  ],
+  "unchanged": "relevance, timidity, quorum, K3 gating — untouched and not claimed by this round",
+  "honesty_note": "G2 compares against the v4 baseline verdicts recorded on the CPU arm; a single-trit difference inside a settled verdict is not an agreement failure, a phase difference is."
+}
