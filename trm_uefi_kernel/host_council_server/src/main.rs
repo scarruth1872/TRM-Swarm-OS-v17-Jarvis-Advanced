@@ -323,6 +323,13 @@ struct AgentInfo {
     purpose: &'static str,
 }
 
+/// Names and purposes in roster order, for modules that must place the agents on the continuum.
+/// `purpose` is the platform's own published statement of what each agent exists to ensure — placement
+/// uses that text and nothing private, so the coordinate is reproducible from the record.
+pub(crate) fn agents_for_placement() -> Vec<(&'static str, &'static str)> {
+    AGENTS.iter().map(|a| (a.name, a.purpose)).collect()
+}
+
 const AGENTS: &[AgentInfo] = &[
     AgentInfo { name: "Hermes", role: "Comms & Spectrum", weight: 1.0, domain: "Communication", persona: PERSONA_MUSE,
         purpose: "the platform's voice reaches the right beings intact and its spectrum use never drowns another; approve work that widens honest signal, refuse what jams or misleads" },
@@ -6677,6 +6684,12 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         // The Monad continuum as realised in THIS process: i8 facets on the 217-state axis, loaded from
         // the K3CX artefact. Placement/phase only; similarity is the integer facet dot.
         response_json = crate::continuum::status();
+    } else if method == Method::Get && url.starts_with("/continuum/agents") {
+        // Where the 14 agents sit on the continuum. Addressing only: placement is never used for ranking.
+        response_json = match crate::continuum::loaded() {
+            Some(c) => c.agents_json(),
+            None => serde_json::json!({"error": "continuum not loaded", "hint": "GET /continuum/status"}),
+        };
     } else if method == Method::Get && url.starts_with("/continuum/search") {
         let (_, qs) = url.split_once('?').unwrap_or((url.as_str(), ""));
         let mut q = String::new();

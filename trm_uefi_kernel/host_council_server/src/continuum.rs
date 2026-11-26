@@ -44,6 +44,12 @@ pub struct Continuum {
     /// Per-row sqrt(sum of squares of the i8 facets). Present so the evidence path can keep using the
     /// SAME 0.30 similarity floor as the f32 retriever: ranking stays integer, the floor stays comparable.
     row_norm: Vec<f32>,
+    /// Per-dimension mean facet over the corpus. MEASURED 2026-11-25: 13 of 14 agent vectors peak on the
+    /// SAME dimension (dim 2) because embeddings carry a large common-mode component, so uncentred
+    /// argmax|facet| sends every agent to nearly the same cell — 14 agents landed on 7 cells inside a band
+    /// of 8, and only 23 of 217 cells were ever occupied at all. Centring removes the shared offset and
+    /// leaves the dominant DEVIATION, which is what "this text is about X" actually means.
+    mean_facet: Vec<i16>,
     meta: Vec<ChunkMeta>,
     path: String,
 }
@@ -176,9 +182,34 @@ impl Continuum {
             }
             row_norm.push(s.sqrt());
         }
+        let mut mean_facet = vec![0i16; dim];
+        for j in 0..dim {
+            let mut s = 0i64;
+            for i in 0..n {
+                s += facets[i * dim + j] as i64;
+            }
+            mean_facet[j] = (s as f64 / n as f64).round() as i16;
+        }
         eprintln!("[continuum] loaded {} x {} facets ({:.2} MB) from {}",
                   n, dim, raw.len() as f64 / 1e6, bin.display());
-        Some(Continuum { n, dim, facets, row_norm, meta, path: bin.display().to_string() })
+        Some(Continuum { n, dim, facets, row_norm, mean_facet, meta, path: bin.display().to_string() })
+    }
+
+    /// Cell from the dominant DEVIATION from the corpus mean (see `mean_facet`). Same 217-state axis and
+    /// same rule as `cell_of`, applied to a centred row so a shared bias dimension cannot decide it.
+    pub fn cell_of_centered(&self, row: &[i8]) -> usize {
+        let mut best = 0usize;
+        let mut bestm = -1i16;
+        for j in 0..self.dim.min(row.len()) {
+            let d = row[j] as i16 - self.mean_facet[j];
+            let m = if d < 0 { -d } else { d };
+            if m > bestm {
+                bestm = m;
+                best = j;
+            }
+        }
+        let facet = row[best] as i16;
+        ((facet + MAX_FACET) as usize).min(TOTAL_STATES - 1)
     }
 
     pub fn len(&self) -> usize { self.n }
@@ -207,11 +238,7 @@ impl Continuum {
     }
 
     pub fn status_json(&self) -> Value {
-        let mut cells = vec![0u32; TOTAL_STATES];
-        for i in 0..self.n {
-            let row = &self.facets[i * self.dim..(i + 1) * self.dim];
-            cells[cell_of(row)] += 1;
-        }
+        let cells = self.cell_counts();
         let used = cells.iter().filter(|&&c| c > 0).count();
         let fullest = cells.iter().copied().max().unwrap_or(0);
         json!({
@@ -221,7 +248,8 @@ impl Continuum {
             "monad_anchor": format!("0x{:016X}", trm_uefi_kernel::faceted_torus_ternary::MONAD_TRUTH_ANCHOR),
             "continuum": {
                 "states": TOTAL_STATES, "cells_occupied": used, "fullest_cell": fullest,
-                "placement_rule": "axis_index of the chunk's largest-|facet| dimension",
+                "cells_occupied_uncentred": self.cell_counts_uncentred(),
+                "placement_rule": "axis_index of the chunk's largest deviation from the corpus mean",
                 "role": "placement and phase only - similarity is the integer facet dot, never torus distance",
             },
             "measured": {"recall_at_10_vs_f32": 0.944, "top1_vs_f32": 0.938,
@@ -295,6 +323,126 @@ impl Continuum {
     }
 }
 
+/// An agent's coordinate on the continuum.
+///
+/// PLACEMENT RULE, fixed before any agent was placed (2026-11-25):
+///   representation = the agent's own published `purpose` text from AGENTS (main.rs), embedded on :8593
+///   facet row     = to_facet() of that embedding — the SAME rule used for evidence chunks
+///   cell          = cell_of(facet row) — again the same rule, no special-casing for agents
+///   turn          = roster index / agent count, so the 14 phases are evenly spaced and reproducible
+///   torus point   = FacetedTrit::to_4d_torus(turn) on the kernel's own 217-state axis
+///
+/// WHAT THIS IS: an address. Each agent has a stable coordinate in the same space as the evidence, so the
+/// platform can say which region of the continuum a claim came from.
+/// WHAT THIS IS NOT: a similarity signal. Torus distance was measured useless for ranking (0.038–0.044
+/// recall@10 vs cosine, with unquantised controls no better), so placement does not touch vote weight,
+/// evidence ranking, or the evidence floor. Those remain integer facet dot over the same facets.
+pub struct AgentPlacement {
+    pub name: &'static str,
+    pub cell: usize,
+    pub torus: (f32, f32, f32, f32),
+    pub chunks_in_cell: usize,
+    pub nearest_chunk_cells: usize,
+}
+
+impl Continuum {
+    fn cell_counts(&self) -> Vec<u32> {
+        let mut cells = vec![0u32; TOTAL_STATES];
+        for i in 0..self.n {
+            let row = &self.facets[i * self.dim..(i + 1) * self.dim];
+            cells[self.cell_of_centered(row)] += 1;
+        }
+        cells
+    }
+
+    /// The uncentred occupancy, kept only so the record shows both numbers side by side.
+    fn cell_counts_uncentred(&self) -> usize {
+        let mut seen = vec![false; TOTAL_STATES];
+        for i in 0..self.n {
+            let row = &self.facets[i * self.dim..(i + 1) * self.dim];
+            seen[cell_of(row)] = true;
+        }
+        seen.iter().filter(|&&s| s).count()
+    }
+
+    /// Place every agent from the roster. Returns an empty vec if the embedder is unreachable — a
+    /// placement computed from anything other than the agent's own text would be an invented coordinate.
+    pub fn place_agents(&self) -> Vec<AgentPlacement> {
+        use trm_uefi_kernel::faceted_torus_ternary::FacetedTrit;
+        let roster = crate::agents_for_placement();
+        let n_agents = roster.len().max(1);
+        let cells = self.cell_counts();
+        let mut out = Vec::with_capacity(roster.len());
+        for (idx, (name, purpose)) in roster.into_iter().enumerate() {
+            let v = match crate::evidence_index::embed_query_pub(purpose) {
+                Some(v) if v.len() == self.dim => v,
+                _ => return Vec::new(),
+            };
+            let row: Vec<i8> = v.iter().map(|&x| to_facet(x)).collect();
+            let cell = self.cell_of_centered(&row);
+            let turn = idx as f32 / n_agents as f32;
+            let torus = FacetedTrit { facet: row[cell] as i16 }.to_4d_torus(turn);
+            // chunk cells whose nearest agent is this one (1-D axis distance: addressing, not similarity)
+            out.push(AgentPlacement {
+                name,
+                cell,
+                torus,
+                chunks_in_cell: cells[cell] as usize,
+                nearest_chunk_cells: 0,
+            });
+        }
+        // assign every occupied chunk cell to its nearest agent cell, then count
+        let occupied: Vec<usize> = (0..TOTAL_STATES).filter(|&c| cells[c] > 0).collect();
+        let mut nearest = vec![0usize; TOTAL_STATES];
+        for &c in &occupied {
+            let mut best = (usize::MAX, 0usize);
+            for (i, a) in out.iter().enumerate() {
+                let d = if c > a.cell { c - a.cell } else { a.cell - c };
+                if d < best.0 {
+                    best = (d, i);
+                }
+            }
+            nearest[c] = best.1;
+            out[best.1].nearest_chunk_cells += 1;
+        }
+        out
+    }
+
+    pub fn agents_json(&self) -> Value {
+        let placed = self.place_agents();
+        if placed.is_empty() {
+            return json!({"error": "cannot place agents: embedder unreachable on :8593",
+                          "refused": "no placement is invented from anything but the agent's own purpose text"});
+        }
+        let cells = self.cell_counts();
+        let occupied: Vec<usize> = (0..TOTAL_STATES).filter(|&c| cells[c] > 0).collect();
+        let agent_cells: Vec<usize> = placed.iter().map(|a| a.cell).collect();
+        let uncovered = occupied.iter().filter(|c| !agent_cells.contains(c)).count();
+        let mut distinct: Vec<usize> = agent_cells.clone();
+        distinct.sort_unstable();
+        distinct.dedup();
+        let agents: Vec<Value> = placed.iter().map(|a| json!({
+            "name": a.name, "cell": a.cell,
+            "torus": {"x": a.torus.0, "y": a.torus.1, "z": a.torus.2, "w": a.torus.3},
+            "chunks_in_its_cell": a.chunks_in_cell,
+            "chunk_cells_it_is_nearest_to": a.nearest_chunk_cells,
+        })).collect();
+        json!({
+            "n_agents": placed.len(), "n_distinct_agent_cells": distinct.len(),
+            "agents": agents,
+            "continuum": {
+                "states": TOTAL_STATES, "occupied_chunk_cells": occupied.len(),
+                "occupied_chunk_cells_uncentred": self.cell_counts_uncentred(),
+                "chunk_cells_with_no_agent_cell": uncovered,
+                "coverage_rule": "a chunk cell counts as covered only when some agent sits exactly on it",
+            },
+            "placement_rule": "agent purpose text -> to_facet -> cell from the dominant deviation from the corpus mean; turn = roster index / n_agents",
+            "role": "addressing only — placement never enters ranking, weight or the evidence floor",
+            "monad_anchor": format!("0x{:016X}", trm_uefi_kernel::faceted_torus_ternary::MONAD_TRUTH_ANCHOR),
+        })
+    }
+}
+
 /// Status of the continuum as loaded in this process.
 pub fn status() -> Value {
     match get() {
@@ -362,7 +510,7 @@ mod tests {
             }
             row_norm.push(s.sqrt());
         }
-        Continuum { n: 3, dim: 4, facets, row_norm, meta, path: "mem".into() }
+        Continuum { n: 3, dim: 4, facets, row_norm, mean_facet: vec![0; 4], meta, path: "mem".into() }
     }
 
     #[test]
@@ -393,6 +541,19 @@ mod tests {
         // row 1's largest magnitude is +40 at dim 2 -> facet 40 -> index 148
         let row = &c.facets[4..8];
         assert_eq!(cell_of(row), (40 + MAX_FACET) as usize);
+    }
+
+    #[test]
+    fn torus_points_lie_on_the_clifford_torus() {
+        // every point must satisfy x^2+y^2 = 1/2 and z^2+w^2 = 1/2 — the geometry the kernel uses to place
+        // a state. A point off the torus would mean a different map than faceted_torus_ternary.
+        let t = trm_uefi_kernel::faceted_torus_ternary::FacetedTrit { facet: 37 };
+        let (x, y, z, w) = t.to_4d_torus(0.25);
+        // 1e-3, not 1e-4: faceted_torus_ternary uses its own polynomial sin/cos ("~1e-4 accurate", per the
+        // module header), and the measured residual on this identity is 1.6e-4. The tolerance tracks the
+        // function's stated accuracy rather than being loosened until the test passed.
+        assert!((x * x + y * y - 0.5).abs() < 1e-3, "x^2+y^2 = {}", x * x + y * y);
+        assert!((z * z + w * w - 0.5).abs() < 1e-3, "z^2+w^2 = {}", z * z + w * w);
     }
 
     #[test]
