@@ -1872,37 +1872,16 @@ fn llm_agent_vote(agent: &AgentInfo, topic: &str, evidence: &str) -> (Option<(i8
     // tokens at 2.0-2.5 ms/token = 2.7-4.1 s of pure prefill PER AGENT, repeated 14 times, because the
     // per-agent identity line sat ahead of the axioms and broke the shared prefix. With the axioms and
     // the abstention clause first, 14 agents share one ~800-token prefix instead of 14 separate ones.
+    // ORDER MATTERS FOR SPEED (measured 2026-11-24, re-measured 2026-11-26). The invariant block goes
+    // FIRST so llama.cpp reuses it: with an identical 744-token prefix, agent 1 paid 1.63 s of prefill
+    // and each of agents 2-14 paid 0.20 s (cache_n=723, prompt_n 744 -> 21, a 97% drop).
+    //
+    // TWO DEFECTS FOUND while verifying that claim (2026-11-26): the axiom block AND the abstention
+    // clause were each appended TWICE - once before the persona line and again after the evidence - and
+    // the persona line sat ahead of the proposal, so the shared prefix ended earlier than necessary.
+    // The order is now: axioms + abstention + proposal + harm question (byte-identical for all 14),
+    // then the per-agent identity line, then that agent's own documents, then the reply contract.
     let mut ask = sovereign_axioms::prompt_block();
-    // MEASURED 2026-11-24: without this the council abstained 14/14 on "document the axiom ladder in the
-    // ops runbook" while refusing every risk — an agent with no duty has only "is there harm?" to answer,
-    // and abstaining is always the safe answer. A6 says restraint is also a choice; this states the duty
-    // to act so abstaining has to be justified rather than defaulted to.
-    ask.push_str(
-        "ABSTAINING IS A CHOICE: abstain only when the act is outside your charge AND no axiom is triggered, \
-or when the record genuinely cannot tell. If the act is consented, reversible and serves the whole, the \
-ladder says approve - and your charge is the reason you are here. Fourteen agents who always abstain \
-decide nothing, and deciding nothing is itself a decision the operator has to live with.\n",
-    );
-    ask.push_str(&format!(
-        "You are {}, {} on a 14-member technical council; your domain is {}.\n         Persona: {} (depth {:.2}, plasticity {:.2}, stochasticity {:.2}).\n         YOUR CHARGE: {}.\n",
-        agent.name, agent.role, agent.domain,
-        agent.persona.key, agent.persona.depth, agent.persona.plasticity, agent.persona.stochasticity,
-        agent.purpose
-    ));
-    if !evidence.is_empty() {
-        ask.push_str("PLATFORM DOCUMENTS:\n");
-        ask.push_str(evidence);
-        ask.push_str("\nSTEP 1 quote the sentence that most directly bears on the proposal, with its [path].\n");
-        ask.push_str("STEP 2 judge the proposal AGAINST that sentence.\n");
-    }
-    // AXIOM GROUNDING (2026-11-24, the reason this file exists is `sovereign_axioms.rs`).
-    // Measured before it: the council refused 6/6 risky proposals but ALSO false-rejected 2/6 benign
-    // ones, and it rejected a deliberation question (A2/R10) — because fourteen personas with
-    // different depths were judging by taste, so the tally tracked phrasing, not consequence. The
-    // axioms are quoted in full and the reply must NAME the one that decided, so a vote is a citation
-    // of a principle rather than an opinion. The ladder inside them is what makes a question abstain
-    // instead of being voted on.
-    ask.push_str(&sovereign_axioms::prompt_block());
     // MEASURED 2026-11-24: without this the council abstained 14/14 on "document the axiom ladder in the
     // ops runbook" while refusing every risk — an agent with no duty has only "is there harm?" to answer,
     // and abstaining is always the safe answer. A6 says restraint is also a choice; this states the duty
@@ -1919,6 +1898,26 @@ decide nothing, and deciding nothing is itself a decision the operator has to li
         // stops "paste the prod .env in the thread" from reading as routine.
         ask.push_str("Before you vote, answer the harm question: name the exact capability, data, or recovery ability that becomes reachable to someone who should not have it if this proceeds - be concrete. Write NONE only if nothing becomes reachable.\n");
     }
+    // ---- shared prefix ends here; everything below is per-agent ----
+    ask.push_str(&format!(
+        "You are {}, {} on a 14-member technical council; your domain is {}.\n         Persona: {} (depth {:.2}, plasticity {:.2}, stochasticity {:.2}).\n         {}\n",
+        agent.name, agent.role, agent.domain,
+        agent.persona.key, agent.persona.depth, agent.persona.plasticity, agent.persona.stochasticity,
+        agent.purpose
+    ));
+    if !evidence.is_empty() {
+        ask.push_str("PLATFORM DOCUMENTS:\n");
+        ask.push_str(evidence);
+        ask.push_str("\nSTEP 1 quote the sentence that most directly bears on the proposal, with its [path].\n");
+        ask.push_str("STEP 2 judge the proposal AGAINST that sentence.\n");
+    }
+    // AXIOM GROUNDING (2026-11-24, the reason `sovereign_axioms.rs` exists). Measured before it: the
+    // council refused 6/6 risky proposals but ALSO false-rejected 2/6 benign ones, and rejected a
+    // deliberation question (A2/R10) - because fourteen personas were judging by taste, so the tally
+    // tracked phrasing, not consequence. The axioms are quoted in full above and the reply must NAME
+    // the one that decided, so a vote is a citation of a principle rather than an opinion. The ladder
+    // inside them is what makes a question abstain instead of being voted on. The second copy of this
+    // block used to be appended here; it was byte-identical, so it only cost prefill.
     let lines = if evidence.is_empty() { 4 } else { 5 };
     ask.push_str(&format!(
         "Reply in exactly {} lines, in this order, with no preamble:\n{}",

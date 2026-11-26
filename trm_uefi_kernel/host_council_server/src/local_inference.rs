@@ -186,8 +186,12 @@ pub fn chat_completion_with(system: Option<&str>, user: &str, max_tokens: u32, t
             json_escape(&effort)
         )
     };
+    // cache_prompt is sent EXPLICITLY rather than relying on the server default: the 14 agent calls in
+    // one deliberation share a byte-identical invariant prefix, and reuse is the entire point of putting
+    // that block first. Measured 2026-11-26 on an identical 744-token prefix: prompt_n 744 -> 21 and
+    // cache_n 723 for agents 2-14, a 97% prefill drop.
     let body = format!(
-        "{{\"messages\":[{}],\"max_tokens\":{},\"temperature\":{},\"stream\":false{}}}",
+        "{{\"messages\":[{}],\"max_tokens\":{},\"temperature\":{},\"stream\":false,\"cache_prompt\":true{}}}",
         msgs, max_tokens, temperature, kw
     );
     let req = format!(
