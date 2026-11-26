@@ -77,24 +77,6 @@ fn data_dir() -> Option<std::path::PathBuf> {
             return Some(pb);
         }
     }
-    // Prefer the highest-numbered continuum_<vN>.bin present, so a rebuild to v4 takes effect without
-    // editing a task definition. TRM_CONTINUUM_TAG pins a specific one when a comparison needs it.
-    fn newest_tag(dir: &std::path::Path) -> Option<String> {
-        let mut best: Option<(u32, String)> = None;
-        for e in std::fs::read_dir(dir).ok()?.flatten() {
-            let name = e.file_name().to_string_lossy().to_string();
-            if let Some(rest) = name.strip_prefix("continuum_") {
-                if let Some(tag) = rest.strip_suffix(".bin") {
-                    if let Some(num) = tag.strip_prefix('v').and_then(|s| s.parse::<u32>().ok()) {
-                        if best.as_ref().map(|(b, _)| num > *b).unwrap_or(true) {
-                            best = Some((num, tag.to_string()));
-                        }
-                    }
-                }
-            }
-        }
-        best.map(|(_, t)| t)
-    }
     if let Ok(exe) = std::env::current_exe() {
         let mut dir = exe.parent().map(|p| p.to_path_buf())?;
         for _ in 0..5 {
@@ -118,6 +100,25 @@ fn data_dir() -> Option<std::path::PathBuf> {
         }
     }
     None
+}
+
+// Prefer the highest-numbered continuum_<vN>.bin present, so a rebuild to v4 takes effect without editing a
+// task definition. TRM_CONTINUUM_TAG pins a specific one when a comparison needs it.
+fn newest_tag(dir: &std::path::Path) -> Option<String> {
+    let mut best: Option<(u32, String)> = None;
+    for e in std::fs::read_dir(dir).ok()?.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if let Some(rest) = name.strip_prefix("continuum_") {
+            if let Some(tag) = rest.strip_suffix(".bin") {
+                if let Some(num) = tag.strip_prefix('v').and_then(|s| s.parse::<u32>().ok()) {
+                    if best.as_ref().map(|(b, _)| num > *b).unwrap_or(true) {
+                        best = Some((num, tag.to_string()));
+                    }
+                }
+            }
+        }
+    }
+    best.map(|(_, t)| t)
 }
 
 impl Continuum {
