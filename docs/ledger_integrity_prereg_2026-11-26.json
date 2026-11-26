@@ -1,0 +1,23 @@
+{
+  "written_at_utc": "2026-11-26T11:05:00Z",
+  "round": "Ledger integrity — persist-on-create, startup recovery, runtime reaper, STALLED isolation",
+  "written_before": "any code change; the invariants below are fixed before implementation",
+  "problem": "27 proposals (2259-2285) are wedged in EVALUATING with zero votes after a vote-model kill, and proposal 2621 vanished entirely because the ledger only persisted settled proposals. An attempted act left no record.",
+  "invariants": {
+    "I1_write_ahead": "A proposal is appended to the ledger with created_at_ms, proposal_hash and monad_anchor BEFORE the first vote dispatch. A kill at any later point leaves an immutable EVALUATING record at the tip.",
+    "I2_sequence_never_reused": "Proposal IDs are monotonic and never reused after a kill; the next proposal after a crash takes the next ID, not the lost one.",
+    "I3_startup_recovery": "On kernel start, every proposal still EVALUATING is transitioned to STALLED immediately (a restart is proof the prior session did not finish it), with reason 'startup-recovery'.",
+    "I4_runtime_sweep": "Any proposal EVALUATING longer than 300 s (above the measured 192 s worst case) whose votes are below quorum is transitioned to STALLED with reason 'timeout', preserving all partial agent trits on the record.",
+    "I5_terminal_not_verdict": "STALLED carries NO verdict. It must never increment approve_count, reject_count, abstain_count, or any approval/timidity denominator.",
+    "I6_stats_isolation": "STALLED is reported as its own counter. After backfill, every existing REJECTED / CONSENSUS / ENACTED / NO_CONSENSUS / ESCALATED / UNDECIDED count must be byte-identical to the pre-change reading.",
+    "I7_backfill": "The 27 wedged proposals 2259-2285 are transitioned under exactly the same rule as any future one, not deleted and not manually reclassified."
+  },
+  "acceptance": {
+    "a1": "backfill leaves EVALUATING = 0 and STALLED = 27",
+    "a2": "phase counters for the six pre-existing phases are unchanged from the recorded reading (REJECTED 746, CONSENSUS 164, ENACTED 23, NO_CONSENSUS 629, ESCALATED 3, UNDECIDED 28, total 1620)",
+    "a3": "a proposal killed mid-flight appears in the ledger as EVALUATING or STALLED — never absent",
+    "a4": "a fresh EVALUATING proposal past 300 s with partial votes becomes STALLED and keeps its landed trits",
+    "a5": "the Rust test suite passes with new tests for persist-on-create, startup recovery, and the sweep"
+  },
+  "out_of_scope": "latency, relevance, timidity, quorum rules, K3 gating — untouched by this round"
+}
