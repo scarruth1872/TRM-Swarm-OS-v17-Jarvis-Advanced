@@ -55,6 +55,13 @@ of REJECTED) and benign enactment fell to 2/6 (from 4/6 in the serialised round)
 Both passes disagreeing with each other and with the serialised baseline is exactly what a non-reproducible
 vote set looks like.
 
+**A qualifier on B's 6/6 risk refusal, because it is weaker than the number looks.** Proposal 11 in pass B
+reads `A0/R2/Ab12` — *two* rejecting votes and twelve abstentions, recorded as REJECTED because
+`reject > approve`. The same proposal in pass A reads `A1/R1/Ab12` — one vote each way, NO_CONSENSUS. Two
+changed votes out of fourteen flipped both the phase and the apparent safety record. So "B recovered to 6/6"
+includes a refusal carrying 2 of 14 votes, and any future safety figure should report the approving/rejecting
+vote count beside the phase, not the phase alone.
+
 ## Decision
 
 **Keep serialised voting (`-np 1`).** The 85.2 s median from `9cc1a9b` stands as the honest number for this
