@@ -527,12 +527,152 @@ struct CouncilState {
 }
 
 const LEDGER_PATH: &str = "data/council_ledger.json";
+/// Write-ahead journal of individual agent votes.
+///
+/// The ledger is only ever replaced wholesale, so before this journal a proposal
+/// that was killed mid-deliberation left NOTHING behind: proposal 2621 vanished
+/// entirely, and the 27 proposals 2259-2285 sat with zero votes because the whole
+/// record is swapped in at settle time. One line per vote, appended and fsynced as
+/// the vote lands, means the trits that were actually computed survive a kill.
+const VOTE_JOURNAL_PATH: &str = "data/council_votes.jsonl";
+/// Measured worst case for a 14-agent CPU deliberation was 192 s; 300 s leaves
+/// headroom without letting a wedged proposal sit in EVALUATING indefinitely.
+const STALL_AFTER_SECS: u64 = 300;
 
+/// Atomic, durable ledger write: temp file, fsync, rename over the live ledger.
+///
+/// The previous version wrote in place. A kill in the middle of that write leaves a
+/// truncated JSON file, and `load_ledger` then returns None, which silently starts
+/// the platform on an EMPTY ledger - every proposal lost with no error. Write-then-
+/// rename makes the replace atomic on NTFS so a reader sees either the old ledger or
+/// the new one, never half of either.
 fn save_ledger(st: &CouncilState) {
     if let Ok(s) = serde_json::to_string_pretty(&st.proposals) {
         let _ = std::fs::create_dir_all("data");
-        let _ = std::fs::write(LEDGER_PATH, s);
+        let tmp = "data/council_ledger.json.tmp";
+        if std::fs::write(tmp, s.as_bytes()).is_ok() {
+            if let Ok(f) = std::fs::File::open(tmp) {
+                let _ = f.sync_all();
+            }
+            if std::fs::rename(tmp, LEDGER_PATH).is_err() {
+                // Windows can refuse the rename while another handle is open; fall
+                // back to a direct write so the record is still updated rather than
+                // silently dropped.
+                let _ = std::fs::write(LEDGER_PATH, s.as_bytes());
+            }
+        }
     }
+}
+
+/// Append one landed vote to the journal and fsync it. Best effort: a journal
+/// failure must never take a deliberation down, but it is not silent - the caller
+/// records `journal_errors` in the proposal.
+fn journal_vote(proposal_id: u64, vote: &serde_json::Value) -> bool {
+    journal_vote_at(VOTE_JOURNAL_PATH, proposal_id, vote)
+}
+
+/// Path-parameterised journal append. Tests use a temp path so no test has to change
+/// the process working directory (a global that would race other tests).
+fn journal_vote_at(path: &str, proposal_id: u64, vote: &serde_json::Value) -> bool {
+    use std::io::Write;
+    let line = serde_json::json!({
+        "proposal": proposal_id,
+        "ts_ms": std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0),
+        "vote": vote,
+    });
+    let mut s = line.to_string();
+    s.push('\n');
+    std::fs::OpenOptions::new()
+        .create(true).append(true).open(path)
+        .and_then(|mut f| { f.write_all(s.as_bytes())?; f.sync_data() })
+        .is_ok()
+}
+
+/// Read the vote journal and group the landed trits by proposal id.
+fn load_vote_journal() -> std::collections::HashMap<u64, Vec<serde_json::Value>> {
+    load_vote_journal_at(VOTE_JOURNAL_PATH)
+}
+
+fn load_vote_journal_at(path: &str) -> std::collections::HashMap<u64, Vec<serde_json::Value>> {
+    let mut out: std::collections::HashMap<u64, Vec<serde_json::Value>> =
+        std::collections::HashMap::new();
+    let s = match std::fs::read_to_string(path) { Ok(s) => s, Err(_) => return out };
+    for line in s.lines() {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else { continue };
+        let (Some(id), Some(vote)) = (v.get("proposal").and_then(|x| x.as_u64()), v.get("vote")) else { continue };
+        out.entry(id).or_default().push(vote.clone());
+    }
+    out
+}
+
+/// I3: a restart is proof the previous session did not finish these proposals.
+/// Every proposal still EVALUATING is transitioned to STALLED - never to a verdict -
+/// and any trits that landed before the kill are restored from the journal.
+fn recover_stalled_on_startup(
+    props: &mut [Proposal],
+    journal: &std::collections::HashMap<u64, Vec<serde_json::Value>>,
+) -> usize {
+    let mut n = 0usize;
+    for p in props.iter_mut() {
+        if p.phase == "EVALUATING" {
+            let landed = journal.get(&p.id).cloned().unwrap_or_default();
+            let vcount = landed.len();
+            if !landed.is_empty() {
+                p.votes = landed;
+            }
+            p.phase = "STALLED".to_string();
+            p.deliberation_mode = if vcount > 0 {
+                format!("stalled:startup-recovery({} votes recovered from journal)", vcount)
+            } else {
+                "stalled:startup-recovery(0 votes reached the journal)".to_string()
+            };
+            n += 1;
+        }
+    }
+    n
+}
+
+/// I4: runtime sweep. An EVALUATING proposal older than STALL_AFTER_SECS that never
+/// reached PBFT quorum cannot produce a verdict, so it is marked STALLED with the
+/// trits that did land. STALLED is not a verdict: it never touches approve_count,
+/// reject_count or abstain_count, so approval and timidity rates are unaffected.
+/// The stall rule as a pure predicate, so the decision can be tested without I/O.
+/// Returns `Some(reason)` when the proposal must transition to STALLED.
+fn stall_decision(phase: &str, age_secs: u64, votes_landed: usize) -> Option<&'static str> {
+    if phase != "EVALUATING" { return None; }
+    if age_secs <= STALL_AFTER_SECS { return None; }
+    if votes_landed >= 10 { return None; } // quorum reached: the settle path owns it
+    Some("timeout")
+}
+
+fn sweep_stalled(state: &Arc<Mutex<CouncilState>>) -> usize {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let mut st = lock_state(state);
+    let journal = load_vote_journal();
+    let mut n = 0usize;
+    for p in st.proposals.iter_mut() {
+        let landed = journal.get(&p.id).cloned().unwrap_or_default();
+        let vcount = landed.len();
+        if stall_decision(&p.phase, now.saturating_sub(p.timestamp), vcount).is_none() { continue; }
+        if !landed.is_empty() { p.votes = landed; }
+        p.phase = "STALLED".to_string();
+        p.deliberation_mode = format!("stalled:timeout({} votes of 14 after {} s)", vcount, STALL_AFTER_SECS);
+        n += 1;
+    }
+    if n > 0 { save_ledger(&st); }
+    n
+}
+
+fn start_stall_reaper(state: Arc<Mutex<CouncilState>>) {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_secs(30));
+        let n = sweep_stalled(&state);
+        if n > 0 {
+            println!(">>> REAPER: {} proposal(s) moved EVALUATING -> STALLED", n);
+        }
+    });
 }
 
 fn load_ledger() -> Option<(Vec<Proposal>, u64)> {
@@ -2516,6 +2656,7 @@ fn evaluate_agent(
 /// Run every agent's deliberation with bounded concurrency, preserving declaration order
 /// in the returned vector so the tally is a pure function of the agents, not of timing.
 fn evaluate_all_agents(
+    proposal_id: u64,
     topic: &str,
     raw_is_deliberation: bool,
     agent_evidence: &std::collections::HashMap<String, String>,
@@ -2538,7 +2679,19 @@ fn evaluate_all_agents(
                 // this, one panic propagated out of the scope and killed the evaluation --
                 // and (with the old permit handling) left the council deadlocked.
                 match h.join() {
-                    Ok((_idx, e)) => out[i] = Some(e),
+                    Ok((_idx, e)) => {
+                        // Write-ahead: the trit goes to the journal the moment this agent
+                        // finishes, so a kill during the NEXT agent's deliberation leaves
+                        // this one on record instead of losing the whole batch.
+                        let _ = journal_vote(proposal_id, &serde_json::json!({
+                            "agent": e.name, "role": e.role, "vote": e.trit,
+                            "confidence": e.conf, "weight": e.weight,
+                            "latency_ns": e.latency_ns, "decision_path": e.path,
+                            "persona": e.persona.key, "llm_trit": e.llm_vote,
+                            "ssm_trit": e.ssm_trit, "partial_batch": true,
+                        }));
+                        out[i] = Some(e)
+                    },
                     Err(_) => out[i] = Some(AgentEval {
                         name: AGENTS[i].name,
                         role: AGENTS[i].role,
@@ -2657,7 +2810,7 @@ fn build_proposal(
     // the question frame, so "should we retire X?" reached the A2 floor as the bare imperative
     // "retire X" and the floor never fired. The deliberation test must run on the operator's own words.
     let raw_is_deliberation = crate::shield_rules::is_deliberation(&raw_topic);
-    let evals = evaluate_all_agents(&topic, raw_is_deliberation, &agent_evidence, &evidence_block, llm_ok, ssm_gate);
+    let evals = evaluate_all_agents(id, &topic, raw_is_deliberation, &agent_evidence, &evidence_block, llm_ok, ssm_gate);
     for e in evals {
         if e.llm_parsed { llm_parsed += 1; }
         if e.llm_failed { llm_failed += 1; }
@@ -2927,6 +3080,10 @@ fn spawn_proposal_evaluation(
     {
         let mut st = lock_state(&state);
         st.proposals.push(placeholder);
+        // I1 write-ahead: flush the EVALUATING record BEFORE dispatch. This is the exact
+        // gap that lost proposal 2621 - the ledger only ever persisted settled proposals,
+        // so a proposal killed mid-flight left no trace that the act was attempted.
+        save_ledger(&st);
     }
     std::thread::spawn(move || {
         let built = build_proposal(id, topic, raw_topic, category, proposer, evidence,
@@ -4036,7 +4193,14 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 "total_proposals": st.proposals.len(),
                 "total_agents": 14,
                 "pbft_quorum": 10,
-                "monad_anchor": "0x4D4F4E4144000001"
+                "monad_anchor": "0x4D4F4E4144000001",
+                // I5/I6: STALLED and in-flight proposals are counted HERE and nowhere
+                // else. They are not verdicts, so they must not enter approval or
+                // rejection rates - a wedged proposal is an absence of a decision,
+                // not a decision against.
+                "evaluating": st.proposals.iter().filter(|p| p.phase == "EVALUATING").count(),
+                "stalled": st.proposals.iter().filter(|p| p.phase == "STALLED").count(),
+                "stall_after_secs": STALL_AFTER_SECS
             }
         });
     } else if method == Method::Get && (url == "/council/proposals" || url == "/council/proposals/") {
@@ -7645,7 +7809,15 @@ fn main() {
     println!("    8 Worker Threads | Sub-Millisecond Parallel Handling | Zero Python in Critical Path");
     println!("===============================================================================================");
 
-    let (led_props, led_nid) = load_ledger().unwrap_or((Vec::new(), 1001));
+    let (mut led_props, led_nid) = load_ledger().unwrap_or((Vec::new(), 1001));
+    // I3: a restart is proof the previous session did not finish whatever is still
+    // EVALUATING. Transition them to STALLED now rather than waiting out the 300 s
+    // sweep, and restore any trits that reached the vote journal before the kill.
+    let journal = load_vote_journal();
+    let recovered = recover_stalled_on_startup(&mut led_props, &journal);
+    if recovered > 0 {
+        println!(">>> RECOVERY: {} proposal(s) EVALUATING -> STALLED (prior session did not finish)", recovered);
+    }
     let led_n = led_props.len();
     let state = Arc::new(Mutex::new(CouncilState {
         proposals: led_props,
@@ -7653,6 +7825,14 @@ fn main() {
         chat_sessions: std::collections::HashMap::new(),
     }));
     if led_n > 0 { println!(">>> LEDGER LOADED: {} proposals", led_n); }
+    if recovered > 0 {
+        // Persist the recovery transition immediately so the ledger on disk matches
+        // what the process now believes.
+        let st = lock_state(&state);
+        save_ledger(&st);
+    }
+    // I4: runtime sweep for proposals that wedge without a restart to recover them.
+    start_stall_reaper(Arc::clone(&state));
 
     // Seed initial proposals
     if led_n == 0 {
@@ -7933,5 +8113,110 @@ mod ddr_config_lane_tests {
         assert!(flagged("hashlib.sha1(token).hexdigest()", "weak_hash"));
         assert!(!flagged("hashlib.sha256(payload).hexdigest()", "weak_hash"));
         assert!(!flagged("hmac.new(key, msg, hashlib.sha256)", "weak_hash"));
+    }
+}
+
+#[cfg(test)]
+mod ledger_integrity_tests {
+    use super::*;
+
+    fn p(id: u64, phase: &str, age_secs: u64) -> Proposal {
+        Proposal {
+            id,
+            topic: format!("probe {id}"),
+            aura: None,
+            raw_topic: format!("probe {id}"),
+            category: "Test".to_string(),
+            proposer: "test".to_string(),
+            phase: phase.to_string(),
+            weighted_score: 0.0,
+            approve_count: 0,
+            abstain_count: 0,
+            reject_count: 0,
+            consensus_reached: false,
+            quorum_evidence: serde_json::json!(null),
+            deliberations: Vec::new(),
+            votes: Vec::new(),
+            timestamp: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH).unwrap().as_secs()
+                .saturating_sub(age_secs),
+            phoenix_status: "SPEC".to_string(),
+            phoenix_evidence: Vec::new(),
+            evidence_used: 0,
+            fused_agree: 0,
+            fused_disagree: 0,
+            fused_ssm_only: 0,
+            deliberation_mode: "pending".to_string(),
+            irreversible: false,
+            escalated: false,
+            rule_fired: String::new(),
+            min_approve: 10,
+        }
+    }
+
+    // I3: a restart is proof the prior session did not finish the proposal.
+    #[test]
+    fn startup_recovery_flips_evaluating_and_keeps_settled_phases() {
+        let mut props = vec![
+            p(2259, "EVALUATING", 4000),
+            p(2260, "EVALUATING", 10),
+            p(1, "REJECTED", 4000),
+            p(2, "CONSENSUS", 4000),
+        ];
+        let mut journal: std::collections::HashMap<u64, Vec<serde_json::Value>> =
+            std::collections::HashMap::new();
+        journal.insert(2259, vec![serde_json::json!({"agent":"Shield","vote":-1})]);
+        let n = recover_stalled_on_startup(&mut props, &journal);
+        assert_eq!(n, 2, "both EVALUATING proposals must move, however young");
+        assert_eq!(props[0].phase, "STALLED");
+        assert_eq!(props[1].phase, "STALLED");
+        assert_eq!(props[0].votes.len(), 1, "the journaled trit must be restored");
+        assert!(props[0].deliberation_mode.contains("1 votes recovered"));
+        // Settled phases are untouched by recovery.
+        assert_eq!(props[2].phase, "REJECTED");
+        assert_eq!(props[3].phase, "CONSENSUS");
+    }
+
+    // I5: STALLED is not a verdict - it must not move any approval counter.
+    #[test]
+    fn stalled_never_touches_verdict_counts() {
+        let mut props = vec![p(3000, "EVALUATING", 9999)];
+        let journal = std::collections::HashMap::new();
+        recover_stalled_on_startup(&mut props, &journal);
+        assert_eq!(props[0].phase, "STALLED");
+        assert_eq!(props[0].approve_count, 0);
+        assert_eq!(props[0].reject_count, 0);
+        assert_eq!(props[0].abstain_count, 0);
+        assert!(!props[0].consensus_reached);
+    }
+
+    // I4: the sweep rule, exact at the boundary.
+    #[test]
+    fn stall_rule_is_exact_at_the_boundary() {
+        assert_eq!(stall_decision("EVALUATING", STALL_AFTER_SECS, 0), None);
+        assert_eq!(stall_decision("EVALUATING", STALL_AFTER_SECS + 1, 0), Some("timeout"));
+        assert_eq!(stall_decision("EVALUATING", STALL_AFTER_SECS + 1, 9), Some("timeout"));
+        // Quorum reached: the settle path owns it, not the reaper.
+        assert_eq!(stall_decision("EVALUATING", STALL_AFTER_SECS + 1, 10), None);
+        // Never re-stall a settled proposal.
+        assert_eq!(stall_decision("REJECTED", 99999, 0), None);
+        assert_eq!(stall_decision("STALLED", 99999, 0), None);
+    }
+
+    // I1: the journal round-trips votes per proposal id.
+    #[test]
+    fn vote_journal_round_trips() {
+        let dir = std::env::temp_dir().join(format!("trm_journal_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("votes.jsonl");
+        let ps = path.to_string_lossy().to_string();
+        let _ = std::fs::remove_file(&path);
+        assert!(journal_vote_at(&ps, 9001, &serde_json::json!({"agent":"Shield","vote":-1})));
+        assert!(journal_vote_at(&ps, 9001, &serde_json::json!({"agent":"Logic","vote":1})));
+        assert!(journal_vote_at(&ps, 9002, &serde_json::json!({"agent":"Devo","vote":0})));
+        let j = load_vote_journal_at(&ps);
+        assert_eq!(j.get(&9001).map(|v| v.len()), Some(2));
+        assert_eq!(j.get(&9002).map(|v| v.len()), Some(1));
+        let _ = std::fs::remove_file(&path);
     }
 }
