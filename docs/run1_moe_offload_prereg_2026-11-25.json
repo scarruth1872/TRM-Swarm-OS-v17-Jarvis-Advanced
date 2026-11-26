@@ -1,0 +1,27 @@
+{
+  "written_at_utc": "2026-11-25T22:40:00Z",
+  "round": "Run #1 — gpt-oss-20b hybrid VRAM/RAM offload on the existing weights",
+  "written_before": "the test server was launched and before any latency or parse number was taken",
+  "rationale": "gpt-oss-20b is a 20.9B MoE with ~3.6B active params/token (24 layers, 32 experts, top-4). The same file already passes the parse gate at 13-14/14, so moving its hot path onto the RX 6700 XT with routed experts partially in RAM changes placement, not semantics.",
+  "arms": {
+    "baseline": "current :8587 — gpt-oss-20b-MXFP4, --ctx-size 4096 --threads 12, no -ngl (CPU only). Recorded verdicts for the 12 v4 tasks exist in docs/phase1_relevance_v4_results_2026-11-24.json",
+    "candidate": "same GGUF, -ngl 999 --n-cpu-moe 10 --cache-reuse 256 -c 16384 -fa on --jinja --chat-template-kwargs reasoning_effort=low -ub 256 -t 12 -fit off"
+  },
+  "gates": {
+    "parse": {"rule": "at least 13 of 14 agents parse the structured trit on each proposal", "note": "no regression against the CPU arm, which parses 13-14/14"},
+    "agreement": {"rule": "100% phase agreement with the CPU baseline on the same 12 v4 tasks", "note": "identical weights; only accumulation order and batching differ. Any disagreement is a finding, not noise to be tolerated"},
+    "latency": {"rule": "full 14-agent deliberation under 25 s per proposal", "target": "12-20 s", "baseline_measured": "96-192 s (median ~135 s)"}
+  },
+  "measurements_to_record_not_gate": [
+    "VRAM actually used at load, from llama.cpp's own offload/buffer lines",
+    "whether --n-cpu-moe 10 keeps VRAM under the ~11.2 GB Windows ceiling; if not, step to 12 then 14 and record where it fits",
+    "first-token latency and tok/s on a single call",
+    "prompt-eval cost with and without the shared prefix (cache-reuse effect)"
+  ],
+  "abort_conditions": [
+    "VRAM OOM or driver reset at load",
+    "fewer than 13/14 agents parsing on the first three proposals",
+    "any proposal exceeding 60 s (twice the baseline median is not what this round is testing)"
+  ],
+  "unchanged_by_this_round": "relevance (FAIL 6/24), timidity (benign 2/6), quorum rules, K3 gating — none of these are touched or claimed"
+}
