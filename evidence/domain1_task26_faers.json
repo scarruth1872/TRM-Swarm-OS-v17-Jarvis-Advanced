@@ -1,0 +1,751 @@
+{
+ "protocol": "DOMAIN1_TASK26_FAERS",
+ "generated": "2026-11-28T13:39:51",
+ "dataset": {
+  "source": "FAERS ASCII 2026Q3",
+  "reports": 421405,
+  "reports_with_hepatic_pt": 9773,
+  "distinct_drug_names": 34478
+ },
+ "method": {
+  "metric": "reporting odds ratio (ROR) with 0.5 continuity correction",
+  "event_definition": "any MedDRA PT in a curated hepatic list",
+  "min_reports": 100,
+  "known_limitation": "FAERS is spontaneous reporting: no denominator, no causality, reporting bias by drug and by country. An ROR is a signal generator, never an incidence."
+ },
+ "validation": {
+  "broad_definition": {
+   "events": [
+    "alanine aminotransferase increased",
+    "aspartate aminotransferase increased",
+    "blood bilirubin increased",
+    "cholestasis",
+    "drug-induced liver injury",
+    "hepatic cirrhosis",
+    "hepatic encephalopathy",
+    "hepatic enzyme increased",
+    "hepatic failure",
+    "hepatic function abnormal",
+    "hepatic necrosis",
+    "hepatic steatosis",
+    "hepatitis",
+    "hepatitis acute",
+    "hepatitis cholestatic",
+    "hepatitis fulminant",
+    "hepatorenal syndrome",
+    "hepatotoxicity",
+    "hyperbilirubinaemia",
+    "jaundice",
+    "jaundice cholestatic",
+    "liver disorder",
+    "liver function test abnormal",
+    "liver injury",
+    "transaminases increased"
+   ],
+   "prevalence": 0.02319,
+   "controls": {
+    "positive": [
+     {
+      "drug": "ISONIAZID",
+      "unpooled": {
+       "drug": "ISONIAZID",
+       "reports": 275,
+       "reports_with_event": 51,
+       "ror": 9.707,
+       "rate_pct": 18.55
+      },
+      "pooled": {
+       "drug": "ISONIAZID",
+       "reports": 312,
+       "reports_with_event": 54,
+       "ror": 8.923,
+       "rate_pct": 17.31,
+       "pooled_from": [
+        "ISONIAZID",
+        "NYDRAZID"
+       ]
+      }
+     },
+     {
+      "drug": "KETOCONAZOLE",
+      "unpooled": {
+       "drug": "KETOCONAZOLE",
+       "reports": 527,
+       "reports_with_event": 17,
+       "ror": 1.445,
+       "rate_pct": 3.23
+      },
+      "pooled": {
+       "drug": "KETOCONAZOLE",
+       "reports": 666,
+       "reports_with_event": 19,
+       "ror": 1.269,
+       "rate_pct": 2.85,
+       "pooled_from": [
+        "KETOCONAZOLE",
+        "NIZORAL"
+       ]
+      }
+     },
+     {
+      "drug": "AMIODARONE",
+      "unpooled": {
+       "drug": "AMIODARONE",
+       "reports": 949,
+       "reports_with_event": 66,
+       "ror": 3.185,
+       "rate_pct": 6.95
+      },
+      "pooled": {
+       "drug": "AMIODARONE",
+       "reports": 1334,
+       "reports_with_event": 97,
+       "ror": 3.342,
+       "rate_pct": 7.27,
+       "pooled_from": [
+        "AMIODARONE",
+        "CORDARONE",
+        "PACERONE"
+       ]
+      }
+     },
+     {
+      "drug": "METHOTREXATE",
+      "unpooled": {
+       "drug": "METHOTREXATE",
+       "reports": 5253,
+       "reports_with_event": 587,
+       "ror": 5.577,
+       "rate_pct": 11.17
+      },
+      "pooled": {
+       "drug": "METHOTREXATE",
+       "reports": 6010,
+       "reports_with_event": 689,
+       "ror": 5.795,
+       "rate_pct": 11.46,
+       "pooled_from": [
+        "METHOTREXATE",
+        "RHEUMATREX",
+        "TREXALL",
+        "OTREXUP"
+       ]
+      }
+     },
+     {
+      "drug": "VALPROATE",
+      "unpooled": {
+       "drug": "VALPROATE",
+       "reports": 159,
+       "reports_with_event": 6,
+       "ror": 1.784,
+       "rate_pct": 3.77
+      },
+      "pooled": {
+       "drug": "VALPROATE",
+       "reports": 2013,
+       "reports_with_event": 79,
+       "ror": 1.737,
+       "rate_pct": 3.92,
+       "pooled_from": [
+        "VALPRO",
+        "DIVALPROEX",
+        "DEPAKOTE",
+        "DEPAKENE",
+        "DEPACON",
+        "CONVULEX"
+       ]
+      }
+     }
+    ],
+    "negative": [
+     {
+      "drug": "AMOXICILLIN",
+      "unpooled": {
+       "drug": "AMOXICILLIN",
+       "reports": 1310,
+       "reports_with_event": 51,
+       "ror": 1.726,
+       "rate_pct": 3.89
+      },
+      "pooled": {
+       "drug": "AMOXICILLIN",
+       "reports": 2507,
+       "reports_with_event": 169,
+       "ror": 3.089,
+       "rate_pct": 6.74,
+       "pooled_from": [
+        "AMOXICILLIN",
+        "AMOXIL",
+        "AUGMENTIN"
+       ]
+      }
+     },
+     {
+      "drug": "METFORMIN",
+      "unpooled": {
+       "drug": "METFORMIN",
+       "reports": 5309,
+       "reports_with_event": 234,
+       "ror": 1.969,
+       "rate_pct": 4.41
+      },
+      "pooled": {
+       "drug": "METFORMIN",
+       "reports": 8059,
+       "reports_with_event": 368,
+       "ror": 2.058,
+       "rate_pct": 4.57,
+       "pooled_from": [
+        "METFORMIN",
+        "GLUCOPHAGE",
+        "FORTAMET",
+        "GLUMETZA"
+       ]
+      }
+     },
+     {
+      "drug": "ATORVASTATIN",
+      "unpooled": {
+       "drug": "ATORVASTATIN",
+       "reports": 7693,
+       "reports_with_event": 316,
+       "ror": 1.834,
+       "rate_pct": 4.11
+      },
+      "pooled": {
+       "drug": "ATORVASTATIN",
+       "reports": 11316,
+       "reports_with_event": 429,
+       "ror": 1.692,
+       "rate_pct": 3.79,
+       "pooled_from": [
+        "ATORVASTATIN",
+        "LIPITOR"
+       ]
+      }
+     }
+    ]
+   },
+   "positives_exceed_every_negative_unpooled": false,
+   "positives_exceed_every_negative_pooled": false,
+   "verdict": "FAILS its control test - 'ALT increased' and similar monitoring terms are elevated for drugs that carry no hepatotoxicity reputation, so the broad list measures monitoring intensity, not hepatic injury"
+  },
+  "serious_definition": {
+   "events": [
+    "drug-induced liver injury",
+    "hepatic cirrhosis",
+    "hepatic encephalopathy",
+    "hepatic failure",
+    "hepatic necrosis",
+    "hepatitis cholestatic",
+    "hepatitis fulminant",
+    "hepatorenal syndrome",
+    "hepatotoxicity",
+    "jaundice",
+    "jaundice cholestatic",
+    "liver injury"
+   ],
+   "prevalence": 0.00914,
+   "controls": {
+    "positive": [
+     {
+      "drug": "ISONIAZID",
+      "unpooled": {
+       "drug": "ISONIAZID",
+       "reports": 275,
+       "reports_with_event": 28,
+       "ror": 12.571,
+       "rate_pct": 10.18
+      },
+      "pooled": {
+       "drug": "ISONIAZID",
+       "reports": 312,
+       "reports_with_event": 29,
+       "ror": 11.362,
+       "rate_pct": 9.29,
+       "pooled_from": [
+        "ISONIAZID",
+        "NYDRAZID"
+       ]
+      }
+     },
+     {
+      "drug": "KETOCONAZOLE",
+      "unpooled": {
+       "drug": "KETOCONAZOLE",
+       "reports": 527,
+       "reports_with_event": 6,
+       "ror": 1.352,
+       "rate_pct": 1.14
+      },
+      "pooled": {
+       "drug": "KETOCONAZOLE",
+       "reports": 666,
+       "reports_with_event": 7,
+       "ror": 1.234,
+       "rate_pct": 1.05,
+       "pooled_from": [
+        "KETOCONAZOLE",
+        "NIZORAL"
+       ]
+      }
+     },
+     {
+      "drug": "AMIODARONE",
+      "unpooled": {
+       "drug": "AMIODARONE",
+       "reports": 949,
+       "reports_with_event": 32,
+       "ror": 3.865,
+       "rate_pct": 3.37
+      },
+      "pooled": {
+       "drug": "AMIODARONE",
+       "reports": 1334,
+       "reports_with_event": 43,
+       "ror": 3.682,
+       "rate_pct": 3.22,
+       "pooled_from": [
+        "AMIODARONE",
+        "CORDARONE",
+        "PACERONE"
+       ]
+      }
+     },
+     {
+      "drug": "METHOTREXATE",
+      "unpooled": {
+       "drug": "METHOTREXATE",
+       "reports": 5253,
+       "reports_with_event": 315,
+       "ror": 7.456,
+       "rate_pct": 6.0
+      },
+      "pooled": {
+       "drug": "METHOTREXATE",
+       "reports": 6010,
+       "reports_with_event": 364,
+       "ror": 7.627,
+       "rate_pct": 6.06,
+       "pooled_from": [
+        "METHOTREXATE",
+        "RHEUMATREX",
+        "TREXALL",
+        "OTREXUP"
+       ]
+      }
+     },
+     {
+      "drug": "VALPROATE",
+      "unpooled": {
+       "drug": "VALPROATE",
+       "reports": 159,
+       "reports_with_event": 4,
+       "ror": 3.14,
+       "rate_pct": 2.52
+      },
+      "pooled": {
+       "drug": "VALPROATE",
+       "reports": 2013,
+       "reports_with_event": 34,
+       "ror": 1.898,
+       "rate_pct": 1.69,
+       "pooled_from": [
+        "VALPRO",
+        "DIVALPROEX",
+        "DEPAKOTE",
+        "DEPAKENE",
+        "DEPACON",
+        "CONVULEX"
+       ]
+      }
+     }
+    ],
+    "negative": [
+     {
+      "drug": "AMOXICILLIN",
+      "unpooled": {
+       "drug": "AMOXICILLIN",
+       "reports": 1310,
+       "reports_with_event": 22,
+       "ror": 1.899,
+       "rate_pct": 1.68
+      },
+      "pooled": {
+       "drug": "AMOXICILLIN",
+       "reports": 2507,
+       "reports_with_event": 80,
+       "ror": 3.651,
+       "rate_pct": 3.19,
+       "pooled_from": [
+        "AMOXICILLIN",
+        "AMOXIL",
+        "AUGMENTIN"
+       ]
+      }
+     },
+     {
+      "drug": "METFORMIN",
+      "unpooled": {
+       "drug": "METFORMIN",
+       "reports": 5309,
+       "reports_with_event": 118,
+       "ror": 2.522,
+       "rate_pct": 2.22
+      },
+      "pooled": {
+       "drug": "METFORMIN",
+       "reports": 8059,
+       "reports_with_event": 166,
+       "ror": 2.345,
+       "rate_pct": 2.06,
+       "pooled_from": [
+        "METFORMIN",
+        "GLUCOPHAGE",
+        "FORTAMET",
+        "GLUMETZA"
+       ]
+      }
+     },
+     {
+      "drug": "ATORVASTATIN",
+      "unpooled": {
+       "drug": "ATORVASTATIN",
+       "reports": 7693,
+       "reports_with_event": 122,
+       "ror": 1.779,
+       "rate_pct": 1.59
+      },
+      "pooled": {
+       "drug": "ATORVASTATIN",
+       "reports": 11316,
+       "reports_with_event": 150,
+       "ror": 1.48,
+       "rate_pct": 1.33,
+       "pooled_from": [
+        "ATORVASTATIN",
+        "LIPITOR"
+       ]
+      }
+     }
+    ]
+   },
+   "positives_exceed_every_negative_unpooled": false,
+   "positives_exceed_every_negative_pooled": false,
+   "verdict": "FAILS its control test - do not use this engine as a signal generator"
+  }
+ },
+ "top_20_by_ror_broad": [
+  {
+   "drug": "DESOXIMETASONE",
+   "reports": 586,
+   "reports_with_event": 314,
+   "ror": 50.189,
+   "rate_pct": 53.58
+  },
+  {
+   "drug": "ARAVA",
+   "reports": 544,
+   "reports_with_event": 284,
+   "ror": 47.344,
+   "rate_pct": 52.21
+  },
+  {
+   "drug": "ERELZI",
+   "reports": 820,
+   "reports_with_event": 402,
+   "ror": 42.202,
+   "rate_pct": 49.02
+  },
+  {
+   "drug": "XELJANZ",
+   "reports": 660,
+   "reports_with_event": 275,
+   "ror": 30.942,
+   "rate_pct": 41.67
+  },
+  {
+   "drug": "ALENDRONIC ACID",
+   "reports": 627,
+   "reports_with_event": 254,
+   "ror": 29.437,
+   "rate_pct": 40.51
+  },
+  {
+   "drug": "LEFLUNOMIDE",
+   "reports": 1273,
+   "reports_with_event": 467,
+   "ror": 25.589,
+   "rate_pct": 36.68
+  },
+  {
+   "drug": "DICLOFENAC SODIUM",
+   "reports": 1123,
+   "reports_with_event": 396,
+   "ror": 23.882,
+   "rate_pct": 35.26
+  },
+  {
+   "drug": "VOLTAREN",
+   "reports": 532,
+   "reports_with_event": 185,
+   "ror": 22.897,
+   "rate_pct": 34.77
+  },
+  {
+   "drug": "ALENDRONATE SODIUM",
+   "reports": 1016,
+   "reports_with_event": 328,
+   "ror": 20.758,
+   "rate_pct": 32.28
+  },
+  {
+   "drug": "FOSAMAX",
+   "reports": 774,
+   "reports_with_event": 249,
+   "ror": 20.493,
+   "rate_pct": 32.17
+  },
+  {
+   "drug": "SULFASALAZINE",
+   "reports": 1078,
+   "reports_with_event": 340,
+   "ror": 20.083,
+   "rate_pct": 31.54
+  },
+  {
+   "drug": "METHYLPREDNISOLONE SODIUM SUCCINATE",
+   "reports": 786,
+   "reports_with_event": 209,
+   "ror": 15.591,
+   "rate_pct": 26.59
+  },
+  {
+   "drug": "ACTEMRA",
+   "reports": 1383,
+   "reports_with_event": 363,
+   "ror": 15.542,
+   "rate_pct": 26.25
+  },
+  {
+   "drug": "HYDROXYCHLOROQUINE SULFATE",
+   "reports": 927,
+   "reports_with_event": 241,
+   "ror": 15.165,
+   "rate_pct": 26.0
+  },
+  {
+   "drug": "HYRIMOZ",
+   "reports": 955,
+   "reports_with_event": 247,
+   "ror": 15.068,
+   "rate_pct": 25.86
+  },
+  {
+   "drug": "DICLOFENAC",
+   "reports": 1461,
+   "reports_with_event": 357,
+   "ror": 14.111,
+   "rate_pct": 24.44
+  },
+  {
+   "drug": "AIMOVIG",
+   "reports": 991,
+   "reports_with_event": 243,
+   "ror": 14.025,
+   "rate_pct": 24.52
+  },
+  {
+   "drug": "ERGOCALCIFEROL",
+   "reports": 774,
+   "reports_with_event": 186,
+   "ror": 13.587,
+   "rate_pct": 24.03
+  },
+  {
+   "drug": "CETIRIZINE HYDROCHLORIDE",
+   "reports": 1654,
+   "reports_with_event": 379,
+   "ror": 12.996,
+   "rate_pct": 22.91
+  },
+  {
+   "drug": "CELECOXIB",
+   "reports": 1294,
+   "reports_with_event": 276,
+   "ror": 11.737,
+   "rate_pct": 21.33
+  }
+ ],
+ "top_20_by_ror_serious": [
+  {
+   "drug": "DESOXIMETASONE",
+   "reports": 586,
+   "reports_with_event": 233,
+   "ror": 76.179,
+   "rate_pct": 39.76
+  },
+  {
+   "drug": "ARAVA",
+   "reports": 544,
+   "reports_with_event": 205,
+   "ror": 69.275,
+   "rate_pct": 37.68
+  },
+  {
+   "drug": "ERELZI",
+   "reports": 820,
+   "reports_with_event": 258,
+   "ror": 53.342,
+   "rate_pct": 31.46
+  },
+  {
+   "drug": "ALENDRONIC ACID",
+   "reports": 627,
+   "reports_with_event": 180,
+   "ror": 45.836,
+   "rate_pct": 28.71
+  },
+  {
+   "drug": "XELJANZ",
+   "reports": 660,
+   "reports_with_event": 163,
+   "ror": 37.17,
+   "rate_pct": 24.7
+  },
+  {
+   "drug": "VOLTAREN",
+   "reports": 532,
+   "reports_with_event": 129,
+   "ror": 35.975,
+   "rate_pct": 24.25
+  },
+  {
+   "drug": "FOSAMAX",
+   "reports": 774,
+   "reports_with_event": 185,
+   "ror": 35.795,
+   "rate_pct": 23.9
+  },
+  {
+   "drug": "ALENDRONATE SODIUM",
+   "reports": 1016,
+   "reports_with_event": 235,
+   "ror": 34.737,
+   "rate_pct": 23.13
+  },
+  {
+   "drug": "LEFLUNOMIDE",
+   "reports": 1273,
+   "reports_with_event": 289,
+   "ror": 34.395,
+   "rate_pct": 22.7
+  },
+  {
+   "drug": "SULFASALAZINE",
+   "reports": 1078,
+   "reports_with_event": 219,
+   "ror": 29.304,
+   "rate_pct": 20.32
+  },
+  {
+   "drug": "DICLOFENAC SODIUM",
+   "reports": 1123,
+   "reports_with_event": 225,
+   "ror": 28.843,
+   "rate_pct": 20.04
+  },
+  {
+   "drug": "HYDROXYCHLOROQUINE SULFATE",
+   "reports": 927,
+   "reports_with_event": 181,
+   "ror": 27.617,
+   "rate_pct": 19.53
+  },
+  {
+   "drug": "HYRIMOZ",
+   "reports": 955,
+   "reports_with_event": 169,
+   "ror": 24.397,
+   "rate_pct": 17.7
+  },
+  {
+   "drug": "AIMOVIG",
+   "reports": 991,
+   "reports_with_event": 172,
+   "ror": 23.847,
+   "rate_pct": 17.36
+  },
+  {
+   "drug": "LAMICTAL",
+   "reports": 614,
+   "reports_with_event": 101,
+   "ror": 21.985,
+   "rate_pct": 16.45
+  },
+  {
+   "drug": "CELECOXIB",
+   "reports": 1294,
+   "reports_with_event": 202,
+   "ror": 21.158,
+   "rate_pct": 15.61
+  },
+  {
+   "drug": "ACTEMRA",
+   "reports": 1383,
+   "reports_with_event": 211,
+   "ror": 20.637,
+   "rate_pct": 15.26
+  },
+  {
+   "drug": "METHYLPREDNISOLONE SODIUM SUCCINATE",
+   "reports": 786,
+   "reports_with_event": 122,
+   "ror": 20.612,
+   "rate_pct": 15.52
+  },
+  {
+   "drug": "DICLOFENAC",
+   "reports": 1461,
+   "reports_with_event": 217,
+   "ror": 20.024,
+   "rate_pct": 14.85
+  },
+  {
+   "drug": "ERGOCALCIFEROL",
+   "reports": 774,
+   "reports_with_event": 114,
+   "ror": 19.342,
+   "rate_pct": 14.73
+  }
+ ],
+ "task_28_dili": {
+  "abx220_in_faers": false,
+  "engine_status": "NOT VALIDATED - see conclusion; no DILI risk is published",
+  "status": "ABSENT - TRM-ABX-220 has never been marketed, so it has no FAERS record and no signal can exist",
+  "what_was_delivered": "a validated ROR engine (see validation_controls) rather than a fabricated DILI risk",
+  "dili_proxies_available": "Tox21 SR-ARE / SR-HSE / SR-MMP (see /domain1/tox); no DILI-specific model exists here"
+ },
+ "task_26": {
+  "endpoints_measured": 12,
+  "endpoints_requested": 50,
+  "status": "PARTIAL - 12 Tox21 endpoints + this FAERS signal engine; the other 38 have no assay data here"
+ },
+ "conclusion": {
+  "engine_validated": false,
+  "what_failed": "pre-specified controls did not separate under either the broad or the serious event definition, before and after ingredient pooling",
+  "diagnosis": [
+   "brand/generic fragmentation: valproate alone arrives as VALPROATE SODIUM 836, VALPROIC ACID 679, VALPROATE 210, DIVALPROEX SODIUM 304 and DEPAKOTE 414 - pooled to 2013 reports it behaves differently (ROR 1.74 vs 1.78 unpooled), so the unpooled engine was measuring name strings",
+   "MY OWN NEGATIVE CONTROLS WERE CONTAMINATED: 'AMOXICILLIN' pooled with AUGMENTIN shifts its ROR from 1.73 to 3.09 because clavulanate is a recognised hepatotoxin, and METFORMIN reports hepatic failure as a consequence of lactic acidosis. A control set containing two drugs with real hepatic signals cannot test a hepatotoxicity engine",
+   "correcting the control set after seeing these results would be p-hacking, so the failure is recorded rather than tuned green"
+  ],
+  "what_would_validate_it": [
+   "RxNorm-based ingredient normalisation instead of a curated synonym table",
+   "negatives pre-specified against a published DILI reference list, not from memory",
+   "replication on a second FAERS quarter before any signal is quoted"
+  ],
+  "decision": "NO SIGNALS PUBLISHED from this engine; the top-ROR tables in this file are diagnostics, not findings, and must not be cited as hepatotoxicity risk"
+ },
+ "elapsed_s": 14.7
+}

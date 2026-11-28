@@ -88,6 +88,9 @@ const ARTIFACTS: &[(&str, &str, &str)] = &[
     ("evidence/domain1_task2_timestep_sweep.json", "2", "MD timestep convergence"),
     ("evidence/domain1_task23_tox21.json", "23,27", "Tox21 endpoint models"),
     ("evidence/domain1_task31_pk.json", "31,34,38", "PK via the kernel engine"),
+    ("evidence/domain1_task26_faers.json", "26,28", "FAERS disproportionality (engine NOT validated)"),
+    ("evidence/domain1_task51_pathway.json", "51", "Lipid A pathway with UniProt accessions"),
+    ("evidence/domain1_task92_protocols.json", "92-99", "wet-lab protocol designs"),
     ("eskape_spectrum_full.json", "19", "ESKAPE spectrum (6 organisms)"),
     ("preclinical_safety_screening_leads.json", "4,21,31", "safety screening ledgers"),
 ];
@@ -329,6 +332,58 @@ pub fn pk() -> Value {
     }
 }
 
+/// Tasks 26 / 28 — pharmacovigilance. The engine failed its control test, so this endpoint returns the refusal as a
+/// first-class field: anything reading it must see `engine_validated: false` before it reads a number.
+pub fn faers() -> Value {
+    match artifact("evidence/domain1_task26_faers.json") {
+        Ok((v, prov)) => json!({
+            "task": "26 (partial), 28 (refused)",
+            "engine_validated": v.pointer("/conclusion/engine_validated").cloned().unwrap_or(json!(false)),
+            "decision": v.pointer("/conclusion/decision").cloned().unwrap_or(json!(null)),
+            "what_failed": v.pointer("/conclusion/what_failed").cloned().unwrap_or(json!(null)),
+            "diagnosis": v.pointer("/conclusion/diagnosis").cloned().unwrap_or(json!([])),
+            "dataset": v.get("dataset").cloned().unwrap_or(json!(null)),
+            "validation": v.get("validation").cloned().unwrap_or(json!(null)),
+            "task_28_dili": v.get("task_28_dili").cloned().unwrap_or(json!(null)),
+            "reading_rule": "the ROR tables in the source file are diagnostics; with the engine unvalidated they are not hepatotoxicity findings and must not be cited as risk",
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Task 51 — Lipid A pathway, every step resolved to a UniProt entry. Task 57 is refused in the payload.
+pub fn pathway() -> Value {
+    match artifact("evidence/domain1_task51_pathway.json") {
+        Ok((v, prov)) => json!({
+            "task": "51 (57 refused)",
+            "organism": v.get("organism").cloned().unwrap_or(json!(null)),
+            "pathway": v.get("pathway").cloned().unwrap_or(json!(null)),
+            "steps": v.get("steps").cloned().unwrap_or(json!([])),
+            "resolved": v.get("resolved").cloned().unwrap_or(json!(null)),
+            "total": v.get("total").cloned().unwrap_or(json!(null)),
+            "target_step": v.get("target_step").cloned().unwrap_or(json!(null)),
+            "task_57_flux": v.get("task_57_flux").cloned().unwrap_or(json!(null)),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Tasks 92-99 — protocol designs with their acceptance criteria.
+pub fn protocols() -> Value {
+    match artifact("evidence/domain1_task92_protocols.json") {
+        Ok((v, prov)) => json!({
+            "task": "92-99",
+            "coverage": v.get("coverage").cloned().unwrap_or(json!(null)),
+            "protocols": v.get("protocols").cloned().unwrap_or(json!([])),
+            "reference_note": v.get("reference_note").cloned().unwrap_or(json!(null)),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
 /// The guard. Each artifact must still carry the fields that make its number interpretable. A failure here means
 /// a published number lost its provenance, which is the one thing this surface exists to prevent.
 pub fn audit() -> (Value, u16) {
@@ -342,6 +397,9 @@ pub fn audit() -> (Value, u16) {
         ("evidence/domain1_task2_ligand_md.json", &["nve_test.slope_stderr", "nvt_run", "limitations", "is_task_2"]),
         ("evidence/domain1_task23_tox21.json", &["per_endpoint", "task_27_genotoxicity", "metric"]),
         ("evidence/domain1_task31_pk.json", &["assumptions_NOT_measurements", "derived", "task_35"]),
+        ("evidence/domain1_task26_faers.json", &["conclusion.engine_validated", "dataset", "validation"]),
+        ("evidence/domain1_task51_pathway.json", &["steps", "task_57_flux", "resolved"]),
+        ("evidence/domain1_task92_protocols.json", &["protocols", "coverage", "reference_note"]),
         ("evidence/domain1_downloads.json", &["items"]),
     ];
     let mut items = vec![];

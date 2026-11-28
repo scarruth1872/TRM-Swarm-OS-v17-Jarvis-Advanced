@@ -229,3 +229,36 @@ and the AUC ratio recovers **0.591**, which is the check that the scaling took e
 
 **Served through the kernel:** `GET /domain1/{md,tox,pk}` added; the full surface is now 12 endpoints, verified
 **28/28** including the negative control.
+
+
+---
+
+## Phase 2, third pass (2026-11-28) — tasks 26/28, 51, 92-99
+
+| task | status | result |
+|---|---|---|
+| **51** | **DONE** | Lipid A (Raetz) pathway mapped, **14/14 steps resolved to real UniProt accessions** (K-12, reviewed): LpxC = **P0A725**, LpxA P0A722, LpxD P21645, LpxH P43341, LpxB P10441, LpxK P27300, WaaA P0AC75, LpxL P0ACV0, LpxM P24205, LpxP P0ACV2, KdsA P0A715, KdsB P04951, KdsC P0ABZ4, KdsD P45395 |
+| **57** | **REFUSED** | flux needs kinetics and concentrations; a graph is not a flux |
+| **26** | PARTIAL | 12 Tox21 endpoints + a FAERS engine; the other 38 assay endpoints have no data here |
+| **28** | **REFUSED (engine not validated)** | see below |
+| **92-99** | **DONE as designs** | 8 protocols, each with controls, endpoints and **3 acceptance criteria**; `docs/DOMAIN-1-WETLAB-PROTOCOLS.md` |
+
+**The FAERS engine failed its own control test, twice, and that is the result.** Pre-specified controls on 421,405
+reports: isoniazid ROR 9.71 and methotrexate 5.58 came out high as expected, but **ketoconazole 1.45** and
+**valproate 1.78** landed *below* metformin 1.97 — no separation. Restricting to serious hepatic outcomes (hepatic
+failure, DILI, jaundice) did not fix it (ketoconazole 1.35 vs metformin 2.52).
+
+Diagnosis, with evidence:
+- **name fragmentation** — valproate arrives as VALPROATE SODIUM 836, VALPROIC ACID 679, VALPROATE 210,
+  DIVALPROEX SODIUM 304, DEPAKOTE 414; pooling moved it from 159 to 2,013 reports.
+- **my own negative controls were contaminated** — pooling "AMOXICILLIN" with AUGMENTIN lifted its ROR from 1.73 to
+  **3.09** because clavulanate is a recognised hepatotoxin, and metformin reports hepatic failure as a consequence of
+  lactic acidosis.
+
+Correcting the control set after seeing those numbers would be p-hacking, so **no signals are published**. The
+top-ROR tables in the artifact are labelled diagnostics. Task 28 for ABX-220 is refused twice over: the compound has
+never been marketed (`abx220_in_faers: false`), so no signal can exist, and the engine that would look for one is not
+validated.
+
+**Served through the kernel:** `GET /domain1/{faers,pathway,protocols}`; surface now **15 endpoints**, verified
+**36/36**.

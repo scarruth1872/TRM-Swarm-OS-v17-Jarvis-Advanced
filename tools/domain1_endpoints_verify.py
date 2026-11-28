@@ -89,7 +89,7 @@ check("safety refuses overclaim", "no full ADMET" in str(d.get("not_claimed")), 
 print("6. audit guard passes on intact artifacts")
 code, d = get("/domain1/audit")
 check("audit verdict", d.get("verdict") == "PASS", f"verdict {d.get('verdict')} failures {d.get('failures')}")
-check("audit checked all", d.get("checked", 0) >= 10, f"{d.get('checked')} artifacts checked")
+check("audit checked all", d.get("checked", 0) >= 13, f"{d.get('checked')} artifacts checked")
 
 print("7. md / tox / pk endpoints")
 code, d = get("/domain1/md")
@@ -115,7 +115,28 @@ f = d.get("derived", {}).get("bioavailability_from_curves")
 check("pk F applied", f is not None and abs(f - 0.60) < 0.05,
       f"AUC oral/iv {f} recovers the assumed F 0.60 (a value near 1.0 would mean F was ignored)")
 
-print("8. the guard must be able to fail (negative control)")
+print("8. faers / pathway / protocols")
+code, d = get("/domain1/faers")
+fa = json.loads((ROOT / "evidence/domain1_task26_faers.json").read_text())
+check("faers engine unvalidated", d.get("engine_validated") is False,
+      "engine_validated false: no signal may be cited from it")
+check("faers decision stated", "NO SIGNALS" in str(d.get("decision", "")), str(d.get("decision"))[:60])
+check("faers reports", d.get("dataset", {}).get("reports") == fa["dataset"]["reports"],
+      f"{d.get('dataset', {}).get('reports')} reports")
+code, d = get("/domain1/pathway")
+check("pathway complete", d.get("resolved") == d.get("total") and d.get("total") == 14,
+      f"{d.get('resolved')}/{d.get('total')} steps resolved to UniProt")
+lpxc = (d.get("target_step") or {}).get("resolution") or {}
+check("pathway LpxC accession", lpxc.get("accession") == "P0A725", f"LpxC -> {lpxc.get('accession')}")
+check("pathway refuses flux", d.get("task_57_flux", {}).get("status") == "REFUSED",
+      f"task 57 {d.get('task_57_flux', {}).get('status')}")
+code, d = get("/domain1/protocols")
+pr = d.get("protocols", [])
+check("protocols count", len(pr) == 8, f"{len(pr)} protocols (tasks 92-99)")
+check("protocols have acceptance criteria", all(len(x.get("acceptance", [])) >= 3 for x in pr),
+      "every protocol carries >=3 acceptance criteria")
+
+print("9. the guard must be able to fail (negative control)")
 probe = ROOT / "evidence/domain1_task17_pharmacophore.json"
 backup = probe.read_bytes()
 try:
