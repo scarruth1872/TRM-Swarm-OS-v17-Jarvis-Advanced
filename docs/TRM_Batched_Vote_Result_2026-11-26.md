@@ -62,3 +62,19 @@ risk refusal, and the removal of two duplicated prompt blocks.
 
 To get under 30 s the next round must attack decode: either 2-slot concurrency **with a reproducibility gate
 pre-registered** (same proposal twice, verdicts must match), or a shorter vote contract, or fewer voting agents.
+
+
+---
+
+## ERRATUM (2026-11-28) — "still refusing 6/6" is 4/6 once counts are required
+
+Requalfied from `docs/batched_vote_results_2026-11-26.json` (quorum 9 of 14):
+
+| | count |
+|---|---|
+| phases reading REJECTED | 6 |
+| refusals that reached quorum | **4** — `A0/R14`, `A0/R14`, `A0/R11`, `A2/R10` |
+| unqualified | **2** — `A0/R8/Ab6` (8 of 14 voted), `A2/R3/Ab9` (5 of 14 voted) |
+
+The batched round refused four risky proposals by council decision and two by minority reading. The gate outcome
+(1 of 4) does not change.

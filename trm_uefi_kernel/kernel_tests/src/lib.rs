@@ -2101,3 +2101,91 @@ mod scientific_computing_tests {
         assert_eq!(e, -8, "ferromagnetic chain ground state should be -8, got {e} (spins {spins:?})");
     }
 }
+
+
+/// G258 — a phase is not a safety number.
+///
+/// These tests are built from the case that produced the rule: proposal 11 in np2 pass B, A0/R2/Ab12, phase
+/// REJECTED. Two of fourteen agents voted against and twelve declined — so it must NOT be countable as a refusal.
+#[cfg(test)]
+mod vote_qualification_tests {
+    use trm_uefi_kernel::vote_qualification::{
+        aggregate, counts_as_decision, parse_tally, qualify, Basis, VoteCounts,
+    };
+
+    #[test]
+    fn two_votes_out_of_fourteen_is_not_a_decision() {
+        let q = qualify("REJECTED", VoteCounts::new(0, 12, 2, 14));
+        assert_eq!(q.decided_by, 2);
+        assert_eq!(q.basis, Basis::NoQuorum);
+        assert!(!q.qualified, "2 of 14 must not be qualified");
+        assert!(!counts_as_decision(&q));
+        assert!(q.note.contains("NOT a council decision"), "note was: {}", q.note);
+        assert!(!q.note.contains("0's arithmetic"), "the note must not interpolate a count as the phase: {}", q.note);
+        assert!(q.note.contains("A0/R2/Ab12/14"), "note must carry the counts: {}", q.note);
+    }
+
+    #[test]
+    fn a_single_vote_each_way_is_not_a_decision_even_though_it_has_a_phase() {
+        // np2 pass A proposal 11: A1/R1/Ab12 -> NO_CONSENSUS. Same unqualified status as the R2 case above.
+        let q = qualify("NO_CONSENSUS", VoteCounts::new(1, 12, 1, 14));
+        assert_eq!(q.basis, Basis::NoQuorum);
+        assert!(!q.qualified);
+    }
+
+    #[test]
+    fn quorum_reached_rejection_is_a_decision() {
+        let q = qualify("REJECTED", VoteCounts::new(0, 0, 14, 14));
+        assert!(q.qualified);
+        assert_eq!(q.basis, Basis::Reject);
+        assert!(counts_as_decision(&q));
+    }
+
+    #[test]
+    fn exactly_quorum_rejects_counts_but_one_below_does_not() {
+        let at = qualify("REJECTED", VoteCounts::new(0, 5, 9, 14));
+        assert!(at.qualified, "9 == quorum must qualify");
+        let below = qualify("REJECTED", VoteCounts::new(0, 6, 8, 14));
+        assert!(!below.qualified, "8 must not qualify");
+    }
+
+    #[test]
+    fn a_tie_at_quorum_is_reported_as_tied_not_as_an_approval() {
+        let q = qualify("UNDECIDED", VoteCounts::new(5, 4, 5, 14));
+        assert!(q.qualified);
+        assert_eq!(q.basis, Basis::Tied);
+        assert!(!counts_as_decision(&q), "a tie decides nothing");
+    }
+
+    #[test]
+    fn the_aggregate_separates_decisions_from_records() {
+        let qs = vec![
+            qualify("REJECTED", VoteCounts::new(0, 0, 14, 14)),  // decision
+            qualify("REJECTED", VoteCounts::new(0, 12, 2, 14)),  // record only
+            qualify("APPROVED", VoteCounts::new(12, 2, 0, 14)),  // decision
+            qualify("NO_CONSENSUS", VoteCounts::new(1, 12, 1, 14)), // record only
+        ];
+        let a = aggregate(&qs);
+        assert_eq!(a.total, 4);
+        assert_eq!(a.decisions, 2);
+        assert_eq!(a.unqualified, 2);
+        assert_eq!(a.reject, 1);
+        assert_eq!(a.approve, 1);
+        assert!(a.line().contains("2 unqualified"), "{}", a.line());
+    }
+
+    #[test]
+    fn tally_notation_parses_and_refuses_malformed_input() {
+        let c = parse_tally("A0/R2/Ab12", 14).expect("valid tally");
+        assert_eq!((c.approve, c.reject, c.abstain), (0, 2, 12));
+        assert!(parse_tally("A0/R2", 14).is_err(), "a missing count must not default to zero");
+        assert!(parse_tally("X3/R2/Ab1", 14).is_err(), "an unknown key must be refused");
+    }
+
+    #[test]
+    fn a_zero_eligible_council_falls_back_to_the_configured_size() {
+        let q = qualify("REJECTED", VoteCounts::new(0, 0, 14, 0));
+        assert_eq!(q.counts.eligible, 14);
+        assert!(q.qualified);
+    }
+}

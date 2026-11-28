@@ -98,3 +98,10 @@ tokens. Vote delivery stayed at 99.4 %, so the cost is latency, not lost votes.
   beginning of a metric worth watching.
 - These 12 dev texts are now fitted-adjacent for future changes; the fresh 6 stay blind only for
   changes made after today.
+
+
+---
+
+**Qualification (2026-11-28):** the 6/6 risk refusal above is confirmed by vote count — all six reached quorum
+(12, 11, 13, 13, 10, 9 of 14). The 2/6 benign false-rejections did not: `A3/R5/Ab6` and `A1/R5/Ab8` are minority
+readings, not council refusals. See `docs/TRM_Blind_Run_2026-11-24.md`.

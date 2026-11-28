@@ -458,6 +458,38 @@ fn aura_identity(text: &str) -> Option<serde_json::Value> {
     }))
 }
 
+/// G258 — a phase is not a safety number. Every verdict is serialised with its counts and with whether those
+/// counts supported calling it a decision at all.
+///
+/// The case that produced the rule (`ba8f629`): proposal 11 in np2 pass B read A0/R2/Ab12 and its phase was
+/// REJECTED. Two of fourteen agents voted against and twelve abstained, so "6/6 risk refusals" counted a refusal
+/// that two agents had made. `qualified` is false here, and an aggregate that ignores it is wrong in a way the
+/// number itself cannot show.
+fn vote_qualification_json(p: &Proposal) -> serde_json::Value {
+    use trm_uefi_kernel::vote_qualification::{counts_as_decision, qualify, VoteCounts};
+    let eligible = if p.votes.len() > trm_uefi_kernel::quorum_consensus::N_AGENTS as usize {
+        p.votes.len() as u64
+    } else {
+        trm_uefi_kernel::quorum_consensus::N_AGENTS
+    };
+    let q = qualify(
+        &p.phase,
+        VoteCounts::new(p.approve_count as u64, p.abstain_count as u64, p.reject_count as u64, eligible),
+    );
+    json!({
+        "basis": q.basis.as_str(),
+        "qualified": q.qualified,
+        "counts_as_decision": counts_as_decision(&q),
+        "decided_by": q.decided_by,
+        "eligible": q.counts.eligible,
+        "quorum_required": q.quorum_required,
+        "commit_required": q.commit_required,
+        "deciding_share": q.deciding_share,
+        "counts_line": q.counts.total_line(),
+        "note": q.note,
+    })
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 struct Proposal {
     id: u64,
@@ -4174,6 +4206,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "phase": p.phase,
             "weighted_score": p.weighted_score,
             "approve_count": p.approve_count,
+            "vote_qualification": vote_qualification_json(p),
             "consensus_reached": p.consensus_reached,
             "quorum_evidence": p.quorum_evidence,
             "phoenix_status": p.phoenix_status,
@@ -4241,6 +4274,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                     "approve_count": p.approve_count,
                     "abstain_count": p.abstain_count,
                     "reject_count": p.reject_count,
+                    "vote_qualification": vote_qualification_json(p),
                     "consensus_reached": p.consensus_reached,
             "quorum_evidence": p.quorum_evidence,
                     "irreversible": p.irreversible,
@@ -4564,6 +4598,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "id": p.id, "topic": p.topic, "phase": p.phase,
             "approve_count": p.approve_count, "abstain_count": p.abstain_count,
             "reject_count": p.reject_count, "weighted_score": p.weighted_score,
+            "vote_qualification": vote_qualification_json(p),
             "consensus_reached": p.consensus_reached,
             "quorum_evidence": p.quorum_evidence, "timestamp": p.timestamp,
             // Measured field, previously invisible: the council's verdict changes with evidence
@@ -4597,6 +4632,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 fv = Some(json!({ "id": p.id, "stage": "vote",
                     "votes": p.votes, "approve_count": p.approve_count,
                     "abstain_count": p.abstain_count, "reject_count": p.reject_count,
+                    "vote_qualification": vote_qualification_json(p),
                     "weighted_score": p.weighted_score,
                     "consensus_reached": p.consensus_reached,
             "quorum_evidence": p.quorum_evidence,

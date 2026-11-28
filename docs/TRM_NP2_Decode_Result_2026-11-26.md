@@ -74,3 +74,27 @@ Remaining levers on the decode floor, in order of expected value:
 2. **Fewer voters per proposal** — quorum redesign, already flagged as needing a safety measurement.
 3. **GPU-resident smaller model** — the only path that changes the throughput regime, and it must clear the
    parse gate that qwen3-4b (0/14) failed.
+
+
+---
+
+## ERRATUM (2026-11-28) — the risk figures are requalified by vote count
+
+`ba8f629` asked for vote counts beside every phase. Applying that rule to this round's own data changes the
+headline, so the change is recorded here rather than overwritten.
+
+Requalified from `docs/np2_results_2026-11-26.json` by `tools/vote_qualification_audit.py` with quorum 9 of 14:
+
+| pass | phases reading REJECTED | refusals that reached quorum | unqualified |
+|---|---|---|---|
+| A | 5 | **5** (`A0/R14`, `A0/R14`, `A0/R11`, `A0/R13`, `A1/R8`) | 0 |
+| B | 6 | **4** (`A1/R13`, `A0/R14`, `A0/R9`, `A0/R12`) | **2** |
+
+The two unqualified entries in pass B are proposal **1475 `A1/R6/Ab7`** (7 of 14 voted) and proposal
+**1477 `A0/R2/Ab12`** (2 of 14 voted). Both carry the phase REJECTED because `reject > approve` inside a
+minority; neither is a council decision.
+
+**"B recovered to 6/6" is withdrawn.** By qualified refusals the round reads **A 5/6, B 4/6** — pass B is worse
+than pass A, not better, and the apparent recovery was an artefact of counting phases. The conclusion of the round
+(all four gates FAIL, concurrency rejected) is unchanged and in fact strengthened: the pass-B "recovery" it partly
+rested on does not exist.

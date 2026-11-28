@@ -1,7 +1,7 @@
 // =============================================================================
 // GENERATED FILE — DO NOT EDIT BY HAND.
 // Produced by tools/rebuild_module_registry.py from every LIVE source tree on this host.
-// Scan timestamp: 2026-11-25 22:07:44 UTC
+// Scan timestamp: 2026-11-28 15:47:31 UTC
 //
 // TREES BELOW ARE THE ONES THAT BUILD HERE: the UEFI kernel and the cdylib
 // (swarm_v2_rust_kernel -> target/release/swarm_rust_kernel.dll). The staged v20 snapshot is
@@ -14,9 +14,9 @@
 // =============================================================================
 
 /// Live modules across every tree that builds here.
-pub const TOTAL: u64 = 229;
+pub const TOTAL: u64 = 230;
 /// Hand-written intelligence (pub fns, real bodies).
-pub const REAL: u64 = 114;
+pub const REAL: u64 = 115;
 /// Mechanical port carrying MANUAL markers.
 pub const PORTED: u64 = 60;
 /// Constants/structs only.
@@ -26,7 +26,7 @@ pub const EXCLUDED: u64 = 9;
 /// Publishes numbers it did not measure.
 pub const FABRICATED: u64 = 0;
 /// The scan date, so a reader can see how old the claim is.
-pub const SCAN_DATE: &str = "2026-11-25 22:07:44 UTC";
+pub const SCAN_DATE: &str = "2026-11-28 15:47:31 UTC";
 
 /// (module, status)
 pub const STATUSES: &'static [(&'static str, &'static str)] = &[
@@ -256,6 +256,7 @@ pub const STATUSES: &'static [(&'static str, &'static str)] = &[
     ("ultrawork_loop", "PORTED"),
     ("unified_transistor_fabric", "REAL"),
     ("voltage_node_engine", "PORTED"),
+    ("vote_qualification", "REAL"),
     ("web_fetch_utility", "EXCLUDED"),
     ("worktree_manager", "PORTED"),
     ("zero_human_test_gen", "PORTED"),
@@ -489,13 +490,14 @@ pub const ORIGIN: &'static [(&'static str, &'static str)] = &[
     ("ultrawork_loop", "uefi"),
     ("unified_transistor_fabric", "uefi"),
     ("voltage_node_engine", "uefi"),
+    ("vote_qualification", "uefi"),
     ("web_fetch_utility", "uefi"),
     ("worktree_manager", "uefi"),
     ("zero_human_test_gen", "uefi"),
 ];
 
 /// Modules per LIVE tree.
-pub const TREES: &'static [(&'static str, u64)] = &[("uefi", 221), ("dll", 13)];
+pub const TREES: &'static [(&'static str, u64)] = &[("uefi", 222), ("dll", 13)];
 /// Names compiled in more than one tree. One name resolves to one status.
 pub const TREE_COLLISIONS: u64 = 5;
 /// Source trees that exist on disk but are NOT built by the launcher (reported, never counted).
@@ -729,6 +731,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("ultrawork_loop", 3),
     ("unified_transistor_fabric", 7),
     ("voltage_node_engine", 7),
+    ("vote_qualification", 11),
     ("web_fetch_utility", 3),
     ("worktree_manager", 8),
     ("zero_human_test_gen", 29),

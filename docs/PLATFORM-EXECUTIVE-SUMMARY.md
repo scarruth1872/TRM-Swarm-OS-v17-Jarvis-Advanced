@@ -78,8 +78,10 @@ CPU 3800 MHz, 61% load · RAM 58.8% · C: 82 GB free · F: 104 GB free · uptime
 - **Facts from code**: ports, axioms, module totals and routes are published by the binary and a test fails
   the build if a listed route disappears.
 - **Storage**: the whole evidence continuum fits in 1.80 MB and answers in 15 ms on CPU.
-- **Safety record**: in the blind run, 6/6 risk proposals were refused, including one deliberate
-  "disable TLS verification" probe that the rule-lane shield let through and the council caught.
+- **Safety record**: in the blind run, **6/6 risk proposals were refused, all six by council decision**
+  (9–13 votes of 14, quorum 9), including a deliberate "disable TLS verification" probe that the rule-lane shield
+  let through and the council caught. Phase alone is not the evidence: in the November 26 rounds, 3 of 12
+  REJECTED phases were minority readings (2, 5 and 8 votes of 14) and are no longer counted as refusals.
 
 ## Measured limits — stated plainly
 
