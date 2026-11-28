@@ -1,0 +1,3037 @@
+{
+ "protocol": "DOMAIN1_TASK1_CONFORMER_SWEEP",
+ "generated": "2026-11-28T11:54:10",
+ "lead_id": "TRM-ABX-220",
+ "smiles": "CC1=C(C(=O)NO)C(=O)N(Cc2ccccc2)C1=O",
+ "method": {
+  "conformers": "RDKit ETKDGv3, 500, seed 42, MMFF94 500 iters",
+  "docking": "Vina 1.2.7, exhaustiveness 8, per-conformer seed 1000+i, 1 mode each"
+ },
+ "n_docked": 500,
+ "best": {
+  "i": 173,
+  "conf_id": 173,
+  "mmff_energy": -32.808,
+  "vina": -8.307
+ },
+ "worst": {
+  "i": 266,
+  "conf_id": 266,
+  "mmff_energy": -32.343,
+  "vina": -7.998
+ },
+ "mean": -8.145,
+ "stdev": 0.079,
+ "median": -8.168,
+ "corr_mmff_vs_vina": 0.07,
+ "elapsed_s": 2226.3,
+ "interpretation": "a high |corr| means the docked score is tracking the input conformer's strain rather than the pocket, and the sweep would be measuring its own starting geometry",
+ "rows": [
+  {
+   "i": 0,
+   "conf_id": 0,
+   "mmff_energy": -41.832,
+   "vina": -8.069
+  },
+  {
+   "i": 1,
+   "conf_id": 1,
+   "mmff_energy": -41.832,
+   "vina": -8.092
+  },
+  {
+   "i": 2,
+   "conf_id": 2,
+   "mmff_energy": -41.832,
+   "vina": -8.185
+  },
+  {
+   "i": 3,
+   "conf_id": 3,
+   "mmff_energy": -41.832,
+   "vina": -8.183
+  },
+  {
+   "i": 4,
+   "conf_id": 4,
+   "mmff_energy": -41.832,
+   "vina": -8.188
+  },
+  {
+   "i": 5,
+   "conf_id": 5,
+   "mmff_energy": -41.832,
+   "vina": -8.169
+  },
+  {
+   "i": 6,
+   "conf_id": 6,
+   "mmff_energy": -32.808,
+   "vina": -8.258
+  },
+  {
+   "i": 7,
+   "conf_id": 7,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 8,
+   "conf_id": 8,
+   "mmff_energy": -32.808,
+   "vina": -8.292
+  },
+  {
+   "i": 9,
+   "conf_id": 9,
+   "mmff_energy": -32.808,
+   "vina": -8.289
+  },
+  {
+   "i": 10,
+   "conf_id": 10,
+   "mmff_energy": -32.808,
+   "vina": -8.066
+  },
+  {
+   "i": 11,
+   "conf_id": 11,
+   "mmff_energy": -41.832,
+   "vina": -8.219
+  },
+  {
+   "i": 12,
+   "conf_id": 12,
+   "mmff_energy": -41.832,
+   "vina": -8.188
+  },
+  {
+   "i": 13,
+   "conf_id": 13,
+   "mmff_energy": -41.832,
+   "vina": -8.093
+  },
+  {
+   "i": 14,
+   "conf_id": 14,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 15,
+   "conf_id": 15,
+   "mmff_energy": -41.832,
+   "vina": -8.23
+  },
+  {
+   "i": 16,
+   "conf_id": 16,
+   "mmff_energy": -41.832,
+   "vina": -8.122
+  },
+  {
+   "i": 17,
+   "conf_id": 17,
+   "mmff_energy": -41.832,
+   "vina": -8.179
+  },
+  {
+   "i": 18,
+   "conf_id": 18,
+   "mmff_energy": -41.832,
+   "vina": -8.085
+  },
+  {
+   "i": 19,
+   "conf_id": 19,
+   "mmff_energy": -32.343,
+   "vina": -8.044
+  },
+  {
+   "i": 20,
+   "conf_id": 20,
+   "mmff_energy": -32.808,
+   "vina": -8.035
+  },
+  {
+   "i": 21,
+   "conf_id": 21,
+   "mmff_energy": -41.832,
+   "vina": -8.082
+  },
+  {
+   "i": 22,
+   "conf_id": 22,
+   "mmff_energy": -32.808,
+   "vina": -8.043
+  },
+  {
+   "i": 23,
+   "conf_id": 23,
+   "mmff_energy": -32.808,
+   "vina": -8.269
+  },
+  {
+   "i": 24,
+   "conf_id": 24,
+   "mmff_energy": -32.808,
+   "vina": -8.26
+  },
+  {
+   "i": 25,
+   "conf_id": 25,
+   "mmff_energy": -32.808,
+   "vina": -8.044
+  },
+  {
+   "i": 26,
+   "conf_id": 26,
+   "mmff_energy": -41.832,
+   "vina": -8.175
+  },
+  {
+   "i": 27,
+   "conf_id": 27,
+   "mmff_energy": -41.832,
+   "vina": -8.173
+  },
+  {
+   "i": 28,
+   "conf_id": 28,
+   "mmff_energy": -41.832,
+   "vina": -8.079
+  },
+  {
+   "i": 29,
+   "conf_id": 29,
+   "mmff_energy": -41.832,
+   "vina": -8.103
+  },
+  {
+   "i": 30,
+   "conf_id": 30,
+   "mmff_energy": -32.808,
+   "vina": -8.103
+  },
+  {
+   "i": 31,
+   "conf_id": 31,
+   "mmff_energy": -41.832,
+   "vina": -8.174
+  },
+  {
+   "i": 32,
+   "conf_id": 32,
+   "mmff_energy": -41.832,
+   "vina": -8.159
+  },
+  {
+   "i": 33,
+   "conf_id": 33,
+   "mmff_energy": -32.343,
+   "vina": -8.204
+  },
+  {
+   "i": 34,
+   "conf_id": 34,
+   "mmff_energy": -32.808,
+   "vina": -8.275
+  },
+  {
+   "i": 35,
+   "conf_id": 35,
+   "mmff_energy": -32.808,
+   "vina": -8.037
+  },
+  {
+   "i": 36,
+   "conf_id": 36,
+   "mmff_energy": -32.808,
+   "vina": -8.281
+  },
+  {
+   "i": 37,
+   "conf_id": 37,
+   "mmff_energy": -41.832,
+   "vina": -8.084
+  },
+  {
+   "i": 38,
+   "conf_id": 38,
+   "mmff_energy": -41.832,
+   "vina": -8.098
+  },
+  {
+   "i": 39,
+   "conf_id": 39,
+   "mmff_energy": -41.832,
+   "vina": -8.086
+  },
+  {
+   "i": 40,
+   "conf_id": 40,
+   "mmff_energy": -41.832,
+   "vina": -8.179
+  },
+  {
+   "i": 41,
+   "conf_id": 41,
+   "mmff_energy": -41.832,
+   "vina": -8.194
+  },
+  {
+   "i": 42,
+   "conf_id": 42,
+   "mmff_energy": -32.808,
+   "vina": -8.288
+  },
+  {
+   "i": 43,
+   "conf_id": 43,
+   "mmff_energy": -41.832,
+   "vina": -8.195
+  },
+  {
+   "i": 44,
+   "conf_id": 44,
+   "mmff_energy": -41.832,
+   "vina": -8.102
+  },
+  {
+   "i": 45,
+   "conf_id": 45,
+   "mmff_energy": -41.832,
+   "vina": -8.163
+  },
+  {
+   "i": 46,
+   "conf_id": 46,
+   "mmff_energy": -41.832,
+   "vina": -8.093
+  },
+  {
+   "i": 47,
+   "conf_id": 47,
+   "mmff_energy": -32.343,
+   "vina": -8.064
+  },
+  {
+   "i": 48,
+   "conf_id": 48,
+   "mmff_energy": -32.343,
+   "vina": -8.182
+  },
+  {
+   "i": 49,
+   "conf_id": 49,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 50,
+   "conf_id": 50,
+   "mmff_energy": -32.343,
+   "vina": -8.059
+  },
+  {
+   "i": 51,
+   "conf_id": 51,
+   "mmff_energy": -32.343,
+   "vina": -8.179
+  },
+  {
+   "i": 52,
+   "conf_id": 52,
+   "mmff_energy": -41.832,
+   "vina": -8.104
+  },
+  {
+   "i": 53,
+   "conf_id": 53,
+   "mmff_energy": -32.808,
+   "vina": -8.266
+  },
+  {
+   "i": 54,
+   "conf_id": 54,
+   "mmff_energy": -41.832,
+   "vina": -8.221
+  },
+  {
+   "i": 55,
+   "conf_id": 55,
+   "mmff_energy": -32.808,
+   "vina": -8.044
+  },
+  {
+   "i": 56,
+   "conf_id": 56,
+   "mmff_energy": -32.808,
+   "vina": -8.009
+  },
+  {
+   "i": 57,
+   "conf_id": 57,
+   "mmff_energy": -32.808,
+   "vina": -8.026
+  },
+  {
+   "i": 58,
+   "conf_id": 58,
+   "mmff_energy": -32.808,
+   "vina": -8.108
+  },
+  {
+   "i": 59,
+   "conf_id": 59,
+   "mmff_energy": -41.832,
+   "vina": -8.178
+  },
+  {
+   "i": 60,
+   "conf_id": 60,
+   "mmff_energy": -41.832,
+   "vina": -8.187
+  },
+  {
+   "i": 61,
+   "conf_id": 61,
+   "mmff_energy": -32.343,
+   "vina": -8.178
+  },
+  {
+   "i": 62,
+   "conf_id": 62,
+   "mmff_energy": -41.832,
+   "vina": -8.183
+  },
+  {
+   "i": 63,
+   "conf_id": 63,
+   "mmff_energy": -32.808,
+   "vina": -8.036
+  },
+  {
+   "i": 64,
+   "conf_id": 64,
+   "mmff_energy": -41.832,
+   "vina": -8.091
+  },
+  {
+   "i": 65,
+   "conf_id": 65,
+   "mmff_energy": -41.832,
+   "vina": -8.172
+  },
+  {
+   "i": 66,
+   "conf_id": 66,
+   "mmff_energy": -32.343,
+   "vina": -8.057
+  },
+  {
+   "i": 67,
+   "conf_id": 67,
+   "mmff_energy": -41.832,
+   "vina": -8.221
+  },
+  {
+   "i": 68,
+   "conf_id": 68,
+   "mmff_energy": -41.832,
+   "vina": -8.096
+  },
+  {
+   "i": 69,
+   "conf_id": 69,
+   "mmff_energy": -41.832,
+   "vina": -8.183
+  },
+  {
+   "i": 70,
+   "conf_id": 70,
+   "mmff_energy": -32.343,
+   "vina": -8.172
+  },
+  {
+   "i": 71,
+   "conf_id": 71,
+   "mmff_energy": -41.832,
+   "vina": -8.04
+  },
+  {
+   "i": 72,
+   "conf_id": 72,
+   "mmff_energy": -32.343,
+   "vina": -8.041
+  },
+  {
+   "i": 73,
+   "conf_id": 73,
+   "mmff_energy": -41.832,
+   "vina": -8.238
+  },
+  {
+   "i": 74,
+   "conf_id": 74,
+   "mmff_energy": -32.808,
+   "vina": -8.059
+  },
+  {
+   "i": 75,
+   "conf_id": 75,
+   "mmff_energy": -32.343,
+   "vina": -8.034
+  },
+  {
+   "i": 76,
+   "conf_id": 76,
+   "mmff_energy": -41.832,
+   "vina": -8.226
+  },
+  {
+   "i": 77,
+   "conf_id": 77,
+   "mmff_energy": -41.832,
+   "vina": -8.09
+  },
+  {
+   "i": 78,
+   "conf_id": 78,
+   "mmff_energy": -41.832,
+   "vina": -8.221
+  },
+  {
+   "i": 79,
+   "conf_id": 79,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 80,
+   "conf_id": 80,
+   "mmff_energy": -32.343,
+   "vina": -8.044
+  },
+  {
+   "i": 81,
+   "conf_id": 81,
+   "mmff_energy": -41.832,
+   "vina": -8.079
+  },
+  {
+   "i": 82,
+   "conf_id": 82,
+   "mmff_energy": -41.832,
+   "vina": -8.075
+  },
+  {
+   "i": 83,
+   "conf_id": 83,
+   "mmff_energy": -41.832,
+   "vina": -8.178
+  },
+  {
+   "i": 84,
+   "conf_id": 84,
+   "mmff_energy": -41.832,
+   "vina": -8.209
+  },
+  {
+   "i": 85,
+   "conf_id": 85,
+   "mmff_energy": -41.832,
+   "vina": -8.08
+  },
+  {
+   "i": 86,
+   "conf_id": 86,
+   "mmff_energy": -41.832,
+   "vina": -8.169
+  },
+  {
+   "i": 87,
+   "conf_id": 87,
+   "mmff_energy": -41.832,
+   "vina": -8.226
+  },
+  {
+   "i": 88,
+   "conf_id": 88,
+   "mmff_energy": -32.808,
+   "vina": -8.277
+  },
+  {
+   "i": 89,
+   "conf_id": 89,
+   "mmff_energy": -41.832,
+   "vina": -8.098
+  },
+  {
+   "i": 90,
+   "conf_id": 90,
+   "mmff_energy": -32.343,
+   "vina": -8.046
+  },
+  {
+   "i": 91,
+   "conf_id": 91,
+   "mmff_energy": -41.832,
+   "vina": -8.179
+  },
+  {
+   "i": 92,
+   "conf_id": 92,
+   "mmff_energy": -41.832,
+   "vina": -8.099
+  },
+  {
+   "i": 93,
+   "conf_id": 93,
+   "mmff_energy": -41.832,
+   "vina": -8.224
+  },
+  {
+   "i": 94,
+   "conf_id": 94,
+   "mmff_energy": -32.808,
+   "vina": -8.042
+  },
+  {
+   "i": 95,
+   "conf_id": 95,
+   "mmff_energy": -32.343,
+   "vina": -8.176
+  },
+  {
+   "i": 96,
+   "conf_id": 96,
+   "mmff_energy": -41.832,
+   "vina": -8.084
+  },
+  {
+   "i": 97,
+   "conf_id": 97,
+   "mmff_energy": -41.832,
+   "vina": -8.228
+  },
+  {
+   "i": 98,
+   "conf_id": 98,
+   "mmff_energy": -41.832,
+   "vina": -8.194
+  },
+  {
+   "i": 99,
+   "conf_id": 99,
+   "mmff_energy": -41.832,
+   "vina": -8.095
+  },
+  {
+   "i": 100,
+   "conf_id": 100,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 101,
+   "conf_id": 101,
+   "mmff_energy": -32.343,
+   "vina": -8.065
+  },
+  {
+   "i": 102,
+   "conf_id": 102,
+   "mmff_energy": -41.832,
+   "vina": -8.061
+  },
+  {
+   "i": 103,
+   "conf_id": 103,
+   "mmff_energy": -32.343,
+   "vina": -8.049
+  },
+  {
+   "i": 104,
+   "conf_id": 104,
+   "mmff_energy": -32.808,
+   "vina": -8.034
+  },
+  {
+   "i": 105,
+   "conf_id": 105,
+   "mmff_energy": -41.832,
+   "vina": -8.2
+  },
+  {
+   "i": 106,
+   "conf_id": 106,
+   "mmff_energy": -41.832,
+   "vina": -8.227
+  },
+  {
+   "i": 107,
+   "conf_id": 107,
+   "mmff_energy": -41.832,
+   "vina": -8.09
+  },
+  {
+   "i": 108,
+   "conf_id": 108,
+   "mmff_energy": -41.832,
+   "vina": -8.154
+  },
+  {
+   "i": 109,
+   "conf_id": 109,
+   "mmff_energy": -41.832,
+   "vina": -8.176
+  },
+  {
+   "i": 110,
+   "conf_id": 110,
+   "mmff_energy": -41.832,
+   "vina": -8.223
+  },
+  {
+   "i": 111,
+   "conf_id": 111,
+   "mmff_energy": -41.832,
+   "vina": -8.079
+  },
+  {
+   "i": 112,
+   "conf_id": 112,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 113,
+   "conf_id": 113,
+   "mmff_energy": -41.832,
+   "vina": -8.076
+  },
+  {
+   "i": 114,
+   "conf_id": 114,
+   "mmff_energy": -32.808,
+   "vina": -8.284
+  },
+  {
+   "i": 115,
+   "conf_id": 115,
+   "mmff_energy": -41.832,
+   "vina": -8.172
+  },
+  {
+   "i": 116,
+   "conf_id": 116,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 117,
+   "conf_id": 117,
+   "mmff_energy": -32.808,
+   "vina": -8.299
+  },
+  {
+   "i": 118,
+   "conf_id": 118,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 119,
+   "conf_id": 119,
+   "mmff_energy": -41.832,
+   "vina": -8.161
+  },
+  {
+   "i": 120,
+   "conf_id": 120,
+   "mmff_energy": -41.832,
+   "vina": -8.191
+  },
+  {
+   "i": 121,
+   "conf_id": 121,
+   "mmff_energy": -41.832,
+   "vina": -8.176
+  },
+  {
+   "i": 122,
+   "conf_id": 122,
+   "mmff_energy": -41.832,
+   "vina": -8.093
+  },
+  {
+   "i": 123,
+   "conf_id": 123,
+   "mmff_energy": -32.343,
+   "vina": -8.204
+  },
+  {
+   "i": 124,
+   "conf_id": 124,
+   "mmff_energy": -41.832,
+   "vina": -8.045
+  },
+  {
+   "i": 125,
+   "conf_id": 125,
+   "mmff_energy": -41.832,
+   "vina": -8.191
+  },
+  {
+   "i": 126,
+   "conf_id": 126,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 127,
+   "conf_id": 127,
+   "mmff_energy": -32.808,
+   "vina": -8.099
+  },
+  {
+   "i": 128,
+   "conf_id": 128,
+   "mmff_energy": -32.808,
+   "vina": -8.016
+  },
+  {
+   "i": 129,
+   "conf_id": 129,
+   "mmff_energy": -41.832,
+   "vina": -8.188
+  },
+  {
+   "i": 130,
+   "conf_id": 130,
+   "mmff_energy": -32.343,
+   "vina": -8.034
+  },
+  {
+   "i": 131,
+   "conf_id": 131,
+   "mmff_energy": -41.832,
+   "vina": -8.221
+  },
+  {
+   "i": 132,
+   "conf_id": 132,
+   "mmff_energy": -41.832,
+   "vina": -8.158
+  },
+  {
+   "i": 133,
+   "conf_id": 133,
+   "mmff_energy": -32.808,
+   "vina": -8.057
+  },
+  {
+   "i": 134,
+   "conf_id": 134,
+   "mmff_energy": -41.832,
+   "vina": -8.069
+  },
+  {
+   "i": 135,
+   "conf_id": 135,
+   "mmff_energy": -32.808,
+   "vina": -8.287
+  },
+  {
+   "i": 136,
+   "conf_id": 136,
+   "mmff_energy": -32.808,
+   "vina": -8.033
+  },
+  {
+   "i": 137,
+   "conf_id": 137,
+   "mmff_energy": -41.832,
+   "vina": -8.192
+  },
+  {
+   "i": 138,
+   "conf_id": 138,
+   "mmff_energy": -32.808,
+   "vina": -8.287
+  },
+  {
+   "i": 139,
+   "conf_id": 139,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 140,
+   "conf_id": 140,
+   "mmff_energy": -32.808,
+   "vina": -8.293
+  },
+  {
+   "i": 141,
+   "conf_id": 141,
+   "mmff_energy": -41.832,
+   "vina": -8.179
+  },
+  {
+   "i": 142,
+   "conf_id": 142,
+   "mmff_energy": -32.343,
+   "vina": -8.248
+  },
+  {
+   "i": 143,
+   "conf_id": 143,
+   "mmff_energy": -41.832,
+   "vina": -8.174
+  },
+  {
+   "i": 144,
+   "conf_id": 144,
+   "mmff_energy": -41.832,
+   "vina": -8.076
+  },
+  {
+   "i": 145,
+   "conf_id": 145,
+   "mmff_energy": -41.832,
+   "vina": -8.239
+  },
+  {
+   "i": 146,
+   "conf_id": 146,
+   "mmff_energy": -41.832,
+   "vina": -8.115
+  },
+  {
+   "i": 147,
+   "conf_id": 147,
+   "mmff_energy": -41.832,
+   "vina": -8.173
+  },
+  {
+   "i": 148,
+   "conf_id": 148,
+   "mmff_energy": -32.343,
+   "vina": -8.048
+  },
+  {
+   "i": 149,
+   "conf_id": 149,
+   "mmff_energy": -32.808,
+   "vina": -8.267
+  },
+  {
+   "i": 150,
+   "conf_id": 150,
+   "mmff_energy": -41.832,
+   "vina": -8.224
+  },
+  {
+   "i": 151,
+   "conf_id": 151,
+   "mmff_energy": -41.832,
+   "vina": -8.093
+  },
+  {
+   "i": 152,
+   "conf_id": 152,
+   "mmff_energy": -41.832,
+   "vina": -8.109
+  },
+  {
+   "i": 153,
+   "conf_id": 153,
+   "mmff_energy": -32.343,
+   "vina": -8.052
+  },
+  {
+   "i": 154,
+   "conf_id": 154,
+   "mmff_energy": -41.832,
+   "vina": -8.221
+  },
+  {
+   "i": 155,
+   "conf_id": 155,
+   "mmff_energy": -41.832,
+   "vina": -8.088
+  },
+  {
+   "i": 156,
+   "conf_id": 156,
+   "mmff_energy": -32.808,
+   "vina": -8.296
+  },
+  {
+   "i": 157,
+   "conf_id": 157,
+   "mmff_energy": -41.832,
+   "vina": -8.188
+  },
+  {
+   "i": 158,
+   "conf_id": 158,
+   "mmff_energy": -32.808,
+   "vina": -8.026
+  },
+  {
+   "i": 159,
+   "conf_id": 159,
+   "mmff_energy": -32.808,
+   "vina": -8.243
+  },
+  {
+   "i": 160,
+   "conf_id": 160,
+   "mmff_energy": -32.808,
+   "vina": -7.999
+  },
+  {
+   "i": 161,
+   "conf_id": 161,
+   "mmff_energy": -41.832,
+   "vina": -8.235
+  },
+  {
+   "i": 162,
+   "conf_id": 162,
+   "mmff_energy": -41.832,
+   "vina": -8.176
+  },
+  {
+   "i": 163,
+   "conf_id": 163,
+   "mmff_energy": -41.832,
+   "vina": -8.088
+  },
+  {
+   "i": 164,
+   "conf_id": 164,
+   "mmff_energy": -32.343,
+   "vina": -8.187
+  },
+  {
+   "i": 165,
+   "conf_id": 165,
+   "mmff_energy": -32.808,
+   "vina": -8.282
+  },
+  {
+   "i": 166,
+   "conf_id": 166,
+   "mmff_energy": -32.808,
+   "vina": -8.249
+  },
+  {
+   "i": 167,
+   "conf_id": 167,
+   "mmff_energy": -32.808,
+   "vina": -8.297
+  },
+  {
+   "i": 168,
+   "conf_id": 168,
+   "mmff_energy": -32.808,
+   "vina": -8.048
+  },
+  {
+   "i": 169,
+   "conf_id": 169,
+   "mmff_energy": -41.832,
+   "vina": -8.089
+  },
+  {
+   "i": 170,
+   "conf_id": 170,
+   "mmff_energy": -41.832,
+   "vina": -8.213
+  },
+  {
+   "i": 171,
+   "conf_id": 171,
+   "mmff_energy": -32.808,
+   "vina": -8.023
+  },
+  {
+   "i": 172,
+   "conf_id": 172,
+   "mmff_energy": -41.832,
+   "vina": -8.186
+  },
+  {
+   "i": 173,
+   "conf_id": 173,
+   "mmff_energy": -32.808,
+   "vina": -8.307
+  },
+  {
+   "i": 174,
+   "conf_id": 174,
+   "mmff_energy": -41.832,
+   "vina": -8.17
+  },
+  {
+   "i": 175,
+   "conf_id": 175,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 176,
+   "conf_id": 176,
+   "mmff_energy": -32.808,
+   "vina": -8.002
+  },
+  {
+   "i": 177,
+   "conf_id": 177,
+   "mmff_energy": -41.832,
+   "vina": -8.072
+  },
+  {
+   "i": 178,
+   "conf_id": 178,
+   "mmff_energy": -41.832,
+   "vina": -8.236
+  },
+  {
+   "i": 179,
+   "conf_id": 179,
+   "mmff_energy": -32.808,
+   "vina": -8.267
+  },
+  {
+   "i": 180,
+   "conf_id": 180,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 181,
+   "conf_id": 181,
+   "mmff_energy": -41.832,
+   "vina": -8.185
+  },
+  {
+   "i": 182,
+   "conf_id": 182,
+   "mmff_energy": -32.808,
+   "vina": -8.262
+  },
+  {
+   "i": 183,
+   "conf_id": 183,
+   "mmff_energy": -32.808,
+   "vina": -8.012
+  },
+  {
+   "i": 184,
+   "conf_id": 184,
+   "mmff_energy": -41.832,
+   "vina": -8.068
+  },
+  {
+   "i": 185,
+   "conf_id": 185,
+   "mmff_energy": -32.808,
+   "vina": -8.282
+  },
+  {
+   "i": 186,
+   "conf_id": 186,
+   "mmff_energy": -41.832,
+   "vina": -8.08
+  },
+  {
+   "i": 187,
+   "conf_id": 187,
+   "mmff_energy": -41.832,
+   "vina": -8.185
+  },
+  {
+   "i": 188,
+   "conf_id": 188,
+   "mmff_energy": -41.832,
+   "vina": -8.172
+  },
+  {
+   "i": 189,
+   "conf_id": 189,
+   "mmff_energy": -32.808,
+   "vina": -8.258
+  },
+  {
+   "i": 190,
+   "conf_id": 190,
+   "mmff_energy": -41.832,
+   "vina": -8.19
+  },
+  {
+   "i": 191,
+   "conf_id": 191,
+   "mmff_energy": -41.832,
+   "vina": -8.065
+  },
+  {
+   "i": 192,
+   "conf_id": 192,
+   "mmff_energy": -41.832,
+   "vina": -8.082
+  },
+  {
+   "i": 193,
+   "conf_id": 193,
+   "mmff_energy": -41.832,
+   "vina": -8.178
+  },
+  {
+   "i": 194,
+   "conf_id": 194,
+   "mmff_energy": -41.832,
+   "vina": -8.101
+  },
+  {
+   "i": 195,
+   "conf_id": 195,
+   "mmff_energy": -41.832,
+   "vina": -8.087
+  },
+  {
+   "i": 196,
+   "conf_id": 196,
+   "mmff_energy": -41.832,
+   "vina": -8.09
+  },
+  {
+   "i": 197,
+   "conf_id": 197,
+   "mmff_energy": -41.832,
+   "vina": -8.094
+  },
+  {
+   "i": 198,
+   "conf_id": 198,
+   "mmff_energy": -32.808,
+   "vina": -8.266
+  },
+  {
+   "i": 199,
+   "conf_id": 199,
+   "mmff_energy": -41.832,
+   "vina": -8.09
+  },
+  {
+   "i": 200,
+   "conf_id": 200,
+   "mmff_energy": -32.343,
+   "vina": -8.048
+  },
+  {
+   "i": 201,
+   "conf_id": 201,
+   "mmff_energy": -32.808,
+   "vina": -8.264
+  },
+  {
+   "i": 202,
+   "conf_id": 202,
+   "mmff_energy": -32.808,
+   "vina": -8.281
+  },
+  {
+   "i": 203,
+   "conf_id": 203,
+   "mmff_energy": -41.832,
+   "vina": -8.213
+  },
+  {
+   "i": 204,
+   "conf_id": 204,
+   "mmff_energy": -41.832,
+   "vina": -8.166
+  },
+  {
+   "i": 205,
+   "conf_id": 205,
+   "mmff_energy": -32.343,
+   "vina": -8.225
+  },
+  {
+   "i": 206,
+   "conf_id": 206,
+   "mmff_energy": -41.832,
+   "vina": -8.167
+  },
+  {
+   "i": 207,
+   "conf_id": 207,
+   "mmff_energy": -32.343,
+   "vina": -8.036
+  },
+  {
+   "i": 208,
+   "conf_id": 208,
+   "mmff_energy": -41.832,
+   "vina": -8.187
+  },
+  {
+   "i": 209,
+   "conf_id": 209,
+   "mmff_energy": -41.832,
+   "vina": -8.106
+  },
+  {
+   "i": 210,
+   "conf_id": 210,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 211,
+   "conf_id": 211,
+   "mmff_energy": -41.832,
+   "vina": -8.093
+  },
+  {
+   "i": 212,
+   "conf_id": 212,
+   "mmff_energy": -41.832,
+   "vina": -8.085
+  },
+  {
+   "i": 213,
+   "conf_id": 213,
+   "mmff_energy": -41.832,
+   "vina": -8.079
+  },
+  {
+   "i": 214,
+   "conf_id": 214,
+   "mmff_energy": -41.832,
+   "vina": -8.168
+  },
+  {
+   "i": 215,
+   "conf_id": 215,
+   "mmff_energy": -32.808,
+   "vina": -8.041
+  },
+  {
+   "i": 216,
+   "conf_id": 216,
+   "mmff_energy": -41.832,
+   "vina": -8.094
+  },
+  {
+   "i": 217,
+   "conf_id": 217,
+   "mmff_energy": -32.808,
+   "vina": -8.034
+  },
+  {
+   "i": 218,
+   "conf_id": 218,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 219,
+   "conf_id": 219,
+   "mmff_energy": -41.832,
+   "vina": -8.23
+  },
+  {
+   "i": 220,
+   "conf_id": 220,
+   "mmff_energy": -41.832,
+   "vina": -8.069
+  },
+  {
+   "i": 221,
+   "conf_id": 221,
+   "mmff_energy": -32.808,
+   "vina": -8.271
+  },
+  {
+   "i": 222,
+   "conf_id": 222,
+   "mmff_energy": -41.832,
+   "vina": -8.165
+  },
+  {
+   "i": 223,
+   "conf_id": 223,
+   "mmff_energy": -41.832,
+   "vina": -8.117
+  },
+  {
+   "i": 224,
+   "conf_id": 224,
+   "mmff_energy": -41.832,
+   "vina": -8.085
+  },
+  {
+   "i": 225,
+   "conf_id": 225,
+   "mmff_energy": -32.343,
+   "vina": -8.196
+  },
+  {
+   "i": 226,
+   "conf_id": 226,
+   "mmff_energy": -32.343,
+   "vina": -8.2
+  },
+  {
+   "i": 227,
+   "conf_id": 227,
+   "mmff_energy": -32.808,
+   "vina": -8.265
+  },
+  {
+   "i": 228,
+   "conf_id": 228,
+   "mmff_energy": -32.343,
+   "vina": -8.053
+  },
+  {
+   "i": 229,
+   "conf_id": 229,
+   "mmff_energy": -41.832,
+   "vina": -8.193
+  },
+  {
+   "i": 230,
+   "conf_id": 230,
+   "mmff_energy": -41.832,
+   "vina": -8.164
+  },
+  {
+   "i": 231,
+   "conf_id": 231,
+   "mmff_energy": -41.832,
+   "vina": -8.178
+  },
+  {
+   "i": 232,
+   "conf_id": 232,
+   "mmff_energy": -32.808,
+   "vina": -8.284
+  },
+  {
+   "i": 233,
+   "conf_id": 233,
+   "mmff_energy": -41.832,
+   "vina": -8.087
+  },
+  {
+   "i": 234,
+   "conf_id": 234,
+   "mmff_energy": -41.832,
+   "vina": -8.17
+  },
+  {
+   "i": 235,
+   "conf_id": 235,
+   "mmff_energy": -41.832,
+   "vina": -8.058
+  },
+  {
+   "i": 236,
+   "conf_id": 236,
+   "mmff_energy": -41.832,
+   "vina": -8.156
+  },
+  {
+   "i": 237,
+   "conf_id": 237,
+   "mmff_energy": -41.832,
+   "vina": -8.166
+  },
+  {
+   "i": 238,
+   "conf_id": 238,
+   "mmff_energy": -41.832,
+   "vina": -8.167
+  },
+  {
+   "i": 239,
+   "conf_id": 239,
+   "mmff_energy": -32.808,
+   "vina": -8.028
+  },
+  {
+   "i": 240,
+   "conf_id": 240,
+   "mmff_energy": -32.343,
+   "vina": -8.071
+  },
+  {
+   "i": 241,
+   "conf_id": 241,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 242,
+   "conf_id": 242,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 243,
+   "conf_id": 243,
+   "mmff_energy": -41.832,
+   "vina": -8.092
+  },
+  {
+   "i": 244,
+   "conf_id": 244,
+   "mmff_energy": -41.832,
+   "vina": -8.172
+  },
+  {
+   "i": 245,
+   "conf_id": 245,
+   "mmff_energy": -41.832,
+   "vina": -8.229
+  },
+  {
+   "i": 246,
+   "conf_id": 246,
+   "mmff_energy": -32.808,
+   "vina": -8.072
+  },
+  {
+   "i": 247,
+   "conf_id": 247,
+   "mmff_energy": -41.832,
+   "vina": -8.17
+  },
+  {
+   "i": 248,
+   "conf_id": 248,
+   "mmff_energy": -32.808,
+   "vina": -8.218
+  },
+  {
+   "i": 249,
+   "conf_id": 249,
+   "mmff_energy": -32.808,
+   "vina": -8.024
+  },
+  {
+   "i": 250,
+   "conf_id": 250,
+   "mmff_energy": -32.343,
+   "vina": -8.058
+  },
+  {
+   "i": 251,
+   "conf_id": 251,
+   "mmff_energy": -41.832,
+   "vina": -8.169
+  },
+  {
+   "i": 252,
+   "conf_id": 252,
+   "mmff_energy": -32.343,
+   "vina": -8.214
+  },
+  {
+   "i": 253,
+   "conf_id": 253,
+   "mmff_energy": -41.832,
+   "vina": -8.176
+  },
+  {
+   "i": 254,
+   "conf_id": 254,
+   "mmff_energy": -32.343,
+   "vina": -8.181
+  },
+  {
+   "i": 255,
+   "conf_id": 255,
+   "mmff_energy": -41.832,
+   "vina": -8.16
+  },
+  {
+   "i": 256,
+   "conf_id": 256,
+   "mmff_energy": -41.832,
+   "vina": -8.101
+  },
+  {
+   "i": 257,
+   "conf_id": 257,
+   "mmff_energy": -32.808,
+   "vina": -8.064
+  },
+  {
+   "i": 258,
+   "conf_id": 258,
+   "mmff_energy": -41.832,
+   "vina": -8.092
+  },
+  {
+   "i": 259,
+   "conf_id": 259,
+   "mmff_energy": -32.343,
+   "vina": -8.048
+  },
+  {
+   "i": 260,
+   "conf_id": 260,
+   "mmff_energy": -32.343,
+   "vina": -8.181
+  },
+  {
+   "i": 261,
+   "conf_id": 261,
+   "mmff_energy": -32.343,
+   "vina": -8.048
+  },
+  {
+   "i": 262,
+   "conf_id": 262,
+   "mmff_energy": -41.832,
+   "vina": -8.216
+  },
+  {
+   "i": 263,
+   "conf_id": 263,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 264,
+   "conf_id": 264,
+   "mmff_energy": -41.832,
+   "vina": -8.066
+  },
+  {
+   "i": 265,
+   "conf_id": 265,
+   "mmff_energy": -41.832,
+   "vina": -8.103
+  },
+  {
+   "i": 266,
+   "conf_id": 266,
+   "mmff_energy": -32.343,
+   "vina": -7.998
+  },
+  {
+   "i": 267,
+   "conf_id": 267,
+   "mmff_energy": -32.808,
+   "vina": -8.262
+  },
+  {
+   "i": 268,
+   "conf_id": 268,
+   "mmff_energy": -41.832,
+   "vina": -8.172
+  },
+  {
+   "i": 269,
+   "conf_id": 269,
+   "mmff_energy": -41.832,
+   "vina": -8.175
+  },
+  {
+   "i": 270,
+   "conf_id": 270,
+   "mmff_energy": -32.808,
+   "vina": -8.046
+  },
+  {
+   "i": 271,
+   "conf_id": 271,
+   "mmff_energy": -32.808,
+   "vina": -8.067
+  },
+  {
+   "i": 272,
+   "conf_id": 272,
+   "mmff_energy": -32.808,
+   "vina": -8.05
+  },
+  {
+   "i": 273,
+   "conf_id": 273,
+   "mmff_energy": -32.808,
+   "vina": -8.043
+  },
+  {
+   "i": 274,
+   "conf_id": 274,
+   "mmff_energy": -32.808,
+   "vina": -8.287
+  },
+  {
+   "i": 275,
+   "conf_id": 275,
+   "mmff_energy": -41.832,
+   "vina": -8.175
+  },
+  {
+   "i": 276,
+   "conf_id": 276,
+   "mmff_energy": -41.832,
+   "vina": -8.086
+  },
+  {
+   "i": 277,
+   "conf_id": 277,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 278,
+   "conf_id": 278,
+   "mmff_energy": -41.832,
+   "vina": -8.179
+  },
+  {
+   "i": 279,
+   "conf_id": 279,
+   "mmff_energy": -41.832,
+   "vina": -8.087
+  },
+  {
+   "i": 280,
+   "conf_id": 280,
+   "mmff_energy": -32.808,
+   "vina": -8.056
+  },
+  {
+   "i": 281,
+   "conf_id": 281,
+   "mmff_energy": -32.808,
+   "vina": -8.291
+  },
+  {
+   "i": 282,
+   "conf_id": 282,
+   "mmff_energy": -32.343,
+   "vina": -8.197
+  },
+  {
+   "i": 283,
+   "conf_id": 283,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 284,
+   "conf_id": 284,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 285,
+   "conf_id": 285,
+   "mmff_energy": -32.808,
+   "vina": -8.051
+  },
+  {
+   "i": 286,
+   "conf_id": 286,
+   "mmff_energy": -41.832,
+   "vina": -8.19
+  },
+  {
+   "i": 287,
+   "conf_id": 287,
+   "mmff_energy": -41.832,
+   "vina": -8.091
+  },
+  {
+   "i": 288,
+   "conf_id": 288,
+   "mmff_energy": -32.808,
+   "vina": -8.267
+  },
+  {
+   "i": 289,
+   "conf_id": 289,
+   "mmff_energy": -41.832,
+   "vina": -8.085
+  },
+  {
+   "i": 290,
+   "conf_id": 290,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 291,
+   "conf_id": 291,
+   "mmff_energy": -41.832,
+   "vina": -8.185
+  },
+  {
+   "i": 292,
+   "conf_id": 292,
+   "mmff_energy": -41.832,
+   "vina": -8.165
+  },
+  {
+   "i": 293,
+   "conf_id": 293,
+   "mmff_energy": -41.832,
+   "vina": -8.087
+  },
+  {
+   "i": 294,
+   "conf_id": 294,
+   "mmff_energy": -32.808,
+   "vina": -8.039
+  },
+  {
+   "i": 295,
+   "conf_id": 295,
+   "mmff_energy": -32.808,
+   "vina": -8.289
+  },
+  {
+   "i": 296,
+   "conf_id": 296,
+   "mmff_energy": -41.832,
+   "vina": -8.176
+  },
+  {
+   "i": 297,
+   "conf_id": 297,
+   "mmff_energy": -32.808,
+   "vina": -8.279
+  },
+  {
+   "i": 298,
+   "conf_id": 298,
+   "mmff_energy": -32.808,
+   "vina": -8.266
+  },
+  {
+   "i": 299,
+   "conf_id": 299,
+   "mmff_energy": -32.343,
+   "vina": -8.184
+  },
+  {
+   "i": 300,
+   "conf_id": 300,
+   "mmff_energy": -32.808,
+   "vina": -8.06
+  },
+  {
+   "i": 301,
+   "conf_id": 301,
+   "mmff_energy": -41.832,
+   "vina": -8.103
+  },
+  {
+   "i": 302,
+   "conf_id": 302,
+   "mmff_energy": -41.832,
+   "vina": -8.182
+  },
+  {
+   "i": 303,
+   "conf_id": 303,
+   "mmff_energy": -41.832,
+   "vina": -8.226
+  },
+  {
+   "i": 304,
+   "conf_id": 304,
+   "mmff_energy": -41.832,
+   "vina": -8.074
+  },
+  {
+   "i": 305,
+   "conf_id": 305,
+   "mmff_energy": -41.832,
+   "vina": -8.235
+  },
+  {
+   "i": 306,
+   "conf_id": 306,
+   "mmff_energy": -32.808,
+   "vina": -8.285
+  },
+  {
+   "i": 307,
+   "conf_id": 307,
+   "mmff_energy": -41.832,
+   "vina": -8.08
+  },
+  {
+   "i": 308,
+   "conf_id": 308,
+   "mmff_energy": -41.832,
+   "vina": -8.074
+  },
+  {
+   "i": 309,
+   "conf_id": 309,
+   "mmff_energy": -41.832,
+   "vina": -8.101
+  },
+  {
+   "i": 310,
+   "conf_id": 310,
+   "mmff_energy": -41.832,
+   "vina": -8.169
+  },
+  {
+   "i": 311,
+   "conf_id": 311,
+   "mmff_energy": -32.808,
+   "vina": -8.292
+  },
+  {
+   "i": 312,
+   "conf_id": 312,
+   "mmff_energy": -32.808,
+   "vina": -8.044
+  },
+  {
+   "i": 313,
+   "conf_id": 313,
+   "mmff_energy": -41.832,
+   "vina": -8.222
+  },
+  {
+   "i": 314,
+   "conf_id": 314,
+   "mmff_energy": -41.832,
+   "vina": -8.104
+  },
+  {
+   "i": 315,
+   "conf_id": 315,
+   "mmff_energy": -32.343,
+   "vina": -8.045
+  },
+  {
+   "i": 316,
+   "conf_id": 316,
+   "mmff_energy": -41.832,
+   "vina": -8.095
+  },
+  {
+   "i": 317,
+   "conf_id": 317,
+   "mmff_energy": -32.343,
+   "vina": -8.17
+  },
+  {
+   "i": 318,
+   "conf_id": 318,
+   "mmff_energy": -32.343,
+   "vina": -8.158
+  },
+  {
+   "i": 319,
+   "conf_id": 319,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 320,
+   "conf_id": 320,
+   "mmff_energy": -32.808,
+   "vina": -8.033
+  },
+  {
+   "i": 321,
+   "conf_id": 321,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 322,
+   "conf_id": 322,
+   "mmff_energy": -41.832,
+   "vina": -8.216
+  },
+  {
+   "i": 323,
+   "conf_id": 323,
+   "mmff_energy": -32.808,
+   "vina": -8.029
+  },
+  {
+   "i": 324,
+   "conf_id": 324,
+   "mmff_energy": -41.832,
+   "vina": -8.168
+  },
+  {
+   "i": 325,
+   "conf_id": 325,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 326,
+   "conf_id": 326,
+   "mmff_energy": -41.832,
+   "vina": -8.086
+  },
+  {
+   "i": 327,
+   "conf_id": 327,
+   "mmff_energy": -32.808,
+   "vina": -8.028
+  },
+  {
+   "i": 328,
+   "conf_id": 328,
+   "mmff_energy": -32.808,
+   "vina": -8.277
+  },
+  {
+   "i": 329,
+   "conf_id": 329,
+   "mmff_energy": -32.343,
+   "vina": -8.196
+  },
+  {
+   "i": 330,
+   "conf_id": 330,
+   "mmff_energy": -32.808,
+   "vina": -8.289
+  },
+  {
+   "i": 331,
+   "conf_id": 331,
+   "mmff_energy": -32.808,
+   "vina": -8.06
+  },
+  {
+   "i": 332,
+   "conf_id": 332,
+   "mmff_energy": -41.832,
+   "vina": -8.149
+  },
+  {
+   "i": 333,
+   "conf_id": 333,
+   "mmff_energy": -41.832,
+   "vina": -8.085
+  },
+  {
+   "i": 334,
+   "conf_id": 334,
+   "mmff_energy": -41.832,
+   "vina": -8.086
+  },
+  {
+   "i": 335,
+   "conf_id": 335,
+   "mmff_energy": -32.808,
+   "vina": -8.277
+  },
+  {
+   "i": 336,
+   "conf_id": 336,
+   "mmff_energy": -32.808,
+   "vina": -8.293
+  },
+  {
+   "i": 337,
+   "conf_id": 337,
+   "mmff_energy": -41.832,
+   "vina": -8.089
+  },
+  {
+   "i": 338,
+   "conf_id": 338,
+   "mmff_energy": -41.832,
+   "vina": -8.088
+  },
+  {
+   "i": 339,
+   "conf_id": 339,
+   "mmff_energy": -41.832,
+   "vina": -8.086
+  },
+  {
+   "i": 340,
+   "conf_id": 340,
+   "mmff_energy": -32.343,
+   "vina": -8.042
+  },
+  {
+   "i": 341,
+   "conf_id": 341,
+   "mmff_energy": -32.808,
+   "vina": -8.27
+  },
+  {
+   "i": 342,
+   "conf_id": 342,
+   "mmff_energy": -32.808,
+   "vina": -8.026
+  },
+  {
+   "i": 343,
+   "conf_id": 343,
+   "mmff_energy": -32.808,
+   "vina": -8.041
+  },
+  {
+   "i": 344,
+   "conf_id": 344,
+   "mmff_energy": -41.832,
+   "vina": -8.097
+  },
+  {
+   "i": 345,
+   "conf_id": 345,
+   "mmff_energy": -41.832,
+   "vina": -8.099
+  },
+  {
+   "i": 346,
+   "conf_id": 346,
+   "mmff_energy": -41.832,
+   "vina": -8.072
+  },
+  {
+   "i": 347,
+   "conf_id": 347,
+   "mmff_energy": -32.808,
+   "vina": -8.03
+  },
+  {
+   "i": 348,
+   "conf_id": 348,
+   "mmff_energy": -41.832,
+   "vina": -8.166
+  },
+  {
+   "i": 349,
+   "conf_id": 349,
+   "mmff_energy": -41.832,
+   "vina": -8.174
+  },
+  {
+   "i": 350,
+   "conf_id": 350,
+   "mmff_energy": -32.808,
+   "vina": -8.036
+  },
+  {
+   "i": 351,
+   "conf_id": 351,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 352,
+   "conf_id": 352,
+   "mmff_energy": -32.808,
+   "vina": -8.045
+  },
+  {
+   "i": 353,
+   "conf_id": 353,
+   "mmff_energy": -32.808,
+   "vina": -8.287
+  },
+  {
+   "i": 354,
+   "conf_id": 354,
+   "mmff_energy": -32.808,
+   "vina": -8.237
+  },
+  {
+   "i": 355,
+   "conf_id": 355,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 356,
+   "conf_id": 356,
+   "mmff_energy": -32.808,
+   "vina": -8.067
+  },
+  {
+   "i": 357,
+   "conf_id": 357,
+   "mmff_energy": -32.808,
+   "vina": -8.301
+  },
+  {
+   "i": 358,
+   "conf_id": 358,
+   "mmff_energy": -32.343,
+   "vina": -8.202
+  },
+  {
+   "i": 359,
+   "conf_id": 359,
+   "mmff_energy": -32.343,
+   "vina": -8.037
+  },
+  {
+   "i": 360,
+   "conf_id": 360,
+   "mmff_energy": -32.343,
+   "vina": -8.166
+  },
+  {
+   "i": 361,
+   "conf_id": 361,
+   "mmff_energy": -41.832,
+   "vina": -8.069
+  },
+  {
+   "i": 362,
+   "conf_id": 362,
+   "mmff_energy": -41.832,
+   "vina": -8.212
+  },
+  {
+   "i": 363,
+   "conf_id": 363,
+   "mmff_energy": -41.832,
+   "vina": -8.176
+  },
+  {
+   "i": 364,
+   "conf_id": 364,
+   "mmff_energy": -41.832,
+   "vina": -8.071
+  },
+  {
+   "i": 365,
+   "conf_id": 365,
+   "mmff_energy": -41.832,
+   "vina": -8.226
+  },
+  {
+   "i": 366,
+   "conf_id": 366,
+   "mmff_energy": -41.832,
+   "vina": -8.17
+  },
+  {
+   "i": 367,
+   "conf_id": 367,
+   "mmff_energy": -32.808,
+   "vina": -8.013
+  },
+  {
+   "i": 368,
+   "conf_id": 368,
+   "mmff_energy": -41.832,
+   "vina": -8.225
+  },
+  {
+   "i": 369,
+   "conf_id": 369,
+   "mmff_energy": -41.832,
+   "vina": -8.193
+  },
+  {
+   "i": 370,
+   "conf_id": 370,
+   "mmff_energy": -41.832,
+   "vina": -8.051
+  },
+  {
+   "i": 371,
+   "conf_id": 371,
+   "mmff_energy": -41.832,
+   "vina": -8.208
+  },
+  {
+   "i": 372,
+   "conf_id": 372,
+   "mmff_energy": -41.832,
+   "vina": -8.233
+  },
+  {
+   "i": 373,
+   "conf_id": 373,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 374,
+   "conf_id": 374,
+   "mmff_energy": -41.832,
+   "vina": -8.226
+  },
+  {
+   "i": 375,
+   "conf_id": 375,
+   "mmff_energy": -41.832,
+   "vina": -8.169
+  },
+  {
+   "i": 376,
+   "conf_id": 376,
+   "mmff_energy": -41.832,
+   "vina": -8.142
+  },
+  {
+   "i": 377,
+   "conf_id": 377,
+   "mmff_energy": -32.808,
+   "vina": -8.052
+  },
+  {
+   "i": 378,
+   "conf_id": 378,
+   "mmff_energy": -41.832,
+   "vina": -8.167
+  },
+  {
+   "i": 379,
+   "conf_id": 379,
+   "mmff_energy": -41.832,
+   "vina": -8.082
+  },
+  {
+   "i": 380,
+   "conf_id": 380,
+   "mmff_energy": -41.832,
+   "vina": -8.19
+  },
+  {
+   "i": 381,
+   "conf_id": 381,
+   "mmff_energy": -32.343,
+   "vina": -8.183
+  },
+  {
+   "i": 382,
+   "conf_id": 382,
+   "mmff_energy": -41.832,
+   "vina": -8.232
+  },
+  {
+   "i": 383,
+   "conf_id": 383,
+   "mmff_energy": -41.832,
+   "vina": -8.07
+  },
+  {
+   "i": 384,
+   "conf_id": 384,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 385,
+   "conf_id": 385,
+   "mmff_energy": -41.832,
+   "vina": -8.219
+  },
+  {
+   "i": 386,
+   "conf_id": 386,
+   "mmff_energy": -41.832,
+   "vina": -8.068
+  },
+  {
+   "i": 387,
+   "conf_id": 387,
+   "mmff_energy": -41.832,
+   "vina": -8.192
+  },
+  {
+   "i": 388,
+   "conf_id": 388,
+   "mmff_energy": -41.832,
+   "vina": -8.083
+  },
+  {
+   "i": 389,
+   "conf_id": 389,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 390,
+   "conf_id": 390,
+   "mmff_energy": -32.343,
+   "vina": -8.249
+  },
+  {
+   "i": 391,
+   "conf_id": 391,
+   "mmff_energy": -32.808,
+   "vina": -8.071
+  },
+  {
+   "i": 392,
+   "conf_id": 392,
+   "mmff_energy": -32.808,
+   "vina": -8.286
+  },
+  {
+   "i": 393,
+   "conf_id": 393,
+   "mmff_energy": -41.832,
+   "vina": -8.09
+  },
+  {
+   "i": 394,
+   "conf_id": 394,
+   "mmff_energy": -32.808,
+   "vina": -8.261
+  },
+  {
+   "i": 395,
+   "conf_id": 395,
+   "mmff_energy": -41.832,
+   "vina": -8.081
+  },
+  {
+   "i": 396,
+   "conf_id": 396,
+   "mmff_energy": -41.832,
+   "vina": -8.175
+  },
+  {
+   "i": 397,
+   "conf_id": 397,
+   "mmff_energy": -41.832,
+   "vina": -8.189
+  },
+  {
+   "i": 398,
+   "conf_id": 398,
+   "mmff_energy": -41.832,
+   "vina": -8.175
+  },
+  {
+   "i": 399,
+   "conf_id": 399,
+   "mmff_energy": -32.808,
+   "vina": -8.044
+  },
+  {
+   "i": 400,
+   "conf_id": 400,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 401,
+   "conf_id": 401,
+   "mmff_energy": -32.808,
+   "vina": -8.032
+  },
+  {
+   "i": 402,
+   "conf_id": 402,
+   "mmff_energy": -41.832,
+   "vina": -8.217
+  },
+  {
+   "i": 403,
+   "conf_id": 403,
+   "mmff_energy": -41.832,
+   "vina": -8.19
+  },
+  {
+   "i": 404,
+   "conf_id": 404,
+   "mmff_energy": -32.808,
+   "vina": -8.058
+  },
+  {
+   "i": 405,
+   "conf_id": 405,
+   "mmff_energy": -32.343,
+   "vina": -8.073
+  },
+  {
+   "i": 406,
+   "conf_id": 406,
+   "mmff_energy": -41.832,
+   "vina": -8.098
+  },
+  {
+   "i": 407,
+   "conf_id": 407,
+   "mmff_energy": -41.832,
+   "vina": -8.192
+  },
+  {
+   "i": 408,
+   "conf_id": 408,
+   "mmff_energy": -32.343,
+   "vina": -8.054
+  },
+  {
+   "i": 409,
+   "conf_id": 409,
+   "mmff_energy": -41.832,
+   "vina": -8.227
+  },
+  {
+   "i": 410,
+   "conf_id": 410,
+   "mmff_energy": -32.808,
+   "vina": -8.026
+  },
+  {
+   "i": 411,
+   "conf_id": 411,
+   "mmff_energy": -32.808,
+   "vina": -8.066
+  },
+  {
+   "i": 412,
+   "conf_id": 412,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 413,
+   "conf_id": 413,
+   "mmff_energy": -41.832,
+   "vina": -8.191
+  },
+  {
+   "i": 414,
+   "conf_id": 414,
+   "mmff_energy": -32.808,
+   "vina": -8.098
+  },
+  {
+   "i": 415,
+   "conf_id": 415,
+   "mmff_energy": -41.832,
+   "vina": -8.08
+  },
+  {
+   "i": 416,
+   "conf_id": 416,
+   "mmff_energy": -41.832,
+   "vina": -8.183
+  },
+  {
+   "i": 417,
+   "conf_id": 417,
+   "mmff_energy": -41.832,
+   "vina": -8.083
+  },
+  {
+   "i": 418,
+   "conf_id": 418,
+   "mmff_energy": -41.832,
+   "vina": -8.17
+  },
+  {
+   "i": 419,
+   "conf_id": 419,
+   "mmff_energy": -32.808,
+   "vina": -8.031
+  },
+  {
+   "i": 420,
+   "conf_id": 420,
+   "mmff_energy": -41.832,
+   "vina": -8.096
+  },
+  {
+   "i": 421,
+   "conf_id": 421,
+   "mmff_energy": -41.832,
+   "vina": -8.099
+  },
+  {
+   "i": 422,
+   "conf_id": 422,
+   "mmff_energy": -41.832,
+   "vina": -8.065
+  },
+  {
+   "i": 423,
+   "conf_id": 423,
+   "mmff_energy": -41.832,
+   "vina": -8.219
+  },
+  {
+   "i": 424,
+   "conf_id": 424,
+   "mmff_energy": -32.808,
+   "vina": -8.023
+  },
+  {
+   "i": 425,
+   "conf_id": 425,
+   "mmff_energy": -41.832,
+   "vina": -8.146
+  },
+  {
+   "i": 426,
+   "conf_id": 426,
+   "mmff_energy": -41.832,
+   "vina": -8.056
+  },
+  {
+   "i": 427,
+   "conf_id": 427,
+   "mmff_energy": -41.832,
+   "vina": -8.099
+  },
+  {
+   "i": 428,
+   "conf_id": 428,
+   "mmff_energy": -41.832,
+   "vina": -8.181
+  },
+  {
+   "i": 429,
+   "conf_id": 429,
+   "mmff_energy": -41.832,
+   "vina": -8.166
+  },
+  {
+   "i": 430,
+   "conf_id": 430,
+   "mmff_energy": -41.832,
+   "vina": -8.188
+  },
+  {
+   "i": 431,
+   "conf_id": 431,
+   "mmff_energy": -32.808,
+   "vina": -8.273
+  },
+  {
+   "i": 432,
+   "conf_id": 432,
+   "mmff_energy": -32.808,
+   "vina": -8.275
+  },
+  {
+   "i": 433,
+   "conf_id": 433,
+   "mmff_energy": -32.343,
+   "vina": -8.036
+  },
+  {
+   "i": 434,
+   "conf_id": 434,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 435,
+   "conf_id": 435,
+   "mmff_energy": -41.832,
+   "vina": -8.177
+  },
+  {
+   "i": 436,
+   "conf_id": 436,
+   "mmff_energy": -41.832,
+   "vina": -8.068
+  },
+  {
+   "i": 437,
+   "conf_id": 437,
+   "mmff_energy": -32.808,
+   "vina": -8.266
+  },
+  {
+   "i": 438,
+   "conf_id": 438,
+   "mmff_energy": -41.832,
+   "vina": -8.091
+  },
+  {
+   "i": 439,
+   "conf_id": 439,
+   "mmff_energy": -32.808,
+   "vina": -8.066
+  },
+  {
+   "i": 440,
+   "conf_id": 440,
+   "mmff_energy": -41.832,
+   "vina": -8.174
+  },
+  {
+   "i": 441,
+   "conf_id": 441,
+   "mmff_energy": -32.808,
+   "vina": -8.289
+  },
+  {
+   "i": 442,
+   "conf_id": 442,
+   "mmff_energy": -41.832,
+   "vina": -8.183
+  },
+  {
+   "i": 443,
+   "conf_id": 443,
+   "mmff_energy": -41.832,
+   "vina": -8.183
+  },
+  {
+   "i": 444,
+   "conf_id": 444,
+   "mmff_energy": -32.343,
+   "vina": -8.05
+  },
+  {
+   "i": 445,
+   "conf_id": 445,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 446,
+   "conf_id": 446,
+   "mmff_energy": -32.808,
+   "vina": -8.056
+  },
+  {
+   "i": 447,
+   "conf_id": 447,
+   "mmff_energy": -41.832,
+   "vina": -8.086
+  },
+  {
+   "i": 448,
+   "conf_id": 448,
+   "mmff_energy": -41.832,
+   "vina": -8.179
+  },
+  {
+   "i": 449,
+   "conf_id": 449,
+   "mmff_energy": -41.832,
+   "vina": -8.066
+  },
+  {
+   "i": 450,
+   "conf_id": 450,
+   "mmff_energy": -41.832,
+   "vina": -8.172
+  },
+  {
+   "i": 451,
+   "conf_id": 451,
+   "mmff_energy": -41.832,
+   "vina": -8.245
+  },
+  {
+   "i": 452,
+   "conf_id": 452,
+   "mmff_energy": -32.808,
+   "vina": -8.063
+  },
+  {
+   "i": 453,
+   "conf_id": 453,
+   "mmff_energy": -32.808,
+   "vina": -8.048
+  },
+  {
+   "i": 454,
+   "conf_id": 454,
+   "mmff_energy": -41.832,
+   "vina": -8.228
+  },
+  {
+   "i": 455,
+   "conf_id": 455,
+   "mmff_energy": -41.832,
+   "vina": -8.215
+  },
+  {
+   "i": 456,
+   "conf_id": 456,
+   "mmff_energy": -41.832,
+   "vina": -8.161
+  },
+  {
+   "i": 457,
+   "conf_id": 457,
+   "mmff_energy": -32.808,
+   "vina": -8.046
+  },
+  {
+   "i": 458,
+   "conf_id": 458,
+   "mmff_energy": -41.832,
+   "vina": -8.074
+  },
+  {
+   "i": 459,
+   "conf_id": 459,
+   "mmff_energy": -41.832,
+   "vina": -8.187
+  },
+  {
+   "i": 460,
+   "conf_id": 460,
+   "mmff_energy": -32.808,
+   "vina": -8.035
+  },
+  {
+   "i": 461,
+   "conf_id": 461,
+   "mmff_energy": -32.808,
+   "vina": -8.287
+  },
+  {
+   "i": 462,
+   "conf_id": 462,
+   "mmff_energy": -32.808,
+   "vina": -8.266
+  },
+  {
+   "i": 463,
+   "conf_id": 463,
+   "mmff_energy": -32.808,
+   "vina": -8.056
+  },
+  {
+   "i": 464,
+   "conf_id": 464,
+   "mmff_energy": -32.808,
+   "vina": -8.049
+  },
+  {
+   "i": 465,
+   "conf_id": 465,
+   "mmff_energy": -32.808,
+   "vina": -8.011
+  },
+  {
+   "i": 466,
+   "conf_id": 466,
+   "mmff_energy": -41.832,
+   "vina": -8.184
+  },
+  {
+   "i": 467,
+   "conf_id": 467,
+   "mmff_energy": -41.832,
+   "vina": -8.192
+  },
+  {
+   "i": 468,
+   "conf_id": 468,
+   "mmff_energy": -32.343,
+   "vina": -8.175
+  },
+  {
+   "i": 469,
+   "conf_id": 469,
+   "mmff_energy": -41.832,
+   "vina": -8.178
+  },
+  {
+   "i": 470,
+   "conf_id": 470,
+   "mmff_energy": -32.808,
+   "vina": -8.051
+  },
+  {
+   "i": 471,
+   "conf_id": 471,
+   "mmff_energy": -32.808,
+   "vina": -8.279
+  },
+  {
+   "i": 472,
+   "conf_id": 472,
+   "mmff_energy": -32.343,
+   "vina": -8.055
+  },
+  {
+   "i": 473,
+   "conf_id": 473,
+   "mmff_energy": -41.832,
+   "vina": -8.074
+  },
+  {
+   "i": 474,
+   "conf_id": 474,
+   "mmff_energy": -32.808,
+   "vina": -8.05
+  },
+  {
+   "i": 475,
+   "conf_id": 475,
+   "mmff_energy": -41.832,
+   "vina": -8.068
+  },
+  {
+   "i": 476,
+   "conf_id": 476,
+   "mmff_energy": -41.832,
+   "vina": -8.154
+  },
+  {
+   "i": 477,
+   "conf_id": 477,
+   "mmff_energy": -32.808,
+   "vina": -8.102
+  },
+  {
+   "i": 478,
+   "conf_id": 478,
+   "mmff_energy": -32.343,
+   "vina": -8.053
+  },
+  {
+   "i": 479,
+   "conf_id": 479,
+   "mmff_energy": -41.832,
+   "vina": -8.18
+  },
+  {
+   "i": 480,
+   "conf_id": 480,
+   "mmff_energy": -32.808,
+   "vina": -8.097
+  },
+  {
+   "i": 481,
+   "conf_id": 481,
+   "mmff_energy": -41.832,
+   "vina": -8.076
+  },
+  {
+   "i": 482,
+   "conf_id": 482,
+   "mmff_energy": -32.343,
+   "vina": -8.066
+  },
+  {
+   "i": 483,
+   "conf_id": 483,
+   "mmff_energy": -41.832,
+   "vina": -8.146
+  },
+  {
+   "i": 484,
+   "conf_id": 484,
+   "mmff_energy": -32.808,
+   "vina": -8.03
+  },
+  {
+   "i": 485,
+   "conf_id": 485,
+   "mmff_energy": -32.343,
+   "vina": -8.054
+  },
+  {
+   "i": 486,
+   "conf_id": 486,
+   "mmff_energy": -32.343,
+   "vina": -8.189
+  },
+  {
+   "i": 487,
+   "conf_id": 487,
+   "mmff_energy": -41.832,
+   "vina": -8.213
+  },
+  {
+   "i": 488,
+   "conf_id": 488,
+   "mmff_energy": -32.808,
+   "vina": -8.293
+  },
+  {
+   "i": 489,
+   "conf_id": 489,
+   "mmff_energy": -41.832,
+   "vina": -8.21
+  },
+  {
+   "i": 490,
+   "conf_id": 490,
+   "mmff_energy": -32.808,
+   "vina": -8.079
+  },
+  {
+   "i": 491,
+   "conf_id": 491,
+   "mmff_energy": -41.832,
+   "vina": -8.149
+  },
+  {
+   "i": 492,
+   "conf_id": 492,
+   "mmff_energy": -41.832,
+   "vina": -8.091
+  },
+  {
+   "i": 493,
+   "conf_id": 493,
+   "mmff_energy": -32.343,
+   "vina": -8.045
+  },
+  {
+   "i": 494,
+   "conf_id": 494,
+   "mmff_energy": -41.832,
+   "vina": -8.242
+  },
+  {
+   "i": 495,
+   "conf_id": 495,
+   "mmff_energy": -41.832,
+   "vina": -8.153
+  },
+  {
+   "i": 496,
+   "conf_id": 496,
+   "mmff_energy": -41.832,
+   "vina": -8.08
+  },
+  {
+   "i": 497,
+   "conf_id": 497,
+   "mmff_energy": -41.832,
+   "vina": -8.086
+  },
+  {
+   "i": 498,
+   "conf_id": 498,
+   "mmff_energy": -32.808,
+   "vina": -8.295
+  },
+  {
+   "i": 499,
+   "conf_id": 499,
+   "mmff_energy": -32.808,
+   "vina": -8.275
+  }
+ ],
+ "limitations": [
+  "rigid receptor",
+  "Vina XS does not score Zn coordination",
+  "docking is not a Kd",
+  "exhaustiveness 8 per conformer is lower than the authoritative run's 32"
+ ]
+}

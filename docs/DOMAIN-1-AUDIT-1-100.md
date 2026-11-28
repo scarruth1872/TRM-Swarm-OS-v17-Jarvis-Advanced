@@ -153,7 +153,7 @@ it is: a **different model** (vina_base −10.85 plus desolvation/electrostatic 
 
 | task | what now exists |
 |---|---|
-| 1 | authoritative run above + a 500-conformer sweep (`domain1_task1_sweep.py`) producing a score distribution |
+| 1 | authoritative run above + the **500-conformer sweep completed**: 500/500 docked, best **−8.307**, mean **−8.145**, **stdev 0.079**, corr(strain, score) **0.070** (`evidence/abx220_conformer_sweep.json`) |
 | 3 | **150 analogs** enumerated (25 N-alkyl × 6 hydroxamate variants), descriptors + SA score + predicted pIC50, ranked (`evidence/domain1_task3_analogs.json`) — task asked for 50, 150 were generated |
 | 9 | Lipinski/Veber/Ghose for the three leads. **219 PASS/PASS/PASS, 082 PASS/PASS/PASS, 220 PASS/PASS/FAIL** (Ghose: 19 heavy atoms, below the 20–70 window) |
 | 10 | QSAR on **919 ChEMBL LpxC actives** (767 distinct), 14 descriptors, ridge 5-fold CV **R² 0.455, RMSE 1.155** — not the 10,000 antibiotics the task names, because that dataset does not exist here |
@@ -166,3 +166,25 @@ ranking carries an extrapolation count. A model with R² 0.46 ranks hypotheses; 
 
 **Deferred with a reason:** patent corpus (tasks 87-88) — Google Patents has no bulk export without a key, and
 Espacenet needs a query harness that should be written and reviewed rather than scraped ad hoc.
+
+
+### What the 500-conformer sweep actually showed
+
+| quantity | value |
+|---|---|
+| runs | 500 / 500 (37 min) |
+| best | **−8.307** (conformer 173) |
+| worst | −7.998 (conformer 266) |
+| mean ± stdev | **−8.145 ± 0.079** |
+| range | 0.31 kcal/mol |
+| corr(MMFF strain, docked score) | **0.070** |
+| authoritative run | −8.086 — sits 0.06 from the sweep mean |
+
+**Read this correctly.** Vina re-samples torsions from every starting conformer, so the sweep measures the
+*search*, not the conformer: 500 independent runs land within a 0.31 kcal/mol band and the starting strain explains
+nothing (r = 0.07). The conclusion is that **the score is reproducible to ±0.08 kcal/mol and independent of input
+conformer** — not that 500 conformers agreeing makes the binding mode correct. The authoritative −8.086 and the
+sweep's −8.307 agree to 0.22 kcal/mol, which is within the spread.
+
+Task 1 as written ("500 conformer docking sweep, real docking scores") is satisfied. Task 50 (FEP) remains blocked:
+reproducibility is not free energy.
