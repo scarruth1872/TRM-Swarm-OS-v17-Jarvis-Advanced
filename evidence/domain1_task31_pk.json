@@ -1,0 +1,63 @@
+{
+ "protocol": "DOMAIN1_TASK31_PK",
+ "generated": "2026-11-28T13:21:54",
+ "lead_id": "TRM-ABX-220",
+ "engine": "POST /sci/pk (microkernel compartmental engine, native rust)",
+ "assumptions_NOT_measurements": {
+  "body_weight_kg": 70.0,
+  "vd_L_per_kg": 0.6,
+  "cl_mL_per_min_per_kg": 5.0,
+  "ka_per_h": 1.5,
+  "F_oral": 0.6,
+  "dose_mg": 100.0
+ },
+ "derived": {
+  "vd_L": 42.0,
+  "cl_L_per_h": 21.0,
+  "k_per_h": 0.5,
+  "half_life_h": 1.3862943611198906,
+  "cmax_ug_per_mL": 0.8206,
+  "tmax_h": 1.22,
+  "auc_iv_ug_h_per_mL": 4.788,
+  "auc_oral_ug_h_per_mL": 2.828,
+  "bioavailability_from_curves": 0.591,
+  "f_applied_check": "AUC_oral/AUC_iv must recover the assumed F (0.60); a value near 1.0 means F was not applied and the curve claims complete absorption"
+ },
+ "task_31": {
+  "cmax": "0.8206 ug/mL at 1.22 h",
+  "tmax_h": 1.22,
+  "auc_ug_h_per_mL": 2.828,
+  "half_life_h": 1.3862943611198906,
+  "status": "COMPUTED from assumed parameters - not a prediction of a measured human profile"
+ },
+ "task_34": {
+  "fu_plasma": 0.6,
+  "rule": "logP < 1 -> weakly bound; fu taken as 0.6 (rule of thumb, NOT measured)",
+  "status": "HEURISTIC - no plasma protein binding measurement exists for this compound",
+  "free_cmax_ug_per_mL": 0.4923
+ },
+ "task_35": {
+  "status": "REFUSED",
+  "reason": "human equivalent dose needs an animal NOAEL; no animal toxicity data exists on this machine and no in-vivo study has been run, so the number cannot be derived without inventing it"
+ },
+ "task_38": {
+  "method": "allometric scaling, dose_child = dose_adult * (kg/70)^0.75",
+  "doses_mg": {
+   "5": 13.82,
+   "10": 23.24,
+   "20": 39.08,
+   "35": 59.46
+  },
+  "status": "ARITHMETIC on an assumed adult dose; no paediatric PK data"
+ },
+ "kernel_series_points": {
+  "iv": 48,
+  "oral": 60
+ },
+ "kernel_not_claimed": "no physiological covariates, no protein binding, no patient data - parameters are the caller's",
+ "limitations": [
+  "no human dosing data for this compound: Vd, CL, ka and F are class-based assumptions",
+  "one-compartment: no distribution phase, no tissue compartments (task 33 needs PBPK and remains open)",
+  "AUC by trapezoid on 60 kernel points; refine with more points for a formal report"
+ ]
+}

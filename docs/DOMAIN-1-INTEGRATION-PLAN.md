@@ -142,3 +142,8 @@ Nothing here needs the cloud beyond a normal download, and none of it should be 
   Every response carries its source file and sha256; `?limit=` is honoured and capped at 150.
   `/domain1/audit` is the guard — 7 artifacts, each re-checked for the fields that make its number interpretable,
   and a damaged copy drives it to FAIL/500 (the negative control is in the verifier, so the guard cannot pass vacuously).
+
+- **Phase 2, second pass — COMPLETE for the items it named**: task 49 done (100 ps ligand MD, validated), task 2
+  refused as written and recorded as partial, task 23 done (SR-MMP AUC 0.843), task 27 partial with Ames refused,
+  task 31 done on stated assumptions, task 34 heuristic, task 35 refused, task 38 arithmetic. Endpoints
+  `/domain1/{md,tox,pk}` live; surface at 12 endpoints, 28/28 verified.

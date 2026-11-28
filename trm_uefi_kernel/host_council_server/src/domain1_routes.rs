@@ -84,6 +84,10 @@ const ARTIFACTS: &[(&str, &str, &str)] = &[
     ("evidence/domain1_task10_qsar.json", "10", "QSAR model card"),
     ("evidence/domain1_task17_pharmacophore.json", "17", "pharmacophore families"),
     ("evidence/domain1_downloads.json", "5,61-66", "downloaded corpora manifest"),
+    ("evidence/domain1_task2_ligand_md.json", "2,49", "ligand MD (NVE test + NVT production)"),
+    ("evidence/domain1_task2_timestep_sweep.json", "2", "MD timestep convergence"),
+    ("evidence/domain1_task23_tox21.json", "23,27", "Tox21 endpoint models"),
+    ("evidence/domain1_task31_pk.json", "31,34,38", "PK via the kernel engine"),
     ("eskape_spectrum_full.json", "19", "ESKAPE spectrum (6 organisms)"),
     ("preclinical_safety_screening_leads.json", "4,21,31", "safety screening ledgers"),
 ];
@@ -262,6 +266,69 @@ pub fn safety() -> Value {
     }
 }
 
+/// Tasks 2 / 49 — ligand dynamics. The response states which task it satisfies, because task 2 as written (100 ns in
+/// the active site) was NOT done and a caller must not read this as it.
+pub fn md() -> Value {
+    let md = artifact("evidence/domain1_task2_ligand_md.json");
+    let ts = artifact("evidence/domain1_task2_timestep_sweep.json");
+    match md {
+        Ok((v, prov)) => json!({
+            "task": "2 (partial), 49",
+            "is_task_2": v.get("is_task_2").cloned().unwrap_or(json!(false)),
+            "engine": v.get("engine").cloned().unwrap_or(json!(null)),
+            "parameters": v.get("parameters").cloned().unwrap_or(json!(null)),
+            "nve_test": v.get("nve_test").cloned().unwrap_or(json!(null)),
+            "nvt_run": v.get("nvt_run").cloned().unwrap_or(json!(null)),
+            "temperature_K": v.get("temperature_K").cloned().unwrap_or(json!(null)),
+            "motion": v.get("motion").cloned().unwrap_or(json!(null)),
+            "verdict": v.get("verdict").cloned().unwrap_or(json!(null)),
+            "verdict_rule": v.get("verdict_rule").cloned().unwrap_or(json!(null)),
+            "timestep_convergence": ts.map(|(t, _)| t.get("rows").cloned().unwrap_or(json!([]))).unwrap_or(json!([])),
+            "limitations": v.get("limitations").cloned().unwrap_or(json!([])),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Tasks 23 / 27 — Tox21 endpoints. Task 27's Ames half is refused in the payload, not omitted.
+pub fn tox() -> Value {
+    match artifact("evidence/domain1_task23_tox21.json") {
+        Ok((v, prov)) => json!({
+            "task": "23, 27 (partial)",
+            "metric": v.get("metric").cloned().unwrap_or(json!(null)),
+            "dataset": v.get("dataset").cloned().unwrap_or(json!(null)),
+            "per_endpoint": v.get("per_endpoint").cloned().unwrap_or(json!({})),
+            "task_23_mitochondrial": v.get("task_23_mitochondrial").cloned().unwrap_or(json!(null)),
+            "task_27_genotoxicity": v.get("task_27_genotoxicity").cloned().unwrap_or(json!(null)),
+            "limitations": v.get("limitations").cloned().unwrap_or(json!([])),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Tasks 31 / 34 / 38 — PK from the kernel's own compartmental engine. Assumptions are separated from computed
+/// quantities so a caller cannot mistake a class-based Vd for a measurement.
+pub fn pk() -> Value {
+    match artifact("evidence/domain1_task31_pk.json") {
+        Ok((v, prov)) => json!({
+            "task": "31, 34, 38 (35 refused)",
+            "lead_id": v.get("lead_id").cloned().unwrap_or(json!(null)),
+            "engine": v.get("engine").cloned().unwrap_or(json!(null)),
+            "assumptions_NOT_measurements": v.get("assumptions_NOT_measurements").cloned().unwrap_or(json!(null)),
+            "derived": v.get("derived").cloned().unwrap_or(json!(null)),
+            "task_31": v.get("task_31").cloned().unwrap_or(json!(null)),
+            "task_34": v.get("task_34").cloned().unwrap_or(json!(null)),
+            "task_35": v.get("task_35").cloned().unwrap_or(json!(null)),
+            "task_38": v.get("task_38").cloned().unwrap_or(json!(null)),
+            "limitations": v.get("limitations").cloned().unwrap_or(json!([])),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
 /// The guard. Each artifact must still carry the fields that make its number interpretable. A failure here means
 /// a published number lost its provenance, which is the one thing this surface exists to prevent.
 pub fn audit() -> (Value, u16) {
@@ -272,6 +339,9 @@ pub fn audit() -> (Value, u16) {
         ("evidence/domain1_task9_druglikeness.json", &["0.smiles", "0.rules"]),
         ("evidence/domain1_task10_qsar.json", &["model.r2_cv", "dataset_size", "substitution"]),
         ("evidence/domain1_task17_pharmacophore.json", &["n_actives_examined", "abx220_features"]),
+        ("evidence/domain1_task2_ligand_md.json", &["nve_test.slope_stderr", "nvt_run", "limitations", "is_task_2"]),
+        ("evidence/domain1_task23_tox21.json", &["per_endpoint", "task_27_genotoxicity", "metric"]),
+        ("evidence/domain1_task31_pk.json", &["assumptions_NOT_measurements", "derived", "task_35"]),
         ("evidence/domain1_downloads.json", &["items"]),
     ];
     let mut items = vec![];

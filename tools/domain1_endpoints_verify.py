@@ -89,9 +89,33 @@ check("safety refuses overclaim", "no full ADMET" in str(d.get("not_claimed")), 
 print("6. audit guard passes on intact artifacts")
 code, d = get("/domain1/audit")
 check("audit verdict", d.get("verdict") == "PASS", f"verdict {d.get('verdict')} failures {d.get('failures')}")
-check("audit checked all", d.get("checked", 0) >= 7, f"{d.get('checked')} artifacts checked")
+check("audit checked all", d.get("checked", 0) >= 10, f"{d.get('checked')} artifacts checked")
 
-print("7. the guard must be able to fail (negative control)")
+print("7. md / tox / pk endpoints")
+code, d = get("/domain1/md")
+md_f = json.loads((ROOT / "evidence/domain1_task2_ligand_md.json").read_text())
+check("md verdict", d.get("verdict") == md_f["verdict"], f"verdict {d.get('verdict')}")
+check("md refuses task 2", d.get("is_task_2") is False, "is_task_2 false: the 100 ns in-site run was NOT done")
+check("md slope uncertainty", d.get("nve_test", {}).get("slope_stderr") is not None,
+      f"slope {d.get('nve_test', {}).get('slope_kcal_per_ps')} +/- {d.get('nve_test', {}).get('slope_stderr')}")
+code, d = get("/domain1/tox")
+tox_f = json.loads((ROOT / "evidence/domain1_task23_tox21.json").read_text())
+check("tox SR-MMP auc", d.get("per_endpoint", {}).get("SR-MMP", {}).get("auc_cv") == tox_f["per_endpoint"]["SR-MMP"]["auc_cv"],
+      f"SR-MMP AUC {d.get('per_endpoint', {}).get('SR-MMP', {}).get('auc_cv')}")
+# The refusal is a sentence ("ABSENT - no Ames dataset exists on this machine"), so the check has to test the
+# prefix: comparing to bare "ABSENT" failed on a correctly-refusing payload.
+_ames = str(d.get("task_27_genotoxicity", {}).get("ames", ""))
+check("tox refuses Ames", _ames.startswith("ABSENT"), f"ames: {_ames[:70]}")
+code, d = get("/domain1/pk")
+pk_f = json.loads((ROOT / "evidence/domain1_task31_pk.json").read_text())
+check("pk half_life", d.get("derived", {}).get("half_life_h") == pk_f["derived"]["half_life_h"],
+      f"t1/2 {d.get('derived', {}).get('half_life_h')} h")
+check("pk refuses task 35", d.get("task_35", {}).get("status") == "REFUSED", "HED refused: no animal NOAEL exists")
+f = d.get("derived", {}).get("bioavailability_from_curves")
+check("pk F applied", f is not None and abs(f - 0.60) < 0.05,
+      f"AUC oral/iv {f} recovers the assumed F 0.60 (a value near 1.0 would mean F was ignored)")
+
+print("8. the guard must be able to fail (negative control)")
 probe = ROOT / "evidence/domain1_task17_pharmacophore.json"
 backup = probe.read_bytes()
 try:

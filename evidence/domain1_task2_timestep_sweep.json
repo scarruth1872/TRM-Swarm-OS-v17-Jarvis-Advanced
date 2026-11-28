@@ -1,0 +1,33 @@
+{
+ "protocol": "DOMAIN1_MD_TIMESTEP_CONVERGENCE",
+ "ensemble": "NVE (gamma=0)",
+ "expectation": "velocity Verlet drift scales as dt^2, so halving dt should improve ~4x",
+ "rows": [
+  {
+   "dt_fs": 1.0,
+   "steps": 10000,
+   "simulated_ps": 10.0,
+   "slope_kcal_per_ps": 0.01108,
+   "relative_drift": 0.00687,
+   "fluctuation_stdev": 1.1965
+  },
+  {
+   "dt_fs": 0.5,
+   "steps": 20000,
+   "simulated_ps": 10.0,
+   "slope_kcal_per_ps": -0.02629,
+   "relative_drift": 0.003024,
+   "fluctuation_stdev": 1.184,
+   "slope_ratio_vs_1fs": 2.373
+  },
+  {
+   "dt_fs": 0.25,
+   "steps": 40000,
+   "simulated_ps": 10.0,
+   "slope_kcal_per_ps": -0.00178,
+   "relative_drift": 0.002668,
+   "fluctuation_stdev": 1.1869,
+   "slope_ratio_vs_1fs": 0.161
+  }
+ ]
+}

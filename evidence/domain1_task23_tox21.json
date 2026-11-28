@@ -1,0 +1,184 @@
+{
+ "protocol": "DOMAIN1_TASK23_TOX21",
+ "generated": "2026-11-28T13:21:26",
+ "dataset": {
+  "source": "datasets/tox21/tox21.csv.gz",
+  "molecules": 7823,
+  "endpoints": 12
+ },
+ "metric": "AUC from 5-fold CV (binary target: discrimination, not R2)",
+ "features": [
+  "MolWt",
+  "MolLogP",
+  "TPSA",
+  "NumHDonors",
+  "NumHAcceptors",
+  "NumRotatableBonds",
+  "RingCount",
+  "NumAromaticRings",
+  "FractionCSP3",
+  "HeavyAtomCount",
+  "NumHeteroatoms",
+  "NumValenceElectrons",
+  "MaxPartialCharge",
+  "MinPartialCharge"
+ ],
+ "per_endpoint": {
+  "NR-AR": {
+   "auc_cv": 0.7585,
+   "n": 7258,
+   "positives": 308,
+   "pos_rate": 0.0424,
+   "predictions": {
+    "TRM-ABX-220": 0.0591,
+    "TRM-ABX-219": 0.063,
+    "TRM-ABX-082": -0.0192
+   }
+  },
+  "NR-AR-LBD": {
+   "auc_cv": 0.7526,
+   "n": 6751,
+   "positives": 237,
+   "pos_rate": 0.0351,
+   "predictions": {
+    "TRM-ABX-220": 0.0598,
+    "TRM-ABX-219": 0.0654,
+    "TRM-ABX-082": -0.0204
+   }
+  },
+  "NR-AhR": {
+   "auc_cv": 0.8394,
+   "n": 6542,
+   "positives": 768,
+   "pos_rate": 0.1174,
+   "predictions": {
+    "TRM-ABX-220": 0.0968,
+    "TRM-ABX-219": 0.0793,
+    "TRM-ABX-082": 0.1456
+   }
+  },
+  "NR-Aromatase": {
+   "auc_cv": 0.7922,
+   "n": 5815,
+   "positives": 300,
+   "pos_rate": 0.0516,
+   "predictions": {
+    "TRM-ABX-220": 0.0224,
+    "TRM-ABX-219": 0.0641,
+    "TRM-ABX-082": 0.0762
+   }
+  },
+  "NR-ER": {
+   "auc_cv": 0.6872,
+   "n": 6186,
+   "positives": 791,
+   "pos_rate": 0.1279,
+   "predictions": {
+    "TRM-ABX-220": 0.1155,
+    "TRM-ABX-219": 0.1087,
+    "TRM-ABX-082": 0.077
+   }
+  },
+  "NR-ER-LBD": {
+   "auc_cv": 0.7313,
+   "n": 6948,
+   "positives": 349,
+   "pos_rate": 0.0502,
+   "predictions": {
+    "TRM-ABX-220": 0.0476,
+    "TRM-ABX-219": 0.0393,
+    "TRM-ABX-082": -0.0083
+   }
+  },
+  "NR-PPAR-gamma": {
+   "auc_cv": 0.7388,
+   "n": 6443,
+   "positives": 186,
+   "pos_rate": 0.0289,
+   "predictions": {
+    "TRM-ABX-220": 0.0221,
+    "TRM-ABX-219": 0.0422,
+    "TRM-ABX-082": 0.032
+   }
+  },
+  "SR-ARE": {
+   "auc_cv": 0.7195,
+   "n": 5825,
+   "positives": 942,
+   "pos_rate": 0.1617,
+   "predictions": {
+    "TRM-ABX-220": 0.1747,
+    "TRM-ABX-219": 0.2335,
+    "TRM-ABX-082": 0.1495
+   }
+  },
+  "SR-ATAD5": {
+   "auc_cv": 0.7477,
+   "n": 7065,
+   "positives": 264,
+   "pos_rate": 0.0374,
+   "predictions": {
+    "TRM-ABX-220": 0.0481,
+    "TRM-ABX-219": 0.0386,
+    "TRM-ABX-082": 0.0275
+   }
+  },
+  "SR-HSE": {
+   "auc_cv": 0.7472,
+   "n": 6460,
+   "positives": 372,
+   "pos_rate": 0.0576,
+   "predictions": {
+    "TRM-ABX-220": 0.0416,
+    "TRM-ABX-219": 0.0263,
+    "TRM-ABX-082": -0.0365
+   }
+  },
+  "SR-MMP": {
+   "auc_cv": 0.8429,
+   "n": 5804,
+   "positives": 918,
+   "pos_rate": 0.1582,
+   "predictions": {
+    "TRM-ABX-220": 0.0863,
+    "TRM-ABX-219": 0.1225,
+    "TRM-ABX-082": 0.0773
+   }
+  },
+  "SR-p53": {
+   "auc_cv": 0.7762,
+   "n": 6767,
+   "positives": 423,
+   "pos_rate": 0.0625,
+   "predictions": {
+    "TRM-ABX-220": 0.0561,
+    "TRM-ABX-219": 0.0672,
+    "TRM-ABX-082": 0.0453
+   }
+  }
+ },
+ "task_23_mitochondrial": {
+  "endpoint": "SR-MMP (mitochondrial membrane potential)",
+  "available": true,
+  "abx220": 0.0863
+ },
+ "task_27_genotoxicity": {
+  "ames": "ABSENT - no Ames dataset exists on this machine",
+  "micronucleus": "ABSENT",
+  "proxies_available": [
+   "SR-p53",
+   "SR-ATAD5"
+  ],
+  "proxy_scores": {
+   "SR-p53": 0.0561,
+   "SR-ATAD5": 0.0481
+  },
+  "refusal": "these are p53-pathway and DNA-damage-repair assay signals, NOT Ames or micronucleus results; task 27 is not satisfied by them and is recorded as PARTIAL"
+ },
+ "elapsed_s": 8.0,
+ "limitations": [
+  "14 physicochemical descriptors: mechanism-blind, so an alerting substructure absent from these numbers cannot be predicted by the model",
+  "AUC near 0.5 means the endpoint is not predicted at all and the number should be ignored",
+  "Tox21 labels are assay calls from specific cell lines and concentrations, not human hazard"
+ ]
+}

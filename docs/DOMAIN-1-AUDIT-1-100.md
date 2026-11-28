@@ -199,3 +199,33 @@ damages an artifact in place and requires the audit to return FAIL/500 before re
 One defect was found by that control and fixed: the audit's field walker resolved `"0.smiles"` as an object key, so
 every list-shaped artifact reported MISSING and the guard failed on its own healthy data. Numeric path segments now
 index arrays.
+
+
+---
+
+## Phase 2, second pass (2026-11-28) — tasks 2/49, 23, 27, 31, 34, 35, 38
+
+| task | status | result |
+|---|---|---|
+| **49** | **DONE** | 100 ps MMFF94 ligand dynamics, Langevin 300 K (mean **306 ± 41 K**), RMSD **2.05 Å** from start |
+| **2** | **PARTIAL — refused as written** | 100 ns in the LpxC site not done: no protein force field, solvent or GPU MD here. NVE test: slope **−0.32 ± 0.24 kcal/ps** = **no detectable drift** |
+| **23** | **DONE** | SR-MMP (mitochondrial membrane potential) model, **AUC 0.843**, n 5,804, 918 positives; ABX-220 score **+0.086** against a base rate of 0.158 → below average |
+| **27** | **PARTIAL — Ames refused** | Ames and micronucleus are **ABSENT** from Tox21 and from this machine. SR-p53 **AUC 0.776** and SR-ATAD5 **0.748** are reported as proxies, explicitly not Ames |
+| **31** | DONE (assumption-based) | Cmax **0.82 µg/mL**, Tmax **1.22 h**, AUC **2.83 µg·h/mL**, t½ **1.39 h** — from stated class-based Vd/CL/ka/F, computed by the kernel |
+| **34** | HEURISTIC | fu 0.6 from a logP rule; **no plasma protein binding measurement exists** for this compound |
+| **35** | **REFUSED** | HED needs an animal NOAEL; no animal toxicity data exists here and none was invented |
+| **38** | ARITHMETIC | allometric scaling on an assumed adult dose: 5 kg **13.8 mg**, 10 kg **23.2 mg**, 20 kg **39.1 mg**, 35 kg **59.5 mg** |
+
+**The MD result was almost wrong.** The first version reported 20.7% "drift" and a DRIFTING verdict. A timestep
+sweep made it *worse* as dt shrank (0.147 → 0.212 → 0.270), which cannot happen from discretisation. A finite-
+difference test then showed the force is exactly conservative (`-F·d / (dE/ds)` = **−1.0000**). The defect was the
+metric: comparing two instantaneous energies aliases against the ~14 fs X-H stretch. Block means plus a fitted slope
+with its standard error give −0.32 ± 0.24 kcal/ps — the drift is 1.3 standard errors from zero and the integrator
+passes. The check that said "DRIFTING" was the thing that was broken.
+
+**PK engine finding:** the kernel's oral model has no bioavailability parameter and returned AUC_oral/AUC_iv = 0.98
+against an assumed F of 0.60 — i.e. it would have claimed complete absorption. F is now applied to the absorbed dose
+and the AUC ratio recovers **0.591**, which is the check that the scaling took effect.
+
+**Served through the kernel:** `GET /domain1/{md,tox,pk}` added; the full surface is now 12 endpoints, verified
+**28/28** including the negative control.

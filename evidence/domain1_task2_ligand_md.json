@@ -1,0 +1,54 @@
+{
+ "protocol": "DOMAIN1_TASK2_LIGAND_MD",
+ "generated": "2026-11-28T13:20:58",
+ "lead_id": "TRM-ABX-220",
+ "smiles": "CC1=C(C(=O)NO)C(=O)N(Cc2ccccc2)C1=O",
+ "engine": "MMFF94 potential (RDKit), velocity Verlet, Langevin thermostat",
+ "parameters": {
+  "atoms": 31,
+  "dt_ps": 0.001,
+  "steps": 100000,
+  "simulated_ps": 100.0,
+  "temperature_K": 300.0,
+  "friction_ps^-1": 1.0,
+  "seed": 42
+ },
+ "nve_test": {
+  "steps": 10000,
+  "simulated_ps": 10.0,
+  "mean_first_quarter": -30.0504,
+  "mean_last_quarter": -32.9083,
+  "relative_drift_block_means": 0.09510470848817344,
+  "fluctuation_stdev": 2.1553,
+  "slope_kcal_per_ps": -0.3205,
+  "slope_stderr": 0.23988,
+  "drift_detectable": false,
+  "note": "gamma = 0; block means and a fitted slope, not two instantaneous samples"
+ },
+ "nvt_run": {
+  "energy_kcal": {
+   "initial_total": -27.507,
+   "final_total": -16.901
+  },
+  "note": "a Langevin thermostat exchanges energy by design, so this change is not an error term"
+ },
+ "temperature_K": {
+  "mean": 305.98,
+  "stdev": 40.52
+ },
+ "motion": {
+  "rmsd_from_start_A": 2.046,
+  "rmsd_trajectory_max_A": 2.046
+ },
+ "verdict": "CONSERVING",
+ "verdict_rule": "CONSERVING when the fitted slope is within 2 standard errors of zero, i.e. no drift is detectable against the thermal fluctuation; block drift is reported beside it",
+ "elapsed_s": 47.0,
+ "is_task_2": false,
+ "is_task_49": true,
+ "limitations": [
+  "vacuum: no solvent model, so conformations that expose polar groups are not penalised as they would be",
+  "no receptor: this does not describe binding, the active site, or residence time",
+  "task 2 asks for 100 ns in the LpxC site; that needs a protein force field, solvent and GPU MD, none of which exist on this machine - this run is the ligand-only half and is labelled as such",
+  "single trajectory: no ensemble averaging over independent seeds"
+ ]
+}

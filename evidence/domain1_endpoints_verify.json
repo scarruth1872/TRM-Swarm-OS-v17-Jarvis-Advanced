@@ -8,7 +8,7 @@
   {
    "check": "suite complete",
    "ok": true,
-   "detail": "9/9 present"
+   "detail": "13/13 present"
   },
   {
    "check": "docking affinity",
@@ -88,7 +88,47 @@
   {
    "check": "audit checked all",
    "ok": true,
-   "detail": "7 artifacts checked"
+   "detail": "10 artifacts checked"
+  },
+  {
+   "check": "md verdict",
+   "ok": true,
+   "detail": "verdict CONSERVING"
+  },
+  {
+   "check": "md refuses task 2",
+   "ok": true,
+   "detail": "is_task_2 false: the 100 ns in-site run was NOT done"
+  },
+  {
+   "check": "md slope uncertainty",
+   "ok": true,
+   "detail": "slope -0.3205 +/- 0.23988"
+  },
+  {
+   "check": "tox SR-MMP auc",
+   "ok": true,
+   "detail": "SR-MMP AUC 0.8429"
+  },
+  {
+   "check": "tox refuses Ames",
+   "ok": true,
+   "detail": "ames: ABSENT - no Ames dataset exists on this machine"
+  },
+  {
+   "check": "pk half_life",
+   "ok": true,
+   "detail": "t1/2 1.3862943611198906 h"
+  },
+  {
+   "check": "pk refuses task 35",
+   "ok": true,
+   "detail": "HED refused: no animal NOAEL exists"
+  },
+  {
+   "check": "pk F applied",
+   "ok": true,
+   "detail": "AUC oral/iv 0.591 recovers the assumed F 0.60 (a value near 1.0 would mean F was ignored)"
   },
   {
    "check": "audit catches missing field",
