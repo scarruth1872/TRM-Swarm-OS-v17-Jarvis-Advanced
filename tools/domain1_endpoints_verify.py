@@ -89,7 +89,7 @@ check("safety refuses overclaim", "no full ADMET" in str(d.get("not_claimed")), 
 print("6. audit guard passes on intact artifacts")
 code, d = get("/domain1/audit")
 check("audit verdict", d.get("verdict") == "PASS", f"verdict {d.get('verdict')} failures {d.get('failures')}")
-check("audit checked all", d.get("checked", 0) >= 13, f"{d.get('checked')} artifacts checked")
+check("audit checked all", d.get("checked", 0) >= 15, f"{d.get('checked')} artifacts checked")
 
 print("7. md / tox / pk endpoints")
 code, d = get("/domain1/md")
@@ -136,7 +136,19 @@ check("protocols count", len(pr) == 8, f"{len(pr)} protocols (tasks 92-99)")
 check("protocols have acceptance criteria", all(len(x.get("acceptance", [])) >= 3 for x in pr),
       "every protocol carries >=3 acceptance criteria")
 
-print("9. the guard must be able to fail (negative control)")
+print("9. genomics / rules")
+code, d = get("/domain1/genomics")
+g = json.loads((ROOT / "evidence/domain1_task61_genomics.json").read_text())
+check("genomics reference", d.get("reference", {}).get("accession") == "P0A725", f"reference {d.get('reference', {}).get('accession')}")
+check("genomics identity", d.get("conservation", {}).get("identity_mean_pct") == g["task_61_conservation"]["identity_mean_pct"],
+      f"mean identity {d.get('conservation', {}).get('identity_mean_pct')}%")
+check("genomics tree present", len(str(d.get("tree", {}).get("newick", ""))) > 500, "k-mer UPGMA newick returned")
+code, d = get("/domain1/rules")
+check("rules refuse pbpk", d.get("pbpk", {}).get("status") == "REFUSED", f"task 33 {d.get('pbpk', {}).get('status')}")
+check("rules label biofilm heuristic", "HEURISTIC" in str(d.get("biofilm", {}).get("status", "")),
+      str(d.get("biofilm", {}).get("status"))[:52])
+
+print("10. the guard must be able to fail (negative control)")
 probe = ROOT / "evidence/domain1_task17_pharmacophore.json"
 backup = probe.read_bytes()
 try:

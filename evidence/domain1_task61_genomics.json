@@ -1,0 +1,335 @@
+{
+ "protocol": "DOMAIN1_TASK61_GENOMICS",
+ "generated": "2026-11-28T13:43:12",
+ "dataset": {
+  "file": "datasets/domain1/lpxc_uniprot.tsv",
+  "sequences": 9944,
+  "after_length_filter": 7748,
+  "filter": "240-380 aa"
+ },
+ "reference": {
+  "accession": "P0A725",
+  "organism": "Escherichia coli (strain K12)",
+  "length": 305
+ },
+ "task_61_conservation": {
+  "method": "global pairwise alignment, BLOSUM62 (open -11, extend -1), reference-anchored",
+  "sequences_aligned": 500,
+  "identity_mean_pct": 53.8,
+  "identity_median_pct": 52.88,
+  "identity_min_pct": 30.85,
+  "identity_max_pct": 100.0,
+  "positions_observed": 305,
+  "conserved_95_positions": 37,
+  "conserved_95_list": [
+   1,
+   6,
+   15,
+   17,
+   19,
+   21,
+   30,
+   36,
+   41,
+   76,
+   78,
+   79,
+   83,
+   91,
+   100,
+   102,
+   105,
+   106,
+   107,
+   119,
+   149,
+   190,
+   191,
+   192,
+   209,
+   228,
+   229,
+   230,
+   234,
+   238,
+   239,
+   241,
+   242,
+   245,
+   246,
+   251,
+   265
+  ],
+  "not_an_msa": "insertions are not reconciled between sequences, so a position conserved here is conserved relative to the reference, not in a true multiple alignment",
+  "requested": "500 bacterial genomes - genomes are ABSENT here; these are UniProt protein entries"
+ },
+ "task_63_zinc_motif": {
+  "pattern": "H..(2,3)H..(2,4)D",
+  "pattern_hits": 0,
+  "pattern_verdict": "NOT APPLICABLE - zero hits. LpxC's zinc ligands are not an adjacent HXHXD cluster, so a histone-deacetylase-style motif search finds nothing. The regex was the wrong tool and its empty result is reported rather than silently dropped.",
+  "conserved_his_asp_positions": {
+   "19": {
+    "modal": "H",
+    "fraction": 0.982,
+    "n": 495
+   },
+   "43": {
+    "modal": "D",
+    "fraction": 0.901,
+    "n": 497
+   },
+   "79": {
+    "modal": "H",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "105": {
+    "modal": "D",
+    "fraction": 0.996,
+    "n": 500
+   },
+   "238": {
+    "modal": "H",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "242": {
+    "modal": "D",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "246": {
+    "modal": "D",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "265": {
+    "modal": "H",
+    "fraction": 0.998,
+    "n": 500
+   }
+  },
+  "literature_coincidence": "positions 79, 238 and 242 in E. coli LpxC are the reported trinuclear zinc ligands; they appear in the conserved set here from alignment alone (that they are zinc ligands is literature and was NOT verified in this run)",
+  "histidine_positions": [
+   19,
+   70,
+   79,
+   163,
+   238,
+   252,
+   265
+  ],
+  "aspartate_positions": [
+   43,
+   49,
+   53,
+   59,
+   71,
+   90,
+   105,
+   117,
+   121,
+   140,
+   142,
+   156,
+   160,
+   167,
+   180,
+   197,
+   213,
+   219,
+   220,
+   227,
+   233,
+   242,
+   246,
+   289,
+   290
+  ],
+  "conservation_at_motif_positions": {
+   "19": {
+    "modal": "H",
+    "fraction": 0.982,
+    "n": 495
+   },
+   "70": {
+    "modal": "G",
+    "fraction": 0.307,
+    "n": 453
+   },
+   "79": {
+    "modal": "H",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "163": {
+    "modal": "H",
+    "fraction": 0.68,
+    "n": 494
+   },
+   "238": {
+    "modal": "H",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "252": {
+    "modal": "H",
+    "fraction": 0.335,
+    "n": 496
+   },
+   "265": {
+    "modal": "H",
+    "fraction": 0.998,
+    "n": 500
+   },
+   "43": {
+    "modal": "D",
+    "fraction": 0.901,
+    "n": 497
+   },
+   "49": {
+    "modal": "D",
+    "fraction": 0.33,
+    "n": 485
+   },
+   "53": {
+    "modal": "R",
+    "fraction": 0.202,
+    "n": 499
+   },
+   "59": {
+    "modal": "D",
+    "fraction": 0.539,
+    "n": 499
+   },
+   "71": {
+    "modal": "G",
+    "fraction": 0.535,
+    "n": 497
+   },
+   "90": {
+    "modal": "D",
+    "fraction": 0.886,
+    "n": 500
+   },
+   "105": {
+    "modal": "D",
+    "fraction": 0.996,
+    "n": 500
+   },
+   "117": {
+    "modal": "S",
+    "fraction": 0.404,
+    "n": 500
+   },
+   "121": {
+    "modal": "E",
+    "fraction": 0.312,
+    "n": 500
+   },
+   "140": {
+    "modal": "D",
+    "fraction": 0.432,
+    "n": 500
+   },
+   "142": {
+    "modal": "D",
+    "fraction": 0.614,
+    "n": 500
+   },
+   "156": {
+    "modal": "D",
+    "fraction": 0.348,
+    "n": 500
+   },
+   "160": {
+    "modal": "D",
+    "fraction": 0.691,
+    "n": 499
+   },
+   "167": {
+    "modal": "D",
+    "fraction": 0.33,
+    "n": 348
+   },
+   "180": {
+    "modal": "T",
+    "fraction": 0.235,
+    "n": 498
+   },
+   "197": {
+    "modal": "D",
+    "fraction": 0.696,
+    "n": 500
+   },
+   "213": {
+    "modal": "D",
+    "fraction": 0.57,
+    "n": 500
+   },
+   "219": {
+    "modal": "D",
+    "fraction": 0.821,
+    "n": 498
+   },
+   "220": {
+    "modal": "D",
+    "fraction": 0.463,
+    "n": 499
+   },
+   "227": {
+    "modal": "D",
+    "fraction": 0.456,
+    "n": 489
+   },
+   "233": {
+    "modal": "D",
+    "fraction": 0.836,
+    "n": 500
+   },
+   "242": {
+    "modal": "D",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "246": {
+    "modal": "D",
+    "fraction": 1.0,
+    "n": 500
+   },
+   "289": {
+    "modal": "D",
+    "fraction": 0.466,
+    "n": 429
+   },
+   "290": {
+    "modal": "E",
+    "fraction": 0.282,
+    "n": 447
+   }
+  },
+  "motif_positions_conserved_90pct": [
+   19,
+   79,
+   238,
+   265,
+   43,
+   105,
+   242,
+   246
+  ],
+  "note": "positions are computed from the reference sequence; resistance mutations are NOT inferred here"
+ },
+ "task_62_tree": {
+  "method": "3-mer composition, cosine distance, UPGMA",
+  "n_sequences": 120,
+  "newick": "((A0A517SRC5:0.4415,A0ABX2MVF6:0.4415):0.0060,(O67648:0.4416,((A0A9P2W2N1:0.4267,((A0A134ACK3:0.2037,D0GKI9:0.2037):0.2091,(B9KEU6:0.3455,(A8EWD3:0.3284,E4TZN5:0.3284):0.0171):0.0674):0.0139):0.0050,(((((A0A1N7LNT2:0.3889,(A0A6L8W820:0.3816,(A0A963YR95:0.3688,(A0ABS1HU17:0.3498,(A0A8G2BKA9:0.3475,A0ABT6GCW5:0.3475):0.0023):0.0190):0.0128):0.0073):0.0078,((A0ABT8SNR5:0.2913,(A0ABY4SNI2:0.1666,A0ACH3MVV3:0.1666):0.1247):0.0980,(A0ABQ5VTZ5:0.3644,(((A0A3S3UJL8:0.2988,(A0ACG2ILG7:0.2744,(A0A1I0BVI1:0.2030,A0A4Z1CCZ6:0.2030):0.0714):0.0244):0.0136,(A0A1H3QH73:0.3110,S9QNH4:0.3110):0.0015):0.0105,((A0A5C4NN60:0.2950,(A0A1Y5RLB5:0.2656,A0A2V1P475:0.2656):0.0295):0.0256,(A0A4U7N7A1:0.3128,(A0A073J816:0.2968,(A0A365UEN5:0.2874,W4HMP9:0.2874):0.0094):0.0160):0.0079):0.0024):0.0414):0.0250):0.0073):0.0138,((A0A2M6UFG8:0.1187,(A0A562L9A7:0.0618,(A0ABX5WAE2:0.0464,A0ACG9AQD3:0.0464):0.0154):0.0569):0.2823,((A0A175RMY8:0.3629,((A0ABV9H7E0:0.2977,(A0ABU8PEI7:0.1756,Q2YLZ2:0.1756):0.1221):0.0569,(A0ABR6CGA3:0.3205,(A0A7Y3S9V7:0.2143,(A0A6N8SAA9:0.1491,A0ABT0CJ06:0.1491):0.0652):0.1062):0.0341):0.0083):0.0142,(A0ABY1NAZ0:0.3735,(A0A1I5IXW6:0.3595,A0A840ARM4:0.3595):0.0140):0.0035):0.0240):0.0094):0.0089,((A0A3A1YRL8:0.3971,(A0AAQ2QAR9:0.3910,((A0ABD7F1U8:0.0990,N9RCA2:0.0990):0.2809,(A0ABQ1TD65:0.3784,((A0A238HIX2:0.3518,(A0A847RZC9:0.3303,A0AAD0W7P4:0.3303):0.0215):0.0212,(((A0A0H2M0H3:0.3176,(A0ABU5DAB8:0.1707,A0ABW7FZX1:0.1707):0.1469):0.0367,(((A0ABT3ZSM0:0.2281,(B2UCX0:0.2096,(A0A5E4YA56:0.1543,(A0A8T6ZB38:0.1039,A0ABM8UA57:0.1039):0.0503):0.0554):0.0184):0.0771,((A0A923HQH9:0.1615,A0ABS5GYW5:0.1615):0.0698,(A0ABT2DI06:0.2211,A0ABU1PL96:0.2211):0.0101):0.0739):0.0247,(A0A261SV64:0.3081,A0A497XK54:0.3081):0.0217):0.0244):0.0135,(((A0ABY9ZDD9:0.1278,(A0A376DMB6:0.1031,(A0ABN4PVL6:0.0955,(A0A1B7JN40:0.0391,(A0A2P5GM86:0.0292,A0A5R9LF87:0.0292):0.0099):0.0564):0.0077):0.0247):0.1466,(A0A097QHR7:0.2056,A0A1E5BXI3:0.2056):0.0688):0.0855,(A0A2S5TGS3:0.3509,(Q83F11:0.3375,((A0A0W0RUZ4:0.0285,A0A317U8W4:0.0285):0.3042,((A0AAJ0J0R3:0.2280,(A0ABX0A973:0.2008,(A0ABW2YA40:0.1924,(A0ABP7N205:0.1795,A0ABS7T3M4:0.1795):0.0129):0.0083):0.0273):0.0919,((A0A0C5VJH0:0.2733,A0A0Q9YPN6:0.2733):0.0283,(((A0A4R6HTP4:0.1151,A0ABV7B398:0.1151):0.0502,(A0A1G8XIZ7:0.1242,A0A7V9W0F4:0.1242):0.0411):0.1178,((A0A430KPA8:0.2661,(A0A9X2EK19:0.2360,(A0AAW8B2A8:0.2333,((A0ABX8INE7:0.0477,(A0A1M2V144:0.0000,A0ABZ3E731:0.0000):0.0477):0.1597,(A0ACD6B455:0.1717,(A0A4Q9RA14:0.1436,(A0A3M3SVD9:0.0741,(A0A2C8ESN8:0.0319,A0A2T4G2L5:0.0319):0.0422):0.0694):0.0281):0.0357):0.0259):0.0028):0.0301):0.0060,(A1WYT6:0.2719,(I1YGI8:0.2638,(A0A0K8QQK7:0.2561,(A0ABR9CUI5:0.1097,A0ABY7GL52:0.1097):0.1464):0.0076):0.0081):0.0002):0.0111):0.0183):0.0184):0.0128):0.0048):0.0134):0.0090):0.0079):0.0052):0.0055):0.0015):0.0111):0.0061):0.0203,(F8E5K6:0.4143,Q7PB77:0.4143):0.0031):0.0020):0.0106,((A0ABQ4T5B7:0.3925,A0A7W8V3M0:0.3925):0.0357,((A0A1W1YR71:0.3691,A0ABV3X5U1:0.3691):0.0557,(A0A1T1D3M2:0.3893,(A0A6H1U2Z2:0.3312,((A0A7H0F127:0.2288,A0AA40SX53:0.2288):0.0725,(A0ABV0JYN1:0.2556,K9WLR2:0.2556):0.0458):0.0298):0.0582):0.0355):0.0033):0.0018):0.0018):0.0099):0.0059);",
+  "limitations": "composition tree, not an MSA phylogeny; cannot resolve deep branching and is not a substitute for maximum-likelihood on aligned columns"
+ },
+ "elapsed_s": 0.8,
+ "limitations": [
+  "no genome assemblies: this is protein space, and task 61 asked for genomes",
+  "no MSA tool on the machine, so conservation is reference-anchored",
+  "identity is computed on aligned columns only, which flatters divergent sequences slightly"
+ ]
+}

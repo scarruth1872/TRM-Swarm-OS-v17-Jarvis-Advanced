@@ -6245,6 +6245,10 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         response_json = crate::domain1_routes::pathway();
     } else if method == Method::Get && url.starts_with("/domain1/protocols") {
         response_json = crate::domain1_routes::protocols();
+    } else if method == Method::Get && url.starts_with("/domain1/genomics") {
+        response_json = crate::domain1_routes::genomics();
+    } else if method == Method::Get && url.starts_with("/domain1/rules") {
+        response_json = crate::domain1_routes::rules();
     } else if method == Method::Get && url.starts_with("/ie/suite") {
         response_json = crate::ie_routes::suite();
     } else if method == Method::Post && url.starts_with("/ie/relations") {

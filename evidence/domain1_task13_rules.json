@@ -1,0 +1,91 @@
+{
+ "protocol": "DOMAIN1_TASKS13_14_33",
+ "generated": "2026-11-28T13:43:26",
+ "lead_id": "TRM-ABX-220",
+ "task_13_biofilm": {
+  "status": "HEURISTIC - no biofilm assay was run and none was simulated",
+  "rule": "score = (MW<400) + (1<=logP<=3.5) + (TPSA<90) + (HBD<=3); >=3 FAVOURABLE",
+  "descriptors": {
+   "name": "TRM-ABX-220",
+   "MW": 260.25,
+   "logP": 0.38,
+   "TPSA": 86.7,
+   "HBD": 2,
+   "HBA": 4,
+   "rotB": 3
+  },
+  "result": {
+   "score": 3,
+   "max_score": 4,
+   "verdict": "FAVOURABLE",
+   "components": {
+    "mw": "+",
+    "logp": "0",
+    "tpsa": "+",
+    "hbd": "+"
+   }
+  },
+  "why_it_is_not_a_prediction": "the rule is asserted, not fitted: there is no biofilm dataset on this machine to calibrate it against, so the score is a hypothesis for task 97",
+  "assay_that_would_settle_it": "task 97 MBEC on a preformed biofilm"
+ },
+ "task_14_combination": {
+  "status": "RECOMMENDATION for testing, not a measured synergy",
+  "gaps_from_spectrum": [
+   {
+    "organism": "Enterococcus faecium",
+    "best_target": "PBP5",
+    "kd_nm": 240.0,
+    "classification": "RESISTANT"
+   },
+   {
+    "organism": "Staphylococcus aureus",
+    "best_target": "PBP2a",
+    "kd_nm": 180.0,
+    "classification": "RESISTANT"
+   }
+  ],
+  "partners": [
+   {
+    "agent": "meropenem",
+    "class": "beta-lactam (PBP)",
+    "covers": [
+     "Enterococcus faecium",
+     "Staphylococcus aureus"
+    ],
+    "rationale": "the gaps are Gram-positive PBP-mediated; a PBP-binding beta-lactam attacks the same target class the lead misses, with a different chemistry",
+    "test": "checkerboard FICI (task 96), then time-kill (task 93)"
+   },
+   {
+    "agent": "linezolid",
+    "class": "oxazolidinone (50S)",
+    "covers": [
+     "Enterococcus faecium",
+     "Staphylococcus aureus"
+    ],
+    "rationale": "protein-synthesis mechanism is orthogonal to LpxC; no shared resistance route",
+    "test": "checkerboard; watch for bacteriostatic masking of the lead's cidal effect"
+   },
+   {
+    "agent": "colistin",
+    "class": "lipopeptide (LPS)",
+    "covers": [
+     "Gram-negative outer membrane"
+    ],
+    "rationale": "membrane permeabilisation can raise intracellular access for a periplasm-facing target; expect nephrotoxicity to limit the combination regardless of synergy",
+    "test": "checkerboard on Gram-negatives only; colistin has no Gram-positive activity"
+   }
+  ],
+  "ranking_logic": "partners are ordered by whether their mechanism covers a measured gap, not by predicted FICI - no FICI has been measured",
+  "do_not_read_as": "synergy, additivity or antagonism; those are task 96's output"
+ },
+ "task_33_pbpk": {
+  "status": "REFUSED",
+  "reason": "PBPK needs tissue composition, partition coefficients and organ blood flows. None exist here. Deriving Kp from logP would produce a physiologically-labelled curve fit that looks like a model and measures nothing.",
+  "what_exists_instead": "one-compartment PK from the kernel (/domain1/pk), explicitly labelled as assumption-driven",
+  "what_would_unblock_it": "measured tissue distribution data (task 98/99 animals) or a published Kp dataset"
+ },
+ "limitations": [
+  "13 and 14 are judgement encoded as rules; both name the assay that would replace them with a measurement",
+  "33 is refused rather than approximated"
+ ]
+}

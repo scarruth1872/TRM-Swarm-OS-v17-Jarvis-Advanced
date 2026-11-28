@@ -91,6 +91,8 @@ const ARTIFACTS: &[(&str, &str, &str)] = &[
     ("evidence/domain1_task26_faers.json", "26,28", "FAERS disproportionality (engine NOT validated)"),
     ("evidence/domain1_task51_pathway.json", "51", "Lipid A pathway with UniProt accessions"),
     ("evidence/domain1_task92_protocols.json", "92-99", "wet-lab protocol designs"),
+    ("evidence/domain1_task61_genomics.json", "61-63", "LpxC conservation + k-mer tree"),
+    ("evidence/domain1_task13_rules.json", "13,14,33", "biofilm/combination rules; PBPK refused"),
     ("eskape_spectrum_full.json", "19", "ESKAPE spectrum (6 organisms)"),
     ("preclinical_safety_screening_leads.json", "4,21,31", "safety screening ledgers"),
 ];
@@ -384,6 +386,37 @@ pub fn protocols() -> Value {
     }
 }
 
+/// Tasks 61-63 — comparative genomics. Task 61 asked for genomes; this is protein space and the payload says so.
+pub fn genomics() -> Value {
+    match artifact("evidence/domain1_task61_genomics.json") {
+        Ok((v, prov)) => json!({
+            "task": "61 (partial), 62, 63",
+            "dataset": v.get("dataset").cloned().unwrap_or(json!(null)),
+            "reference": v.get("reference").cloned().unwrap_or(json!(null)),
+            "conservation": v.get("task_61_conservation").cloned().unwrap_or(json!(null)),
+            "zinc_motif": v.get("task_63_zinc_motif").cloned().unwrap_or(json!(null)),
+            "tree": v.get("task_62_tree").cloned().unwrap_or(json!(null)),
+            "limitations": v.get("limitations").cloned().unwrap_or(json!([])),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Tasks 13 / 14 / 33 — heuristics that name the assay that would replace them, and a refusal.
+pub fn rules() -> Value {
+    match artifact("evidence/domain1_task13_rules.json") {
+        Ok((v, prov)) => json!({
+            "task": "13 (heuristic), 14 (recommendation), 33 (refused)",
+            "biofilm": v.get("task_13_biofilm").cloned().unwrap_or(json!(null)),
+            "combination": v.get("task_14_combination").cloned().unwrap_or(json!(null)),
+            "pbpk": v.get("task_33_pbpk").cloned().unwrap_or(json!(null)),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
 /// The guard. Each artifact must still carry the fields that make its number interpretable. A failure here means
 /// a published number lost its provenance, which is the one thing this surface exists to prevent.
 pub fn audit() -> (Value, u16) {
@@ -400,6 +433,8 @@ pub fn audit() -> (Value, u16) {
         ("evidence/domain1_task26_faers.json", &["conclusion.engine_validated", "dataset", "validation"]),
         ("evidence/domain1_task51_pathway.json", &["steps", "task_57_flux", "resolved"]),
         ("evidence/domain1_task92_protocols.json", &["protocols", "coverage", "reference_note"]),
+        ("evidence/domain1_task61_genomics.json", &["task_61_conservation", "task_62_tree", "limitations"]),
+        ("evidence/domain1_task13_rules.json", &["task_13_biofilm", "task_14_combination", "task_33_pbpk"]),
         ("evidence/domain1_downloads.json", &["items"]),
     ];
     let mut items = vec![];

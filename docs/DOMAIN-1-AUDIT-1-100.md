@@ -262,3 +262,24 @@ validated.
 
 **Served through the kernel:** `GET /domain1/{faers,pathway,protocols}`; surface now **15 endpoints**, verified
 **36/36**.
+
+
+---
+
+## Phase 2, fourth pass (2026-11-28) — tasks 13, 14, 33, 61-63
+
+| task | status | result |
+|---|---|---|
+| **61** | PARTIAL | **500 sequences** aligned to E. coli K-12 LpxC (P0A725): mean identity **53.8%**, median 52.9%, range 30.8–100%; **37 positions conserved ≥95%**. Not genomes (none here) and not an MSA (no aligner installed) — reference-anchored, and labelled so |
+| **62** | DONE as a composition tree | 120 sequences, 3-mer cosine distance, UPGMA Newick. Explicitly not an MSA phylogeny |
+| **63** | DONE by measurement, not motif search | the HXHXD regex returned **0 hits** — correct, LpxC's ligands are not adjacent; reporting that rather than hiding it. Conservation alone recovers **H79, H238, D242** (plus 19, 43, 105, 246, 265) at ≥90% |
+| **13** | HEURISTIC | biofilm rule scores the lead **FAVOURABLE (3/4)**; the rule is printed so it can be argued with, and task 97 is named as the assay that would replace it |
+| **14** | RECOMMENDATION | 3 partners ranked against the 2 measured spectrum gaps (E. faecium/PBP5, S. aureus/PBP2a); no FICI was measured and the file says so |
+| **33** | **REFUSED** | PBPK needs tissue composition and Kp; deriving them from logP would be a curve fit wearing a physiological label |
+
+**A nice property of the conservation result:** the three positions that come out most conserved among histidines and
+aspartates are 79, 238 and 242 — the reported trinuclear zinc ligands of LpxC. Nothing told the alignment to look for
+them; the motif regex found nothing at all, and the conservation tally recovered them independently. That is the
+difference between computing a result and asserting one.
+
+**Served through the kernel:** `GET /domain1/{genomics,rules}` — surface now **17 endpoints**, verified **41/41**.
