@@ -122,3 +122,18 @@ Nothing here needs the cloud beyond a normal download, and none of it should be 
 - It does **not** claim 100 ns of MD from a ligand-only run.
 - It does **not** publish a QSAR model trained on 10,000 antibiotics, because no such dataset exists on this machine.
 - It does **not** pick the friendliest of the three affinities. Phase 0 replaces all three with one measured run.
+
+
+---
+
+## Status (2026-11-28)
+
+- **Phase 0 — COMPLETE.** One authoritative run, `evidence/abx220_dock_authoritative.json`, best **−8.086 kcal/mol**,
+  with receptor sha256, box provenance, 500-conformer ensemble and seed. The −14.06 figure is relabelled as a
+  different (calibrated) model.
+- **Phase 3 — 3 of 4 downloads DONE**, recorded with sha256 in `evidence/domain1_downloads.json`: ResFinder DB
+  (7.3 MB), 9,944 UniProt LpxC sequences, 1,182 ChEMBL activities / 920 unique inhibitors. Patents deferred with the
+  reason stated.
+- **Phase 2 — started**: tasks 3, 9, 10, 17, 76 now have artifacts (`evidence/domain1_task{3,9,10,17}*.json`).
+- **Phase 1 — not started**: `/domain1/*` endpoints are still the next step; the ledgers are readable but not yet
+  queryable through the kernel.

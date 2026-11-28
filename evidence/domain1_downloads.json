@@ -1,0 +1,42 @@
+{
+ "protocol": "DOMAIN1_DOWNLOADS",
+ "generated": "2026-11-28",
+ "approved_by": "operator",
+ "items": [
+  {
+   "file": "lpxc_uniprot.tsv",
+   "bytes": 3818912,
+   "sha256": "e5d9c50693689ff6f682b23d0bd8a9f565075cc58a05cb65e3fc08cfde2dcf1d",
+   "source": "https://rest.uniprot.org/uniprotkb/stream?query=gene:lpxc",
+   "note": "UniProt gene:lpxC stream (all organisms)"
+  },
+  {
+   "file": "lpxc_chembl_activities.csv",
+   "bytes": 149698,
+   "sha256": "615efd87cb280683610466b5fb7d731fee14a3f5dd11e11af574ab071f5c70a5",
+   "source": "https://www.ebi.ac.uk/chembl/api/data/activity",
+   "note": "ChEMBL activities for 4 LpxC targets"
+  },
+  {
+   "file": "chembl_targets.json",
+   "bytes": 24618,
+   "sha256": "09649a3affbbe5dcbf4bbebe3bddbde9e8935e0bc8249383701a492f04c55cc9",
+   "source": "https://www.ebi.ac.uk/chembl/api/data/target/search?q=LpxC",
+   "note": "ChEMBL target search for LpxC"
+  },
+  {
+   "dir": "resfinder_db",
+   "files": 60,
+   "bytes": 7489078,
+   "manifest_sha256": "3b40e66b664d13f2b62612ed05c9d1ae8b978c256f9756c1a680a4004739a575",
+   "source": "https://bitbucket.org/genomicepidemiology/resfinder_db.git",
+   "note": "CGE ResFinder resistance gene database (git clone --depth 1)"
+  }
+ ],
+ "deferred": [
+  {
+   "item": "patent corpus (tasks 87-88)",
+   "reason": "Google Patents has no bulk export without an API key; Espacenet needs a query harness that should be written and reviewed rather than scraped ad hoc"
+  }
+ ]
+}

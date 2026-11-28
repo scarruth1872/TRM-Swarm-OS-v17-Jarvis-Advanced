@@ -130,3 +130,39 @@ A recalibration that adds -3.2 kcal/mol of correction terms and reports a 0.05 n
 | 98 | In vivo mouse efficacy | **TODO** | None. |
 | 99 | PK sampling protocol | **TODO** | None. |
 | 100 | Outreach package, 5 labs + 3 CROs | **DONE** | `WET_LAB_OUTREACH_PACKAGE.md`: 5 named PIs and 3 CROs with assay standards. |
+
+
+---
+
+## Progress since the audit (2026-11-28, same day)
+
+**Phase 0 is done — there is now one authoritative affinity.**
+
+| run | result |
+|---|---|
+| receptor | 5U39 (P. aeruginosa LpxC + CHIR-090), receptor.pdbqt sha256 recorded |
+| box | from the CHIR-090 co-crystal centroid (−8.126, −13.520, 21.157), 20.2 × 21.8 × 23.3 Å |
+| ligand | `CC1=C(C(=O)NO)C(=O)N(Cc2ccccc2)C1=O`, 500 ETKDGv3 conformers, MMFF94, all 500 converged |
+| dock | Vina 1.2.7, exhaustiveness 32, seed 42, 20 modes |
+| **best** | **−8.086 kcal/mol** (`evidence/abx220_dock_authoritative.json`) |
+
+That number replaces the −7.971 pose remark and the −14.06 calibrated rescoring. The −14.06 is now labelled for what
+it is: a **different model** (vina_base −10.85 plus desolvation/electrostatic corrections), not this docking result.
+
+**Tasks advanced with real output:**
+
+| task | what now exists |
+|---|---|
+| 1 | authoritative run above + a 500-conformer sweep (`domain1_task1_sweep.py`) producing a score distribution |
+| 3 | **150 analogs** enumerated (25 N-alkyl × 6 hydroxamate variants), descriptors + SA score + predicted pIC50, ranked (`evidence/domain1_task3_analogs.json`) — task asked for 50, 150 were generated |
+| 9 | Lipinski/Veber/Ghose for the three leads. **219 PASS/PASS/PASS, 082 PASS/PASS/PASS, 220 PASS/PASS/FAIL** (Ghose: 19 heavy atoms, below the 20–70 window) |
+| 10 | QSAR on **919 ChEMBL LpxC actives** (767 distinct), 14 descriptors, ridge 5-fold CV **R² 0.455, RMSE 1.155** — not the 10,000 antibiotics the task names, because that dataset does not exist here |
+| 17 | pharmacophore families over 600 actives: dominant pattern `Acceptor+Aromatic+Donor+Hydrophobe+LumpedHydrophobe+ZnBinder` (407/600) — **TRM-ABX-220 carries exactly that set**, ZnBinder included |
+| 76 | logP 0.38, TPSA 86.7, 3 rotatable bonds (descriptors only; no trained permeability model) |
+| 5, 61-66 | **ResFinder DB cloned** (7.3 MB, CGE) and **9,944 LpxC sequences** from UniProt (3.8 MB) — the data the tasks need now exists |
+
+**The QSAR model is weak and says so.** CV R² 0.455 is reported beside every prediction it makes, and the analog
+ranking carries an extrapolation count. A model with R² 0.46 ranks hypotheses; it does not predict Ki.
+
+**Deferred with a reason:** patent corpus (tasks 87-88) — Google Patents has no bulk export without a key, and
+Espacenet needs a query harness that should be written and reviewed rather than scraped ad hoc.

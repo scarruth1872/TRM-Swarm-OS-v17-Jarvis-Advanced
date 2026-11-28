@@ -1,0 +1,181 @@
+{
+ "protocol": "DOMAIN1_PHASE0_AUTHORITATIVE_DOCK",
+ "generated": "2026-11-28T11:16:37",
+ "lead_id": "TRM-ABX-220",
+ "smiles": "CC1=C(C(=O)NO)C(=O)N(Cc2ccccc2)C1=O",
+ "formula": "C13H12N2O4",
+ "target": {
+  "pdb": "5U39",
+  "protein": "Pseudomonas aeruginosa LpxC",
+  "receptor_sha256": "542a4f38371f255aca3e6260e229f8c9ae9b8a1b36845270d41428dccf6b357e"
+ },
+ "box": {
+  "center": [
+   -8.126,
+   -13.52,
+   21.157
+  ],
+  "size": [
+   20.2,
+   21.8,
+   23.3
+  ],
+  "source": "CHIR-090 (C90) co-crystal centroid in 5U39"
+ },
+ "method": {
+  "conformer_generation": "RDKit ETKDGv3, 500 confs, seed 42, MMFF94 500 iters",
+  "docking": "AutoDock Vina 1.2.7, exhaustiveness 32, seed 42, 20 modes",
+  "ligand_pdbqt": "Meeko 0.8.0"
+ },
+ "ensemble": {
+  "n": 500,
+  "energy_min": -41.832,
+  "energy_max": -32.343,
+  "converged": 500,
+  "build_seconds": 6.6
+ },
+ "result": {
+  "best_affinity_kcal": -8.086,
+  "modes": [
+   {
+    "mode": 1,
+    "affinity_kcal": -8.086,
+    "rmsd_lb": 0.0,
+    "rmsd_ub": 0.0
+   },
+   {
+    "mode": 2,
+    "affinity_kcal": -7.312,
+    "rmsd_lb": 1.581,
+    "rmsd_ub": 1.825
+   },
+   {
+    "mode": 3,
+    "affinity_kcal": -7.271,
+    "rmsd_lb": 2.454,
+    "rmsd_ub": 3.812
+   },
+   {
+    "mode": 4,
+    "affinity_kcal": -7.201,
+    "rmsd_lb": 1.414,
+    "rmsd_ub": 2.659
+   },
+   {
+    "mode": 5,
+    "affinity_kcal": -6.949,
+    "rmsd_lb": 1.604,
+    "rmsd_ub": 1.839
+   },
+   {
+    "mode": 6,
+    "affinity_kcal": -6.869,
+    "rmsd_lb": 1.852,
+    "rmsd_ub": 3.627
+   },
+   {
+    "mode": 7,
+    "affinity_kcal": -6.796,
+    "rmsd_lb": 2.393,
+    "rmsd_ub": 4.894
+   },
+   {
+    "mode": 8,
+    "affinity_kcal": -6.78,
+    "rmsd_lb": 2.548,
+    "rmsd_ub": 5.928
+   },
+   {
+    "mode": 9,
+    "affinity_kcal": -6.638,
+    "rmsd_lb": 2.61,
+    "rmsd_ub": 5.433
+   },
+   {
+    "mode": 10,
+    "affinity_kcal": -6.606,
+    "rmsd_lb": 2.147,
+    "rmsd_ub": 2.517
+   },
+   {
+    "mode": 11,
+    "affinity_kcal": -6.593,
+    "rmsd_lb": 2.25,
+    "rmsd_ub": 4.844
+   },
+   {
+    "mode": 12,
+    "affinity_kcal": -6.569,
+    "rmsd_lb": 2.775,
+    "rmsd_ub": 4.516
+   },
+   {
+    "mode": 13,
+    "affinity_kcal": -6.462,
+    "rmsd_lb": 2.393,
+    "rmsd_ub": 3.525
+   },
+   {
+    "mode": 14,
+    "affinity_kcal": -6.455,
+    "rmsd_lb": 2.656,
+    "rmsd_ub": 4.421
+   },
+   {
+    "mode": 15,
+    "affinity_kcal": -6.421,
+    "rmsd_lb": 2.045,
+    "rmsd_ub": 2.596
+   },
+   {
+    "mode": 16,
+    "affinity_kcal": -6.323,
+    "rmsd_lb": 2.827,
+    "rmsd_ub": 5.778
+   },
+   {
+    "mode": 17,
+    "affinity_kcal": -6.282,
+    "rmsd_lb": 2.257,
+    "rmsd_ub": 5.865
+   },
+   {
+    "mode": 18,
+    "affinity_kcal": -6.104,
+    "rmsd_lb": 2.727,
+    "rmsd_ub": 6.05
+   },
+   {
+    "mode": 19,
+    "affinity_kcal": -6.069,
+    "rmsd_lb": 3.61,
+    "rmsd_ub": 6.035
+   },
+   {
+    "mode": 20,
+    "affinity_kcal": 3.524,
+    "rmsd_lb": 2.936,
+    "rmsd_ub": 4.634
+   }
+  ],
+  "vina_seconds": 8.94
+ },
+ "supersedes": [
+  {
+   "source": "TRM-ABX-220_benchmark_docked.pdbqt",
+   "value_kcal": -7.971,
+   "note": "older 9-model ensemble"
+  },
+  {
+   "source": "trm_abx_220_recalibration.json",
+   "value_kcal": -14.06,
+   "note": "calibrated rescoring (vina_base -10.85 + desolvation/electrostatic terms); a different model, not this docking result"
+  }
+ ],
+ "limitations": [
+  "rigid receptor: no protein flexibility is sampled",
+  "Vina XS scoring does not model Zn coordination explicitly; the Zn is present as a receptor atom but its electronic contribution to hydroxamate binding is not scored",
+  "docking is not binding evidence: on this platform a docking result once differed from experiment by 13.82 A RMSD and 17.42 kcal/mol (frame mismatch), which is why this file reports a score and not a Kd",
+  "no Kd or Ki is claimed from this number"
+ ]
+}

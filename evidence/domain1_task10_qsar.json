@@ -1,0 +1,32 @@
+{
+ "target": "pChEMBL (ChEMBL LpxC: CHEMBL3855/2163170/5244/1075040)",
+ "dataset_size": 919,
+ "named_dataset": "10,000 known antibiotics called for in task 10",
+ "substitution": "920 unique ChEMBL LpxC inhibitors - the antibiotics dataset does not exist on this machine",
+ "features": [
+  "MolWt",
+  "MolLogP",
+  "TPSA",
+  "NumHDonors",
+  "NumHAcceptors",
+  "NumRotatableBonds",
+  "RingCount",
+  "NumAromaticRings",
+  "FractionCSP3",
+  "HeavyAtomCount",
+  "NumHeteroatoms",
+  "NumValenceElectrons",
+  "MaxPartialCharge",
+  "MinPartialCharge"
+ ],
+ "model": {
+  "r2_cv": 0.4554,
+  "rmse_cv": 1.155,
+  "n": 919,
+  "folds": 5,
+  "lambda": 1.0,
+  "intercept": 7.5291,
+  "converged": true
+ },
+ "note": "ridge regression implemented in numpy; sklearn is unimportable here (ABI mismatch)"
+}
