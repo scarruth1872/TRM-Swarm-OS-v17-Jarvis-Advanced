@@ -1,0 +1,106 @@
+{
+ "checks": [
+  {
+   "check": "suite status",
+   "ok": true,
+   "detail": "http 200"
+  },
+  {
+   "check": "suite complete",
+   "ok": true,
+   "detail": "9/9 present"
+  },
+  {
+   "check": "docking affinity",
+   "ok": true,
+   "detail": "endpoint -8.086 vs file -8.086"
+  },
+  {
+   "check": "docking sha256",
+   "ok": true,
+   "detail": "source sha256 matches the bytes on disk"
+  },
+  {
+   "check": "sweep n_docked",
+   "ok": true,
+   "detail": "endpoint 500 vs file 500"
+  },
+  {
+   "check": "supersedes present",
+   "ok": true,
+   "detail": "2 superseded figures"
+  },
+  {
+   "check": "limitations present",
+   "ok": true,
+   "detail": "4 limitations"
+  },
+  {
+   "check": "qsar r2",
+   "ok": true,
+   "detail": "r2 0.4554 beside the model"
+  },
+  {
+   "check": "qsar substitution stated",
+   "ok": true,
+   "detail": "920 unique ChEMBL LpxC inhibitors - the antibiotics dataset does not e"
+  },
+  {
+   "check": "analogs limit",
+   "ok": true,
+   "detail": "returned 5 for limit=5"
+  },
+  {
+   "check": "analogs total",
+   "ok": true,
+   "detail": "total 150 vs file 150"
+  },
+  {
+   "check": "analogs capped",
+   "ok": true,
+   "detail": "cap applied: 150"
+  },
+  {
+   "check": "leads count",
+   "ok": true,
+   "detail": "3 leads"
+  },
+  {
+   "check": "pharmacophore match",
+   "ok": true,
+   "detail": "matches_dominant True"
+  },
+  {
+   "check": "spectrum scope stated",
+   "ok": true,
+   "detail": "6 ESKAPE organisms - NOT a 1,000-strain susceptibility matrix (t"
+  },
+  {
+   "check": "safety refuses overclaim",
+   "ok": true,
+   "detail": "no full ADMET panel, no AUC or half-life; Cmax only"
+  },
+  {
+   "check": "audit verdict",
+   "ok": true,
+   "detail": "verdict PASS failures 0"
+  },
+  {
+   "check": "audit checked all",
+   "ok": true,
+   "detail": "7 artifacts checked"
+  },
+  {
+   "check": "audit catches missing field",
+   "ok": true,
+   "detail": "damaged artifact -> verdict FAIL http 500"
+  },
+  {
+   "check": "audit recovers after repair",
+   "ok": true,
+   "detail": "verdict PASS"
+  }
+ ],
+ "failures": 0,
+ "verdict": "PASS"
+}

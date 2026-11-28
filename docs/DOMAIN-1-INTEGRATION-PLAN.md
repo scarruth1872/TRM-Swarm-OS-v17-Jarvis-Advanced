@@ -135,5 +135,10 @@ Nothing here needs the cloud beyond a normal download, and none of it should be 
   (7.3 MB), 9,944 UniProt LpxC sequences, 1,182 ChEMBL activities / 920 unique inhibitors. Patents deferred with the
   reason stated.
 - **Phase 2 — started**: tasks 3, 9, 10, 17, 76 now have artifacts (`evidence/domain1_task{3,9,10,17}*.json`).
-- **Phase 1 — not started**: `/domain1/*` endpoints are still the next step; the ledgers are readable but not yet
-  queryable through the kernel.
+- **Phase 1 — COMPLETE.** Nine endpoints served by the microkernel itself
+  (`trm_uefi_kernel/host_council_server/src/domain1_routes.rs`), verified **20/20** by
+  `tools/domain1_endpoints_verify.py` against independent reads of the artifacts on disk:
+  `GET /domain1/{suite,leads,docking,qsar,analogs,pharmacophore,spectrum,safety,audit}`.
+  Every response carries its source file and sha256; `?limit=` is honoured and capped at 150.
+  `/domain1/audit` is the guard — 7 artifacts, each re-checked for the fields that make its number interpretable,
+  and a damaged copy drives it to FAIL/500 (the negative control is in the verifier, so the guard cannot pass vacuously).

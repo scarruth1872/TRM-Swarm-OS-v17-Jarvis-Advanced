@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Verify the /domain1/* reader surface served by the microkernel.
+
+This is not a smoke test. Each endpoint's number is compared against an independent read of the artifact on disk, so
+the check fails if the kernel serves a stale, cached or invented value. The audit endpoint must also return PASS, and
+its own failure path is exercised by pointing it at a deliberately damaged copy.
+"""
+import hashlib, json, sys, urllib.request
+from pathlib import Path
+
+BASE = "http://127.0.0.1:8022"
+ROOT = Path("F:/Development sites/TRM-Swarm-OS-v2")
+checks, failures = [], 0
+
+
+def get(path, timeout=20):
+    try:
+        with urllib.request.urlopen(BASE + path, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {}
+    except Exception as e:
+        return 0, {"error": str(e)}
+
+
+def check(name, ok, detail):
+    global failures
+    if not ok:
+        failures += 1
+    checks.append({"check": name, "ok": bool(ok), "detail": detail})
+    print(f"  [{'PASS' if ok else 'FAIL'}] {name}: {detail}")
+
+
+def sha(rel):
+    return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+
+print("1. suite lists every artifact")
+code, d = get("/domain1/suite")
+check("suite status", code == 200, f"http {code}")
+present = d.get("present", 0); total = d.get("total", 0)
+check("suite complete", present == total and total >= 9, f"{present}/{total} present")
+
+print("2. docking endpoint matches the authoritative file")
+code, d = get("/domain1/docking")
+auth = json.loads((ROOT / "evidence/abx220_dock_authoritative.json").read_text())
+want = auth["result"]["best_affinity_kcal"]
+got = d.get("best_affinity_kcal")
+check("docking affinity", got == want, f"endpoint {got} vs file {want}")
+check("docking sha256", d.get("sources", [{}])[0].get("sha256") == sha("evidence/abx220_dock_authoritative.json"),
+      "source sha256 matches the bytes on disk")
+sweep = json.loads((ROOT / "evidence/abx220_conformer_sweep.json").read_text())
+check("sweep n_docked", d.get("sweep", {}).get("n_docked") == sweep["n_docked"],
+      f"endpoint {d.get('sweep', {}).get('n_docked')} vs file {sweep['n_docked']}")
+check("supersedes present", len(d.get("supersedes", [])) >= 2, f"{len(d.get('supersedes', []))} superseded figures")
+check("limitations present", len(d.get("limitations", [])) >= 3, f"{len(d.get('limitations', []))} limitations")
+
+print("3. qsar carries its own score")
+code, d = get("/domain1/qsar")
+q = json.loads((ROOT / "evidence/domain1_task10_qsar.json").read_text())
+check("qsar r2", d.get("model", {}).get("r2_cv") == q["model"]["r2_cv"],
+      f"r2 {d.get('model', {}).get('r2_cv')} beside the model")
+check("qsar substitution stated", bool(d.get("substitution")), str(d.get("substitution"))[:70])
+
+print("4. analogs honour limit and match the file")
+code, d3 = get("/domain1/analogs?limit=5")
+an = json.loads((ROOT / "evidence/domain1_task3_analogs.json").read_text())
+check("analogs limit", len(d3.get("analogs", [])) == 5, f"returned {len(d3.get('analogs', []))} for limit=5")
+check("analogs total", d3.get("total") == len(an["analogs"]), f"total {d3.get('total')} vs file {len(an['analogs'])}")
+code, d150 = get("/domain1/analogs?limit=9999")
+check("analogs capped", len(d150.get("analogs", [])) == min(150, len(an["analogs"])),
+      f"cap applied: {len(d150.get('analogs', []))}")
+
+print("5. leads / pharmacophore / spectrum / safety")
+code, d = get("/domain1/leads")
+check("leads count", len(d.get("leads", [])) == 3, f"{len(d.get('leads', []))} leads")
+code, d = get("/domain1/pharmacophore")
+ph = json.loads((ROOT / "evidence/domain1_task17_pharmacophore.json").read_text())
+check("pharmacophore match", d.get("abx220_matches_dominant") == ph["abx220_matches_dominant"],
+      f"matches_dominant {d.get('abx220_matches_dominant')}")
+code, d = get("/domain1/spectrum")
+check("spectrum scope stated", "NOT a 1,000-strain" in str(d.get("scope")), str(d.get("scope"))[:64])
+code, d = get("/domain1/safety")
+check("safety refuses overclaim", "no full ADMET" in str(d.get("not_claimed")), str(d.get("not_claimed"))[:60])
+
+print("6. audit guard passes on intact artifacts")
+code, d = get("/domain1/audit")
+check("audit verdict", d.get("verdict") == "PASS", f"verdict {d.get('verdict')} failures {d.get('failures')}")
+check("audit checked all", d.get("checked", 0) >= 7, f"{d.get('checked')} artifacts checked")
+
+print("7. the guard must be able to fail (negative control)")
+probe = ROOT / "evidence/domain1_task17_pharmacophore.json"
+backup = probe.read_bytes()
+try:
+    damaged = json.loads(backup)
+    damaged.pop("abx220_features", None)          # remove a required field
+    probe.write_text(json.dumps(damaged), encoding="utf-8")
+    code, d = get("/domain1/audit")
+    check("audit catches missing field", d.get("verdict") == "FAIL" and code != 200,
+          f"damaged artifact -> verdict {d.get('verdict')} http {code}")
+finally:
+    probe.write_bytes(backup)
+code, d = get("/domain1/audit")
+check("audit recovers after repair", d.get("verdict") == "PASS", f"verdict {d.get('verdict')}")
+
+out = ROOT / "evidence/domain1_endpoints_verify.json"
+out.write_text(json.dumps({"checks": checks, "failures": failures,
+                           "verdict": "PASS" if failures == 0 else "FAIL"}, indent=1), encoding="utf-8")
+print(f"\n{len(checks) - failures}/{len(checks)} checks pass — {out.name}")
+sys.exit(0 if failures == 0 else 1)

@@ -188,3 +188,14 @@ sweep's −8.307 agree to 0.22 kcal/mol, which is within the spread.
 
 Task 1 as written ("500 conformer docking sweep, real docking scores") is satisfied. Task 50 (FEP) remains blocked:
 reproducibility is not free energy.
+
+
+### Phase 1 — the numbers are now served by the microkernel
+
+`domain1_routes.rs` exposes nine read-only endpoints. The kernel answers them itself: `/health` reports
+`"python_active": false`, so nothing is proxied to a script. Verified 20/20, including a **negative control** that
+damages an artifact in place and requires the audit to return FAIL/500 before repairing it.
+
+One defect was found by that control and fixed: the audit's field walker resolved `"0.smiles"` as an object key, so
+every list-shaped artifact reported MISSING and the guard failed on its own healthy data. Numeric path segments now
+index arrays.

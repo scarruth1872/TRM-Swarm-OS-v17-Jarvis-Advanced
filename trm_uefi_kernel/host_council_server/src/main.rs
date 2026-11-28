@@ -37,6 +37,7 @@ mod reading_routes;
 mod kv_routes;
 mod ie_routes;
 mod sci_routes;
+mod domain1_routes;
 mod council_ssm_pipeline;
 mod evidence_index;
 mod lexical_gate;
@@ -6211,6 +6212,27 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         route_reason(&mut request, &mut status_code, &mut response_json, crate::sci_routes::lotka)
     } else if method == Method::Post && url.starts_with("/sci/spikes") {
         route_reason(&mut request, &mut status_code, &mut response_json, crate::sci_routes::spikes)
+    } else if method == Method::Get && url.starts_with("/domain1/audit") {
+        let (v, code) = crate::domain1_routes::audit();
+        response_json = v;
+        status_code = code;
+    } else if method == Method::Get && url.starts_with("/domain1/suite") {
+        response_json = crate::domain1_routes::suite();
+    } else if method == Method::Get && url.starts_with("/domain1/leads") {
+        response_json = crate::domain1_routes::leads();
+    } else if method == Method::Get && url.starts_with("/domain1/docking") {
+        response_json = crate::domain1_routes::docking();
+    } else if method == Method::Get && url.starts_with("/domain1/qsar") {
+        response_json = crate::domain1_routes::qsar();
+    } else if method == Method::Get && url.starts_with("/domain1/analogs") {
+        let qs = url.split_once('?').map(|(_, b)| b).unwrap_or("");
+        response_json = crate::domain1_routes::analogs(qs);
+    } else if method == Method::Get && url.starts_with("/domain1/pharmacophore") {
+        response_json = crate::domain1_routes::pharmacophore();
+    } else if method == Method::Get && url.starts_with("/domain1/spectrum") {
+        response_json = crate::domain1_routes::spectrum();
+    } else if method == Method::Get && url.starts_with("/domain1/safety") {
+        response_json = crate::domain1_routes::safety();
     } else if method == Method::Get && url.starts_with("/ie/suite") {
         response_json = crate::ie_routes::suite();
     } else if method == Method::Post && url.starts_with("/ie/relations") {

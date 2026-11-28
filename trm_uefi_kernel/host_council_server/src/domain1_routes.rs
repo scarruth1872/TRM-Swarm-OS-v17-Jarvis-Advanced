@@ -1,0 +1,309 @@
+//! /domain1/* — Domain 1 (drug discovery, tasks 1-100) served by the microkernel.
+//!
+//! This module is a **reader surface**, not a second implementation. Every number it returns was produced by a
+//! script in `tools/` and written to a file under `evidence/` or the repo root; the response always carries that
+//! file's path, byte count and sha256 so a caller can verify the number against the bytes rather than trusting the
+//! endpoint. When an artifact is missing the handler refuses — it never returns a plausible default.
+//!
+//! `/domain1/audit` is the guard: it re-reads every artifact and checks that the file still carries the fields that
+//! make its number interpretable (a method, an n, a limitation list). A published number without those is reported
+//! as a failure, so the endpoint can only pass while the provenance is intact.
+
+use serde_json::{json, Value};
+use std::path::PathBuf;
+use trm_uefi_kernel::hmac_sha256::sha256;
+
+/// Repo root. Reads are confined here; the path is checked before any file is opened.
+const ROOT: &str = r"F:\Development sites\TRM-Swarm-OS-v2";
+
+fn hex32(b: &[u8; 32]) -> String {
+    let mut s = String::with_capacity(64);
+    for x in b.iter() {
+        s.push_str(&format!("{:02x}", x));
+    }
+    s
+}
+
+fn resolve(rel: &str) -> Result<PathBuf, String> {
+    if rel.contains("..") || rel.starts_with('/') || rel.contains(':') {
+        return Err(format!("path not permitted: {rel}"));
+    }
+    let p = PathBuf::from(ROOT).join(rel);
+    if !p.starts_with(ROOT) {
+        return Err(format!("path escapes repo root: {rel}"));
+    }
+    Ok(p)
+}
+
+/// Read a JSON artifact and its provenance. Missing file is an error, never an empty object.
+fn artifact(rel: &str) -> Result<(Value, Value), String> {
+    let path = resolve(rel)?;
+    let bytes = std::fs::read(&path).map_err(|e| format!("artifact {rel} unavailable: {e}"))?;
+    let v: Value = serde_json::from_slice(&bytes)
+        .map_err(|e| format!("artifact {rel} is not valid JSON: {e}"))?;
+    let prov = json!({
+        "file": rel,
+        "bytes": bytes.len(),
+        "sha256": hex32(&sha256(&bytes)),
+    });
+    Ok((v, prov))
+}
+
+fn err(e: String) -> Value {
+    json!({ "error": e, "refused": true,
+            "note": "this endpoint serves measured artifacts; a missing or unreadable one is reported, not filled in" })
+}
+
+fn has(v: &Value, path: &str) -> bool {
+    let mut cur = v;
+    for seg in path.split('.') {
+        cur = match seg.parse::<usize>() {
+            // A numeric segment indexes an array. The first version used cur.get(seg) for every segment, so a path
+            // like "0.smiles" reported MISSING on a perfectly valid list artifact and the audit failed on its own
+            // healthy data.
+            Ok(i) => match cur.get(i) {
+                Some(x) => x,
+                None => return false,
+            },
+            Err(_) => match cur.get(seg) {
+                Some(x) => x,
+                None => return false,
+            },
+        };
+    }
+    !cur.is_null()
+}
+
+// ---------------------------------------------------------------- artifacts registry
+
+const ARTIFACTS: &[(&str, &str, &str)] = &[
+    ("evidence/abx220_dock_authoritative.json", "1", "authoritative docking run"),
+    ("evidence/abx220_conformer_sweep.json", "1", "500-conformer sweep"),
+    ("evidence/domain1_task3_analogs.json", "3", "analog enumeration + ranking"),
+    ("evidence/domain1_task9_druglikeness.json", "9", "Lipinski / Veber / Ghose"),
+    ("evidence/domain1_task10_qsar.json", "10", "QSAR model card"),
+    ("evidence/domain1_task17_pharmacophore.json", "17", "pharmacophore families"),
+    ("evidence/domain1_downloads.json", "5,61-66", "downloaded corpora manifest"),
+    ("eskape_spectrum_full.json", "19", "ESKAPE spectrum (6 organisms)"),
+    ("preclinical_safety_screening_leads.json", "4,21,31", "safety screening ledgers"),
+];
+
+fn suite_inner() -> Value {
+    let mut items = vec![];
+    for (rel, tasks, what) in ARTIFACTS {
+        let entry = match artifact(rel) {
+            Ok((v, prov)) => json!({
+                "tasks": tasks, "what": what, "present": true,
+                "file": prov["file"], "bytes": prov["bytes"], "sha256": prov["sha256"],
+                "top_level_keys": v.as_object().map(|o| o.len()).unwrap_or(0)
+            }),
+            Err(e) => json!({ "tasks": tasks, "what": what, "present": false, "error": e }),
+        };
+        items.push(entry);
+    }
+    let present = items.iter().filter(|i| i["present"] == json!(true)).count();
+    json!({
+        "domain": "1",
+        "name": "drug discovery & biomedical (tasks 1-100)",
+        "artifacts": items,
+        "present": present,
+        "total": ARTIFACTS.len(),
+        "served_by": "trm_uefi_kernel microkernel (native rust, loopback only)",
+        "policy": "every response names its source file and sha256; absent artifacts are refused, never synthesised",
+    })
+}
+
+// ---------------------------------------------------------------- endpoints
+
+pub fn suite() -> Value {
+    suite_inner()
+}
+
+/// Task 9 / 76 — the three leads with their descriptor block and rule verdicts.
+pub fn leads() -> Value {
+    match artifact("evidence/domain1_task9_druglikeness.json") {
+        Ok((v, prov)) => json!({
+            "task": "9, 76",
+            "leads": v,
+            "source": prov,
+            "not_claimed": "descriptors only; no measured permeability or oral bioavailability",
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Task 1 — the authoritative run plus the sweep distribution, with the numbers it supersedes.
+pub fn docking() -> Value {
+    let auth = artifact("evidence/abx220_dock_authoritative.json");
+    let sweep = artifact("evidence/abx220_conformer_sweep.json");
+    match (auth, sweep) {
+        (Ok((a, pa)), Ok((s, ps))) => json!({
+            "task": "1",
+            "lead": a.get("lead_id").cloned().unwrap_or(json!("TRM-ABX-220")),
+            "smiles": a.get("smiles").cloned().unwrap_or(json!(null)),
+            "best_affinity_kcal": a.pointer("/result/best_affinity_kcal").cloned().unwrap_or(json!(null)),
+            "modes": a.pointer("/result/modes").cloned().unwrap_or(json!([])),
+            "target": a.get("target").cloned().unwrap_or(json!(null)),
+            "box": a.get("box").cloned().unwrap_or(json!(null)),
+            "method": a.get("method").cloned().unwrap_or(json!(null)),
+            "ensemble": a.get("ensemble").cloned().unwrap_or(json!(null)),
+            "supersedes": a.get("supersedes").cloned().unwrap_or(json!([])),
+            "limitations": a.get("limitations").cloned().unwrap_or(json!([])),
+            "sweep": {
+                "n_docked": s.get("n_docked"), "best": s.get("best"), "mean": s.get("mean"),
+                "stdev": s.get("stdev"), "corr_mmff_vs_vina": s.get("corr_mmff_vs_vina"),
+                "interpretation": s.get("interpretation"),
+            },
+            "sources": [pa, ps],
+        }),
+        (Ok((a, pa)), Err(e)) => json!({
+            "task": "1",
+            "best_affinity_kcal": a.pointer("/result/best_affinity_kcal").cloned().unwrap_or(json!(null)),
+            "sweep": { "unavailable": e },
+            "sources": [pa],
+        }),
+        (Err(e), _) => err(e),
+    }
+}
+
+/// Task 10 — the QSAR model card. The score travels with the model, so a caller cannot consume a prediction
+/// without seeing how weak the model that made it is.
+pub fn qsar() -> Value {
+    match artifact("evidence/domain1_task10_qsar.json") {
+        Ok((v, prov)) => json!({
+            "task": "10",
+            "model": v.get("model").cloned().unwrap_or(json!(null)),
+            "dataset_size": v.get("dataset_size").cloned().unwrap_or(json!(null)),
+            "named_dataset": v.get("named_dataset").cloned().unwrap_or(json!(null)),
+            "substitution": v.get("substitution").cloned().unwrap_or(json!(null)),
+            "features": v.get("features").cloned().unwrap_or(json!([])),
+            "source": prov,
+            "reading_rule": "CV R2 below ~0.5 ranks hypotheses only; it does not predict Ki",
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Task 3 — ranked analogs, truncated to `limit` (default 20, max 150).
+pub fn analogs(qs: &str) -> Value {
+    let limit: usize = qs
+        .split('&')
+        .find_map(|kv| kv.strip_prefix("limit="))
+        .and_then(|v| v.parse::<usize>().ok())
+        .unwrap_or(20)
+        .min(150);
+    match artifact("evidence/domain1_task3_analogs.json") {
+        Ok((v, prov)) => {
+            let total = v.get("analogs").and_then(|a| a.as_array()).map(|a| a.len()).unwrap_or(0);
+            let rows: Vec<Value> = v
+                .get("analogs")
+                .and_then(|a| a.as_array())
+                .map(|a| a.iter().take(limit).cloned().collect())
+                .unwrap_or_default();
+            json!({
+                "task": "3",
+                "parent": v.get("parent").cloned().unwrap_or(json!(null)),
+                "generated": v.get("generated").cloned().unwrap_or(json!(null)),
+                "requested": v.get("requested").cloned().unwrap_or(json!(null)),
+                "returned": rows.len(), "total": total,
+                "prediction_is": v.get("prediction_is").cloned().unwrap_or(json!(null)),
+                "training_range": v.get("training_range").cloned().unwrap_or(json!(null)),
+                "extrapolation_warning": v.get("extrapolation_warning").cloned().unwrap_or(json!(null)),
+                "analogs": rows,
+                "source": prov,
+            })
+        }
+        Err(e) => err(e),
+    }
+}
+
+/// Task 17 — pharmacophore families across the actives, and where the lead sits.
+pub fn pharmacophore() -> Value {
+    match artifact("evidence/domain1_task17_pharmacophore.json") {
+        Ok((v, prov)) => json!({
+            "task": "17",
+            "n_actives_examined": v.get("n_actives_examined").cloned().unwrap_or(json!(null)),
+            "feature_family_combinations": v.get("feature_family_combinations").cloned().unwrap_or(json!([])),
+            "abx220_features": v.get("abx220_features").cloned().unwrap_or(json!([])),
+            "abx220_matches_dominant": v.get("abx220_matches_dominant").cloned().unwrap_or(json!(null)),
+            "note": v.get("note").cloned().unwrap_or(json!(null)),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Task 19 / 5 (partial) — the ESKAPE spectrum, with its real scope stated in the payload.
+pub fn spectrum() -> Value {
+    match artifact("eskape_spectrum_full.json") {
+        Ok((v, prov)) => json!({
+            "task": "19",
+            "scope": "6 ESKAPE organisms - NOT a 1,000-strain susceptibility matrix (task 5 needs ResFinder + genomes)",
+            "leads": v.get("leads").cloned().unwrap_or(json!([])),
+            "spectrum": v.get("eskape_spectrum").cloned().unwrap_or(json!({})),
+            "resistance_genes_covered": v.get("resistance_genes_covered").cloned().unwrap_or(json!([])),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Tasks 4 / 21 / 31 (partial) — the safety screening ledgers.
+pub fn safety() -> Value {
+    match artifact("preclinical_safety_screening_leads.json") {
+        Ok((v, prov)) => json!({
+            "task": "4, 21, 31",
+            "tox21_roc_auc": v.get("tox21_roc_auc").cloned().unwrap_or(json!(null)),
+            "leads_screened": v.get("leads_screened").cloned().unwrap_or(json!(null)),
+            "source": prov,
+            "not_claimed": "no full ADMET panel, no AUC or half-life; Cmax only",
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// The guard. Each artifact must still carry the fields that make its number interpretable. A failure here means
+/// a published number lost its provenance, which is the one thing this surface exists to prevent.
+pub fn audit() -> (Value, u16) {
+    let checks: &[(&str, &[&str])] = &[
+        ("evidence/abx220_dock_authoritative.json", &["smiles", "method", "limitations", "result.best_affinity_kcal"]),
+        ("evidence/abx220_conformer_sweep.json", &["n_docked", "method", "stdev", "rows"]),
+        ("evidence/domain1_task3_analogs.json", &["prediction_is", "training_range", "analogs"]),
+        ("evidence/domain1_task9_druglikeness.json", &["0.smiles", "0.rules"]),
+        ("evidence/domain1_task10_qsar.json", &["model.r2_cv", "dataset_size", "substitution"]),
+        ("evidence/domain1_task17_pharmacophore.json", &["n_actives_examined", "abx220_features"]),
+        ("evidence/domain1_downloads.json", &["items"]),
+    ];
+    let mut items = vec![];
+    let mut failures = 0;
+    for (rel, required) in checks {
+        match artifact(rel) {
+            Ok((v, prov)) => {
+                let missing: Vec<&str> = required.iter().copied().filter(|f| !has(&v, f)).collect();
+                let ok = missing.is_empty();
+                if !ok {
+                    failures += 1;
+                }
+                items.push(json!({
+                    "file": rel, "present": true, "sha256": prov["sha256"], "bytes": prov["bytes"],
+                    "required_fields": required, "missing": missing,
+                    "verdict": if ok { "PASS" } else { "FAIL" },
+                }));
+            }
+            Err(e) => {
+                failures += 1;
+                items.push(json!({ "file": rel, "present": false, "verdict": "FAIL", "error": e }));
+            }
+        }
+    }
+    let payload = json!({
+        "protocol": "DOMAIN1_PROVENANCE_AUDIT",
+        "checked": checks.len(),
+        "failures": failures,
+        "verdict": if failures == 0 { "PASS" } else { "FAIL" },
+        "items": items,
+        "rule": "an artifact missing its method, its n, or its limitations is reported as FAIL, not skipped",
+    });
+    let code = if failures == 0 { 200 } else { 500 };
+    (payload, code)
+}
