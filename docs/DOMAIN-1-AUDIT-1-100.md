@@ -1,0 +1,132 @@
+# Domain 1 (tasks 1-100) — audit against what exists
+
+Date 2026-11-28. Every row below was checked against a file, a ledger or a script in this tree. A task is **DONE**
+only if an artifact containing its result exists; **PARTIAL** if part of the result exists; **DONE-219** if it was
+done for a sibling lead but not for TRM-ABX-220; **BLOCKED** if the data it needs is not on this machine; **TODO**
+if it is feasible here and simply has not been done.
+
+Counts: **2 DONE, 3 done-for-219-only, 17 PARTIAL, 13 BLOCKED, 65 TODO.**
+
+## Two findings that change how this list is read
+
+**1. TRM-ABX-220 is a real, defined molecule — the older "no SMILES" finding is superseded.**
+`wet_lab_bridge_package.json` carries `CC1=C(C(=O)NO)C(=O)N(Cc2ccccc2)C1=O` (recovered in `1823ac1`). The docked
+ensemble `TRM-ABX-220_benchmark_docked.pdbqt` is **9 models x 21 atoms**, and each model decomposes to
+**13 C, 2 N, 4 O, 2 polar H** — exactly `C13H12N2O4`, MW 260.25, cLogP 0.38, TPSA 86.7. Structure and pose agree.
+
+**2. Its affinity numbers do not.** Three values are in circulation for the same molecule against LpxC:
+
+| source | value |
+|---|---|
+| `TRM-ABX-220_benchmark_docked.pdbqt` | Vina **-7.971** kcal/mol |
+| `trm_abx_220_recalibration.json` | vina_base **-10.85**, calibrated **-14.06**, Kd **0.05 nM** (3P3G) |
+| `TRM_ABX_Lead_Summary.md` | withheld — no published figure |
+
+A recalibration that adds -3.2 kcal/mol of correction terms and reports a 0.05 nM Kd is a different claim from a
+-7.971 kcal/mol docking score. Until one run is designated authoritative, every downstream number (tasks 1, 3, 4,
+10, 32) inherits the ambiguity.
+
+## Matrix
+
+| # | task | status | evidence / why |
+|---|---|---|---|
+| 1 | Optimize ABX-220 binding, 500-conformer docking sweep | **PARTIAL** | 9-pose Vina ensemble (-7.971 kcal/mol) exists; NOT a 500-conformer sweep, and three affinities disagree (pose -7.971, recalibration vina_base -10.85 -> calibrated -14.06, Kd 0.05 nM). One authoritative run is missing. |
+| 2 | 100 ns MD of ABX-220 in LpxC | **BLOCKED** | No MD engine before G256; `scientific_computing.rs` now has LJ + velocity Verlet (validated), but there is no LpxC force field, topology, solvent model or GPU MD. 100 ns is not reachable on this engine. |
+| 3 | 50 analogs with predicted Ki, ranked | **TODO** | Feasible now: RDKit 2026.03.6 (Python312) and the SMILES both exist. Not started. |
+| 4 | ADMET for top 10 analogs | **PARTIAL** | `preclinical_safety_screening_leads.json` holds MW, cLogP, TPSA, HBD/HBA, rotB, Cmax, hERG IC50 for 3 leads - not 10 analogs, not a full profile. |
+| 5 | ResFinder screen, 1000 strains | **BLOCKED** | ResFinder is ABSENT from disk. `eskape_spectrum_full.json` covers 6 organisms, not 1,000 strains. |
+| 6 | Resistance evolution, 100 generations | **TODO** | No evolution model exists. |
+| 7 | Synthesis protocol >=95% HPLC | **DONE-219** | `TRM-ABX-219_Preclinical_Validation_and_Synthesis.md` has route, reagents and conditions for 219. Not written for 220. |
+| 8 | Retrosynthesis, 5 routes + costs | **DONE-219** | Same dossier, 219 only. |
+| 9 | Lipinski/Veber/Ghose for 3 leads | **PARTIAL** | Property block gives Lipinski and Veber inputs; Ghose is not computed and no comparison table is published. |
+| 10 | QSAR on 10,000 antibiotics | **BLOCKED** | No 10k-antibiotic dataset. BindingDB (5.7 GB) has affinity measurements but no antibiotic activity labels; `build/chembl37_2000.k3` is 2,000 records. |
+| 11 | Resistance mechanism vulnerability matrix | **PARTIAL** | `resistance_genes_covered` lists 17 markers (NDM-1, KPC-2, OXA-23/48, mcr-1/2/3, vanA/B, mecA, gyrA S83L/D87N, parC S80I/E84K) inside the ESKAPE ledger; no vulnerability matrix. |
+| 12 | Efflux recognition across 50 species | **TODO** | No efflux analysis. |
+| 13 | Biofilm penetration | **TODO** | Keyword only. |
+| 14 | Combination therapy recommendations | **TODO** | None. |
+| 15 | Cross-resistance vs existing LpxC inhibitors | **PARTIAL** | Spectrum classifications imply it; not analysed. |
+| 16 | Structural alignment vs co-crystals | **DONE-219** | 219 dossier aligns against 5U39/3TYZ. Not for 220. |
+| 17 | Pharmacophore model + fit | **TODO** | None. |
+| 18 | Activity vs anaerobes | **TODO** | None. |
+| 19 | Spectrum Gram-neg/positive | **PARTIAL** | `eskape_spectrum_full.json`: per-organism best target, Kd and RESISTANT/SUSCEPTIBLE for 3 leads. |
+| 20 | Resistance surveillance report | **PARTIAL** | `AMR_Intelligence_Brief_2026.md` + `ncbi_amr/ReferenceGeneCatalog.txt`; no LpxC-specific marker report. |
+| 21 | hERG binding mode + pose | **PARTIAL** | Predicted hERG IC50 38.5 uM, margin 85.6x for 219. No binding mode or pose. |
+| 22 | CYP450 metabolites | **TODO** | None. |
+| 23 | Mitochondrial toxicity from Tox21 | **PARTIAL** | `tox21.csv.gz` present; ledger records tox21_roc_auc 0.874. No per-lead mitochondrial risk score. |
+| 24 | Phototoxicity alerts | **TODO** | None. |
+| 25 | BBB/CNS | **TODO** | None. |
+| 26 | Toxicological profile, 50 endpoints | **BLOCKED** | 4 endpoints exist; FAERS (60 MB) is unprocessed. |
+| 27 | Genotoxicity (Ames/micronucleus) | **TODO** | None. |
+| 28 | DILI models | **TODO** | None. |
+| 29 | Renal clearance / nephrotoxicity | **TODO** | None. |
+| 30 | Safety pharmacology panel | **TODO** | None. |
+| 31 | Human PK: Cmax/Tmax/AUC/t1/2 | **PARTIAL** | Cmax 0.45 uM only; Tmax, AUC and half-life absent. |
+| 32 | Dose-response, 20 strains | **PARTIAL** | Kd per organism exists; no dose-response curves. |
+| 33 | PBPK tissue distribution | **BLOCKED** | No PBPK model, no tissue partition data. |
+| 34 | Protein binding / free fraction | **TODO** | None. |
+| 35 | Human equivalent dose | **TODO** | None. |
+| 36 | DDI with 100 medications | **TODO** | None. |
+| 37 | QT multi-channel beyond hERG | **PARTIAL** | `execute_safety_screening_abx219_abx082.py` screens hERG only. |
+| 38 | Pediatric allometric dosing | **TODO** | None. |
+| 39 | Immunocompromised efficacy | **TODO** | None. |
+| 40 | Phase 1 trial design | **TODO** | None. |
+| 41 | Homology models, 20 species | **TODO** | No LpxC sequences on disk. |
+| 42 | Align all LpxC crystal structures | **TODO** | None. |
+| 43 | Binding mode in 10 species | **PARTIAL** | `trm_abx_220_recalibration.json` evaluates 3 structures (3P3G, 2XCT, ...). |
+| 44 | Conserved waters | **TODO** | None. |
+| 45 | Ensemble docking, 50 conformations | **TODO** | 9 ligand poses exist; 50 receptor conformations do not. |
+| 46 | Mutation energy wild-type vs mutant | **TODO** | None. |
+| 47 | Allosteric pockets | **TODO** | None. |
+| 48 | Zinc coordination geometry | **PARTIAL** | 2.28 A bidentate O-chelation (219 dossier) and per-structure Zn distances in the recalibration ledger. |
+| 49 | Conformational analysis in solution | **TODO** | None. |
+| 50 | Free energy perturbation | **BLOCKED** | FEP needs an MD stack this machine does not have. |
+| 51 | Lipid A pathway map | **TODO** | None. |
+| 52 | Network perturbation of lipid A modifications | **TODO** | None. |
+| 53 | PPI network, 500 neighbours | **TODO** | None. |
+| 54 | Proteome-wide off-target docking | **BLOCKED** | 24k+ structures would be needed; no proteome set on disk. |
+| 55 | Synthetic lethality map | **TODO** | None. |
+| 56 | Envelope stress response | **TODO** | None. |
+| 57 | Metabolic flux analysis | **TODO** | None. |
+| 58 | Synergy with cell-wall inhibitors | **TODO** | None. |
+| 59 | Regulatory network of LpxC | **TODO** | None. |
+| 60 | Virulence factor expression | **TODO** | None. |
+| 61 | Align LpxC from 500 genomes | **BLOCKED** | No LpxC sequences or 500 genomes on disk. |
+| 62 | LpxC phylogeny | **BLOCKED** | Same. |
+| 63 | Resistance-conferring LpxC mutations | **TODO** | Literature-known mutations could be curated; not done. |
+| 64 | Co-evolution with inhibitors | **TODO** | None. |
+| 65 | 1000 clinical isolates from genomic data | **BLOCKED** | No isolate genomes. |
+| 66 | Pan-genome of LpxC, 50 species | **BLOCKED** | No genomes. |
+| 67 | Horizontal gene transfer potential | **TODO** | None. |
+| 68 | Selective pressure (dN/dS) | **BLOCKED** | No alignments. |
+| 69 | ML on genomic features | **BLOCKED** | No labelled genomic dataset. |
+| 70 | Genomic surveillance report | **PARTIAL** | NCBI AMR reference catalogue only. |
+| 71 | Oral bioavailability formulation | **TODO** | None. |
+| 72 | Solubility vs pH | **TODO** | None. |
+| 73 | Nanoparticle design | **TODO** | None. |
+| 74 | Stability under storage | **TODO** | None. |
+| 75 | Prodrug design | **TODO** | None. |
+| 76 | logP and permeability | **PARTIAL** | cLogP 0.38 and TPSA 86.7 computed (RDKit); no permeability model. |
+| 77 | Sustained release | **TODO** | None. |
+| 78 | Excipient compatibility | **TODO** | None. |
+| 79 | IV formulation | **TODO** | None. |
+| 80 | Stability-indicating assay | **TODO** | None. |
+| 81 | FDA 505(b)(1) vs 505(b)(2) | **TODO** | No regulatory artifact. |
+| 82 | IND-enabling studies | **TODO** | None. |
+| 83 | QIDP / GAIN justification | **TODO** | None. |
+| 84 | EMA requirements | **TODO** | None. |
+| 85 | Orphan designation | **TODO** | None. |
+| 86 | Global regulatory landscape | **TODO** | None. |
+| 87 | Patent landscape | **TODO** | No patent corpus. |
+| 88 | Freedom to operate | **TODO** | None. |
+| 89 | Regulatory risk assessment | **TODO** | None. |
+| 90 | FDA guidance compilation | **TODO** | None. |
+| 91 | CLSI M07-A10 protocol | **DONE** | `wet_lab_bridge_package.json` assay_protocol: standard, methodology, positive/negative control, incubation. |
+| 92 | MIC panel, 100 strains | **PARTIAL** | Protocol exists; the 100-strain panel is not designed. |
+| 93 | Time-kill protocol | **TODO** | None. |
+| 94 | Resistance development protocol | **TODO** | None. |
+| 95 | Cytotoxicity protocol | **TODO** | None. |
+| 96 | Synergy testing protocol | **TODO** | None. |
+| 97 | Biofilm eradication assay | **TODO** | None. |
+| 98 | In vivo mouse efficacy | **TODO** | None. |
+| 99 | PK sampling protocol | **TODO** | None. |
+| 100 | Outreach package, 5 labs + 3 CROs | **DONE** | `WET_LAB_OUTREACH_PACKAGE.md`: 5 named PIs and 3 CROs with assay standards. |
