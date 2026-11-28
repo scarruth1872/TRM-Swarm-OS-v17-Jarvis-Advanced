@@ -1,0 +1,269 @@
+{
+ "protocol": "DOMAIN1_FINAL_BATCH",
+ "generated": "2026-11-28T13:47:30",
+ "lead_id": "TRM-ABX-220",
+ "task_44_conserved_waters": {
+  "status": "MEASURED",
+  "source": "5U39 crystallographic waters (175 HOH in the entry)",
+  "waters_within_6A_of_ligand": 12,
+  "waters_bridging_ligand_and_protein": 4,
+  "closest_10": [
+   {
+    "water": "687",
+    "chain": "A",
+    "min_dist_to_ligand_a": 2.79,
+    "protein_contacts": []
+   },
+   {
+    "water": "742",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.02,
+    "protein_contacts": [
+     {
+      "dist": 3.68,
+      "atom": "O",
+      "res": "62"
+     }
+    ]
+   },
+   {
+    "water": "619",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.09,
+    "protein_contacts": [
+     {
+      "dist": 2.67,
+      "atom": "O",
+      "res": "62"
+     },
+     {
+      "dist": 3.5,
+      "atom": "NE2",
+      "res": "264"
+     }
+    ]
+   },
+   {
+    "water": "749",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.14,
+    "protein_contacts": []
+   },
+   {
+    "water": "695",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.26,
+    "protein_contacts": [
+     {
+      "dist": 2.81,
+      "atom": "NE2",
+      "res": "19"
+     },
+     {
+      "dist": 3.11,
+      "atom": "O",
+      "res": "62"
+     }
+    ]
+   },
+   {
+    "water": "637",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.39,
+    "protein_contacts": [
+     {
+      "dist": 2.7,
+      "atom": "O",
+      "res": "209"
+     }
+    ]
+   },
+   {
+    "water": "733",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.43,
+    "protein_contacts": []
+   },
+   {
+    "water": "642",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.51,
+    "protein_contacts": [
+     {
+      "dist": 2.83,
+      "atom": "NZ",
+      "res": "238"
+     },
+     {
+      "dist": 3.72,
+      "atom": "NE2",
+      "res": "264"
+     }
+    ]
+   },
+   {
+    "water": "707",
+    "chain": "A",
+    "min_dist_to_ligand_a": 3.95,
+    "protein_contacts": [
+     {
+      "dist": 2.84,
+      "atom": "NZ",
+      "res": "238"
+     }
+    ]
+   },
+   {
+    "water": "738",
+    "chain": "A",
+    "min_dist_to_ligand_a": 4.24,
+    "protein_contacts": [
+     {
+      "dist": 3.7,
+      "atom": "NE2",
+      "res": "264"
+     },
+     {
+      "dist": 3.77,
+      "atom": "NZ",
+      "res": "238"
+     }
+    ]
+   }
+  ],
+  "note": "this is crystal water, not a dynamics result: it says which waters were resolved in this structure, not which are conserved or functionally required"
+ },
+ "task_6_resistance_model": {
+  "generations": 100,
+  "population": 100000,
+  "initial_resistant_fraction": 0.0001,
+  "selection_coefficient": 0.1,
+  "deterministic_trajectory": [
+   {
+    "generation": 0,
+    "resistant_fraction": 0.00011
+   },
+   {
+    "generation": 10,
+    "resistant_fraction": 0.000285
+   },
+   {
+    "generation": 20,
+    "resistant_fraction": 0.00074
+   },
+   {
+    "generation": 30,
+    "resistant_fraction": 0.001916
+   },
+   {
+    "generation": 40,
+    "resistant_fraction": 0.004954
+   },
+   {
+    "generation": 50,
+    "resistant_fraction": 0.01275
+   },
+   {
+    "generation": 60,
+    "resistant_fraction": 0.032411
+   },
+   {
+    "generation": 70,
+    "resistant_fraction": 0.079936
+   },
+   {
+    "generation": 80,
+    "resistant_fraction": 0.183904
+   },
+   {
+    "generation": 90,
+    "resistant_fraction": 0.368882
+   }
+  ],
+  "replicates": 200,
+  "fixations": 110,
+  "fixation_probability": 0.55,
+  "median_generations_to_50pct": 92,
+  "model": "Wright-Fisher, selection s applied to the resistant fraction, no back-mutation",
+  "not_a_prediction": "s is an assumption, not a measured fitness effect for this compound; the output shows the model's behaviour, not what these bacteria would do"
+ },
+ "task_22_cyp_metabolites": {
+  "method": "substructure rules (aromatic ring count, benzylic CH2, N-methyl)",
+  "findings": {
+   "aromatic_rings": 1,
+   "benzylic_methylene": "yes - the N-benzyl CH2 is benzylic to the phenyl ring",
+   "likely_oxidation_products": [
+    "N-benzyl CH2 -> benzyl alcohol/ketone",
+    "phenyl para-hydroxylation",
+    "hydroxamate N-dealkylation (if O-substituted)"
+   ]
+  },
+  "status": "HEURISTIC - no CYP model or metabolite dataset on this machine; TPs are not scored for toxicity"
+ },
+ "task_24_phototoxicity": {
+  "method": "structural alert list",
+  "alerts": {
+   "aromatic_ring_with_carbonyl": "present (maleimide-type enone system)",
+   "extended_conjugation": "present - C=C conjugated to two carbonyls",
+   "nitro_aromatic": "absent",
+   "halogenated_aromatic": "absent",
+   "hydroxamate": "not a recognised phototoxophore"
+  },
+  "count_present": 2,
+  "status": "HEURISTIC - UV absorption (lambda max) was NOT computed; the enone in the maleimide core is the grouping that would drive any phototoxicity, and an in-vitro 3T3 NRU assay is the test"
+ },
+ "task_25_bbb": {
+  "rules": {
+   "MW<450": true,
+   "TPSA<90": true,
+   "HBD<=3": true,
+   "logP 1-4": false,
+   "no acid": true
+  },
+  "score": 4,
+  "max": 5,
+  "verdict": "LIKELY CNS-PENETRANT by rule",
+  "caveat": "TPSA 86.7 is just under the 90 threshold, so this sits on the boundary; also the hydroxamate is ionised at plasma pH, which these neutral-form rules ignore",
+  "status": "HEURISTIC"
+ },
+ "task_30_safety_panel": {
+  "mapped_endpoints": {
+   "hERG (cardiac ion channel)": "predicted IC50 38.5 uM for 219; model, not assay",
+   "SR-MMP (mitochondrial)": "Tox21 model AUC 0.843, ABX-220 +0.086 vs base rate 0.158",
+   "SR-ARE / SR-HSE (oxidative and heat-shock stress)": "Tox21 models, AUC 0.720 / 0.747",
+   "NR-AR / NR-ER / NR-AhR (endocrine)": "Tox21 models, AUC 0.758 / 0.687 / 0.839"
+  },
+  "unmapped_panel_requirements": [
+   "respiratory (apnoea) model",
+   "CNS Irwin screen",
+   "renal function",
+   "GI transit",
+   "cardiovascular in vivo telemetry"
+  ],
+  "status": "PARTIAL - 6 of the standard S7A/S7B panel areas have no proxy here",
+  "regulator_standard": "ICH S7A/S7B"
+ },
+ "task_40_phase1_design": {
+  "design": {
+   "population": "healthy volunteers, n=48 in 6 cohorts of 8 (6 active : 2 placebo)",
+   "route": "IV infusion over 1 h, single ascending dose 25-1600 mg",
+   "design_type": "double-blind, randomised, placebo-controlled SAD with a food-effect arm for the oral form",
+   "sampling": "pre-dose, 0.5, 1, 2, 4, 8, 12, 24, 48 h; PK by LC-MS/MS with spiked QC at 3 levels",
+   "endpoints": [
+    "Cmax, AUC0-inf, t1/2, CL, Vd",
+    "adverse events (CTCAE grading)",
+    "cardiac telemetry and serial ECG for QTc"
+   ],
+   "stopping_rules": "escalation pauses on any grade >=2 related AE, or QTcF >450 ms, or exposure above the NOAEL-derived limit",
+   "why_this_schedule": "the modelled half-life is 1.4 h, so sampling must cover 0-48 h to characterise terminal phase; that number is assumption-driven and the schedule must be re-derived once real PK exists"
+  },
+  "status": "DESIGN - no protocol document filed, no ethics submission",
+  "prerequisite": "an IND, which per the regulatory gap table is 7 of 8 requirements short"
+ },
+ "limitations": [
+  "44 is crystal water from one structure, not a dynamics or conservation result",
+  "6 is a population-genetics model with an assumed selection coefficient - it shows the model, not the bug",
+  "22/24/25 are structural rules with no calibration dataset on this machine",
+  "30 covers 6 of the standard panel areas by proxy; the other 5 need in-vivo work"
+ ]
+}

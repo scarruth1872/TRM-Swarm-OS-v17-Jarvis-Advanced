@@ -89,7 +89,7 @@ check("safety refuses overclaim", "no full ADMET" in str(d.get("not_claimed")), 
 print("6. audit guard passes on intact artifacts")
 code, d = get("/domain1/audit")
 check("audit verdict", d.get("verdict") == "PASS", f"verdict {d.get('verdict')} failures {d.get('failures')}")
-check("audit checked all", d.get("checked", 0) >= 15, f"{d.get('checked')} artifacts checked")
+check("audit checked all", d.get("checked", 0) >= 17, f"{d.get('checked')} artifacts checked")
 
 print("7. md / tox / pk endpoints")
 code, d = get("/domain1/md")
@@ -148,7 +148,28 @@ check("rules refuse pbpk", d.get("pbpk", {}).get("status") == "REFUSED", f"task 
 check("rules label biofilm heuristic", "HEURISTIC" in str(d.get("biofilm", {}).get("status", "")),
       str(d.get("biofilm", {}).get("status"))[:52])
 
-print("10. the guard must be able to fail (negative control)")
+print("10. regulatory")
+code, d = get("/domain1/regulatory")
+reg = json.loads((ROOT / "evidence/domain1_task81_regulatory.json").read_text())
+check("regulatory citations verified", len(d.get("citations_verified", [])) == 3, "3 docketed FDA guidance documents")
+check("regulatory failed citation recorded", len(d.get("citations_failed", [])) == 1,
+      "the 404 is recorded rather than dropped")
+check("regulatory gaps", d.get("summary", {}).get("evidence_gaps") == 7,
+      f"{d.get('summary', {}).get('evidence_gaps')}/8 IND requirements unmet")
+
+print("11. analysis batch")
+code, d = get("/domain1/analysis")
+fb = json.loads((ROOT / "evidence/domain1_final_batch.json").read_text())
+w = d.get("waters", {})
+check("analysis waters measured", w.get("status") == "MEASURED" and w.get("waters_within_6A_of_ligand") == 12,
+      f"{w.get('waters_within_6A_of_ligand')} waters within 6 A, {w.get('waters_bridging_ligand_and_protein')} bridging")
+r = d.get("resistance_model", {})
+check("analysis resistance model", 0 < r.get("fixation_probability", 0) < 1,
+      f"fixation {r.get('fixation_probability')} over {r.get('replicates')} reps, median {r.get('median_generations_to_50pct')} gens")
+check("analysis labels heuristics", "HEURISTIC" in str(d.get("phototoxicity", {}).get("status", "")),
+      "phototoxicity labelled heuristic")
+
+print("12. the guard must be able to fail (negative control)")
 probe = ROOT / "evidence/domain1_task17_pharmacophore.json"
 backup = probe.read_bytes()
 try:

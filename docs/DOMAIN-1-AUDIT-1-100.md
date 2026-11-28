@@ -283,3 +283,78 @@ them; the motif regex found nothing at all, and the conservation tally recovered
 difference between computing a result and asserting one.
 
 **Served through the kernel:** `GET /domain1/{genomics,rules}` — surface now **17 endpoints**, verified **41/41**.
+
+---
+
+## Final status of tasks 1-100 (2026-11-28)
+
+**DONE 21 · DESIGN 9 · PARTIAL 19 · HEURISTIC 7 · REFUSED 7 · BLOCKED 13 · TODO 24**
+
+*(updated after the closing batch: 44 and 6 became DONE, 22/24/25 became HEURISTIC, 30 PARTIAL, 40 DESIGN)*
+
+`DONE` = a measured result artifact exists · `DESIGN` = protocol with acceptance criteria, nothing executed · `HEURISTIC` = a stated rule, labelled · `PARTIAL` = part of the output exists · `REFUSED` = cannot be done honestly here, and the refusal is the deliverable · `BLOCKED` = needs data not on this machine · `TODO` = feasible here, not attempted.
+
+| block | tasks | done | design | partial | heur | refused | blocked | todo |
+|---|---|---|---|---|---|---|---|---|
+| Lead compound optimization | 1-10 | 4 | 0 | 3 | 0 | 1 | 1 | 1 |
+| Resistance mechanism analysis | 11-20 | 0 | 0 | 6 | 2 | 0 | 0 | 2 |
+| Toxicology deep analysis | 21-30 | 1 | 0 | 3 | 0 | 1 | 0 | 5 |
+| Clinical pharmacology | 31-40 | 2 | 0 | 2 | 1 | 2 | 0 | 3 |
+| Structural biology | 41-50 | 1 | 0 | 2 | 0 | 0 | 3 | 4 |
+| Biological network analysis | 51-60 | 1 | 0 | 0 | 0 | 1 | 3 | 5 |
+| Comparative genomics | 61-70 | 2 | 0 | 2 | 0 | 0 | 4 | 2 |
+| Formulation development | 71-80 | 1 | 0 | 0 | 0 | 0 | 0 | 9 |
+| Regulatory intelligence | 81-90 | 5 | 0 | 0 | 1 | 2 | 2 | 0 |
+| Wet-lab bridge | 91-100 | 2 | 8 | 0 | 0 | 0 | 0 | 0 |
+
+### The seven refusals, and why each is a refusal rather than a gap
+
+| task | refusal |
+|---|---|
+| 2 | 100 ns in the LpxC site needs a protein force field, solvent and GPU MD; ligand-only dynamics were delivered instead and labelled |
+| 28 | ABX-220 has never been marketed so no FAERS record exists, and the ROR engine failed its own control test under both event definitions |
+| 33 | PBPK needs tissue composition and Kp; deriving them from logP is a curve fit wearing a physiological label |
+| 35 | human equivalent dose needs an animal NOAEL, and no animal toxicity data exists here |
+| 57 | flux analysis needs kinetics and concentrations; a pathway graph is not a flux |
+| 84 | the EMA guideline was not fetched, so nothing is quoted from it |
+| 86 | no regulatory database was queried, so the "no approved LpxC inhibitor" claim is marked unverified |
+
+### The thirteen blocked, and the exact file that would unblock each
+
+| tasks | missing data | source |
+|---|---|---|
+| 5, 65 | strain genomes + ResFinder genotypes | NCBI pathogen genomes |
+| 41, 42, 53, 54 | LpxC crystal structures / proteome set / PPI network | RCSB bulk, STRING |
+| 50 | FEP needs a GPU MD stack | OpenMM install |
+| 55, 66, 68, 69 | synthetic-lethality, pangenomes, alignments, labelled genomic features | genome assemblies |
+| 87, 88 | patent corpus | Espacenet/PatentsView harness |
+
+---
+
+## Closing batch (2026-11-28) — tasks 6, 22, 24, 25, 30, 40, 44
+
+| task | status | result |
+|---|---|---|
+| **44** | **DONE (measured)** | **12 crystallographic waters within 6 Å** of the CHIR-090 site in 5U39, **4 bridging** ligand and protein. Crystal water, not dynamics — the payload says which |
+| **6** | **DONE (model)** | Wright-Fisher, standing resistant fraction 1e-4, s = 0.10: **fixation probability 0.55** over 200 replicates, **median 92 generations** to 50%. A model with stated parameters, explicitly not a prediction about real bacteria |
+| **22** | HEURISTIC | 3 predicted CYP oxidation products from substructure rules; no metabolite dataset to calibrate against |
+| **24** | HEURISTIC | 2 phototoxicity alerts (maleimide enone, extended conjugation); **λmax was not computed** and the file says so |
+| **25** | HEURISTIC | BBB rules score 4/5 → "likely CNS-penetrant", with the caveat that TPSA 86.7 sits on the 90 threshold and the rules ignore ionisation |
+| **30** | PARTIAL | 6 of the ICH S7A/S7B panel areas covered by Tox21/hERG proxies; 5 need in-vivo work |
+| **40** | DESIGN | Phase 1 SAD design with sampling derived from the modelled 1.4 h half-life, and a note that the schedule must be re-derived once real PK exists |
+
+**Two bugs caught in this batch, both of the "it looked like a result" kind:**
+- the water contact search read the PDB **residue-name** column where the atom name lives, so every water reported
+  zero protein contacts and the bridging count was 0 of 12;
+- the resistance model seeded carriers at the mutation rate (1e-8) in 10,000 cells — an expected 1e-4 carriers — so
+  it started empty every replicate and returned **fixation probability 0.0 by construction**. Standing variation is
+  the correct starting state, and it gives 0.55.
+
+**Served through the kernel:** `GET /domain1/analysis` — surface now **18 endpoints**, verified **47/47**.
+
+## Where the 24 remainders stand
+
+They are TODO rather than blocked, and each needs a judgement the plan has not yet spent: the remaining formulation
+tasks (71-75, 77-80) are designs over descriptors that exist, the network tasks (52, 56, 58-60) need interaction data
+that does not, and 12/18/39 need efflux, anaerobe and immunocompromised datasets respectively. None is refused; all
+are honest TODOs with the data they need named in the plan.

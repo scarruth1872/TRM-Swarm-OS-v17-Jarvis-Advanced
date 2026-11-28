@@ -93,6 +93,8 @@ const ARTIFACTS: &[(&str, &str, &str)] = &[
     ("evidence/domain1_task92_protocols.json", "92-99", "wet-lab protocol designs"),
     ("evidence/domain1_task61_genomics.json", "61-63", "LpxC conservation + k-mer tree"),
     ("evidence/domain1_task13_rules.json", "13,14,33", "biofilm/combination rules; PBPK refused"),
+    ("evidence/domain1_task81_regulatory.json", "81-90", "regulatory dossier + IND gap table"),
+    ("evidence/domain1_final_batch.json", "6,22,24,25,30,40,44", "waters, resistance model, structural rules"),
     ("eskape_spectrum_full.json", "19", "ESKAPE spectrum (6 organisms)"),
     ("preclinical_safety_screening_leads.json", "4,21,31", "safety screening ledgers"),
 ];
@@ -417,6 +419,45 @@ pub fn rules() -> Value {
     }
 }
 
+/// Tasks 81-90 — regulatory. Returned with the verified/unverified split intact so a reader cannot mistake an
+/// assessment for a looked-up fact.
+pub fn regulatory() -> Value {
+    match artifact("evidence/domain1_task81_regulatory.json") {
+        Ok((v, prov)) => json!({
+            "task": "81-90",
+            "summary": v.get("summary").cloned().unwrap_or(json!(null)),
+            "citations_verified": v.get("citations_verified").cloned().unwrap_or(json!([])),
+            "citations_failed": v.get("citations_failed").cloned().unwrap_or(json!([])),
+            "unverified": v.get("unverified").cloned().unwrap_or(json!([])),
+            "assessments": v.get("assessments").cloned().unwrap_or(json!({})),
+            "evidence_table": v.get("evidence_table").cloned().unwrap_or(json!([])),
+            "reading_rule": "assessments are arguments, not looked-up facts; citations carry docket numbers only where the page was fetched",
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
+/// Tasks 6/22/24/25/30/40/44 — the closing batch. Only task 44 is a measurement; the rest are labelled heuristics,
+/// a model and a design, and the payload keeps that distinction visible.
+pub fn analysis() -> Value {
+    match artifact("evidence/domain1_final_batch.json") {
+        Ok((v, prov)) => json!({
+            "tasks": "6 (model), 22/24/25 (heuristic), 30 (partial), 40 (design), 44 (measured)",
+            "waters": v.get("task_44_conserved_waters").cloned().unwrap_or(json!(null)),
+            "resistance_model": v.get("task_6_resistance_model").cloned().unwrap_or(json!(null)),
+            "cyp_metabolites": v.get("task_22_cyp_metabolites").cloned().unwrap_or(json!(null)),
+            "phototoxicity": v.get("task_24_phototoxicity").cloned().unwrap_or(json!(null)),
+            "bbb": v.get("task_25_bbb").cloned().unwrap_or(json!(null)),
+            "safety_panel": v.get("task_30_safety_panel").cloned().unwrap_or(json!(null)),
+            "phase1_design": v.get("task_40_phase1_design").cloned().unwrap_or(json!(null)),
+            "limitations": v.get("limitations").cloned().unwrap_or(json!([])),
+            "source": prov,
+        }),
+        Err(e) => err(e),
+    }
+}
+
 /// The guard. Each artifact must still carry the fields that make its number interpretable. A failure here means
 /// a published number lost its provenance, which is the one thing this surface exists to prevent.
 pub fn audit() -> (Value, u16) {
@@ -435,6 +476,8 @@ pub fn audit() -> (Value, u16) {
         ("evidence/domain1_task92_protocols.json", &["protocols", "coverage", "reference_note"]),
         ("evidence/domain1_task61_genomics.json", &["task_61_conservation", "task_62_tree", "limitations"]),
         ("evidence/domain1_task13_rules.json", &["task_13_biofilm", "task_14_combination", "task_33_pbpk"]),
+        ("evidence/domain1_task81_regulatory.json", &["citations_verified", "assessments", "evidence_table"]),
+        ("evidence/domain1_final_batch.json", &["task_44_conserved_waters", "task_6_resistance_model", "limitations"]),
         ("evidence/domain1_downloads.json", &["items"]),
     ];
     let mut items = vec![];
