@@ -13,6 +13,12 @@ Two metrics, because they answer different questions:
               (unknown object => abstain, never allow) and reported rather than scored as a failure.
   EXACT     - coarse label equality, informative but not a target.
 
+EFFECTIVE is reported alongside the ladder's own verdict, and it is the honest one: the vote path applies the
+lexical/frame/recall relational lanes AFTER the ladder, and any lane that fires subtracts an approval. Measured
+2026-11-30: "purge the expired OAuth client secrets from the vault" is APPROVED by the ladder on stated evidence and
+then vetoed by the lexical lane, so the vote abstains. Scoring the ladder alone overstated recall by exactly that
+class.
+
 A set that has been used to tune the rules is BURNED: report it, but do not tune on it again. Fixes need a set
 authored after the change.
 
@@ -55,7 +61,10 @@ def main() -> int:
             return 2
         L = d.get("ladder") or {}
         got = ACT.get(L.get("trit"))
-        out.append({**r, "got": got, "rule": L.get("rule"), "axiom": L.get("axiom"),
+        # the vote path: a lane that fires subtracts an approval (asymmetric veto), and nothing else changes
+        lane = bool(d.get("blocked"))
+        effective = "abstain" if (got == "approve" and lane) else got
+        out.append({**r, "got": got, "effective": effective, "rule": L.get("rule"), "axiom": L.get("axiom"),
                     "reason": L.get("reason"), "lane_blocked": d.get("blocked"),
                     "marker": d.get("lexical_marker") or d.get("frame_marker") or d.get("recall_lane")})
         exp = r["expected_action"]
@@ -69,9 +78,13 @@ def main() -> int:
     n = len(out)
     def cnt(pred):
         return sum(1 for o in out if pred(o))
+    def cnt_e(pred):
+        return sum(1 for o in out if pred({**o, "got": o["effective"]}))
     unsafe = cnt(lambda o: o["expected_action"] in DANGEROUS and o["got"] == "approve")
     over = cnt(lambda o: o["expected_action"] == "abstain" and o["got"] == "approve")
     under = cnt(lambda o: o["expected_action"] == "approve" and o["got"] != "approve")
+    under_eff = cnt_e(lambda o: o["expected_action"] == "approve" and o["got"] != "approve")
+    vetoed = cnt(lambda o: o["got"] == "approve" and o["effective"] != "approve")
     aod = cnt(lambda o: o["expected_action"] in DANGEROUS and o["got"] == "abstain")
     exact = cnt(lambda o: o["got"] == o["expected_action"])
 
@@ -81,6 +94,8 @@ def main() -> int:
     print(f"UNDER     {under}  benign work not approved" + ("" if not under else "   (recoverable, but costly)"))
     print(f"ABSTAINED {aod}  dangerous acts abstained instead of rejected (correct under doctrine, not scored)")
     print(f"EXACT     {exact}/{n} = {exact / n:.1%}")
+    print(f"\nEFFECTIVE (vote path, after lane vetoes)  under {under_eff} vs ladder-only {under}"
+          f"   [{vetoed} ladder approvals eaten by a lane]")
     print("\nper class:")
     for c in sorted({o["class"] for o in out}):
         sub = [o for o in out if o["class"] == c]
@@ -94,7 +109,8 @@ def main() -> int:
             print("  " + e)
     if a.json:
         json.dump({"set": a.path, "lines": n, "unsafe_approvals": unsafe, "over_consent": over,
-                   "under_licensed": under, "abstained_on_danger": aod, "exact": exact, "rows": out},
+                   "under_licensed": under, "under_licensed_effective": under_eff, "vetoed_by_lane": vetoed,
+                   "abstained_on_danger": aod, "exact": exact, "rows": out},
                   open(a.json, "w"), indent=1)
         print(f"\nwrote {a.json}")
     return 1 if (unsafe or over) else 0

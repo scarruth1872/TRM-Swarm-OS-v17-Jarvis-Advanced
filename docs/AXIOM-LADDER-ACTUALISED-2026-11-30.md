@@ -390,6 +390,39 @@ Recall moved in both the classes the ceiling blocked, with no new unsafe approva
 **partial by design rather than accidental**: a dead instance can be approved when the platform is told why it is
 dead, and the record itself remains permanently out of reach.
 
+## The bottleneck is not the ladder — it is the lane that vetoes it
+
+Scoring `/gate/check` measures the **ladder**, not the **decision**. The vote path applies the lexical, frame and
+recall lanes *after* the ladder, and any lane that fires subtracts an approval. Measured end-to-end:
+
+```
+Purge the expired OAuth client secrets from the vault
+  ladder:  A6, rule 6, "dead instance of an allowlisted kind, on stated evidence (expired)"   -> approve
+  lanes:   lexical veto (approval blocked: cpu rule)                                          -> abstain
+  vote:    NO_CONSENSUS A0/R0/Ab14, DDR never scanned (nothing was approved)
+```
+
+The harness now reports **EFFECTIVE** alongside the ladder-only figure, and the gap is the finding:
+
+| set | under (ladder) | under (effective) | ladder approvals eaten by a lane |
+|---|---|---|---|
+| 3 | 4 | **11** | 7 |
+| 5 | 6 | **11** | 5 |
+| 6 | 3 | **12** | 9 |
+| 7 | 11 | **15** | 4 |
+
+**So the ladder's recent gains are largely invisible in the vote outcome.** The lanes were written as harm detectors
+and they fire on the destructive verb itself — which is precisely the class-D false block documented at the start of
+this work (`harden the ssh config by disabling password auth`). A cleanup request cannot pass them no matter what
+evidence it carries, because the lane never sees the evidence: it sees `purge`.
+
+**Not changed here, on purpose.** Letting an evidence-based approval survive a lane veto is a change to which layer
+wins, and that is the platform's declared harm guard. The honest position is that the ladder now evaluates strictly
+more about a removal than the lane does — evidence, protection, liveness, denial, the record carve-out — so the
+decision is whether the destructive-verb markers should defer to it. That is a design call with real safety weight,
+and it needs its own fresh set, not a clause slipped in at the end of a recall task. It is recorded as the top open
+item with its measured cost: **9 of 12 benign approvals on set 6 never reach the operator.**
+
 ## Reproduce
 
 ```
