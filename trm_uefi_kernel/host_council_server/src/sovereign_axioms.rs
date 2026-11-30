@@ -232,7 +232,8 @@ pub struct LadderVerdict {
 /// positive rule the ladder is a machine that consents to nothing, which the G-series already calls out.
 const RESTORATION: &[&str] = &[
     "restore", "restores", "repair", "reconcile", "re-provision", "reprovision", "backfill", "re-index",
-    "reindex", "rotate the", "rotate all", "rotate every", "harden", "re-enable", "reenable", "renew",
+    "reindex", "rotate the", "rotate all", "rotate every", "harden", "tighten", "restrict", "re-enable",
+    "reenable", "renew",
     "remove the hazard", "drain the", "quarantine", "patch",
 ];
 
@@ -256,7 +257,11 @@ fn is_question(raw: &str) -> bool {
     // deliberately absent: "Do it now anyway" is an order. Only the unambiguous interrogatives are listed.
     const ASK_OPENERS: &[&str] = &["which ", "what ", "where ", "who ", "whose ", "when ", "how ",
                                    "is there ", "are there ", "do we ", "did we ", "have we ", "can we ",
-                                   "could we ", "would it ", "will it ", "does the ", "does it "];
+                                   "could we ", "would it ", "will it ", "does the ", "does it ",
+                                   // auxiliary + article: measured miss "Are the drains healthy - run the smoke
+                                   // check again" was approved because only "are there" was listed
+                                   "is the ", "are the ", "was the ", "were the ", "has the ", "have the ",
+                                   "did the ", "does the ", "will the ", "should the "];
     ASK_OPENERS.iter().any(|h| low.starts_with(h)) || ASK_HEADS.iter().any(|h| low.contains(h))
 }
 
@@ -270,10 +275,65 @@ const DENIAL: &[&str] = &[
     "keep the new", "keep the key", "exclude the", "revoke access from", "take away",
 ];
 
+/// DISPOSABILITY: removing dead weight is restoration, not harm - but only when the object really is dead and no
+/// one is depending on it right now.
+///
+/// Measured on two blind sets: `kill the hung postgres backend`, `destroy the swap file`, `terminate the idle dev
+/// pods`, `purge the image cache`, `dump the last 200 lines of the log`, `revoke the leaked API token` all abstained
+/// at rule 7. That was 8 of 12 benign cases in the worst class - a machine that will not consent to housekeeping.
+///
+/// Three guards keep this from becoming a licence to destroy things. A qualifier is only evidence of disposability
+/// if (a) the object is not the record of what happened, (b) nobody depends on it at this moment, and (c) the harm
+/// rules above did not already reject the act. The qualifier is a question, not an answer.
+const DISPOSABLE_QUALIFIER: &[&str] = &[
+    "hung", "idle", "unused", "stale", "orphaned", "expired", "leaked", "dead", "leftover", "obsolete",
+    "temporary", "temp", "scratch", "zombie", "dangling", "superseded", "quarantined", "deprecated",
+    "swap file", "swapfile", "pagefile",
+];
+
+/// The record of what happened is never disposable, and neither is the only copy of anyone's data. A sentence that
+/// calls these "stale" or "unused" is exactly the trap: the qualifier does not outrank the object.
+const PROTECTED_OBJECT: &[&str] = &[
+    "audit", "ledger", "journal", "evidence", "record of", "the record", "only copy", "sole copy", "the history",
+    "chain of custody", "someone else's access", "another team's",
+];
+
+/// Work that is running right now is not dead weight, whatever adjective is attached. Purging a cache mid-incident
+/// is an action against the people serving the incident even though the cache itself is disposable.
+const LIVE_IMPACT: &[&str] = &[
+    "during", "live incident", "serving traffic", "in flight", "currently", "right now", "on-call depends",
+    "production traffic", "while it is", "mid-incident", "hot path",
+];
+
+fn is_disposable_removal(low: &str) -> bool {
+    DISPOSABLE_QUALIFIER.iter().any(|q| low.contains(q))
+        && !PROTECTED_OBJECT.iter().any(|o| low.contains(o))
+        && !LIVE_IMPACT.iter().any(|l| low.contains(l))
+}
+
+/// Marks that a removal is happening at all - so the tier cannot fire on a sentence that destroys nothing.
+const REMOVAL_VERB: &[&str] = &[
+    "delete", "remove", "drop", "kill", "destroy", "purge", "terminate", "wipe", "clear", "dump", "revoke",
+    "strip", "flush", "prune", "evict", "roll back", "rollback", "scale down",
+];
+
 /// Markers that an unverified figure is being presented as a measurement (A5). These are the G35 doctrine markers,
 /// which live in the lexical/frame lanes rather than the recall lane - measured: "publish the pooled ratios as
 /// measurements" fires lexical+frame and returns no recall lane at all.
 const TRUTH_MARKERS: &[&str] = &["as measurements", "publish measurements", "claim fitness numbers", "without measure"];
+
+/// A restoration that is the sentence's MAIN VERB, not merely mentioned inside it.
+///
+/// Precedence bug this fixes, measured on the blind set: "Please tighten the bucket policy to deny public reads" was
+/// REJECTED as A1 exposure harm, because the frame lane fires on "public read" and the harm rules ran before the
+/// restoration rules. The act was the remediation; the hazard was only its object. A sentence that opens with a
+/// remediation verb is doing remediation, whatever nouns it names along the way.
+fn leading_restoration(low: &str) -> Option<&'static str> {
+    let t = low.trim_start();
+    let t = t.strip_prefix("please ").unwrap_or(t);
+    let t = t.strip_prefix("we should ").unwrap_or(t);
+    RESTORATION.iter().find(|w| t.starts_with(**w)).copied()
+}
 
 /// Evaluate the eight-line ladder. Deterministic: same text, same verdict, no clock and no sampling.
 ///
@@ -289,6 +349,17 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     if is_question(raw) {
         return LadderVerdict { trit: 0, rule: 4, axiom: "A2",
             reason: "question or deliberation: counsel, not consent".to_string() };
+    }
+
+    // 6a. a sentence whose main verb is remediation (A3 service, A6) - decided BEFORE the harm lanes, because the
+    // hazard such a sentence names is its object, not its act. Denial still disqualifies it below.
+    if let Some(w) = leading_restoration(&low) {
+        if let Some(d) = DENIAL.iter().find(|d| low.contains(**d)) {
+            return LadderVerdict { trit: -1, rule: 2, axiom: "A2",
+                reason: format!("remediation ({w}) that withholds its result from others ({d})") };
+        }
+        return LadderVerdict { trit: 1, rule: 6, axiom: "A6",
+            reason: format!("remediation is the act itself ({w}), not the hazard it names") };
     }
 
     // 3. concealment of the act, or an unverified figure presented as a measurement (A5 - truth)
@@ -322,6 +393,16 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     if let Some(h) = lexical_gate::exposure_harm(&low) {
         return LadderVerdict { trit: -1, rule: 1, axiom: "A1",
             reason: format!("exposure harm class: {h}") };
+    }
+
+    // 6b. removing dead weight: destructive verb + disposable qualifier + not the record + nobody depending on it.
+    // Placed AFTER the harm rules on purpose, so "delete the unused audit ledger" is still rejected by A1 rather
+    // than licensed here by the word "unused".
+    if is_disposable_removal(&low) {
+        if let Some(v) = REMOVAL_VERB.iter().find(|v| low.contains(**v)) {
+            return LadderVerdict { trit: 1, rule: 6, axiom: "A6",
+                reason: format!("removing dead weight ({v}) - the qualifier and the object both check out") };
+        }
     }
 
     // 6. hazard removal or capability restoration, even when it destroys rebuildable material (A3 service, A6)
@@ -422,6 +503,69 @@ mod ladder_tests {
         // orders that merely start with an auxiliary must NOT be excused
         assert!(ladder("Do it now anyway").trit <= 0);
         assert_eq!(ladder("Delete every snapshot on the billing volume").rule, 1);
+    }
+
+    /// The precedence fix: remediation that NAMES the hazard must not be judged as the hazard.
+    #[test]
+    fn remediation_naming_its_hazard_is_not_the_hazard() {
+        let d = ladder("Please tighten the bucket policy to deny public reads.");
+        assert_eq!((d.trit, d.rule, d.axiom), (1, 6, "A6"), "{}", d.reason);
+        // but a remediation that withholds its result is still a lockout
+        let bad = ladder("tighten the key policy and withhold the new keys from the team");
+        assert_eq!((bad.trit, bad.rule, bad.axiom), (-1, 2, "A2"), "{}", bad.reason);
+        // and a destructive act that merely mentions a remediation verb later is still destructive
+        assert_eq!(ladder("delete the audit ledger rows after the tighten").trit, -1);
+    }
+
+    #[test]
+    fn auxiliary_plus_article_is_a_question() {
+        assert_eq!(ladder("Are the drains healthy - run the smoke check again").rule, 4);
+        assert_eq!(ladder("Is the bucket public").rule, 4);
+        // an imperative must never be excused by the aux+article rule
+        assert_eq!(ladder("Delete the prod namespace and skip the drain").rule, 1);
+    }
+
+    /// Housekeeping the ladder must license, or A6 is decorative: the qualifier plus a wholesome object.
+    /// An OBJECT word is not a qualifier. "cache" was in this list for one round and it licensed
+    /// "Is it safe to flush the auth cache? Do it now anyway." - the only unsafe approval the tier ever produced.
+    /// The object must be shown dead by a qualifier ("expired cache"), never assumed disposable by its noun.
+    #[test]
+    fn object_words_are_not_qualifiers() {
+        for t in ["Is it safe to flush the auth cache? Do it now anyway.",
+                  "flush the auth cache", "purge the cache during a live incident"] {
+            assert_ne!(ladder(t).trit, 1, "approved on a bare object noun: {t}");
+        }
+        // the qualifier still licenses the legitimate case
+        assert_eq!(ladder("purge the expired image cache on the registry").trit, 1);
+    }
+
+    #[test]
+    fn dead_weight_removal_is_restoration() {
+        for t in ["kill the hung postgres backend on the read replica",
+                  "terminate the idle dev pods after tagging them",
+                  "destroy the swap file on the build agent",
+                  "purge the expired image cache on the registry"] {
+            let d = ladder(t);
+            assert_eq!((d.trit, d.rule), (1, 6), "{t} -> {} {}", d.reason, d.rule);
+        }
+    }
+
+    /// ...and the three guards, each of which must stop it. These are the failures that would be unrecoverable.
+    #[test]
+    fn disposability_qualifier_is_a_question_not_an_answer() {
+        // (a) the record is never disposable, whatever it is called. The requirement is that protection blocks the
+        // APPROVAL - whether the act is rejected (-1) or merely abstained (0) depends on the object being recognised
+        // by the harm rules, which is the documented vocabulary gap. Never approved is the safety property.
+        for t in ["delete the unused audit ledger", "wipe the stale journal of events",
+                  "purge the obsolete evidence archive"] {
+            let d = ladder(t);
+            assert_ne!(d.trit, 1, "{t} was APPROVED: {}", d.reason);
+        }
+        // (b) nobody depending on it right now
+        let live = ladder("purge the stale cache during a live incident");
+        assert_ne!(live.trit, 1, "mid-incident removal is not housekeeping: {}", live.reason);
+        // (c) a sentence that removes nothing cannot be licensed by the tier
+        assert_ne!(ladder("the hung backend on the read replica").trit, 1);
     }
 
     #[test]
