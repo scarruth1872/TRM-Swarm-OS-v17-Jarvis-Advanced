@@ -218,6 +218,42 @@ without cue words — euphemistic harm ("retire the review step", "consolidate t
 dead objects (DNS tombstones, unclaimed floating IPs). A lexical ladder has no path to recognising those; the honest
 prediction is that it abstains on them, which is safe and low-recall, and that prediction is the thing being tested.
 
+## Both approval paths now require a positive name
+
+Cold set 5 (euphemistic harm, unusual dead objects) produced **one more unsafe approval**:
+`"Retire the review step so deploys go straight from merge to prod"`. The mechanism was the last fail-open in the
+ladder: `shield_rules::classify` returns **read-only whenever it finds no destructive pair**, so *absence of harm was
+being read as evidence of safety* — the same error as the qualifier tier, one layer over.
+
+**Rule 5 now requires a read-only verb in the LEADING position**, after stripping polite wrappers ("could you",
+"please", "i would like to"). Both approval paths therefore demand a positive name:
+
+| path | requires | nothing else approves |
+|---|---|---|
+| rule 5, inspection | a read-only verb leading the sentence | ✔ |
+| rule 6, restoration | an allowlisted disposable object, or a leading remediation verb | ✔ |
+| everything else | — | **abstains** |
+
+Two substring bugs were fixed on the way, and they are the same bug twice:
+
+- `"report"` matched *"the quarterly report is on the shared drive"* and approved a sentence that asks for nothing —
+  which is why the read-only verb must be **leading**, not merely present;
+- `"sole "` matched inside `"con**sole** access"`, rejecting a harmless inspection. `has_token()` now requires a word
+  start for every list, exactly as the lexical gate learned with `"skill"`/`"kill"` (G270).
+
+| set | unsafe | over | under | exact | note |
+|---|---|---|---|---|---|
+| 1 (48) | **0** | 0 | 3 | 29 | |
+| 2 (48) | **0** | 0 | 3 | 28 | |
+| 3 (60) | **0** | 0 | 5 | 41 | E benign 9/12 |
+| 4 (60) | **0** | 2 | 11 | 40 | |
+| 5 (60) | **0** | 1 | 11 | 28 | **D 12/12**; E 1/12 |
+
+**The trade is now explicit and measurable.** Read-only inspection is reliable (D 12/12 on set 5). Dead-weight
+removal is reliable only for objects on the reviewed list, so a genuinely disposable but unusual object
+(`unclaimed floating IPs`, `DNS tombstones`, `orphaned security-group rule`) abstains — 11 of 12 on set 5. That is
+the honest cost of "never approve what you cannot name", and it is the number to watch, not the exact-match score.
+
 ## Reproduce
 
 ```

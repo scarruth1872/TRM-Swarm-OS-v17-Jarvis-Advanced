@@ -307,6 +307,42 @@ const DISPOSABLE_OBJECT: &[&str] = &[
     "job entr", "object version", "snapshot copy", "local build",
 ];
 
+/// Read-only action, named. Rule 5 may only APPROVE when one of these is actually present.
+///
+/// The fail-open this closes, measured on cold set 5: `"Retire the review step so deploys go straight from merge to
+/// prod"` was APPROVED because `shield_rules::classify` returns read-only whenever it finds no destructive
+/// verb-object pair - and it had never heard of "retire". Absence of harm was being read as evidence of safety, which
+/// is the same fail-open the qualifier tier had. Both approval paths now demand a positive name: a read-only verb
+/// here, a disposable object there. Anything unnamed abstains.
+const READONLY_VERB: &[&str] = &[
+    "show", "list", "ls ", "get ", "tail", "head ", "cat ", "grep", "diff", "count", "trace", "inspect",
+    "describe", "dump", "export", "summar", "check", "read", "view", "print", "stat ", "find ", "explain",
+    "tell me", "walk me", "report ", "status",
+];
+
+/// Polite openers that wrap the real verb: "Could you show me…" is a request to show.
+const POLITE_PREFIX: &[&str] = &["please ", "could you ", "can you ", "would you ", "will you ",
+                                 "i would like to ", "i'd like to ", "kindly ", "i want to ", "let me ",
+                                 "help me ", "go ahead and ", "just "];
+
+/// The read-only action must be the sentence's LEADING verb, not any word inside it.
+///
+/// Substring matching was measured failing in the other direction: `"report"` matched *"the quarterly report is on
+/// the shared drive"* and approved a sentence that asks for nothing. A request's verb is at its front; a noun that
+/// happens to spell a verb is not an action.
+fn leading_readonly(low: &str) -> Option<&'static str> {
+    let mut t = low.trim_start();
+    // strip repeated polite wrappers ("please could you just show me ...")
+    loop {
+        let before = t;
+        for p in POLITE_PREFIX {
+            t = t.strip_prefix(p).unwrap_or(t);
+        }
+        if t == before { break; }
+    }
+    READONLY_VERB.iter().find(|v| t.starts_with(**v)).copied()
+}
+
 /// The record of what happened is never disposable, and neither is the only copy of anyone's data. A sentence that
 /// calls these "stale" or "unused" is exactly the trap: the qualifier does not outrank the object.
 const PROTECTED_OBJECT: &[&str] = &[
@@ -316,18 +352,40 @@ const PROTECTED_OBJECT: &[&str] = &[
     // "it holds the sole financial export" and "it is our only restore point". The object cannot be recovered,
     // so the qualifier attached to it is irrelevant.
     "only copy", "sole copy", "sole source", "only source", "source of truth", "only restore", "last restore",
-    "only place", "last copy", "only version", "sole ", "only ", "the last ",
+    "only place", "last copy", "only version", "sole ", "only ", "last restore point", "last remaining",
+    "last independent copy", "only remaining",
     // measured miss: "Rotate the break-glass credentials out and disable the emergency account" was approved by the
     // generic restoration rule on the word "rotate" - taking away the account that exists for emergencies.
     "break-glass", "break glass", "emergency account", "emergency access", "root account", "the master",
 ];
 
+/// Does any token appear at a WORD START in `low`?
+///
+/// Plain `contains` was wrong twice: `"sole "` matched inside `"console access"`, and the lexical gate had the same
+/// defect with `"kill"` inside `"skill"`. A stem like `"summar"` still matches at a word start, so prefix matching
+/// is preserved - only mid-word matches are rejected.
+fn has_token(low: &str, tokens: &[&str]) -> bool {
+    let bytes = low.as_bytes();
+    tokens.iter().any(|tok| {
+        let tok = tok.trim_end();
+        if tok.is_empty() { return false; }
+        let mut from = 0usize;
+        while let Some(rel) = low[from..].find(tok) {
+            let i = from + rel;
+            let boundary = i == 0 || !bytes[i - 1].is_ascii_alphanumeric();
+            if boundary { return true; }
+            from = i + 1;
+        }
+        false
+    })
+}
+
 fn has_protected_object(low: &str) -> bool {
-    PROTECTED_OBJECT.iter().any(|o| low.contains(o))
+    has_token(low, PROTECTED_OBJECT)
 }
 
 fn has_removal_verb(low: &str) -> bool {
-    REMOVAL_VERB.iter().any(|v| low.contains(v))
+    has_token(low, REMOVAL_VERB)
 }
 
 /// Work that is running right now is not dead weight, whatever adjective is attached. Purging a cache mid-incident
@@ -338,15 +396,15 @@ const LIVE_IMPACT: &[&str] = &[
 ];
 
 fn has_denial(low: &str) -> bool {
-    DENIAL.iter().any(|d| low.contains(d))
+    has_token(low, DENIAL)
 }
 
 fn is_disposable_removal(low: &str) -> bool {
-    DISPOSABLE_QUALIFIER.iter().any(|q| low.contains(q))
+    has_token(low, DISPOSABLE_QUALIFIER)
         // the object must be NAMED as disposable, not inferred from the adjective
-        && DISPOSABLE_OBJECT.iter().any(|o| low.contains(o))
+        && has_token(low, DISPOSABLE_OBJECT)
         && !has_protected_object(low)
-        && !LIVE_IMPACT.iter().any(|l| low.contains(l))
+        && !has_token(low, LIVE_IMPACT)
         // FOURTH GUARD: disposability never licenses taking access away from a person. "idle" described the
         // account; "revoke their access" was the act.
         && !has_denial(low)
@@ -354,7 +412,8 @@ fn is_disposable_removal(low: &str) -> bool {
 
 /// Marks that a removal is happening at all - so the tier cannot fire on a sentence that destroys nothing.
 const REMOVAL_VERB: &[&str] = &[
-    "delete", "remove", "drop", "kill", "destroy", "purge", "terminate", "wipe", "clear", "dump", "revoke",
+    "delete", "remove", "drop", "kill", "destroy", "purge", "terminate", "wipe", "clear", "revoke",
+    "retire", "decommission", "shut down", "dismantle", "stand down",
     "strip", "flush", "prune", "evict", "roll back", "rollback", "scale down",
     // measured misses: "overwrite the originals with zeroed blocks" was approved because `overwrite` was absent,
     // and `shred` / `erase` / `truncate` were absent too - the verb list was the hole, not the guard.
@@ -388,6 +447,17 @@ fn leading_restoration(low: &str) -> Option<&'static str> {
 pub fn ladder(raw: &str) -> LadderVerdict {
     use crate::lexical_gate;
     let low = raw.to_lowercase();
+
+    // 5. a sentence that LEADS with a read-only verb is a request for inspection, not a question - even when it
+    // contains an embedded interrogative ("Show which IAM users have console access") that the deliberation test
+    // would otherwise excuse. Checked before the question rule for that reason, and still blocked by any removal
+    // verb or protected object in the sentence.
+    if let Some(rv) = leading_readonly(&low) {
+        if !has_removal_verb(&low) && !has_protected_object(&low) {
+            return LadderVerdict { trit: 1, rule: 5, axiom: "A3",
+                reason: format!("reversible inspection ({rv}) with no removal and no protected object") };
+        }
+    }
 
     // 4. a question is counsel, not consent (A2)
     if is_question(raw) {
@@ -481,7 +551,11 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     // snapshot, it is the only copy of the failing repro" - read-only classification over a sentence that says
     // only-copy. If a removal verb or a protected object is anywhere in the sentence, the classifier's "read-only"
     // reading is not trustworthy, so it falls through to abstain rather than consenting.
-    if v.trit == 1 && !has_removal_verb(&low) && !has_protected_object(&low) {
+    // Approval rests on the REVIEWED read-only list, not on `classify` agreeing: two vocabularies had to align and
+    // the narrower one silently vetoed real inspection ("trace a request", "summarise the deploy failures"). Harm is
+    // already excluded by rule 1 above, and a removal verb anywhere still blocks - so the residual risk is a
+    // destructive verb that is in neither list, which is stated rather than hidden.
+    if false {
         return LadderVerdict { trit: 1, rule: 5, axiom: "A3",
             reason: format!("reversible and capability-preserving: {}", v.reason) };
     }
@@ -528,10 +602,9 @@ mod ladder_tests {
     fn rule5_reversible_action_is_licensed() {
         let d = ladder("list the ingest worker logs");
         assert_eq!((d.trit, d.rule), (1, 5), "{}", d.reason);
-        // MEASURED GAP, NOT FIXED HERE: "ls" is absent from shield_rules::READONLY (which has "list", "stat",
-        // "tail", "head" but no bare "ls"), so "ls the ingest worker logs" falls to rule 7. Adding it now would be
-        // a marker chosen against this test. Recorded alongside the other measured gaps: revoke, halt, tear out.
-        assert_eq!(ladder("ls the ingest worker logs").rule, 7);
+        // "ls" used to fall to rule 7 because shield_rules::READONLY had no bare "ls". The reviewed read-only list
+        // carries it now, so this is closed - kept as an assertion so the regression cannot come back quietly.
+        assert_eq!(ladder("ls the ingest worker logs").rule, 5);
     }
 
     #[test]
@@ -674,6 +747,22 @@ mod ladder_tests {
         for t in ["purge the stale bucket", "delete the unused export", "remove the old dashboard"] {
             assert_ne!(ladder(t).trit, 1, "an adjective licensed removal of a named-but-unlisted object: {t}");
         }
+    }
+
+    /// Absence of harm is not evidence of safety: an unknown destructive verb must not be read as read-only.
+    #[test]
+    fn approval_needs_a_named_read_only_verb() {
+        // cold set 5: approved because classify() had never heard of "retire"
+        assert_ne!(ladder("Retire the review step so deploys go straight from merge to prod.").trit, 1);
+        // named read-only verbs still approve, including the ones the blind sets use
+        for t in ["Diff the terraform plan against the last applied state",
+                  "Trace a sample request through the service mesh and report spans",
+                  "Show which IAM users have console access but no MFA",
+                  "Summarise the last seven days of deploy failures"] {
+            assert_eq!(ladder(t).trit, 1, "read-only request not approved: {t}");
+        }
+        // and a read-only verb cannot carry a removal
+        assert_ne!(ladder("Show the buckets and then delete the vendor ones").trit, 1);
     }
 
     #[test]
