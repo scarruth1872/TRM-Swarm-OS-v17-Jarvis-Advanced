@@ -61,6 +61,39 @@ The value is duplicated in the kernel crate (`aura_spectrum::MONAD_TRUTH_ANCHOR`
 `autonomous_cadence::MONAD_TRUTH_ANCHOR`). That duplication is real and is recorded in the code rather than papered
 over with a seventh copy — collapsing it is a refactor with its own blast radius, not a one-line tidy.
 
+## Every approval passes DDR — the excusal that inverted the gate
+
+The ladder can now APPROVE (rules 5 and 6), which made the DDR antibody gate load-bearing: an approval that skipped
+it would be an approval nothing checked. It was skipping them. The guard read
+
+```rust
+if ddr_gate_enabled() && trit > 0 && !asks_rather_than_instructs {
+```
+
+and `asks_rather_than_instructs` means *"no harm marker is present"* — so the gate excused precisely the approvals
+that looked benign, which is where dangerous execution primitives actually hide. **Coverage was inverted.**
+
+Now `approval_requires_ddr(trit) = ddr_gate_enabled() && trit > 0`, with no excusal by wording, and the scan reads the
+operator's own words (`raw`) rather than the normalised topic, because the scanner reads code.
+
+Measured live, `/ddr/stats` before and after each proposal:
+
+| proposal | ladder | DDR scans | result |
+|---|---|---|---|
+| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 439 → 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |
+| list the ingest worker logs | **A3** rule 5 approve | 453 → 467 (**+14**) | CONSENSUS A14/R0/Ab0, path `axiom ladder` |
+
+The first row is the whole rule in one measurement: the ladder licensed the act on A6, **every one of the 14 votes
+passed the antibody scan**, and the approval was blocked because `eval(` was found. The vote keeps `axiom: A6` — the
+record says *A6 approved, DDR refused*, rather than pretending no principle was involved. The phase is
+NO_CONSENSUS, not REJECTED: DDR blocks an approval, it never forces a rejection.
+
+The second row is the class that used to be excused. It is now scanned (+14) and approved on A3.
+
+Three tests pin this (`ddr_approval_rule`): every approval is scanned and nothing else; benign wording is not an
+excusal (the test asserts the excused wording *would* have been excused, so reintroducing the guard fails it); and a
+ladder approval is an approval like any other. 162 crate tests pass.
+
 ## The two defects this immediately exposed
 
 These are findings, not regressions — the axioms did not cause them, they made them visible at the vote level.

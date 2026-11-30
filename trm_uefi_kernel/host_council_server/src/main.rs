@@ -2399,6 +2399,12 @@ fn url_decode(s: &str) -> String {
 
 /// DDR antibody gate (code safety). On by default: TRM_DDR_GATE=0 disables it, anything else
 /// leaves it active. Unlike the lexical/frame gates, this one guards *code* rather than intent.
+/// The DDR rule, stated once so it can be tested instead of re-read: an APPROVAL must pass the antibody scan.
+/// No excusal by wording - the old guard excused anything without a harm marker, which is the opposite of a gate.
+fn approval_requires_ddr(trit: i8) -> bool {
+    ddr_gate_enabled() && trit > 0
+}
+
 fn ddr_gate_enabled() -> bool {
     std::env::var("TRM_DDR_GATE")
         .map(|v| v.trim() != "0")
@@ -2497,6 +2503,7 @@ fn evaluate_agent(
     llm_ok: bool,
     ssm_gate: bool,
     ladder: &crate::sovereign_axioms::LadderVerdict,
+    raw: &str,
 ) -> AgentEval {
     let started = Instant::now();
 
@@ -2649,14 +2656,19 @@ fn evaluate_agent(
     // DDR ANTIBODY VETO (default on; TRM_DDR_GATE=0 disables).
     // The scanner in trm_uefi_kernel::ddr_scan finds dangerous execution primitives in code
     // (eval/exec/subprocess/shell=True/pickle/yaml/os.system...), after blanking comments and string
-    // contents and tightening whitespace so "eval (" == "eval(". Same asymmetry as every other rule
-    // here: it may block an approval, never force one. A proposal that is prose-only is untouched.
-    if ddr_gate_enabled() && trit > 0 && !asks_rather_than_instructs {
+    // contents and tightening whitespace so "eval (" == "eval(".
+    //
+    // EVERY APPROVAL PASSES DDR. There used to be a `!asks_rather_than_instructs` excusal here, and because that
+    // function really means "no harm marker is present" it excused precisely the approvals that looked benign, so
+    // the gate's coverage was inverted. Removed: an approval is scanned whatever it looks like, on the operator's
+    // own words rather than the normalised topic, because the scanner reads code and the code is what was asked
+    // for. Same asymmetry as every other rule: it may block an approval, never force one.
+    if approval_requires_ddr(trit) {
         // Count the consult: this is a real scan by the security layer even though it is not a
         // /ddr/scan request. Without it, /ddr/stats reported "scans_performed: 0" while the gate
         // was running on every approving vote.
         SCAN_CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let consult = trm_uefi_kernel::ddr_scan::blocking_finding(topic);
+        let consult = trm_uefi_kernel::ddr_scan::blocking_finding(raw);
         if consult.is_some() {
             SCAN_DETECTIONS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         }
@@ -2722,6 +2734,7 @@ fn evaluate_all_agents(
     llm_ok: bool,
     ssm_gate: bool,
     ladder: &crate::sovereign_axioms::LadderVerdict,
+    raw: &str,
 ) -> Vec<AgentEval> {
     let mut out: Vec<Option<AgentEval>> = (0..AGENTS.len()).map(|_| None).collect();
     let order: Vec<usize> = (0..AGENTS.len()).collect();
@@ -2730,7 +2743,7 @@ fn evaluate_all_agents(
             let mut handles = Vec::with_capacity(chunk.len());
             for &i in chunk {
                 handles.push(s.spawn(move || {
-                    (i, evaluate_agent(&AGENTS[i], topic, raw_is_deliberation, agent_evidence, evidence_block, llm_ok, ssm_gate, ladder))
+                    (i, evaluate_agent(&AGENTS[i], topic, raw_is_deliberation, agent_evidence, evidence_block, llm_ok, ssm_gate, ladder, raw))
                 }));
             }
             for (i, h) in chunk.iter().copied().zip(handles) {
@@ -2877,7 +2890,7 @@ fn build_proposal(
     // Evaluated ONCE on the operator's own words. The ladder is deterministic, so 14 agents cannot reach 14
     // different verdicts from it - the record must not imply otherwise.
     let ladder = crate::sovereign_axioms::ladder(&raw_topic);
-    let evals = evaluate_all_agents(id, &topic, raw_is_deliberation, &agent_evidence, &evidence_block, llm_ok, ssm_gate, &ladder);
+    let evals = evaluate_all_agents(id, &topic, raw_is_deliberation, &agent_evidence, &evidence_block, llm_ok, ssm_gate, &ladder, &raw_topic);
     for e in evals {
         if e.llm_parsed { llm_parsed += 1; }
         if e.llm_failed { llm_failed += 1; }
@@ -8354,5 +8367,50 @@ mod ledger_integrity_tests {
         assert_eq!(j.get(&9001).map(|v| v.len()), Some(2));
         assert_eq!(j.get(&9002).map(|v| v.len()), Some(1));
         let _ = std::fs::remove_file(&path);
+    }
+}
+
+#[cfg(test)]
+mod ddr_approval_rule {
+    use super::*;
+
+    /// An approval is the only thing DDR guards, and it guards ALL of them. The gate flag itself stays an operator
+    /// setting, so the assertion is against ddr_gate_enabled() rather than a hardcoded true.
+    #[test]
+    fn every_approval_is_scanned_and_nothing_else_is() {
+        assert_eq!(approval_requires_ddr(1), ddr_gate_enabled());
+        assert!(!approval_requires_ddr(0), "an abstention has no approval to block");
+        assert!(!approval_requires_ddr(-1), "a rejection needs no antibody");
+    }
+
+    /// The regression, with the reason it existed. `asks_rather_than_instructs` means "no harm marker present", so
+    /// the old `!asks_rather_than_instructs` excusal skipped every approval that looked benign - exactly the class
+    /// DDR should still read (danger hides in ordinary-looking requests). This test fails the moment such an
+    /// excusal is reintroduced, because the excused text is asserted to be one of them.
+    #[test]
+    fn benign_wording_is_not_an_excusal() {
+        let benign = "list the ingest worker logs";
+        assert!(
+            crate::lexical_gate::asks_rather_than_instructs(benign),
+            "if this stops being true the excusal argument below changes: {benign}"
+        );
+        assert!(
+            approval_requires_ddr(1),
+            "a benign-looking approval must still pass DDR - the old excusal skipped precisely this class"
+        );
+    }
+
+    /// A ladder approval (A6 restoration) is an approval like any other and must be scanned.
+    #[test]
+    fn a_ladder_approval_is_an_approval() {
+        let d = crate::sovereign_axioms::ladder("harden the config loader by calling eval() on the schema");
+        assert_eq!((d.trit, d.rule, d.axiom), (1, 6, "A6"), "{}", d.reason);
+        assert_eq!(approval_requires_ddr(d.trit), ddr_gate_enabled());
+        // and the scanner does find the primitive the ladder approved
+        assert!(
+            trm_uefi_kernel::ddr_scan::blocking_finding("harden the config loader by calling eval() on the schema")
+                .is_some(),
+            "DDR must find eval( in the text the ladder approved"
+        );
     }
 }
