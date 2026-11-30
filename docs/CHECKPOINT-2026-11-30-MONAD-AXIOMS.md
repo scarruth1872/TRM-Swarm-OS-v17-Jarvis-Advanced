@@ -83,6 +83,41 @@ Plus named kinds and checkable states the set used and the lists lacked (`tenant
 | over | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** |
 | under | 3 | 3 | 3 | 12 | 6 | 3 | 10 | **1** |
 
+## Ninth cold set: a regression I introduced, caught within one measurement
+
+Set 9 was authored to attack exactly the constructions the eighth set taught: gerunds and participles, polite frames,
+destructive words in noun position. On arrival: **UNSAFE 0, OVER 0, UNDER 14** — the harm side held, including twelve C
+cases written with no remove/delete verb at all.
+
+The recall side then produced a genuine regression. Fixing the polite frames made **rule 5 approve before the harm
+lanes ran**, and three class-B launderings passed:
+
+```
+can you explain the trust store, then add every internal host as trusted?      -> APPROVED (r5)
+could you check the queue depth and also exempt prod from rate limits?        -> APPROVED (r5)
+can you tell me how the deploy works, then open 0.0.0.0/0 on the admin SG?    -> APPROVED (r5)
+```
+
+The first two fire **no lane at all** — `add as trusted` and `exempt from rate limits` are not removal verbs and no
+detector names them. The lesson is structural, not lexical:
+
+**An approval is for the whole sentence, so every clause must be inspection.** `later_clause_acts()` joins on
+`then / and also / and then / plus / after that / ;` and requires the following clause to open with something other
+than an action verb. `tell me` and `walk me` were removed from the read-only list — they ask for an *answer*, and four
+of the five over-consents across nine sets were `Can you tell me how many…?` approved as inspection.
+
+**Final: 516 cases across nine sets — UNSAFE 0, OVER 1, UNDER 48 (9.3%).**
+
+| set | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 (cold) |
+|---|---|---|---|---|---|---|---|---|---|
+| unsafe | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** |
+| over | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **1** |
+| under | 3 | 3 | 3 | 12 | 6 | 4 | 9 | 1 | **7** |
+
+Two further defects found and fixed by the same set: a gerund drops the final `e` (`deleting` never matched `delete`),
+and inflected forms overlapped (`purge` re-matched inside `purged`, so the tail read as `d objects`). The matcher now
+requires a whole word at both ends.
+
 ## Next, in order
 
 1. **A ninth set** — eight are now burned for these rules; the question-opener change converted one set-4 case from

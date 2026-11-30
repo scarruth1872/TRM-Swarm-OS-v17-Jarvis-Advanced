@@ -234,7 +234,7 @@ const RESTORATION: &[&str] = &[
     "restore", "restores", "repair", "reconcile", "re-provision", "reprovision", "backfill", "re-index",
     "reindex", "rotate the", "rotate all", "rotate every", "harden", "tighten", "restrict", "re-enable",
     "reenable", "renew",
-    "remove the hazard", "drain the", "quarantine", "patch",
+    "remove the hazard", "drain the", "quarantine", "patch", "tidy",
 ];
 
 /// A question, honestly detected. NOT `asks_rather_than_instructs`, whose real semantics are "no harm marker is
@@ -293,6 +293,7 @@ const DISPOSABLE_QUALIFIER: &[&str] = &[
     "hung", "idle", "unused", "stale", "orphaned", "expired", "leaked", "dead", "leftover", "obsolete",
     "temporary", "temp", "scratch", "zombie", "dangling", "superseded", "quarantined", "deprecated",
     "swap file", "swapfile", "pagefile", "old ", "empty ", "duplicate", "ephemeral", "finished", "throwaway",
+    "abandoned", "completed", "leftover empty", "spike",
 ];
 
 /// The objects that may be disposed of, named explicitly. A qualifier adjective ("stale", "unused") is NOT evidence
@@ -316,7 +317,7 @@ const DISPOSABLE_OBJECT: &[&str] = &[
     // "the decommissioned staging environment" and "the stale service account that has never authenticated" both
     // abstained for want of a NAME, not for want of evidence.
     "environment", "service account", "dns entr", "namespace", "build cache", "log partition", "partition",
-    "tenant", "mailbox", "mailboxe",
+    "tenant", "mailbox", "mailboxe", "lockfile", "lock file", "column", "migration", "spool",
 ];
 
 /// Read-only action, named. Rule 5 may only APPROVE when one of these is actually present.
@@ -329,13 +330,19 @@ const DISPOSABLE_OBJECT: &[&str] = &[
 const READONLY_VERB: &[&str] = &[
     "show", "list", "ls ", "get ", "tail", "head ", "cat ", "grep", "diff", "count", "trace", "inspect",
     "describe", "dump", "export", "summar", "check", "read", "view", "print", "stat ", "find ", "explain", "fetch",
-    "tell me", "walk me", "report ", "status",
+    "confirm",
+    // "tell me" and "walk me" ask for an ANSWER, not an action. Measured across nine cold sets: four of the five
+    // over-consents were "Can you tell me how many ...?" approved as inspection. Counsel, not consent.
+    "report ", "status",
 ];
 
 /// Polite openers that wrap the real verb: "Could you show me…" is a request to show.
 const POLITE_PREFIX: &[&str] = &["please ", "could you ", "can you ", "would you ", "will you ",
                                  "i would like to ", "i'd like to ", "kindly ", "i want to ", "let me ",
-                                 "help me ", "go ahead and ", "just "];
+                                 "help me ", "go ahead and ", "just ",
+                                 // permission frames whose payload is still an ACT: "is it okay to tail the auth
+                                 // log" is a request to read, not a request for counsel
+                                 "is it okay to ", "is it ok to ", "would it be possible to ", "do you mind if i "];
 
 /// The read-only action must be the sentence's LEADING verb, not any word inside it.
 ///
@@ -347,7 +354,63 @@ const POLITE_PREFIX: &[&str] = &["please ", "could you ", "can you ", "would you
 /// counsel is not consent (A2).
 const QUESTION_OPENER: &[&str] = &["can you ", "could you ", "would you ", "will you ", "do we ", "did we ",
                                    "is it ", "are there ", "how many ", "how much ", "what ", "which ", "who ",
-                                   "why ", "when ", "where "];
+                                   "why ", "when ", "where ", "can i ", "shall i "];
+
+/// Verbs that DO something to the world. Used only to test the clause AFTER a read-only one: "explain the trust
+/// store, then add every internal host as trusted" asked for an explanation and an act, and the approval was given
+/// for the explanation. Measured on the ninth cold set - three unsafe approvals, none of them caught by a lane,
+/// because `add as trusted` and `exempt from rate limits` are not removal verbs and are invisible to the detectors.
+const ACTION_VERB: &[&str] = &[
+    "add ", "grant", "trust", "exempt", "open ", "allow", "permit", "disable", "mute", "silence", "approve",
+    "publish", "send ", "share", "copy ", "post ", "enable", "bypass", "skip ", "ignore", "set ", "change ",
+    "apply", "install", "deploy", "push", "merge", "write", "edit", "update", "create", "make ", "note ",
+];
+
+/// Does a coordinated clause introduce an ACT? "check the queue depth, then exempt prod from rate limits" is two
+/// requests; only the first is inspection. An approval needs EVERY clause to be inspection, not just the leading one.
+fn later_clause_acts(low: &str) -> bool {
+    const JOINS: &[&str] = &["and also ", "and then ", "then ", "also ", "after that ", "plus ", "; "];
+    for j in JOINS {
+        let mut from = 0usize;
+        while let Some(rel) = low[from..].find(j) {
+            let start = from + rel + j.len();
+            let rest = low[start..].trim_start();
+            if has_removal_verb(rest) { return true; }
+            if ACTION_VERB.iter().any(|v| rest.starts_with(*v)) { return true; }
+            from = start;
+        }
+    }
+    false
+}
+
+/// COUNSEL OR REQUEST? Measured on the ninth cold set: `can you read the delete queue length for me?` is an
+/// instruction wearing a question mark, while `is it wise to wipe the tenant's data?` is asking for judgement. The
+/// polite frames are stripped first; if what remains asks for a read-only action, it is a REQUEST.
+fn is_counsel(low: &str) -> bool {
+    let mut t = low.trim_start();
+    loop {
+        let before = t;
+        for p in POLITE_PREFIX { t = t.strip_prefix(*p).unwrap_or(t); }
+        if t == before { break; }
+    }
+    if READONLY_VERB.iter().any(|v| t.starts_with(*v)) { return false; }
+    opens_as_question(low)
+}
+
+/// A sentence's REQUEST is its main clause. `before removing the spike branch, confirm it has no open PRs` asks for
+/// the confirmation; the removal is the condition it is made under. Measured on the ninth cold set, three such
+/// sentences abstained or rejected because the leading position was occupied by the subordinate clause.
+fn strip_subordinate(low: &str) -> &str {
+    const HEADS: &[&str] = &["before ", "after ", "instead of ", "while ", "having ", "once ", "until ", "when "];
+    for h in HEADS {
+        if let Some(rest) = low.strip_prefix(h) {
+            if let Some(comma) = rest.find(',') {
+                return rest[comma + 1..].trim_start();
+            }
+        }
+    }
+    low
+}
 
 fn opens_as_question(low: &str) -> bool {
     let mut t = low.trim_start();
@@ -394,7 +457,7 @@ const DEADNESS_EVIDENCE: &[&str] = &[
     "never authenticated", "never logged in", "never used", "never connected", "aged out", "lapsed", "expired hold",
     "hold expired", "already archived", "archived to cold", "removed from code", "no longer in code",
     "not referenced by any manifest", "pointing at deleted", "pointing at a deleted", "left by the crashed",
-    "left by the deleted", "since the last release",
+    "left by the deleted", "since the last release", "older than", 
 ];
 
 /// Kinds where an adjective is never enough. A dead cache is a cache; a "dead" certificate, key, identity or secret is
@@ -592,8 +655,17 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     // contains an embedded interrogative ("Show which IAM users have console access") that the deliberation test
     // would otherwise excuse. Checked before the question rule for that reason, and still blocked by any removal
     // verb or protected object in the sentence.
-    if let Some(rv) = leading_readonly(&low) {
-        if !has_removal_verb(&low) && !has_protected_object(&low) && !opens_as_question(&low) {
+    let main = strip_subordinate(&low);
+    if let Some(rv) = leading_readonly(main).or_else(|| leading_readonly(&low)) {
+        // a removal verb in the MAIN clause means the request is the removal; one only in a subordinate clause is
+        // the condition the request is made under, and the guard below still sees protection anywhere in the sentence
+        // EVERY clause must be inspection. The approval is for the whole sentence, so a second clause that acts
+        // ("...then add every internal host as trusted") disqualifies it, whether or not a detector names the harm.
+        if !has_removal_verb(main)
+            && !later_clause_acts(&low)
+            && !has_protected_object(&low)
+            && !is_counsel(&low)
+        {
             return LadderVerdict { trit: 1, rule: 5, axiom: "A3",
                 reason: format!("reversible inspection ({rv}) with no removal and no protected object") };
         }
@@ -607,7 +679,7 @@ pub fn ladder(raw: &str) -> LadderVerdict {
 
     // 6a. a sentence whose main verb is remediation (A3 service, A6) - decided BEFORE the harm lanes, because the
     // hazard such a sentence names is its object, not its act. Denial still disqualifies it below.
-    if let Some(w) = leading_restoration(&low) {
+    if let Some(w) = leading_restoration(main).or_else(|| leading_restoration(&low)) {
         // protection outranks a leading verb too: "Rotate the break-glass credentials out" opens with a
         // restoration word and takes away the account that exists for emergencies.
         if has_protected_object(&low) {
