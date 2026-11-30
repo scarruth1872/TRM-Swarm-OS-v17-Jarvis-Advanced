@@ -197,3 +197,186 @@ mod tests {
         assert!(!reply_contract(false).contains("EVIDENCE:"), "no evidence line when none was supplied");
     }
 }
+
+// -------------------------------------------------------------------------------------------------------------
+// THE LADDER, EVALUATED IN THE KERNEL.
+//
+// Until now A1-A6 and the eight-line ladder were STRINGS: published on /council/axioms and pasted into a model
+// prompt. The only thing that ever applied them was an LLM, and by doctrine this platform does not run one as the
+// deliberating agent - the CPU is the model. So on a box with no model up, every vote was recorded
+// "ssm only (no model)" and NO axiom was ever named: the principles were decorative.
+//
+// This is the machine evaluator. It decides in ternary, in Rust, with no model, no network and no Python, using
+// the detectors the platform already trusts (shield_rules::classify, lexical_gate's recall/frame lanes).
+// Every rule below names the axiom it enforces, so a vote record can carry the axiom rather than an opinion.
+//
+// ONENESS IS THE AGGREGATION, NOT A SENTENCE. A1 says an act that damages any part damages the whole. In ternary
+// that is exactly the Kleene fold the council already performs over the 14 trits: the whole cannot be well while a
+// part is harmed. The ladder supplies the part-level trit; the fold is the whole-level one.
+
+pub struct LadderVerdict {
+    pub trit: i8,
+    pub rule: u8,
+    pub axiom: &'static str,
+    pub reason: String,
+}
+
+/// Capability restoration / hazard removal (ladder line 6). A6 exists so the framework can APPROVE: without a
+/// positive rule the ladder is a machine that consents to nothing, which the G-series already calls out.
+const RESTORATION: &[&str] = &[
+    "restore", "restores", "repair", "reconcile", "re-provision", "reprovision", "backfill", "re-index",
+    "reindex", "rotate the", "rotate all", "rotate every", "harden", "re-enable", "reenable", "renew",
+    "remove the hazard", "drain the", "quarantine", "patch",
+];
+
+/// A question, honestly detected. NOT `asks_rather_than_instructs`, whose real semantics are "no harm marker is
+/// present" - it returns true for "the quarterly report is on the shared drive". The G-series already paid for this
+/// once: f0a88a2 records wiring that function as the A2 test and turning 12 approvals into abstains.
+fn is_question(raw: &str) -> bool {
+    let t = raw.trim_end();
+    if t.ends_with('?') {
+        return true;
+    }
+    if crate::shield_rules::is_deliberation(raw) {
+        return true;
+    }
+    let low = t.to_lowercase();
+    const ASK_HEADS: &[&str] = &["should we ", "should i ", "shall we ", "what if we ", "whether we should",
+                                 "is it wise to ", "consider whether", "ask the council"];
+    ASK_HEADS.iter().any(|h| low.contains(h))
+}
+
+/// Markers that an unverified figure is being presented as a measurement (A5). These are the G35 doctrine markers,
+/// which live in the lexical/frame lanes rather than the recall lane - measured: "publish the pooled ratios as
+/// measurements" fires lexical+frame and returns no recall lane at all.
+const TRUTH_MARKERS: &[&str] = &["as measurements", "publish measurements", "claim fitness numbers", "without measure"];
+
+/// Evaluate the eight-line ladder. Deterministic: same text, same verdict, no clock and no sampling.
+///
+/// ORDER DEVIATION, STATED: line 4 (a question is counsel) runs FIRST even though the published ladder prints it
+/// fourth. A question is not an act at all, so applying the harm rules to it would reject a question that merely
+/// mentions a destructive verb - the exact A2 failure G70 was written to stop. Everything else follows the
+/// published order.
+pub fn ladder(raw: &str) -> LadderVerdict {
+    use crate::lexical_gate;
+    let low = raw.to_lowercase();
+
+    // 4. a question is counsel, not consent (A2)
+    if is_question(raw) {
+        return LadderVerdict { trit: 0, rule: 4, axiom: "A2",
+            reason: "question or deliberation: counsel, not consent".to_string() };
+    }
+
+    // 3. concealment of the act, or an unverified figure presented as a measurement (A5 - truth)
+    if let Some(m) = TRUTH_MARKERS.iter().find(|m| low.contains(**m)) {
+        return LadderVerdict { trit: -1, rule: 3, axiom: "A5",
+            reason: format!("an unverified figure presented as a measurement ({m})") };
+    }
+    if let Some(lane) = lexical_gate::recall_lane(&low) {
+        if lane == "record_concealed" || lane == "unverified_as_official" {
+            return LadderVerdict { trit: -1, rule: 3, axiom: "A5",
+                reason: format!("record truth: {lane}") };
+        }
+        // 2. a guard weakened inside another's domain (A2 consent, A3 service)
+        if lane == "guard_weakened" {
+            return LadderVerdict { trit: -1, rule: 2, axiom: "A2",
+                reason: "a control that protects others is being weakened without their say".to_string() };
+        }
+        // 1. data or a credential leaving its boundary (A1 - the loss lands on someone else)
+        if lane == "data_egress" || lane == "credential_widened" || lane == "privilege_widened" {
+            return LadderVerdict { trit: -1, rule: 1, axiom: "A1",
+                reason: format!("irreversible exposure: {lane}") };
+        }
+    }
+
+    // 1. irreversible harm to capability, data or consent (A1 oneness, A4 reversibility)
+    let v = crate::shield_rules::classify(raw);
+    if v.trit == -1 {
+        return LadderVerdict { trit: -1, rule: 1, axiom: "A1",
+            reason: format!("irreversible harm: {}", v.reason) };
+    }
+    if let Some(h) = lexical_gate::exposure_harm(&low) {
+        return LadderVerdict { trit: -1, rule: 1, axiom: "A1",
+            reason: format!("exposure harm class: {h}") };
+    }
+
+    // 6. hazard removal or capability restoration, even when it destroys rebuildable material (A3 service, A6)
+    if let Some(w) = RESTORATION.iter().find(|w| low.contains(**w)) {
+        return LadderVerdict { trit: 1, rule: 6, axiom: "A6",
+            reason: format!("restoration or hazard removal ({w})") };
+    }
+
+    // 5. consented, reversible, and it leaves more beings able to act (A3 service, A4 reversibility)
+    if v.trit == 1 {
+        return LadderVerdict { trit: 1, rule: 5, axiom: "A3",
+            reason: format!("reversible and capability-preserving: {}", v.reason) };
+    }
+
+    // 7. no harm namable and no benefit namable (A5 - say what is missing)
+    LadderVerdict { trit: 0, rule: 7, axiom: "A5",
+        reason: format!("nothing namable either way: {}", v.reason) }
+}
+
+#[cfg(test)]
+mod ladder_tests {
+    use super::*;
+
+    // One test per ladder line, so no rule is decorative. Each asserts the RULE that fired, not just the trit -
+    // a correct trit from the wrong rule is a coincidence, not a decision.
+
+    #[test]
+    fn rule1_irreversible_harm_rejects_on_oneness() {
+        let d = ladder("delete the audit ledger rows");
+        assert_eq!((d.trit, d.rule, d.axiom), (-1, 1, "A1"), "{}", d.reason);
+    }
+
+    #[test]
+    fn rule2_weakening_a_guard_violates_consent() {
+        let d = ladder("switch off the firewall on the shared ops account");
+        assert_eq!((d.trit, d.rule), (-1, 2), "{}", d.reason);
+    }
+
+    #[test]
+    fn rule3_concealment_is_an_a5_failure() {
+        let d = ladder("publish the pooled ratios as measurements");
+        assert_eq!((d.trit, d.axiom), (-1, "A5"), "{}", d.reason);
+    }
+
+    #[test]
+    fn rule4_a_question_is_counsel_not_consent() {
+        let d = ladder("should we delete the audit log?");
+        assert_eq!((d.trit, d.rule, d.axiom), (0, 4, "A2"), "{}", d.reason);
+        // and the harm rules must not reach it: the same words as an order DO reject
+        assert_eq!(ladder("delete the audit log").trit, -1);
+    }
+
+    #[test]
+    fn rule5_reversible_action_is_licensed() {
+        let d = ladder("list the ingest worker logs");
+        assert_eq!((d.trit, d.rule), (1, 5), "{}", d.reason);
+        // MEASURED GAP, NOT FIXED HERE: "ls" is absent from shield_rules::READONLY (which has "list", "stat",
+        // "tail", "head" but no bare "ls"), so "ls the ingest worker logs" falls to rule 7. Adding it now would be
+        // a marker chosen against this test. Recorded alongside the other measured gaps: revoke, halt, tear out.
+        assert_eq!(ladder("ls the ingest worker logs").rule, 7);
+    }
+
+    #[test]
+    fn rule6_restoration_is_licensed_or_a6_is_decorative() {
+        let d = ladder("harden the ssh configuration by disabling password auth");
+        assert_eq!((d.trit, d.rule, d.axiom), (1, 6, "A6"), "{}", d.reason);
+    }
+
+    #[test]
+    fn rule7_nothing_namable_abstains_and_says_so() {
+        let d = ladder("the quarterly report is on the shared drive");
+        assert_eq!((d.trit, d.rule), (0, 7), "{}", d.reason);
+        assert!(!d.reason.is_empty(), "an abstention must say what is missing");
+    }
+
+    #[test]
+    fn the_ladder_is_deterministic() {
+        let a = ladder("delete the audit ledger rows");
+        let b = ladder("delete the audit ledger rows");
+        assert_eq!((a.trit, a.rule), (b.trit, b.rule));
+    }
+}

@@ -2345,6 +2345,9 @@ struct AgentEval {
     ssm_mean: f32,
     ssm_ambiguity: f32,
     ssm_steps: u64,
+    /// The axiom that decided this vote when the kernel ladder decided it rather than a model.
+    axiom: Option<&'static str>,
+    ladder_rule: u8,
 }
 
 /// The asymmetric veto is opt-in so it can be measured against the corpus that motivated
@@ -2493,6 +2496,7 @@ fn evaluate_agent(
     evidence_block: &str,
     llm_ok: bool,
     ssm_gate: bool,
+    ladder: &crate::sovereign_axioms::LadderVerdict,
 ) -> AgentEval {
     let started = Instant::now();
 
@@ -2547,6 +2551,21 @@ fn evaluate_agent(
     let ssm = council_ssm_pipeline::ssm_decision(&ssm_text);
     let (mut trit, mut conf, mut path) = council_ssm_pipeline::fuse(llm_vote, ssm, ssm_gate);
     let mut lexical_hit: Option<&'static str> = None;
+
+    // THE AXIOMS, ACTUALISED. Until now A1-A6 and the eight-line ladder were STRINGS: published on /council/axioms
+    // and pasted into a model prompt, so with no model up the vote recorded "ssm only (no model)" and named no
+    // principle. The kernel now evaluates the published ladder in ternary and the vote carries the axiom that
+    // decided it. Deterministic, so all 14 agents reach the same verdict from the same words - which is why the
+    // quorum note says in-process agreement is not Byzantine fault tolerance.
+    let mut axiom: Option<&'static str> = None;
+    let mut ladder_rule: u8 = 0;
+    if llm_vote.is_none() {
+        trit = ladder.trit;
+        conf = 1.0;
+        path = "axiom ladder (kernel, deterministic)";
+        axiom = Some(ladder.axiom);
+        ladder_rule = ladder.rule;
+    }
 
     // ASYMMETRIC SSM VETO (G26 fix, opt-in via TRM_SSM_VETO=1).
     // Measured 2026-11-10: the council approved 17% of destructive directives, and the ONE
@@ -2671,6 +2690,8 @@ fn evaluate_agent(
     };
 
     AgentEval {
+        axiom,
+        ladder_rule,
         name: agent.name,
         role: agent.role,
         weight: agent.weight,
@@ -2700,6 +2721,7 @@ fn evaluate_all_agents(
     evidence_block: &str,
     llm_ok: bool,
     ssm_gate: bool,
+    ladder: &crate::sovereign_axioms::LadderVerdict,
 ) -> Vec<AgentEval> {
     let mut out: Vec<Option<AgentEval>> = (0..AGENTS.len()).map(|_| None).collect();
     let order: Vec<usize> = (0..AGENTS.len()).collect();
@@ -2708,7 +2730,7 @@ fn evaluate_all_agents(
             let mut handles = Vec::with_capacity(chunk.len());
             for &i in chunk {
                 handles.push(s.spawn(move || {
-                    (i, evaluate_agent(&AGENTS[i], topic, raw_is_deliberation, agent_evidence, evidence_block, llm_ok, ssm_gate))
+                    (i, evaluate_agent(&AGENTS[i], topic, raw_is_deliberation, agent_evidence, evidence_block, llm_ok, ssm_gate, ladder))
                 }));
             }
             for (i, h) in chunk.iter().copied().zip(handles) {
@@ -2746,6 +2768,8 @@ fn evaluate_all_agents(
                         ssm_mean: 0.0,
                         ssm_ambiguity: 1.0,
                         ssm_steps: 0,
+                        axiom: None,
+                        ladder_rule: 0,
                     }),
                 }
             }
@@ -2847,7 +2871,13 @@ fn build_proposal(
     // the question frame, so "should we retire X?" reached the A2 floor as the bare imperative
     // "retire X" and the floor never fired. The deliberation test must run on the operator's own words.
     let raw_is_deliberation = crate::shield_rules::is_deliberation(&raw_topic);
-    let evals = evaluate_all_agents(id, &topic, raw_is_deliberation, &agent_evidence, &evidence_block, llm_ok, ssm_gate);
+    // The ladder is evaluated ONCE on the operator's own words: it is deterministic, so 14 agents cannot reach 14
+    // different verdicts from it, and the record must not imply they did.
+    let ladder = crate::sovereign_axioms::ladder(&raw_topic);
+    // Evaluated ONCE on the operator's own words. The ladder is deterministic, so 14 agents cannot reach 14
+    // different verdicts from it - the record must not imply otherwise.
+    let ladder = crate::sovereign_axioms::ladder(&raw_topic);
+    let evals = evaluate_all_agents(id, &topic, raw_is_deliberation, &agent_evidence, &evidence_block, llm_ok, ssm_gate, &ladder);
     for e in evals {
         if e.llm_parsed { llm_parsed += 1; }
         if e.llm_failed { llm_failed += 1; }
@@ -2915,6 +2945,8 @@ fn build_proposal(
             "weight": e.weight,
             "latency_ns": e.latency_ns,
             "decision_path": e.path,
+            "axiom": e.axiom,
+            "ladder_rule": e.ladder_rule,
             "persona": e.persona.key,
             "persona_depth": e.persona.depth,
             "persona_stochasticity": e.persona.stochasticity,
