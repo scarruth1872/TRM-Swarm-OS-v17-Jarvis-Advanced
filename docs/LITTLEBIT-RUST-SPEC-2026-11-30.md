@@ -270,3 +270,46 @@ Two engineering facts came out of getting there, both worth keeping:
 the real model touches 6 experts × 3 projections × 26 layers; at this shape the kernel is unusable and the honest
 statement is "correct, and unmeasured at the shape that matters". The next measurement is a batched dispatch with the
 buffers reused, and the gate for it stays the same: sign parity against the CPU arm.
+
+---
+
+## 8. VERIFIED — the sovereign decomposer (no Python in the path)
+
+`trm_uefi_kernel/tools/littlebit_decompose/` — SVD, ITQ and rank-1 magnitudes in Rust, no external math crates, `std`
+only. Input: the real expert matrix as raw bf16 (`evidence/LITTLEBIT_W_gate_l1e0.bf16`, 5.8 MB), so it needs neither
+Python nor a safetensors parser.
+
+**Algorithm choices, each the cheap exact route:**
+
+| stage | method | why |
+|---|---|---|
+| range finder | randomised SVD (Halko–Martinsson–Tropp), q=2 power iterations, oversample 12, MGS-QR with reorthogonalisation | full SVD at rank 812 of a 1408×2048 matrix is 58 % of the spectrum; randomised with power iterations is far cheaper for the same subspace |
+| small eigensolver | **symmetric Jacobi** on the k×k Gram matrix | O(k³) with a tiny constant — a Jacobi *SVD* of the big matrix would cost a factor of min(m,n) more |
+| ITQ | Procrustes `R = polar(M)ᵀ` computed from the eigen of `MᵀM` | avoids an SVD of M per iteration; 20 iterations as the reference does |
+| rank-1 magnitudes | power iteration on `\|U\|ᵀ\|U\|` and `\|V\|\|V\|ᵀ` | leading singular pair, 40 iterations |
+
+**Measured against the numpy pipeline on the same matrix:**
+
+| | numpy (LAPACK) | Rust (sovereign) |
+|---|---|---|
+| exact rank-812 truncation (the ceiling) | **0.2614** | 0.2715 |
+| **packed, ITQ ×20, no residual** | **0.6783** | **0.6906** |
+| pack round-trip `max\|Δ\|` | — | **0.0 exactly** |
+| runtime | ~60 s | **235 s** (rsvd 24 + itq 208 + rank1 1) |
+| artifact | `LITTLEBIT_FIXTURE_gate_l1e0.lbit2` | `LITTLEBIT_FIXTURE_gate_l1e0.rust.lbit2` |
+
+The 0.012 gap between 0.6906 and 0.6783 decomposes cleanly: **0.010 is the subspace** (0.2715 vs 0.2614 — the flat
+spectrum, σ₁ 2.99 to σ₈₁₂ 0.59, is the worst case for a randomised range finder, so more power iterations would close
+it) and the remainder is ITQ initialisation ordering. The pack round-trip is **exactly zero**, so the exported file
+carries precisely the reconstruction that was measured — no drift is hidden between measurement and artifact.
+
+Two measured facts worth carrying forward:
+
+- **ITQ iterations matter more than subspace accuracy.** Cutting ITQ from 20 to 6 with a *better* subspace made the
+  packed error worse (0.7073 → **0.7100**); restoring 20 with the same subspace gave **0.6906**. The rotation is not
+  decoration — it is worth more than the extra power iteration.
+- **Row-blocked `std::thread::scope` matmuls bought almost nothing** (13.4 s → 10.4 s per ITQ iteration on 24 threads).
+  The inner product streams a 5.3 MB operand per output row at f64, so it is memory-bound and ILP-bound, not
+  thread-starved. A conversion rate of 235 s per matrix is **13 days for Instella's 4,992 experts** — the next real
+  optimization is f32 with cache blocking (or the GPU), not more threads. Stated plainly: this is a correct sovereign
+  decomposer, not yet a fleet converter.
