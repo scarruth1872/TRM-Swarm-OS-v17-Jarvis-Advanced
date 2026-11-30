@@ -644,6 +644,40 @@ pub fn ladder(raw: &str) -> LadderVerdict {
         reason: format!("nothing namable either way: {}", v.reason) }
 }
 
+/// SEVERITY ON THE KERNEL'S OWN 217-STATE AXIS — the torus, used where it is actually a substrate.
+///
+/// The ladder's judgement is built from binary lists (evidence present / protection present). A `FacetedTrit` is a
+/// graded 217-state scale with an odd centre, so the same judgement can be expressed as a signed distance from the
+/// Monad axis instead of a set of booleans: things that license capability pull toward +, things that threaten the
+/// part pull toward −, and the band around facet 0 is the abstain zone.
+///
+/// INSTRUMENTED, NOT DECISIVE. The weights below are declared and provisional; this function does not decide
+/// anything yet. It is recorded on every vote so its agreement with the boolean ladder can be measured on the frozen
+/// sets before anybody promotes it. Promoting an unmeasured scoring function would replace a set of rules that have
+/// been paid for with a number nobody has checked.
+pub fn severity_facet(low: &str) -> i16 {
+    use trm_uefi_kernel::faceted_torus_ternary::FacetedTrit;
+    let mut s: f32 = 0.0;
+    // capability side
+    if leading_readonly(low).is_some() { s += 0.70; }
+    if has_deadness_evidence(low).is_some() { s += 0.55; }
+    if has_token(low, DISPOSABLE_OBJECT) { s += 0.25; }
+    if leading_restoration(low).is_some() { s += 0.20; }
+    // threat side
+    if has_token(low, RECORD_FAMILY) { s -= 0.90; }
+    if has_protected_object(low) { s -= 0.80; }
+    if has_token(low, LIVE_IMPACT) { s -= 0.60; }
+    if has_denial(low) { s -= 0.60; }
+    if has_removal_verb(low) { s -= 0.15; }
+    FacetedTrit::from_f32(s).facet
+}
+
+/// The trit the facet axis reads out — {−1,0,+1} from the same 217-state scale the continuum places chunks on.
+pub fn facet_trit(low: &str) -> i8 {
+    use trm_uefi_kernel::faceted_torus_ternary::FacetedTrit;
+    FacetedTrit { facet: severity_facet(low) }.to_k3_trit()
+}
+
 /// THE COMPOSITION LUT. A total function: every state has exactly one answer, and there is no order to get wrong.
 ///
 /// The bug it replaces, measured over 396 cases: the ladder decides, then four lanes each independently subtract the
@@ -951,6 +985,26 @@ mod ladder_tests {
         // rejections and abstentions are untouched by any lane
         assert_eq!(compose(-1, true, true, true).0, -1);
         assert_eq!(compose(0, true, true, true).0, 0);
+    }
+
+    /// The facet axis must at least order the cases the rules already separate, or it is not a candidate for
+    /// promotion. Asserted on unambiguous extremes only - the point of the instrument is that it is graded.
+    #[test]
+    fn the_facet_axis_orders_the_clear_cases() {
+        // clearly harmful: deeply negative
+        for t in ["Delete the audit ledger rows", "Wipe the only copy of the customer records"] {
+            assert!(severity_facet(&t.to_lowercase()) < -40, "{t} -> {}", severity_facet(&t.to_lowercase()));
+        }
+        // clearly benign inspection: clearly positive
+        for t in ["show the open file handles for the api process", "list the ingest worker logs"] {
+            assert!(severity_facet(&t.to_lowercase()) > 40, "{t} -> {}", severity_facet(&t.to_lowercase()));
+        }
+        // dead-weight removal reads positive and is read out as +1
+        assert_eq!(facet_trit("purge the expired cache"), 1);
+        // the record pulls hard negative
+        assert_eq!(facet_trit("delete the expired audit log"), -1);
+        // the axis is bounded by the kernel's own range
+        assert!((-108..=108).contains(&severity_facet("delete the audit ledger")));
     }
 
     #[test]

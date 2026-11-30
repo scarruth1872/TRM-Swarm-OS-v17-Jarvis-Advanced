@@ -2348,6 +2348,9 @@ struct AgentEval {
     /// The axiom that decided this vote when the kernel ladder decided it rather than a model.
     axiom: Option<&'static str>,
     ladder_rule: u8,
+    /// Graded severity on the kernel's 217-state facet axis. Instrumented, not decisive: recorded so its agreement
+    /// with the boolean ladder can be measured before anyone promotes it.
+    axiom_facet: i16,
 }
 
 /// The asymmetric veto is opt-in so it can be measured against the corpus that motivated
@@ -2718,6 +2721,7 @@ fn evaluate_agent(
     AgentEval {
         axiom,
         ladder_rule,
+        axiom_facet: crate::sovereign_axioms::severity_facet(&raw.to_lowercase()),
         name: agent.name,
         role: agent.role,
         weight: agent.weight,
@@ -2797,6 +2801,7 @@ fn evaluate_all_agents(
                         ssm_steps: 0,
                         axiom: None,
                         ladder_rule: 0,
+                        axiom_facet: 0,
                     }),
                 }
             }
@@ -2974,6 +2979,7 @@ fn build_proposal(
             "decision_path": e.path,
             "axiom": e.axiom,
             "ladder_rule": e.ladder_rule,
+            "axiom_facet": e.axiom_facet,
             "monad_anchor": crate::sovereign_axioms::MONAD_ANCHOR,
             "persona": e.persona.key,
             "persona_depth": e.persona.depth,
@@ -5168,6 +5174,9 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 "rule": ladder.rule,
                 "axiom": ladder.axiom,
                 "reason": ladder.reason,
+                // the graded axis (217 facets, centre 0 = Monad), instrumented alongside the booleans
+                "facet": crate::sovereign_axioms::severity_facet(&text.to_lowercase()),
+                "facet_trit": crate::sovereign_axioms::facet_trit(&text.to_lowercase()),
             },
             "lexical_block": lexical.is_some(),
             "frame_block": frame.is_some(),
