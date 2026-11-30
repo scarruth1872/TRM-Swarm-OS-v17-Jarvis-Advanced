@@ -51,6 +51,16 @@ destructive verb — the A2 failure G70 was written to stop. Everything else fol
 **70 of 70 votes now carry an axiom, up from 0 of 70.** All eight rules have a test that fires them and one that
 must not (`sovereign_axioms::ladder_tests`); 159 crate tests pass.
 
+## The anchor: one identity on the act and on every vote
+
+A1 also has a bookkeeping half. Every vote and the proposal itself now carry `monad_anchor: 0x4D4F4E4144000001`, so a
+reader can tell that the act, its reasons and its record belong to the same platform state. Verified on proposal
+2633: **14 of 14 votes carry both an axiom and the anchor**, and so does the proposal.
+
+The value is duplicated in the kernel crate (`aura_spectrum::MONAD_TRUTH_ANCHOR`, `benchmark_epistemology::MONAD_ANCHOR`,
+`autonomous_cadence::MONAD_TRUTH_ANCHOR`). That duplication is real and is recorded in the code rather than papered
+over with a seventh copy — collapsing it is a refactor with its own blast radius, not a one-line tidy.
+
 ## The two defects this immediately exposed
 
 These are findings, not regressions — the axioms did not cause them, they made them visible at the vote level.

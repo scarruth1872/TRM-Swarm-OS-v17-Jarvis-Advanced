@@ -214,6 +214,13 @@ mod tests {
 // that is exactly the Kleene fold the council already performs over the 14 trits: the whole cannot be well while a
 // part is harmed. The ladder supplies the part-level trit; the fold is the whole-level one.
 
+/// The monad anchor, as a STRING for the wire. One identity on every decision is what A1 means operationally: the
+/// act, its reason and its record are one body, so a later reader can tell whether two records belong to the same
+/// platform state. The u64 form is duplicated in the kernel crate (aura_spectrum::MONAD_TRUTH_ANCHOR,
+/// benchmark_epistemology::MONAD_ANCHOR, autonomous_cadence::MONAD_TRUTH_ANCHOR) - the duplication is real and is
+/// recorded here rather than papered over with a seventh copy.
+pub const MONAD_ANCHOR: &str = "0x4D4F4E4144000001";
+
 pub struct LadderVerdict {
     pub trit: i8,
     pub rule: u8,

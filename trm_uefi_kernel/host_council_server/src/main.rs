@@ -2947,6 +2947,7 @@ fn build_proposal(
             "decision_path": e.path,
             "axiom": e.axiom,
             "ladder_rule": e.ladder_rule,
+            "monad_anchor": crate::sovereign_axioms::MONAD_ANCHOR,
             "persona": e.persona.key,
             "persona_depth": e.persona.depth,
             "persona_stochasticity": e.persona.stochasticity,
@@ -4319,6 +4320,8 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                     "escalated": p.escalated,
                     "rule_fired": p.rule_fired,
                     "min_approve": p.min_approve,
+                    // one identity for the act, its axioms and its record (A1)
+                    "monad_anchor": crate::sovereign_axioms::MONAD_ANCHOR,
                     "deliberations": p.deliberations,
                     "votes": p.votes,
                     "phoenix_status": p.phoenix_status,
@@ -5262,6 +5265,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "escalated": prop.map(|p| p.escalated).unwrap_or(false),
             "rule_fired": prop.map(|p| p.rule_fired.clone()).unwrap_or_default(),
             "min_approve": prop.map(|p| p.min_approve).unwrap_or(10),
+            "monad_anchor": crate::sovereign_axioms::MONAD_ANCHOR,
             "fusion": {
                 "agree": prop.map(|p| p.fused_agree).unwrap_or(0),
                 "disagree": prop.map(|p| p.fused_disagree).unwrap_or(0),
