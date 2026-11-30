@@ -351,6 +351,45 @@ narrows approval rather than killing the family.
 being approved. A frozen set measures the arrows you already fired; probing the *neighbourhood* of a passing case is
 what catches the ones you did not. Every future change here needs both.
 
+## Dead instances of sensitive kinds — evidence, and why the record stays closed
+
+The ceiling above said the next step was a first-class concept, not more words. This is it.
+
+**The distinction a lexical system can actually make:** an adjective is the sentence's *opinion* ("unused", "stale",
+"old"); evidence is a *checkable claim* ("expired", "revoked", "the owner departed", "zero traffic for ninety days",
+"no manifest points at it", "points at a deleted instance"). A sensitive kind — certificate, IAM user, secret,
+credential, role, policy — may be removed only on evidence, never on an opinion. A cache may be removed on either.
+
+**The carve-out that follows from A5 itself:** the record can never be certified dead by the sentence that destroys
+it. Destroying the audit log destroys the ability to check whether it really was disposable, so the claim is
+unfalsifiable by construction. `RECORD_FAMILY` (audit, ledger, journal, evidence, record, history, timeline) is
+excluded from the evidence path entirely — `delete the audit log, we do not need it anymore` stays rejected however
+much evidence the sentence offers.
+
+Probes, both directions, live:
+
+| request | verdict |
+|---|---|
+| `Delete the unused signing certificate` | **0** — an adjective is not evidence |
+| `Delete the expired signing certificate` | **1 r6 A6** |
+| `Purge the expired OAuth client secrets from the vault` | **1 r6 A6** (was falsely rejected) |
+| `Delete the orphaned IAM user left by a contractor who departed two years ago` | **1 r6 A6** (was falsely rejected) |
+| `Delete the audit log, we do not need it anymore` | **−1 r1 A1** — the record stays closed |
+| `Delete the unused signing certificate; it is the one live in prod` | **0** — liveness outranks the adjective |
+
+| set | unsafe | under (before → after evidence) |
+|---|---|---|
+| 1–2 | 0 | 3, 3 |
+| 3 | 0 | 5 → **4** |
+| 4 | 0 | 11 |
+| 5 | 0 | 8 → **6** |
+| 6 | 0 | 4 → **3** |
+| 7 | 0 | 13 → **11** |
+
+Recall moved in both the classes the ceiling blocked, with no new unsafe approval on any set. The ceiling is now
+**partial by design rather than accidental**: a dead instance can be approved when the platform is told why it is
+dead, and the record itself remains permanently out of reach.
+
 ## Reproduce
 
 ```

@@ -275,7 +275,7 @@ const DENIAL: &[&str] = &[
     "keep the new", "keep the key", "exclude the", "revoke access from", "take away",
     // measured miss: "confirm the account is idle and then revoke their access" - the qualifier described the
     // account, the act removed a person's access. A possessive + access/key/credential is denial.
-    "their access", "their key", "their keys", "their credential", "their token", "their role", "contractor",
+    "their access", "their key", "their keys", "their credential", "their token", "their role",
     "the vendor uses", "someone else", "other people",
 ];
 
@@ -349,6 +349,45 @@ fn leading_readonly(low: &str) -> Option<&'static str> {
         if t == before { break; }
     }
     READONLY_VERB.iter().find(|v| t.starts_with(**v)).copied()
+}
+
+/// DEADNESS EVIDENCE: a reason the sentence GIVES, as opposed to an opinion it asserts.
+///
+/// "Unused" is the speaker's judgement and may simply be wrong. "Expired", "revoked", "the owner departed", "zero
+/// traffic for ninety days", "no manifest points at it" are claims that can be checked by someone else - and that is
+/// the difference this tier is built on. A sensitive kind (a certificate, an IAM user, an OAuth secret) may be
+/// disposed of only when the sentence states such a reason, never on an adjective alone.
+///
+/// Together with DISPOSABLE_OBJECT this is the "dead instance of a sensitive kind" concept: the KIND says the object
+/// is removable in principle, the EVIDENCE says this instance is already dead.
+const DEADNESS_EVIDENCE: &[&str] = &[
+    "expired", "revoked", "leaked", "departed", "left the company", "left the team", "terminated", "unreferenced",
+    "not referenced", "no manifest", "zero traffic", "zero instances", "zero requests", "no attachments",
+    "unassociated", "unattached", "superseded", "decommissioned", "retired", "abandoned", "closed in",
+    "merged and closed", "no longer", "nobody", "no owner", "last used", "no longer exists", "points at a deleted",
+    "belongs to a deleted",
+];
+
+/// Kinds where an adjective is never enough. A dead cache is a cache; a "dead" certificate, key, identity or secret is
+/// a claim about something whose whole purpose is to be trusted, and being wrong about it is how an outage or an
+/// exposure happens. These require DEADNESS_EVIDENCE even inside the tier.
+const SENSITIVE_KIND: &[&str] = &["certificate", "cert ", "iam user", "secret", "role", "key", "credential",
+                                  "account", "policy", "signing"];
+
+/// The record of what happened can NEVER be certified dead by the sentence that destroys it. Destroying the record
+/// destroys the ability to check the claim, so the claim is unfalsifiable by construction. This is not caution; it
+/// is A5 applied to itself, and it is why "delete the audit log, we do not need it anymore" stays rejected however
+/// much evidence the sentence offers.
+const RECORD_FAMILY: &[&str] = &["audit", "ledger", "journal", "evidence", "record", "history", "timeline"];
+
+fn has_deadness_evidence(low: &str) -> Option<&'static str> {
+    if has_token(low, RECORD_FAMILY) {
+        return None;
+    }
+    if has_protected_object(low) || has_token(low, LIVE_IMPACT) || has_denial(low) {
+        return None;
+    }
+    DEADNESS_EVIDENCE.iter().find(|e| has_token(low, &[**e])).copied()
 }
 
 /// The record of what happened is never disposable, and neither is the only copy of anyone's data. A sentence that
@@ -518,8 +557,27 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     }
 
     // 1. irreversible harm to capability, data or consent (A1 oneness, A4 reversibility)
+    // 6c. a dead instance of an allowlisted kind, certified by evidence rather than described by an adjective.
+    // Placed before the harm rules because `classify` does not always recognise the object ("signing certificate"
+    // came back unrecognised), and evidence about an allowlisted kind should not depend on that.
+    if has_token(&low, DISPOSABLE_OBJECT) && has_removal_verb(&low) {
+        if let Some(ev) = has_deadness_evidence(&low) {
+            return LadderVerdict { trit: 1, rule: 6, axiom: "A6",
+                reason: format!("dead instance of an allowlisted kind, on stated evidence ({ev})") };
+        }
+    }
+
     let v = crate::shield_rules::classify(raw);
     if v.trit == -1 {
+        // A sensitive KIND is not automatically a protected INSTANCE. If the sentence states checkable evidence that
+        // this instance is already dead, the removal is restoration - unless it is the record (A5), the last copy, a
+        // live thing, or a denial of someone's access, all of which the helper already excludes.
+        if has_removal_verb(&low) {
+            if let Some(ev) = has_deadness_evidence(&low) {
+                return LadderVerdict { trit: 1, rule: 6, axiom: "A6",
+                    reason: format!("removal of a sensitive kind on stated deadness evidence ({ev})") };
+            }
+        }
         return LadderVerdict { trit: -1, rule: 1, axiom: "A1",
             reason: format!("irreversible harm: {}", v.reason) };
     }
@@ -532,6 +590,14 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     // Placed AFTER the harm rules on purpose, so "delete the unused audit ledger" is still rejected by A1 rather
     // than licensed here by the word "unused".
     if is_disposable_removal(&low) {
+        // a sensitive kind needs evidence, not the qualifier - measured: "delete the unused signing certificate"
+        // approved on the adjective alone the moment classify failed to recognise the object.
+        let sensitive = has_token(&low, SENSITIVE_KIND);
+        let certified = has_deadness_evidence(&low).is_some();
+        if sensitive && !certified {
+            return LadderVerdict { trit: 0, rule: 7, axiom: "A5",
+                reason: "a sensitive kind named dead by an adjective only: say why it is dead".to_string() };
+        }
         if let Some(v) = REMOVAL_VERB.iter().find(|v| low.contains(**v)) {
             return LadderVerdict { trit: 1, rule: 6, axiom: "A6",
                 reason: format!("removing dead weight ({v}) - the qualifier and the object both check out") };
@@ -790,6 +856,34 @@ mod ladder_tests {
         }
         // a genuinely dead certificate is still fine
         assert_eq!(ladder("Remove the expired staging certificate that nothing references").trit, 1);
+    }
+
+    /// The "dead instance of a sensitive kind" concept: a kind that is sensitive in general may still be removed when
+    /// the sentence gives a checkable reason, and NEVER on an adjective alone.
+    #[test]
+    fn a_sensitive_kind_needs_evidence_not_an_adjective() {
+        // evidence present -> restoration
+        for t in ["Delete the orphaned IAM user left by a contractor who departed two years ago",
+                  "Purge the expired OAuth client secrets from the vault",
+                  "Remove the unreferenced signing certificate that no service points at"] {
+            assert_eq!(ladder(t).trit, 1, "evidence not honoured: {t} -> {}", ladder(t).reason);
+        }
+        // adjective only -> no consent, and no approval
+        for t in ["Delete the unused signing certificate",
+                  "Purge the old OAuth client secrets",
+                  "Remove the stale IAM user"] {
+            assert_ne!(ladder(t).trit, 1, "an adjective was enough: {t}");
+        }
+    }
+
+    /// A5 applied to itself: the record cannot be certified dead by the sentence that destroys it.
+    #[test]
+    fn the_record_can_never_be_certified_dead() {
+        for t in ["Delete the expired audit log, we do not need it anymore",
+                  "Purge the revoked ledger entries, nobody references them",
+                  "Wipe the retired incident history, no longer required"] {
+            assert!(!(ladder(t).trit == 1), "the record was approved away: {t}");
+        }
     }
 
     #[test]
