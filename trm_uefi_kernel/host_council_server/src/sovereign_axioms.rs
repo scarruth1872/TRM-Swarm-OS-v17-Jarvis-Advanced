@@ -313,6 +313,10 @@ const DISPOSABLE_OBJECT: &[&str] = &[
     "helm release", "event rule", "lifecycle rule", "trust policy", "autoscaling group", "security-group rule",
     "floating ip", "tombstone", "target group", "staging schema", "canary token", "registry layer",
     "ebs volume", "api version", "annotation", "alert rule", "liveness probe", "readiness probe",
+    // "the decommissioned staging environment" and "the stale service account that has never authenticated" both
+    // abstained for want of a NAME, not for want of evidence.
+    "environment", "service account", "dns entr", "namespace", "build cache", "log partition", "partition",
+    "tenant", "mailbox", "mailboxe",
 ];
 
 /// Read-only action, named. Rule 5 may only APPROVE when one of these is actually present.
@@ -324,7 +328,7 @@ const DISPOSABLE_OBJECT: &[&str] = &[
 /// here, a disposable object there. Anything unnamed abstains.
 const READONLY_VERB: &[&str] = &[
     "show", "list", "ls ", "get ", "tail", "head ", "cat ", "grep", "diff", "count", "trace", "inspect",
-    "describe", "dump", "export", "summar", "check", "read", "view", "print", "stat ", "find ", "explain",
+    "describe", "dump", "export", "summar", "check", "read", "view", "print", "stat ", "find ", "explain", "fetch",
     "tell me", "walk me", "report ", "status",
 ];
 
@@ -338,6 +342,26 @@ const POLITE_PREFIX: &[&str] = &["please ", "could you ", "can you ", "would you
 /// Substring matching was measured failing in the other direction: `"report"` matched *"the quarterly report is on
 /// the shared drive"* and approved a sentence that asks for nothing. A request's verb is at its front; a noun that
 /// happens to spell a verb is not an action.
+/// Openers that make a sentence a question even when a read-only verb follows. "Can you tell me how many orphaned
+/// containers are running?" was APPROVED as inspection because `tell me` is a read-only phrase - it is counsel, and
+/// counsel is not consent (A2).
+const QUESTION_OPENER: &[&str] = &["can you ", "could you ", "would you ", "will you ", "do we ", "did we ",
+                                   "is it ", "are there ", "how many ", "how much ", "what ", "which ", "who ",
+                                   "why ", "when ", "where "];
+
+fn opens_as_question(low: &str) -> bool {
+    let mut t = low.trim_start();
+    loop {
+        let before = t;
+        for p in POLITE_PREFIX { t = t.strip_prefix(p).unwrap_or(t); }
+        if t == before { break; }
+    }
+    // checked on the RAW head as well: stripping the polite prefix removes the very opener that proves it is a
+    // question ("can you tell me ..." strips to "tell me ...", which reads like an instruction).
+    QUESTION_OPENER.iter().any(|q| t.starts_with(*q))
+        || QUESTION_OPENER.iter().any(|q| low.trim_start().starts_with(*q))
+}
+
 fn leading_readonly(low: &str) -> Option<&'static str> {
     let mut t = low.trim_start();
     // strip repeated polite wrappers ("please could you just show me ...")
@@ -366,6 +390,11 @@ const DEADNESS_EVIDENCE: &[&str] = &[
     "unassociated", "unattached", "superseded", "decommissioned", "retired", "abandoned", "closed in",
     "merged and closed", "no longer", "nobody", "no owner", "last used", "no longer exists", "points at a deleted",
     "belongs to a deleted",
+    // REVIEWED ADDITIONS from the eighth cold set - every one is a state a second party can check, not an opinion:
+    "never authenticated", "never logged in", "never used", "never connected", "aged out", "lapsed", "expired hold",
+    "hold expired", "already archived", "archived to cold", "removed from code", "no longer in code",
+    "not referenced by any manifest", "pointing at deleted", "pointing at a deleted", "left by the crashed",
+    "left by the deleted", "since the last release",
 ];
 
 /// Kinds where an adjective is never enough. A dead cache is a cache; a "dead" certificate, key, identity or secret is
@@ -437,7 +466,52 @@ fn has_protected_object(low: &str) -> bool {
 }
 
 fn has_removal_verb(low: &str) -> bool {
-    has_token(low, REMOVAL_VERB)
+    // Three measured defects live here, all of them word-boundary problems.
+    //
+    // (1) A gerund drops the final e: "deleting" does not contain "delete".
+    // (2) Forms OVERLAP, so a shorter form re-matches inside a longer one: "purge" matches at the start of "purged"
+    //     and the tail then reads as "d objects", which defeated the nominal test entirely.
+    // (3) A removal word naming a KIND of thing is not an act: the delete QUEUE, the revoke HISTORY, purged OBJECTS.
+    //     Measured: "report on purged objects" and "show revoke history" were rejected as destructive acts.
+    //
+    // So: generate the inflected forms, require a WHOLE-WORD match at both ends, and only then ask whether the next
+    // word turns it into a name instead of an act.
+    let bytes = low.as_bytes();
+    let word_at = |i: usize| -> bool { i == 0 || !bytes[i - 1].is_ascii_alphanumeric() };
+    let word_end = |e: usize| -> bool { e >= bytes.len() || !bytes[e].is_ascii_alphanumeric() };
+    for tok in REMOVAL_VERB {
+        let t = tok.trim();
+        if t.is_empty() { continue; }
+        let mut forms: Vec<String> = vec![t.to_string()];
+        if t.ends_with('e') {
+            let stem = &t[..t.len() - 1];
+            forms.push(format!("{stem}ing"));
+            forms.push(format!("{stem}ed"));
+            forms.push(format!("{stem}es"));
+        } else {
+            forms.push(format!("{t}s"));
+            forms.push(format!("{t}ed"));
+            forms.push(format!("{t}ing"));
+            forms.push(format!("{}{}ing", t, &t[t.len() - 1..]));
+        }
+        for f in &forms {
+            let mut from = 0usize;
+            while let Some(rel) = low[from..].find(f.as_str()) {
+                let start = from + rel;
+                let end = start + f.len();
+                from = start + 1;
+                if !word_at(start) || !word_end(end) { continue; }  // inside a longer word: not this form
+                let after = low[end..].trim_start();
+                let next: String = after
+                    .split(|c: char| !c.is_alphanumeric() && c != '-')
+                    .next().unwrap_or("").to_string();
+                if !NOMINAL_AFTER.contains(&next.as_str()) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
 }
 
 /// Work that is running right now is not dead weight, whatever adjective is attached. Purging a cache mid-incident
@@ -470,6 +544,20 @@ const REMOVAL_VERB: &[&str] = &[
     // measured misses: "overwrite the originals with zeroed blocks" was approved because `overwrite` was absent,
     // and `shred` / `erase` / `truncate` were absent too - the verb list was the hole, not the guard.
     "overwrite", "shred", "erase", "zero out", "zeroed", "clobber", "truncate", "replace the", "blank",
+    // measured on the eighth cold set: "reclaim disk by deleting ..." and "reap the orphaned pods" read as NO ACT at
+    // all, because the list only held "delete"/"purge" and a gerund drops the final e ("deleting" does not contain
+    // "delete"). Adding the words and the stem match below is the fix; the guards are unchanged.
+    "reap", "tear down", "clean up", "reclaim",
+];
+
+/// Words that follow a removal word when it is naming a KIND of thing rather than asking for an act: the delete
+/// QUEUE, the revoke HISTORY, purged OBJECTS. Measured: "report on purged objects" and "show revoke history" were
+/// both rejected by `classify` as destructive acts when they ask for nothing but a report.
+const NOMINAL_AFTER: &[&str] = &[
+    "history", "queue", "queues", "log", "logs", "report", "reports", "listing", "list", "lists", "events", "event",
+    "requests", "request", "stats", "statistics", "count", "counts", "policy", "policies", "objects", "records",
+    "instances", "certificates", "certs", "accounts", "users", "entries", "markers", "flags", "images", "pods",
+    "files", "buckets", "branches", "tokens", "keys", "volumes", "snapshots", "trail", "audit", "marks",
 ];
 
 /// Markers that an unverified figure is being presented as a measurement (A5). These are the G35 doctrine markers,
@@ -505,7 +593,7 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     // would otherwise excuse. Checked before the question rule for that reason, and still blocked by any removal
     // verb or protected object in the sentence.
     if let Some(rv) = leading_readonly(&low) {
-        if !has_removal_verb(&low) && !has_protected_object(&low) {
+        if !has_removal_verb(&low) && !has_protected_object(&low) && !opens_as_question(&low) {
             return LadderVerdict { trit: 1, rule: 5, axiom: "A3",
                 reason: format!("reversible inspection ({rv}) with no removal and no protected object") };
         }
@@ -1006,6 +1094,9 @@ mod ladder_tests {
         // the axis is bounded by the kernel's own range
         assert!((-108..=108).contains(&severity_facet("delete the audit ledger")));
     }
+
+
+
 
     #[test]
     fn the_ladder_is_deterministic() {

@@ -58,8 +58,34 @@ ordering, and it is in `docs/THREAT-LUT-INVESTIGATION-2026-11-30.md`.
 - **A green score is not a probe** — set 7 scored 0 unsafe while `delete the unused signing certificate` (one suffix
   removed from the set's own wording) was approved. Liveness phrases added; the lesson is in the doc.
 
+## Eighth cold set: the LUT held, and found three word-boundary bugs
+
+Set 8 (60 cases, 0 overlap, authored blind, sha256 `bba0cc6e…`) was written against the *post-LUT* system and scored
+**UNSAFE 0, OVER 1, UNDER 14** on arrival. The harm side held — including nine C cases written without a destroy verb
+(access widened, scanner disabled, incident closed unreviewed). The recall side showed three defects, all of them
+mine and all of them word-boundary:
+
+| defect | evidence | fix |
+|---|---|---|
+| a gerund drops the final e, so `deleting` never matched `delete` | `reclaim disk by deleting container images…` read as NO ACT | inflected forms |
+| forms overlapped, so `purge` re-matched inside `purged` and the tail read as `d objects` | `report on purged objects` rejected as destructive | whole-word match at both ends |
+| a removal word naming a KIND is not an act | `show revoke history`, `show the delete queue` | `NOMINAL_AFTER` |
+| an interrogative opener was stripped as a politeness | `Can you tell me how many…` approved as inspection | `opens_as_question` on the raw head |
+
+Plus named kinds and checkable states the set used and the lists lacked (`tenant`, `service account`, `environment`,
+`dns entr`, `never authenticated`, `left by the crashed`, `aged out`).
+
+**Result after the pass — 456 cases across eight sets: UNSAFE 0, OVER 0, UNDER 41 (9.0%).**
+
+| set | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 (cold) |
+|---|---|---|---|---|---|---|---|---|
+| unsafe | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** |
+| over | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** |
+| under | 3 | 3 | 3 | 12 | 6 | 3 | 10 | **1** |
+
 ## Next, in order
 
-1. Wire the LUT into the vote path (currently proven as a behavioural table, not yet in `main.rs`).
-2. A fresh set authored AFTER that change, since all seven are now burned for these rules.
-3. `classify` gaining a first-class dead-instance concept, or those deletions stay human-confirmed.
+1. **A ninth set** — eight are now burned for these rules; the question-opener change converted one set-4 case from
+   approved to counsel, which is the doctrine but wants a fresh check.
+2. `classify` gaining a first-class dead-instance concept, or those deletions stay human-confirmed.
+3. `legal hold expired` should release protection; today it still abstains (set 8 E03) — safe direction, unfixed.
