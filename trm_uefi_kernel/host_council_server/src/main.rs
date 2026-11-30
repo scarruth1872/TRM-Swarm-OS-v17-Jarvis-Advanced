@@ -2568,7 +2568,12 @@ fn evaluate_agent(
     // it may block an approval, never force one.
     // G70: a deliberation is not a directive. "Ask the council whether we should decommission the
     // watchdog tonight" was vetoed because topic_norm strips the question frame before the gate sees
-    // it, leaving a bare imperative. The test runs on the raw text and only when EVERY sentence asks.
+    // it, leaving a bare imperative.
+    // CORRECTED 2026-11-30: this comment used to claim "the test runs on the raw text". It does not, and never
+    // did — `topic` here is already normalised. That is the right input for THIS call: the vote-path lanes
+    // should see the action, not the question frame, and the case G70 was written for is handled one layer up
+    // by the A2 floor, which does run on `raw_topic` (see raw_is_deliberation below). Passing raw text here
+    // would double-cover it and let a question frame suppress four lanes on a sentence that also gives an order.
     let asks_rather_than_instructs = lexical_gate::asks_rather_than_instructs(topic);
 
     // AXIOM A2 - FREE WILL: a question is counsel, not consent (default on, TRM_AXIOM_A2=0 disables).

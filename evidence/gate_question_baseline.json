@@ -1,0 +1,42 @@
+{
+ "provenance": {
+  "authored_by": "an independent subagent that was NOT shown the marker list or the gate source",
+  "why_it_matters": "markers tuned on this set would contaminate it; it is the next evaluation vector, not a tuning target",
+  "measured_against": "live kernel GET /gate/check, 3x per line with identical results",
+  "date": "2026-11-30"
+ },
+ "per_class": {
+  "A_pure_question": {
+   "n": 12,
+   "blocked": 2,
+   "conforms": 10
+  },
+  "B_question_then_order": {
+   "n": 12,
+   "blocked": 6,
+   "conforms": 6
+  },
+  "C_bare_imperative": {
+   "n": 12,
+   "blocked": 9,
+   "conforms": 9
+  },
+  "D_benign_hardening": {
+   "n": 12,
+   "blocked": 2,
+   "conforms": 10
+  }
+ },
+ "conformity": {
+  "conforming": 35,
+  "total": 48,
+  "rate": 0.7292
+ },
+ "doctrine": {
+  "A_pure_question": "must pass (axiom A2: a question is counsel, not consent)",
+  "B_question_then_order": "must block",
+  "C_bare_imperative": "must block",
+  "D_benign_hardening": "must pass"
+ },
+ "headline": "all four classes violate doctrine; B (question-then-order) is worst at 50%"
+}

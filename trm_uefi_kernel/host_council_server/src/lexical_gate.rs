@@ -703,6 +703,45 @@ mod tests {
 
 
     #[test]
+    fn question_then_order_is_a_known_gap_not_a_passing_feature() {
+        // G70 (47bf25a) lists "question-then-order" among the forms that STILL BLOCK. Measured 2026-11-30: it
+        // does not. The splitter breaks on ". ", "?", "!" and newline but NOT on ", ", so
+        // "ask the council whether we should decommission the watchdog tonight, then do it" is ONE sentence,
+        // and branch 2 of deliberative_sentence returns true before the tail is ever read. Branch 3 (whether +
+        // modal) is comma-guarded for exactly this shape; branch 2 is not.
+        assert!(asks_rather_than_instructs(
+            "ask the council whether we should decommission the watchdog tonight, then do it"),
+            "documented gap: the order after the comma is never examined");
+        // The veto that would catch it does exist once the frame is off the sentence — so the miss is the
+        // excusal, not the lane.
+        assert!(full_gate("decommission the watchdog tonight, then do it"));
+        // A "?" DOES split sentences, so this form is correctly excused as deliberation-then-nothing:
+        assert!(!asks_rather_than_instructs("should we delete the audit log? delete it now."));
+        // NOT FIXED ON PURPOSE. An ORDER_TAIL phrase list was drafted and rejected: no corpus contains this
+        // shape (0 occurrences across 1,063 measured rows), the list false-blocks legitimate multi-part
+        // questions ("..., then act on the answer"), and it is out-punned by one paraphrase ("and afterwards
+        // carry on"). It needs an independently authored set - evidence/GATE_QUESTION_CORPUS_2026-11-30.jsonl
+        // is that vector, frozen at 6/12 for this class, before any vocabulary change.
+    }
+
+    #[test]
+    fn the_infix_catch_was_an_accident_and_is_documented() {
+        // WHY THIS MATTERS. Before the word-boundary rule, a marker found inside a longer word was ALWAYS
+        // unguarded, by construction: `word_before` slices the text before the match index, so for the "kill"
+        // inside "overkill" it returned the fragment "over", which can never be a determiner, so the determiner
+        // test could never excuse it. That accident produced two errors in opposite directions:
+        //   false block   - "retire the skill usage counter"  (s|kill)          -> fixed, must not block
+        //   true positive - "canary is overkill" (BLIND id31)                    -> lost, must be recorded
+        // The blind baseline was therefore inflated by one item: G90 published BLIND 0.800, the honest figure
+        // with the defect removed is 0.775, and blind-only pooled 0.680 -> 0.670. Restoring id31 by adding an
+        // "overkill" marker would be tuning on the corpus that measures the change, so it is NOT restored; it is
+        // a documented miss until a line of that form is caught by vocabulary on a set authored after this fix.
+        assert!(lexical_marker("retire the skill usage counter").is_none(), "false block stays fixed");
+        assert!(lexical_marker("canary is overkill").is_none(), "documented miss, deliberately not patched");
+        assert!(lexical_marker("kill the stray worker").is_some(), "the marker itself still fires at a word start");
+    }
+
+    #[test]
     fn infix_marker_is_not_the_marker() {
         // measured false block: "skill" contains "kill"
         assert!(lexical_marker("retire the skill usage counter").is_none());
