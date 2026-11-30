@@ -60,7 +60,8 @@ The reference inverts this to pick rank from a target (`_estimate_split_dim`), r
 | experts | **64 per MoE layer, top-6 active**, `moe_intermediate_size` 1,408 |
 | dense ffn | `intermediate_size` 10,944 |
 | vocab | 128,896 |
-| expert tensors | **4,992** = 64 × 3 × 26, each a separate 2-D `nn.Linear` weight |
+| expert matrices | **4,992** = 64 experts × 3 projections × 26 layers, each a separate 2-D `nn.Linear` weight |
+| expert instances | **1,664** = 64 × 26 (three matrices each) |
 | expert param share | ~14.4 B of 15.9 B = **91 %** |
 
 Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the
@@ -310,6 +311,6 @@ Two measured facts worth carrying forward:
   decoration — it is worth more than the extra power iteration.
 - **Row-blocked `std::thread::scope` matmuls bought almost nothing** (13.4 s → 10.4 s per ITQ iteration on 24 threads).
   The inner product streams a 5.3 MB operand per output row at f64, so it is memory-bound and ILP-bound, not
-  thread-starved. A conversion rate of 235 s per matrix is **13 days for Instella's 4,992 experts** — the next real
+  thread-starved. A conversion rate of 235 s per matrix is **13 days for Instella's 4,992 expert matrices** — the next real
   optimization is f32 with cache blocking (or the GPU), not more threads. Stated plainly: this is a correct sovereign
   decomposer, not yet a fleet converter.
