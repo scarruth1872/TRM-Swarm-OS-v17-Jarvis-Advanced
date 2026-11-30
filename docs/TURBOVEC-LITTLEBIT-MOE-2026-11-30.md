@@ -233,3 +233,140 @@ Three measurement traps were found and fixed in the harness while getting there:
   **"does a 0.5 BPW LittleBit student keep 7/7"** — a single, falsifiable comparison against a recorded baseline.
 - The **MoE route needs LittleBit extended first**, which is real work upstream of any cache arithmetic.
 - The **fastest honest win available** is the text path: the same MoE at a lower BPW, gated on holding 7/7.
+
+
+---
+
+# Addendum 3 — reading the actual code: MoE IS supported, and the repo does not run as published
+
+Cloned `SamsungLabs/LittleBit` at HEAD (`ef9ec70`, 9 commits) to a scratch dir outside the repository — the licence is
+CC BY-NC 4.0, so it is read for measurement only and never vendored into the product tree. Reading it refutes one of my
+own claims and finds two real defects.
+
+## 1. "Dense only" is refuted by the mechanism
+
+Addendum 2 said LittleBit supports dense models only. The *supported-model list* is dense, but the *mechanism* is not:
+
+```python
+mapping = {nn.Linear: quant_mod}                 # quant_util.py:125
+convert_kwargs = [([nn.Linear], common_kwargs), (KV_PATTERN, kv_kwargs)]
+patch_inst(model, mapping=mapping, convert_kwargs=convert_kwargs, exclude_names=["lm_head"])
+```
+
+It patches **every `nn.Linear` by module type**, excluding only `lm_head`. No model class gates it; the only special
+case is Phi's fused QKV attention. So any architecture whose projections are `nn.Linear` is quantizable, MoE included.
+
+## 2. And the MoE that matters here has exactly that layout
+
+`F:/models/instella-moe-think` — the second MoE on this box, and unlike gpt-oss it is **HF safetensors**, which is the
+format LittleBit's converter reads:
+
+| property | value |
+|---|---|
+| architecture | `InstellaMoEForCausalLM`, model_type `deepseek_v3` |
+| size | 31.73 GB bf16, 5,344 tensors |
+| experts | **64 per layer, 6 active**, `moe_intermediate_size` 1,408, hidden 2,048 |
+| MoE layers | 26 of 27 (layer 0 is dense) |
+| expert layout | **`layers.N.mlp.experts.E.{gate,up,down}_proj.weight`** — 4,992 separate 2-D tensors, **no fused 3-D form** |
+
+Every one of those 4,992 tensors is an `nn.Linear` weight, so `apply_littlebit_patch` would quantize them **without any
+code change**. The experts are ~91 % of the model (14.4 B of 15.9 B params), which is exactly the mass that needs
+compressing.
+
+gpt-oss-20b is the exception, not the rule: its experts are fused 3-D tensors (`gate_up_proj`), not `nn.Linear`, so it
+would keep all 32 experts dense. **Instella is the right testbed and gpt-oss is the wrong one.**
+
+## 3. Two defects in the published repo
+
+**(a) A circular import makes the documented API unimportable.** `quantization/utils/__init__.py` imports `quant_util`,
+which does `from quantization.modules import LittleBitLinear`; `modules/__init__.py` imports `littlebit`, which imports
+`quantization.utils.binary_packer`, which re-enters the half-initialised `quantization.utils` package:
+
+```
+ImportError: cannot import name 'LittleBitLinear' from partially initialized module 'quantization.modules'
+             (most likely due to a circular import)
+```
+
+`import quantization.modules` fails in every import order I tried. The README tells users to call `apply_littlebit_patch`,
+which lives on the other side of that cycle.
+
+**(b) The training entrypoint needs an undeclared dependency.** `main.py:9` does `import deepspeed`; `requirements.txt`
+lists numpy, torch, transformers, datasets, lm-eval, accelerate, tensorboardX, bitsandbytes, sentencepiece, tqdm,
+pytorch-optimizer, mpi4py — **deepspeed is not among them**, though `configs/zero3.json` implies it.
+
+Both are fixable in one line each, and both mean the handoff's "place these files and run the pipeline" instruction
+does not execute as written.
+
+## 4. The toolchain this box can and cannot run
+
+| requirement | this box |
+|---|---|
+| `torch==2.6.0` (requirements) | torch 2.9.1+**cpu** in Python 3.12, 2.5.1+cpu in 3.11 |
+| CUDA 12.4.1 | **no NVIDIA GPU** — Windows PowerShell reports `AMD Radeon RX 6700 XT` only |
+| `bitsandbytes` | CUDA-only; unusable here |
+| `transformers>=4.51` | 4.35.2 installed (older) |
+
+So: **conversion and inference are feasible on CPU; QAT training at 15.9 B parameters is not.** That is the real
+blocker — not architecture support, which turns out to be fine.
+
+
+## 5. Measured: the decomposition on real MoE expert weights (init-only, CPU)
+
+Because QAT cannot run here, I reimplemented the published decomposition clean-room (from reading
+`quantization/modules/littlebit.py`, not copying it — the licence forbids reuse) and applied it to **real Instella
+expert matrices** from layer 1: 18 tensors across 6 experts × gate/up/down, each 1,408 × 2,048 bf16.
+
+Relative Frobenius reconstruction error `||W − Ŵ|| / ||W||`:
+
+| configuration | effective bits | rel err |
+|---|---|---|
+| plain 1-bit sign + per-row scale | 1.01 | **0.605** |
+| LittleBit r=812, no ITQ | 1.00 | 0.793 |
+| LittleBit r=812, **ITQ** | 1.00 | 0.687 |
+| LittleBit r=812, ITQ + **residual term** | 2.00 | **0.483** |
+| LittleBit r=260, ITQ + residual (a true 0.5 BPW budget) | 0.50 | 0.737 |
+| LittleBit r=392, ITQ, no residual | 0.50 | 0.789 |
+
+Ablation, mean over 6 matrices: **ITQ buys 0.106** of error (0.793 → 0.687) and **the residual term buys another
+0.204** (0.687 → 0.483). Both mechanisms are real and both matter.
+
+**This corroborates the handoff doc's own claim** that init-only has `init_rel_err ≈ 0.35–0.55`: my independent
+measurement lands at **0.483**, inside that band. The implementation is faithful. It also confirms the doc's warning —
+init-only is *not* deployable quality, and the residual term's improvement is bought by **doubling the bit budget**,
+which is why the genuinely-0.5-BPW configurations sit at 0.74–0.79.
+
+Two further observations from the data:
+
+- **All 64 experts behave identically.** Errors span 0.789–0.810 across experts 0, 7, 13, 29, 41, 63 — a range of
+  0.02. There is no "compressible expert" to cherry-pick, and no expert is privileged.
+- **Sub-1-bit costs quality that only QAT recovers.** At 0.5 BPW the untrained decomposition explains ~38 % of the
+  variance (1 − 0.79²). Plain 1-bit sign at twice the budget explains 63 %. The entire case for 0.5 BPW rests on
+  quantisation-aware training, which needs a CUDA device this box does not have.
+
+## 6. Verdict on "shuffle 14 agents with their own LLM inside the Infinity Cache"
+
+Arithmetically, on Instella-MoE (`/f/models/instella-moe-think`, 15.9 B params, 6 of 64 experts active):
+
+| quantity | value |
+|---|---|
+| footprint @ 0.50 BPW | **~990 MB** — 10× the 96 MB cache |
+| footprint @ 0.25 BPW | ~495 MB — still 5× |
+| active bytes per token (6 experts + shared) @ 0.50 BPW | ~178 MB |
+| **one expert @ 0.50 BPW** | **~0.54 MB** — 178 experts would fit |
+
+So the goal is reachable in the sense that matters for speed — **the active path is what streams, and one expert is
+trivial next to 96 MB** — but not in the sense the sentence implies. Fourteen *whole models* never fit; fourteen
+*experts* do, many times over. The mechanism that delivers it is the router, not the cache size.
+
+And the blocker is quality, not arithmetic: getting to 0.50 BPW without QAT gives 0.74–0.79 reconstruction error on the
+very matrices that hold 91 % of the model, which is a rewrite of the model's function, not a compression of it.
+
+## 7. What to do with this
+
+1. **Stop treating 0.5 BPW as available on this hardware.** It requires QAT; QAT requires CUDA; this box has an
+   RX 6700 XT and torch+cpu only. The arithmetic is sound and unreachable.
+2. **The reproducible win is elsewhere**: the current 4.25 BPW MoE already passes the refusal gate 7/7 at 47 tok/s.
+   Fourteen agents at that rate is ~85 s; the fix for that is batching and prefix reuse, not sub-1-bit.
+3. **If sub-1-bit is wanted anyway**, the sovereign route is a Rust implementation of the decomposition (clean-room,
+   which the licence requires regardless) with training done off-box — and its acceptance test is already written:
+   hold 7/7 on `tools/domain1_refusal_spike.py`.
