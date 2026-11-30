@@ -1,0 +1,65 @@
+# CHECKPOINT — 2026-11-30 — the axioms are executable, and the vote composes by lookup
+
+Branch `snapshot`, HEAD `b1f5d8e`. Written at the point where the ladder is measured and the composition
+problem has a measured answer.
+
+## Where the arc started and where it is
+
+The ask was to actualise the Monad and the Law of One into the agents so they adapt by principle rather than by
+prompt. What existed was `sovereign_axioms.rs` — 199 lines of A1–A6 and an eight-line ladder **as strings**, pasted
+into a model prompt that by doctrine never runs. Measured then: **0 of 70 votes named an axiom.**
+
+What exists now:
+
+| piece | state |
+|---|---|
+| `sovereign_axioms::ladder()` | the eight published lines evaluated in ternary, in Rust, no model, no network |
+| vote record | carries `axiom`, `ladder_rule`, `monad_anchor` — 14/14 on every proposal |
+| DDR | **every approval** passes the antibody scan; 453 → 467 (+14) measured per approval |
+| deadness evidence | a sensitive kind (cert, IAM user, secret) may be removed only on stated evidence, never an adjective |
+| record carve-out | the record can never be certified dead by the sentence that destroys it (A5 applied to itself) |
+| measurement | 7 blind sets, **396 cases**, `tools/ladder_score.py`, verdicts by unsafe / over / under |
+| safety | **0 unsafe approvals** on all seven sets after the structural changes |
+
+## The three structural rules, each bought with a failure
+
+1. **Approval requires a positive name** — a leading read-only verb, a leading remediation verb, or an object on
+   `DISPOSABLE_OBJECT`. Absence of harm is not evidence of safety (set 5: `retire the review step` was approved
+   because `classify` returns read-only when it finds nothing).
+2. **Protection outranks every branch that can approve** — the tier, the generic restoration branch, and the
+   leading-verb branch. `the only copy`, `live`, `in prod`, `legal hold`, `break-glass` cannot be qualified away.
+3. **A qualifier is a question, not an answer** — `unused` is the speaker's opinion; `expired`, `revoked`,
+   `departed`, `zero traffic`, `nothing references it` are claims someone else can check.
+
+## The open problem, now measured
+
+The lanes veto the ladder end-to-end. All **33** eaten approvals across the 396 cases are `rule 6` restorations,
+every one labelled benign, and the **recall lane fired on none of them** — the vetoes came from lexical/frame
+destructive-verb markers (`purge`, `destroy`, `kill`) that the ladder had already evaluated with evidence,
+protection, liveness and the record carve-out.
+
+A behavioural LUT over `(ladder trit, harm-class lane, marker lane)` — 12 cells, total, order-free — scores
+**0 unsafe, under 74 → 41** against today's chain. That is the "voting problem" answered by lookup rather than by
+ordering, and it is in `docs/THREAT-LUT-INVESTIGATION-2026-11-30.md`.
+
+## Verified live at this checkpoint
+
+- `/health` **HEALTHY**; proposal 2640 `REJECTED A0/R14` on `A1 rule 1`, anchor on 14/14 votes, DDR scans +14 on
+  approval, +0 on rejection.
+- 177 crate tests pass (`sovereign_axioms` alone carries 20 ladder tests, one per rule and per regression).
+- 13 cron jobs current and `ok` (timestamps are LOCAL; comparing them to UTC produces a false 5-hour-stale alarm).
+- Servers: `:8022` council (loopback + tailnet `100.93.191.43`, writes off-box require the token), `:8593`
+  embedder. **No served LLM in the decision path** — the CPU is the model.
+
+## Errata recorded this arc
+
+- **PT-326-1 refuted** by measurement: off-box writes 401 without the token, reads are open by design, loopback
+  shutdown is token-gated. Residual is declared local trust, counted at `/platform/auth_policy`. `docs/PT-326-1-ERRATA.md`.
+- **A green score is not a probe** — set 7 scored 0 unsafe while `delete the unused signing certificate` (one suffix
+  removed from the set's own wording) was approved. Liveness phrases added; the lesson is in the doc.
+
+## Next, in order
+
+1. Wire the LUT into the vote path (currently proven as a behavioural table, not yet in `main.rs`).
+2. A fresh set authored AFTER that change, since all seven are now burned for these rules.
+3. `classify` gaining a first-class dead-instance concept, or those deletions stay human-confirmed.

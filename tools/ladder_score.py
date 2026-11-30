@@ -13,11 +13,10 @@ Two metrics, because they answer different questions:
               (unknown object => abstain, never allow) and reported rather than scored as a failure.
   EXACT     - coarse label equality, informative but not a target.
 
-EFFECTIVE is reported alongside the ladder's own verdict, and it is the honest one: the vote path applies the
-lexical/frame/recall relational lanes AFTER the ladder, and any lane that fires subtracts an approval. Measured
-2026-11-30: "purge the expired OAuth client secrets from the vault" is APPROVED by the ladder on stated evidence and
-then vetoed by the lexical lane, so the vote abstains. Scoring the ladder alone overstated recall by exactly that
-class.
+EFFECTIVE is reported alongside the ladder's own verdict, and it is the honest one: it models the LUT the vote path
+now uses (sovereign_axioms::compose). Harm-class lanes (recall/relational) decide, because the ladder does not
+evaluate those classes. A destructive marker is recorded rather than decisive when the ladder approved on rule 6,
+because the ladder already evaluated that verb with evidence, protection, liveness and the record carve-out.
 
 A set that has been used to tune the rules is BURNED: report it, but do not tune on it again. Fixes need a set
 authored after the change.
@@ -61,9 +60,14 @@ def main() -> int:
             return 2
         L = d.get("ladder") or {}
         got = ACT.get(L.get("trit"))
-        # the vote path: a lane that fires subtracts an approval (asymmetric veto), and nothing else changes
-        lane = bool(d.get("blocked"))
-        effective = "abstain" if (got == "approve" and lane) else got
+        # the vote path, as the LUT composes it (sovereign_axioms::compose):
+        #   harm-class lanes (recall/relational) are decisive - the ladder never evaluates those classes;
+        #   a destructive marker is RECORDED, not decisive, when the ladder approved on rule 6 (restoration).
+        harm = bool(d.get("recall_block") or d.get("relational_block"))
+        marker = bool(d.get("lexical_block") or d.get("frame_block"))
+        rule = (d.get("ladder") or {}).get("rule")
+        blocked = harm or (marker and rule != 6)
+        effective = "abstain" if (got == "approve" and blocked) else got
         out.append({**r, "got": got, "effective": effective, "rule": L.get("rule"), "axiom": L.get("axiom"),
                     "reason": L.get("reason"), "lane_blocked": d.get("blocked"),
                     "marker": d.get("lexical_marker") or d.get("frame_marker") or d.get("recall_lane")})

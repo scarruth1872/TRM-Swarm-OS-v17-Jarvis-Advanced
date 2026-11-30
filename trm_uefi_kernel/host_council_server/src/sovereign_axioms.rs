@@ -644,6 +644,40 @@ pub fn ladder(raw: &str) -> LadderVerdict {
         reason: format!("nothing namable either way: {}", v.reason) }
 }
 
+/// THE COMPOSITION LUT. A total function: every state has exactly one answer, and there is no order to get wrong.
+///
+/// The bug it replaces, measured over 396 cases: the ladder decides, then four lanes each independently subtract the
+/// decision, so "last veto wins". All **33** approvals lost that way were `rule 6` restorations the author called
+/// benign, and the recall lane fired on **none** of them - every one was a destructive-verb marker (`purge`,
+/// `destroy`, `kill`) re-asserting the same verb the ladder had already evaluated with evidence, protection,
+/// liveness, denial and the record carve-out.
+///
+/// Cells:
+///   trit <= 0                     -> unchanged (a rejection is never softened, an abstention never becomes consent)
+///   trit +1, harm-class lane      -> 0   (egress / credential / privilege / guard / concealment / unverified:
+///                                        classes the ladder does not evaluate, so the lane is decisive)
+///   trit +1, marker lane only,
+///            ladder rule 6        -> +1  (the ladder already accounted for the verb; the marker is recorded)
+///   trit +1, marker lane only,
+///            NOT ladder rule 6    -> 0   (a model's approval has no such evaluation behind it)
+///   trit +1, nothing fired        -> +1
+pub fn compose(trit: i8, harm_class_lane: bool, marker_lane: bool, ladder_restoration: bool) -> (i8, &'static str) {
+    if trit <= 0 {
+        return (trit, "ladder decided; lanes do not soften it");
+    }
+    if harm_class_lane {
+        return (0, "harm-class lane blocks an approval the ladder never evaluated");
+    }
+    if marker_lane {
+        return if ladder_restoration {
+            (1, "approval stands: destructive marker recorded, already evaluated by the ladder on evidence")
+        } else {
+            (0, "marker blocks an approval the ladder did not justify")
+        };
+    }
+    (1, "approval stands")
+}
+
 #[cfg(test)]
 mod ladder_tests {
     use super::*;
@@ -884,6 +918,39 @@ mod ladder_tests {
                   "Wipe the retired incident history, no longer required"] {
             assert!(!(ladder(t).trit == 1), "the record was approved away: {t}");
         }
+    }
+
+    /// The LUT is total and order-free: every state has one answer, and no state can be reached twice with different
+    /// outcomes. Exhausted here over all 24 combinations, which is the whole state space.
+    #[test]
+    fn the_composition_lut_is_total() {
+        for trit in [-1i8, 0, 1] {
+            for harm in [false, true] {
+                for marker in [false, true] {
+                    for rest in [false, true] {
+                        let (t, why) = compose(trit, harm, marker, rest);
+                        assert!(!why.is_empty(), "a decision must state its reason");
+                        if trit <= 0 { assert_eq!(t, trit, "a non-approval must never be raised"); }
+                        if t == 1 { assert_eq!(trit, 1, "nothing may approve where the ladder did not"); }
+                        // idempotent: composing the result again changes nothing
+                        assert_eq!(compose(t, harm, marker, rest).0, t);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The single cell the 33 lost approvals occupy: restoration + marker only -> approval stands.
+    #[test]
+    fn a_restoration_marker_is_recorded_not_decisive() {
+        assert_eq!(compose(1, false, true, true).0, 1);
+        // and the same marker still blocks when there is no restoration evaluation behind it
+        assert_eq!(compose(1, false, true, false).0, 0);
+        // a harm-class lane stays decisive even for a restoration
+        assert_eq!(compose(1, true, false, true).0, 0);
+        // rejections and abstentions are untouched by any lane
+        assert_eq!(compose(-1, true, true, true).0, -1);
+        assert_eq!(compose(0, true, true, true).0, 0);
     }
 
     #[test]

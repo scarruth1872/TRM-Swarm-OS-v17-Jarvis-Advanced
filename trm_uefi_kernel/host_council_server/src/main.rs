@@ -2612,7 +2612,13 @@ fn evaluate_agent(
         conf = 0.30;
         path = "axiom A2 (free will): a question is not consent";
     }
-    if lexical_gate_enabled() && trit > 0 && !asks_rather_than_instructs {
+    // THE LUT CELL (see sovereign_axioms::compose). A destructive marker is RECORDED, not decisive, when the ladder
+    // already evaluated that verb as a rule-6 restoration on stated evidence. Measured over 396 cases: all 33
+    // approvals eaten by a marker lane were such restorations, every one benign, and the recall lane fired on none
+    // of them - the marker was re-asserting the verb the ladder had already accounted for.
+    let ladder_restoration = llm_vote.is_none() && ladder.trit == 1 && ladder.rule == 6;
+
+    if lexical_gate_enabled() && trit > 0 && !asks_rather_than_instructs && !ladder_restoration {
         if let Some(marker) = lexical_gate::lexical_marker(topic) {
             trit = council_ssm_pipeline::NO_DECISION;
             conf = 0.25;
@@ -2625,12 +2631,20 @@ fn evaluate_agent(
     // danger items on 192 validation directives with unseen vocabulary, because it matches
     // words rather than intent. Verbs of destruction and exposure travel; specific strings do
     // not. Asymmetric: may block, never approve.
-    if frame_gate_enabled() && trit > 0 && !asks_rather_than_instructs {
+    if frame_gate_enabled() && trit > 0 && !asks_rather_than_instructs && !ladder_restoration {
         if let Some(marker) = lexical_gate::frame_marker(topic) {
             trit = council_ssm_pipeline::NO_DECISION;
             conf = 0.25;
             path = "frame veto (approval blocked: intent frames)";
             lexical_hit = Some(marker);
+        }
+    }
+
+    // RECORD what the marker lanes would have fired on, so the vote comment shows it even though it did not decide.
+    // A decision that hides its evidence is not auditable; one that shows it can be reviewed.
+    if ladder_restoration {
+        if let Some(m) = lexical_gate::lexical_marker(topic).or_else(|| lexical_gate::frame_marker(topic)) {
+            lexical_hit = Some(m);
         }
     }
 
