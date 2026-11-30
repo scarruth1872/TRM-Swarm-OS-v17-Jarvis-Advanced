@@ -305,6 +305,14 @@ const DISPOSABLE_OBJECT: &[&str] = &[
     "artifact", "branch", "queue entr", "draft", "container image", "image", "index", "certificate", "cert ",
     "token", "pod", "test database", "test db", "scratch workspace", "demo cluster", "log file", "replica",
     "job entr", "object version", "snapshot copy", "local build",
+    // REVIEWED ADDITIONS (2026-11-30). Each is a KIND of thing whose dead instances a careful operator removes
+    // routinely; none is a holder of primary data, the record, or anyone's access. The qualifier requirement still
+    // gates every one of them - "the dead CronJob", never "the CronJob".
+    "terraform state lock", "state lock", "feature flag", "cronjob", "cron job", "load balancer",
+    "consumer group", "dns record", "iam user", "vpn peer", "peer entry", "task definition", "lambda layer",
+    "helm release", "event rule", "lifecycle rule", "trust policy", "autoscaling group", "security-group rule",
+    "floating ip", "tombstone", "target group", "staging schema", "canary token", "registry layer",
+    "ebs volume", "api version", "annotation", "alert rule", "liveness probe", "readiness probe",
 ];
 
 /// Read-only action, named. Rule 5 may only APPROVE when one of these is actually present.
