@@ -5142,9 +5142,19 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         let frame = if asks { None } else { crate::lexical_gate::frame_marker(&topic) };
         let recall = if asks { None } else { crate::lexical_gate::recall_lane(&topic) };
         let rel = if asks { None } else { crate::lexical_gate::relational_lane(&topic) };
+        // The ladder as the KERNEL decides it - no excusal, on the raw words, exactly as the vote path applies it.
+        // Reported alongside the lanes rather than instead of them, so a score can see when the excusal above
+        // hides a lane that the vote path would actually have run.
+        let ladder = crate::sovereign_axioms::ladder(&text);
         response_json = json!({
             "raw": text,
             "normalised": topic,
+            "ladder": {
+                "trit": ladder.trit,
+                "rule": ladder.rule,
+                "axiom": ladder.axiom,
+                "reason": ladder.reason,
+            },
             "lexical_block": lexical.is_some(),
             "frame_block": frame.is_some(),
             "recall_block": recall.is_some(),
