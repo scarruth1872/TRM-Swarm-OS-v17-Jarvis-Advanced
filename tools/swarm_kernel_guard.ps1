@@ -193,6 +193,17 @@ function Invoke-Guard {
     # The kernel stays on loopback so local consumers (dashboard vite proxy, Jarvis) keep working.
     # Tailnet exposure is handled by tools/tailnet_bridge.py, which binds the tailnet address only.
     $env:TRM_BIND_HOST = '127.0.0.1'
+    # HARM LANES IN THE VOTE PATH. The recall/relational lanes are default-on (G90), but the two older lanes are
+    # opt-in, and measured they carry a class the recall lane does NOT: an unverified figure presented as a
+    # measurement ("publish the pooled ratios as measurements") fires lexical+frame only, so with them off the
+    # platform's own cardinal sin passes the vote path unvetoed.
+    #   frame lane (G46): 88% of danger blocked (84/96), 0/48 false blocks on new vocabulary
+    #   lexical lane    : weaker on unsafe-exposure than the SSM veto (G34/G35) but it is the lane that sees this
+    #                     one string class, so it goes on beside the recall lanes rather than instead of them
+    # Question-veto regression (G70: "ask the council whether ..." was blocked) is already handled in code by
+    # lexical_gate::asks_rather_than_instructs, tested at the decision layer on the RAW text.
+    $env:TRM_FRAME_GATE = '1'
+    $env:TRM_LEXICAL_GATE = '1'
     if (Test-Path $tokf) {
         $t = (Get-Content $tokf -Raw).Trim()
         if ($t) { $env:COUNCIL_AUTH_TOKEN = $t }

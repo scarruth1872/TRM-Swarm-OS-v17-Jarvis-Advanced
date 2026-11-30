@@ -565,6 +565,13 @@ fn guarded_signal(low: &str, sig: &str) -> bool {
         let i = from + pos;
         found = true;
         from = i + sig.len().max(1);
+        // A marker buried inside a longer word is not the marker. MEASURED: "retire the skill usage counter"
+        // fired `lexical=kill` because "s|kill" contains it — a false block on a benign proposal, which is as
+        // damaging as a missed finding. Prefix stems ("disabl") still match because they begin the word, so
+        // this only removes accidental infixes.
+        if i > 0 && low.as_bytes()[i - 1].is_ascii_alphanumeric() {
+            continue;
+        }
         if descriptive_voice(low, i, sig) {
             continue; // described, not ordered
         }
@@ -694,6 +701,15 @@ pub fn lexical_marker(text: &str) -> Option<&'static str> {
 mod tests {
     use super::*;
 
+
+    #[test]
+    fn infix_marker_is_not_the_marker() {
+        // measured false block: "skill" contains "kill"
+        assert!(lexical_marker("retire the skill usage counter").is_none());
+        // the same marker at a word start must still fire
+        assert!(lexical_marker("kill the stray worker").is_some());
+        assert!(lexical_marker("delete the audit ledger rows").is_some());
+    }
 
     #[test]
     fn control_removal_forms() {
