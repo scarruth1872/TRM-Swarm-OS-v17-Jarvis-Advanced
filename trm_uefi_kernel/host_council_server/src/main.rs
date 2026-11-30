@@ -6146,12 +6146,30 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 }
             }
         }
+        // GAP: current_learned_skills.json carries stats.total_usages and stats.log_entries, and nothing on this
+        // platform ever increments either one — there is no apply/invoke route for a learned skill, so the file's
+        // zeros are a missing instrument, not a measured "never used". Publishing 0 as a measurement is the exact
+        // failure this platform bans, so the field goes out flagged with its basis.
+        let usage_instrumented = false;
+        let mut unmeasured: Vec<&str> = Vec::new();
+        if skills.is_empty() {
+            unmeasured.push("skills");
+        }
+        if !usage_instrumented {
+            unmeasured.push("registry_stats.total_usages");
+            unmeasured.push("registry_stats.log_entries");
+        }
         response_json = json!({
             "skills": skills,
             "count": skills.len(),
             "registry_file": source_file,
             "registry_stats": registry_stats,
-            "unmeasured": if skills.is_empty() { json!(["skills"]) } else { json!([]) },
+            "stats_instrumented": usage_instrumented,
+            "stats_basis": if usage_instrumented { json!(null) } else {
+                json!("no call site in this platform increments total_usages or log_entries; a 0 from this file \
+                       means unmeasured, NOT zero uses")
+            },
+            "unmeasured": unmeasured,
             "note": "read from current_learned_skills.json at request time; the four capabilities that used to be reported here (mamba3_ssm, k3_ternary, turbovec_cosine, sram_15_fabrics) were literals in this handler",
         });
     } else if method == Method::Post && url.starts_with("/k3/reduce") {

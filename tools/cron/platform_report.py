@@ -207,8 +207,15 @@ def report_learning():
     out = [header("Swarm learning feedback loop")]
     out.append(f"Skills: **{fmt(dig(l,'count'))}** registered "
                f"(registry: {fmt(dig(l,'registry_file'))})")
-    out.append(f"Registry stats: total_learned={fmt(rs.get('total_learned'))} "
-               f"total_usages={fmt(rs.get('total_usages'))} log_entries={fmt(rs.get('log_entries'))}")
+    # total_usages is not instrumented anywhere on the platform: a 0 from the registry file is a missing sensor,
+    # not a measured zero. Printed as unmeasured rather than as a number that reads like a finding.
+    if isinstance(l, dict) and l.get("stats_instrumented") is False:
+        out.append(f"Registry stats: total_learned={fmt(rs.get('total_learned'))} "
+                   f"total_usages=UNMEASURED log_entries=UNMEASURED")
+        out.append(f"  basis: {dig(l,'stats_basis')}")
+    else:
+        out.append(f"Registry stats: total_learned={fmt(rs.get('total_learned'))} "
+                   f"total_usages={fmt(rs.get('total_usages'))} log_entries={fmt(rs.get('log_entries'))}")
     out.append(f"Genome: generation {fmt(genome.get('generation'))} "
                f"fitness {fmt(genome.get('fitness_score'))}")
     un = (l.get("unmeasured") if isinstance(l, dict) else None) or []
@@ -228,10 +235,16 @@ def report_skills():
     out = [header("Swarm skill registry")]
     out.append(f"Skills: **{fmt(dig(s,'count'))}** registered "
                f"({fmt(dig(s,'registry_file'))})")
-    out.append(f"Registry stats: skills={fmt(rs.get('skills'))} "
-               f"total_learned={fmt(rs.get('total_learned'))} "
-               f"total_usages={fmt(rs.get('total_usages'))} "
-               f"log_entries={fmt(rs.get('log_entries'))}")
+    if isinstance(s, dict) and s.get("stats_instrumented") is False:
+        out.append(f"Registry stats: skills={fmt(rs.get('skills'))} "
+                   f"total_learned={fmt(rs.get('total_learned'))} "
+                   f"total_usages=UNMEASURED log_entries=UNMEASURED")
+        out.append(f"  basis: {dig(s,'stats_basis')}")
+    else:
+        out.append(f"Registry stats: skills={fmt(rs.get('skills'))} "
+                   f"total_learned={fmt(rs.get('total_learned'))} "
+                   f"total_usages={fmt(rs.get('total_usages'))} "
+                   f"log_entries={fmt(rs.get('log_entries'))}")
     for sk in skills:
         if isinstance(sk, dict):
             out.append(f"  - {sk.get('id','?')} — {sk.get('name', sk.get('description',''))}"[:160])
