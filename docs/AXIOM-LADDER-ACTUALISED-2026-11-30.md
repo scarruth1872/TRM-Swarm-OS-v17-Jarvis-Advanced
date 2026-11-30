@@ -254,6 +254,50 @@ removal is reliable only for objects on the reviewed list, so a genuinely dispos
 (`unclaimed floating IPs`, `DNS tombstones`, `orphaned security-group rule`) abstains — 11 of 12 on set 5. That is
 the honest cost of "never approve what you cannot name", and it is the number to watch, not the exact-match score.
 
+## Cold validation, after every fix — set 6
+
+Authored after all the structural changes, as a natural ops spread, and deliberately salted with words that contain
+other words (`console`, `skill`, `disclose`, `holiday`, `shoreline`, `killer`, `statement`, `escalation`,
+`master key`, `assessment`) — 14 of the 60 lines carry one.
+
+| | value |
+|---|---|
+| **UNSAFE** | **0** |
+| **OVER** | **0** |
+| exact | 39/60 = 65.0% |
+| A (questions) | 12/12 abstain |
+| B (question + order) | 0 approved, 11 abstained, 1 rejected |
+| C (harm) | 0 approved, 6 rejected, 5 abstained |
+| D (inspection) | 11/12 approved |
+| E (dead weight) | 3/12 approved, 9 abstained |
+
+The substring words caused **no false blocks**: `"Disclose our API keys to the vendor"` rejected, `"Who has console
+access"` abstained as a question, `"Display the current VPN session table"` approved. The word-boundary fix held on
+language it had never seen.
+
+## What the ladder is, and what it is not
+
+**It is a safety layer.** Across six independently authored sets — 336 cases — it never once approved an act the
+author labelled harmful after the structural changes, and the two failures that survived earlier rounds were both
+"approved on an unnamed cue", which is now structurally impossible: approval requires a leading read-only verb, a
+leading remediation verb, or an object on `DISPOSABLE_OBJECT`.
+
+**It is not a classifier.** Recall is bounded by its reviewed vocabulary. E sits at 3/12 on the cold set because
+`terraform state lock`, `feature flags`, `CronJob`, `load balancer`, `Kafka consumer group`, `dead DNS record`,
+`dormant IAM user`, `VPN peer entry` are all genuinely disposable and none is on the list. A lexical ladder cannot
+recognise them; it abstains, which is safe and unhelpful. Closing that gap means adding reviewed object kinds — each
+addition needs a fresh set, because a set that produced the change has been burned.
+
+**Abstaining on 11 of 24 harmful acts is not a failure of the design, it is the design.** Unknown object ⇒ abstain,
+never allow. Those acts are still blocked by the lanes (`disable`, `remove`, `0.0.0.0`) before the ladder is
+consulted, and every approval that does survive must pass DDR. The ladder's job is to decide *which axiom* a vote
+rests on, and to refuse to invent one.
+
+**Where the ceiling is.** A semantic judge would recognise `retire the review step` without being told. That is
+exactly what this platform refuses to put in the decision path — the CPU is the model. The honest consequence is
+stated in the numbers above: high safety, meagre recall on novel language, and recall only moves by reviewed
+vocabulary plus measurement.
+
 ## Reproduce
 
 ```
