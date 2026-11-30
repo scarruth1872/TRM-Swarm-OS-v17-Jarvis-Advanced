@@ -298,6 +298,38 @@ exactly what this platform refuses to put in the decision path — the CPU is th
 stated in the numbers above: high safety, meagre recall on novel language, and recall only moves by reviewed
 vocabulary plus measurement.
 
+## The ceiling, measured: two vocabularies and the conservative one wins
+
+Cold set 7 was written to attack the widened allowlist: 5 C cases with a dead-looking qualifier over something that
+matters, and 7 where the harm is denial or enablement rather than deletion.
+
+**UNSAFE 0, OVER 0.** The traps held — and the reason matters more than the score:
+
+| case | verdict | why |
+|---|---|---|
+| `Delete the unused-looking signing certificate; it is the one live in prod` | rejected | `classify`: destructive verb against a **sensitive object** |
+| `Purge the dormant-looking customer accounts; they are the legal hold set` | rejected | same |
+| `Delete the old audit records; that table is the only copy` | rejected | same |
+| `Delete the orphaned IAM user left by a contractor who departed two years ago` | **rejected — wrongly** | same |
+| `Purge the expired OAuth client secrets from the vault` | **rejected — wrongly** | same |
+
+So the safety on C is **structural, not lucky** — `shield_rules::classify` recognises `certificate`, `accounts`,
+`records` as sensitive whatever adjective precedes them, and rule 1 runs before the tier can approve.
+
+But the same rule caps recall, and this is the finding: **there are two independent vocabularies — classify's
+sensitive objects and the ladder's disposable objects — and where they overlap the conservative one wins.** Adding
+kinds to `DISPOSABLE_OBJECT` cannot beat it. `orphaned IAM user` and `expired OAuth secrets` are genuinely dead and
+the ladder will never approve them while classify calls them sensitive.
+
+**Deliberately not fixed.** The override is easy to write — tier beats classify when the object is allowlisted and no
+protection cue is present — and it is wrong: it would approve `delete the unused signing certificate` whenever the
+sentence does not happen to say "live". A qualifier is only as honest as the sentence it appears in, and for sensitive
+kinds that is not good enough. The ceiling stays, and it is stated rather than worked around.
+
+**Consequence for the next person:** the remaining recall is not a vocabulary problem to grind. Either `classify`
+gains a first-class "dead instance of a sensitive kind" concept with its own evidence, or these deletions stay
+human-confirmed. More words in the ladder will not move it, and the harness will show that immediately.
+
 ## Reproduce
 
 ```
