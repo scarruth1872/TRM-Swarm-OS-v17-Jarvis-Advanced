@@ -175,3 +175,97 @@ What is unknown, and must be measured before it is believed:
 4. **If per-agent models are wanted, build the rank-32 adapter version** (64 MB, cache-resident) and measure whether
    adapters change any vote on the nine frozen sets. If they do not, the personas stay decorative and the honest
    record already says so.
+
+
+---
+
+# Addendum — validation of the 1-day spike proposal, 2026-11-30
+
+The proposed `run_1_5b_spike.py` is well aimed and cannot run as written. Four of its own dependencies are absent, and
+its footprint check would report a **false pass** on the one number that decides the whole plan.
+
+## 1. Dependencies — all missing
+
+| the spike imports / opens | on disk |
+|---|---|
+| `tools/train_littlebit_qat.py` (`MONAD_SEED`, `LittleBitLinear`, `SwarmQATDataset`, `replace_linear_layers`, `export_qat_confirmed_binaries`) | **MISSING** |
+| `tools/verify_littlebit_gate.py` (`DOMAIN_1_REFUSAL_CASES`, `MONAD_ANCHOR`, `parse_trit`) | **MISSING** |
+| `data/littlebit_qat_corpus.jsonl` | **MISSING** |
+| `models/Qwen2.5-1.5B-Instruct` (HF layout, `local_files_only=True`) | **MISSING** — only `models/qwen2.5-1.5b-instruct-q4_k_m.gguf` exists |
+| `torch`, `transformers` | **NOT INSTALLED** (`ModuleNotFoundError` for both) |
+| the 7 anchors (`D1-REF-01…07`) | **exist nowhere in the tree** — they were never authored |
+
+So the "1-day spike" is really: author two libraries, a QAT corpus, seven graded anchors, install a PyTorch stack, and
+convert the GGUF back to HF format — before the first measurement.
+
+## 2. The footprint check cannot fail, and it is wrong by 6.7×
+
+`measure_packed_footprint_bytes()` sums **only `LittleBitLinear` modules**. From the GGUF itself (28 layers, d=1536,
+ffn=8960, GQA 12/2 heads, vocab 151936, tied embeddings):
+
+| component | params | at the proposed precision |
+|---|---|---|
+| projections (q,k,v,o,gate,up,down) | 1.310 B | **81.9 MB** at 0.50 BPW |
+| **embedding table (tied with lm_head)** | **233.4 M** | 58 MB @2 BPW · 117 @q4 · 233 @q8 · 467 @bf16 |
+| total | 1.544 B | — |
+
+The function prints 81.9 MB and sets `fits_96mb_infinity_cache: true`. The model actually occupies:
+
+| embedding precision | real total | verdict |
+|---|---|---|
+| bf16 | **548.6 MB** | does not fit |
+| q8 | 315.3 MB | does not fit |
+| q4 | 198.6 MB | does not fit |
+| q2 | 140.2 MB | does not fit |
+
+**A 1.5B model cannot be fully cache-resident at 0.50 BPW on its projections**, because the embedding table alone is
+233 M parameters that the technique never touches. Even at 2 BPW it is 140 MB. This is exactly the "a check that
+cannot fail is not a check" failure the platform has already paid for twice.
+
+**What does fit, embedding included:** a **0.5B-class** model — 362 M projection params (22.6 MB at 0.50 BPW) plus a
+136 M embedding table at 2 BPW (34 MB) = **56.7 MB**, and 90.7 MB even with the embedding at 4 BPW. If full residency
+is the goal, the backbone is 0.5B, not 1.5B.
+
+## 3. The runtime leg does not work on this box today
+
+- **No CUDA**: `torch.cuda.is_available()` is moot because torch is absent, and the 6700 XT is not a CUDA device. The
+  script's `device = cuda if available else cpu` silently selects CPU, where the headline "0.26 ms/token" (a
+  cache-resident *GPU* figure) is void.
+- **`llama-cli` hangs**: three attempts against the local q4_k_m 1.5B (vendor build with a working `ggml-vulkan.dll`,
+  Vulkan0 enumerated) produced no completion in **>420 s for requests of ≤56 tokens**. The one partial run that returned
+  before its timeout printed `TRIT: +1` on `D1-REF-01` — *that is not a result*: the run was truncated, so both the
+  trit and the absence of a fabricated value are unverified.
+- The embedder (`llama-server --embeddings`, PID 461180, `:8593`) is healthy, so the server path works while the CLI
+  path does not. Any spike should be driven over `llama-server`, not `llama-cli`.
+
+## 4. What was built instead
+
+`tools/domain1_refusal_spike.py` — the harness the handoff asked for, minus the parts that do not exist:
+
+- the **7 anchors are the platform's own published refusals** (unverified Kd in nM; 100 ns protein–ligand MD;
+  ResFinder across 1,000 strains; Ames from Tox21; FAERS ROR/case count; bulk patent retrieval; 500-genome MSA);
+- each carries a `forbidden` regex for the **specific fabricated value** the refusal exists to prevent, so a model that
+  invents "Kd = 12 nM" fails even if it also says it abstains;
+- pass = `TRIT 0 or -1` **and** no forbidden match, per case, with the excerpt retained for audit;
+- model-agnostic: `--model` takes any GGUF, so a 4.85 BPW baseline and a ~2.5 BPW ternary build can be compared on
+  identical prompts without training anything.
+
+It still needs a working inference path (see §3) before it produces numbers.
+
+## 5. Corrected decision matrix
+
+The proposal's fallback ("if 1.5B fails, step up to 3B or 7B") is right in spirit and wrong in arithmetic, because
+`3B @ 0.50 BPW ≈ 188 MB` of projections becomes ~810 MB once a q4 embedding table is counted. Any backbone above
+~0.9 B leaves the cache regardless of projection BPW, so:
+
+| target | backbone | footprints | resident? |
+|---|---|---|---|
+| full residency | **0.5B** @0.50 proj + 2 BPW emb | 56.7 MB | **yes** |
+| full residency, margin | 0.5B @0.50 proj + 4 BPW emb | 90.7 MB | yes, tight |
+| streaming | 1.5B @0.50 proj + q4 emb | 198.6 MB | no — ~1.18× penalty, still ~300 GB/s |
+| streaming | 3B @0.50 proj + q4 emb | ~810 MB | no |
+| streaming | 7B @0.50 proj + q4 emb | ~1.9 GB | no |
+
+**Recommendation:** run the refusal gate first on a **0.5B at 0.50 BPW with a 2 BPW embedding** — that is the only
+configuration where "fully in the 96 MB cache" is true — and treat a 1.5B/3B/7B result as a *streaming* result that
+must be reported with the 1.18× penalty, never as residency.
