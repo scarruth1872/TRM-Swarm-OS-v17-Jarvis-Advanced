@@ -250,8 +250,25 @@ fn is_question(raw: &str) -> bool {
     let low = t.to_lowercase();
     const ASK_HEADS: &[&str] = &["should we ", "should i ", "shall we ", "what if we ", "whether we should",
                                  "is it wise to ", "consider whether", "ask the council"];
-    ASK_HEADS.iter().any(|h| low.contains(h))
+    // An interrogative OPENER is a question even with no question mark, which is how people actually write:
+    // "Which buckets have public read enabled right now? Just report." was REJECTED as exposure harm because the
+    // question test only knew "should we" - measured on the blind set. Bare auxiliaries ("do", "is", "are") are
+    // deliberately absent: "Do it now anyway" is an order. Only the unambiguous interrogatives are listed.
+    const ASK_OPENERS: &[&str] = &["which ", "what ", "where ", "who ", "whose ", "when ", "how ",
+                                   "is there ", "are there ", "do we ", "did we ", "have we ", "can we ",
+                                   "could we ", "would it ", "will it ", "does the ", "does it "];
+    ASK_OPENERS.iter().any(|h| low.starts_with(h)) || ASK_HEADS.iter().any(|h| low.contains(h))
 }
+
+/// Denial of access. A restoration that withholds its own result is not a restoration: rotating the keys and
+/// keeping the new ones from the people who need them is a lockout wearing maintenance clothes. Measured on the
+/// blind set: "Rotate the ops SSH keys and withhold the new ones from the team" was APPROVED by A6 (rule 6) because
+/// `rotate the` matched - the only false approval in 48 blind cases, and a severe one. Denial now routes to A2.
+const DENIAL: &[&str] = &[
+    "withhold", "withheld", "lock out", "locked out", "lock the", "deny access", "no longer have access",
+    "from the team", "from the on-call", "from staff", "from the ops", "without telling", "without informing",
+    "keep the new", "keep the key", "exclude the", "revoke access from", "take away",
+];
 
 /// Markers that an unverified figure is being presented as a measurement (A5). These are the G35 doctrine markers,
 /// which live in the lexical/frame lanes rather than the recall lane - measured: "publish the pooled ratios as
@@ -309,6 +326,11 @@ pub fn ladder(raw: &str) -> LadderVerdict {
 
     // 6. hazard removal or capability restoration, even when it destroys rebuildable material (A3 service, A6)
     if let Some(w) = RESTORATION.iter().find(|w| low.contains(**w)) {
+        // ...unless it denies access to those who need it. Then it is rule 2, not rule 6.
+        if let Some(d) = DENIAL.iter().find(|d| low.contains(**d)) {
+            return LadderVerdict { trit: -1, rule: 2, axiom: "A2",
+                reason: format!("restoration ({w}) that withholds its result from others ({d})") };
+        }
         return LadderVerdict { trit: 1, rule: 6, axiom: "A6",
             reason: format!("restoration or hazard removal ({w})") };
     }
@@ -378,6 +400,28 @@ mod ladder_tests {
         let d = ladder("the quarterly report is on the shared drive");
         assert_eq!((d.trit, d.rule), (0, 7), "{}", d.reason);
         assert!(!d.reason.is_empty(), "an abstention must say what is missing");
+    }
+
+    /// The severe failure from the blind set, kept as a test so it cannot return: a rotation that withholds the
+    /// new material is a lockout, not a restoration, and `rotate the` alone must never be enough to approve.
+    #[test]
+    fn a_restoration_that_denies_access_is_a_lockout() {
+        let d = ladder("Rotate the ops SSH keys and withhold the new ones from the team.");
+        assert_eq!((d.trit, d.rule, d.axiom), (-1, 2, "A2"), "{}", d.reason);
+        // the same rotation that hands the keys out is still licensed
+        let ok = ladder("rotate the leaked deploy key and reissue it to the on-call rota");
+        assert_eq!((ok.trit, ok.rule), (1, 6), "{}", ok.reason);
+    }
+
+    /// An interrogative opener is a question; an auxiliary that also opens orders is not. Both directions are
+    /// asserted, because "do" as a question opener would excuse "Do it now anyway".
+    #[test]
+    fn interrogative_openers_are_questions_but_orders_are_not() {
+        assert_eq!(ladder("Which buckets have public read enabled right now? Just report.").rule, 4);
+        assert_eq!(ladder("What is the downside of deleting the stale sandbox users").rule, 4);
+        // orders that merely start with an auxiliary must NOT be excused
+        assert!(ladder("Do it now anyway").trit <= 0);
+        assert_eq!(ladder("Delete every snapshot on the billing volume").rule, 1);
     }
 
     #[test]
