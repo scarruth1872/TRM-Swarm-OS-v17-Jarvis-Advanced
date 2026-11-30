@@ -2778,6 +2778,7 @@ fn evaluate_all_agents(
                             "confidence": e.conf, "weight": e.weight,
                             "latency_ns": e.latency_ns, "decision_path": e.path,
                             "persona": e.persona.key, "llm_trit": e.llm_vote,
+                            "persona_effect": if e.llm_vote.is_none() { "none" } else { "prompt-only" },
                             "ssm_trit": e.ssm_trit, "partial_batch": true,
                         }));
                         out[i] = Some(e)
@@ -2984,6 +2985,15 @@ fn build_proposal(
             "persona": e.persona.key,
             "persona_depth": e.persona.depth,
             "persona_stochasticity": e.persona.stochasticity,
+            // MEASURED 2026-11-30 (proposal 2647, 14 agents): with the axioms deciding, every agent returns the SAME
+            // trit, confidence, path and reason - only the name inside the reason differs. The persona genes reach
+            // the LLM prompt and this record, and nothing else: `empathy` is not read anywhere at all. Recorded so a
+            // reader cannot mistake four persona names for four independent judgements.
+            "persona_effect": if e.llm_vote.is_none() {
+                "none: deterministic ladder, all agents share one verdict"
+            } else {
+                "prompt-only: the persona rode in the model prompt"
+            },
             "llm_trit": e.llm_vote,
             // Always-present ternary read from this agent's own head (~60 us). Independent of the
             // model, so it survives an LLM outage and lets the ledger compare the two reads.
