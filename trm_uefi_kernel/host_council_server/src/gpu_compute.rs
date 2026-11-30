@@ -690,13 +690,182 @@ pub fn run_infinity_cache_bench() -> Value {
             "peak_cache_resident_billion_k3_ops_s": (cache_best_bops * 100.0).round() / 100.0,
             "gddr6_spill_gb_s": (spill_gbps * 10.0).round() / 10.0,
             "infinity_cache_speedup_ratio": cache_speedup_vs_spill,
-            "honest_note": "Hardware-managed 96 MB Infinity Cache accelerates cache-resident Vulkan bit-sliced K3 compute; computation executes in GPU CUs, not inside SRAM cells."
+            "honest_note": "Hardware-managed 96 MB Infinity Cache accelerates cache-resident Vulkan bit-sliced K3 compute; computation executes in GPU CUs, not inside SRAM cells.",
+            "known_confound": "These tiers move DIFFERENT total bytes (512 MB, 1 GB, 2 GB, 3 GB), so this ratio measures per-pass amortisation, NOT residency. Ask /gpu/cache/residency for the residency question."
         }
     })
 }
 
 /// Live 200,000,000 protein-drug pair (20,000 proteins x 10,000 drugs) 64-trit Kleene-3
 /// pharmacophore screen on the RX 6700 XT, with CPU bit-exact verification on the first 64 proteins.
+/// THE RESIDENCY QUESTION, MEASURED PROPERLY.
+///
+/// `run_infinity_cache_bench` varies the working set and the total work at the same time (8 MB x 64 = 512 MB moved,
+/// 192 MB x 16 = 3 GB moved), so its `infinity_cache_speedup_ratio` measures AMORTISATION of per-pass overhead, not
+/// what the cache is worth. This benchmark holds total bytes constant at 3 GB and varies only the working set, which
+/// is the only arrangement that isolates residency.
+pub fn run_cache_residency_bench() -> Value {
+    let ctx = match init_gpu() {
+        Ok(c) => c,
+        Err(e) => {
+            return json!({ "status": "GPU_UNAVAILABLE", "error": e });
+        }
+    };
+
+    // ws_mb * passes == 3072 for every tier: total traffic is the control, the working set is the variable.
+    let tiers: &[(usize, u32)] = &[
+        (8, 384), (16, 192), (32, 96), (48, 64), (64, 48), (96, 32), (128, 24), (192, 16),
+    ];
+
+    let workgroups: u32 = 1024;
+    let total_threads: usize = (workgroups as usize) * 256;
+    let out_bytes = (total_threads * std::mem::size_of::<u32>()) as u64;
+
+    let out_buf = ctx.device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("k3_res_out"),
+        size: out_bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let staging = ctx.device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("k3_res_staging"),
+        size: out_bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+
+    let mut results = Vec::new();
+    let mut resident_sum = 0.0f64;
+    let mut resident_n = 0u32;
+    let mut spill_sum = 0.0f64;
+    let mut spill_n = 0u32;
+
+    for &(ws_mb, passes) in tiers {
+        let buf_bytes = (ws_mb * 1024 * 1024) / 2;
+        let num_pairs = buf_bytes / 8;
+        let num_u32 = num_pairs * 2;
+
+        let mut a_host = vec![0u32; num_u32];
+        let mut b_host = vec![0u32; num_u32];
+        for i in 0..num_pairs {
+            a_host[i * 2] = 0x5555_5555;
+            a_host[i * 2 + 1] = 0x2222_2222;
+            b_host[i * 2] = 0x3333_3333;
+            b_host[i * 2 + 1] = 0x4444_4444;
+        }
+
+        let buf_a = ctx.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("k3_res_a"),
+            size: buf_bytes as u64,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let buf_b = ctx.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("k3_res_b"),
+            size: buf_bytes as u64,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        ctx.queue.write_buffer(&buf_a, 0, bytemuck::cast_slice(&a_host));
+        ctx.queue.write_buffer(&buf_b, 0, bytemuck::cast_slice(&b_host));
+
+        let param_buf = ctx.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("k3_res_params"),
+            size: 16,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let bg = ctx.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("k3_res_bg"),
+            layout: &ctx.inf_bgl,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: param_buf.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: buf_a.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: buf_b.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 3, resource: out_buf.as_entire_binding() },
+            ],
+        });
+
+        let warm: [u32; 4] = [num_pairs as u32, 1, 0, 0];
+        ctx.queue.write_buffer(&param_buf, 0, bytemuck::cast_slice(&warm));
+        let mut wenc = ctx.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("k3_res_warm") });
+        {
+            let mut pass = wenc.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("res_warm"), timestamp_writes: None });
+            pass.set_pipeline(&ctx.inf_pipeline);
+            pass.set_bind_group(0, &bg, &[]);
+            pass.dispatch_workgroups(workgroups, 1, 1);
+        }
+        ctx.queue.submit(Some(wenc.finish()));
+        let _ = ctx.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None });
+
+        let run: [u32; 4] = [num_pairs as u32, passes, 0, 0];
+        ctx.queue.write_buffer(&param_buf, 0, bytemuck::cast_slice(&run));
+
+        let t0 = Instant::now();
+        let mut enc = ctx.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("k3_res_run") });
+        {
+            let mut pass = enc.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("res_run"), timestamp_writes: None });
+            pass.set_pipeline(&ctx.inf_pipeline);
+            pass.set_bind_group(0, &bg, &[]);
+            pass.dispatch_workgroups(workgroups, 1, 1);
+        }
+        enc.copy_buffer_to_buffer(&out_buf, 0, &staging, 0, out_bytes);
+        ctx.queue.submit(Some(enc.finish()));
+
+        let slice = staging.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |res| { let _ = tx.send(res); });
+        let _ = ctx.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None });
+        let _ = rx.recv();
+        let elapsed_s = t0.elapsed().as_secs_f64();
+
+        let checksum_got: u64 = match slice.get_mapped_range() {
+            Ok(view) => {
+                let vals: &[u32] = bytemuck::cast_slice(&view);
+                vals.iter().map(|&x| x as u64).sum()
+            }
+            Err(_) => 0,
+        };
+        staging.unmap();
+
+        let checksum_expected: u64 = (num_pairs as u64) * (passes as u64) * 24u64;
+        let verified = checksum_got == checksum_expected;
+        let total_bytes = (ws_mb as f64) * 1024.0 * 1024.0 * (passes as f64);
+        let gbps = (total_bytes / elapsed_s) / 1e9;
+
+        if ws_mb <= 96 { resident_sum += gbps; resident_n += 1; } else { spill_sum += gbps; spill_n += 1; }
+
+        results.push(json!({
+            "working_set_mb": ws_mb,
+            "passes": passes,
+            "total_mb_moved": ws_mb * passes as usize,
+            "residency": if ws_mb <= 96 { "inside_96mb" } else { "gddr6_spill" },
+            "elapsed_ms": (elapsed_s * 1000.0 * 100.0).round() / 100.0,
+            "effective_bandwidth_gb_s": (gbps * 10.0).round() / 10.0,
+            "verified": verified,
+        }));
+    }
+
+    let resident_avg = if resident_n > 0 { resident_sum / resident_n as f64 } else { 0.0 };
+    let spill_avg = if spill_n > 0 { spill_sum / spill_n as f64 } else { 0.0 };
+    let ratio = if spill_avg > 0.0 { (resident_avg / spill_avg * 100.0).round() / 100.0 } else { 0.0 };
+
+    json!({
+        "status": "MEASURED",
+        "adapter": ctx.adapter_name,
+        "backend": ctx.backend,
+        "design": "total bytes held constant at 3 GB; working set is the only variable",
+        "tiers": results,
+        "summary": {
+            "resident_avg_gb_s": (resident_avg * 10.0).round() / 10.0,
+            "spill_avg_gb_s": (spill_avg * 10.0).round() / 10.0,
+            "residency_ratio": ratio,
+            "reading": if ratio > 1.0 { "cache residency is FASTER per byte at equal traffic" }
+                       else { "cache residency is NOT faster per byte at equal traffic" },
+        },
+    })
+}
+
 pub fn run_drug_screen_bench() -> Value {
     let ctx = match init_gpu() {
         Ok(c) => c,

@@ -37,41 +37,42 @@ for all fourteen) fit too. Both are feasible; "14 of their own LLM" in the sense
 
 ## 2. What is refuted by measurement
 
-### 2.1 "Locks weights inside the 96 MB Infinity Cache" — the platform measured the opposite
+### 2.1 "Locks weights inside the 96 MB Infinity Cache" — corrected: worth ~18%, not 8×
 
-`GET /gpu/infinity/bench` on this machine, right now:
+**ERRATUM, 2026-11-30.** This document first reported that cache residency was *slower* per byte, quoting
+`infinity_cache_speedup_ratio: 0.71` from `/gpu/infinity/bench`. **That number was not a residency measurement.** Its
+tiers are `(8 MB × 64 passes)`, `(32 × 32)`, `(64 × 32)`, `(192 × 16)` — they move **512 MB, 1 GB, 2 GB and 3 GB**.
+Working set and total work vary together, so the ratio measures per-pass amortisation. The claim is withdrawn.
 
-| working set | residency | effective bandwidth | ops/s |
-|---|---|---|---|
-| 8 MB | inside 96 MB | 168.4 GB/s | 336.9 Gops/s |
-| 32 MB | inside 96 MB | 294.1 GB/s | 588.3 Gops/s |
-| 64 MB | inside 96 MB | 315.5 GB/s | 631.0 Gops/s |
-| 192 MB | **spills to GDDR6** | **446.9 GB/s** | **893.7 Gops/s** |
+A clean benchmark now exists at **`GET /gpu/cache/residency`**: it holds total traffic constant at 3 GB and varies only
+the working set, which is the only arrangement that isolates residency. Three runs:
 
-**`infinity_cache_speedup_ratio: 0.71`.** The cache-resident tier is *slower per operation* than the spilling tier,
-because at small working sets these kernels are launch- and latency-bound, not bandwidth-bound. The largest tier wins
-by amortising dispatch across more passes.
+| working set | passes | MB moved | GB/s (3 runs) | residency |
+|---|---|---|---|---|
+| 8 MB | 384 | 3072 | 385 / 388 / 390 | inside |
+| 16 MB | 192 | 3072 | 400 / 387 / 408 | inside |
+| 32 MB | 96 | 3072 | 376 / 363 / 372 | inside |
+| 48 MB | 64 | 3072 | 351 / 358 / 358 | inside |
+| 64 MB | 48 | 3072 | 334 / 313 / 340 | inside |
+| 96 MB | 32 | 3072 | 282 / 284 / 297 | inside |
+| 128 MB | 24 | 3072 | 329 / 299 / 301 | **spill** |
+| 192 MB | 16 | 3072 | 274 / 301 / 297 | **spill** |
 
-Two further problems with the mechanism as written:
+**Residency ratio: 1.18 / 1.16 / 1.21 — about 1.18×, i.e. +18 % effective bandwidth at equal traffic.** Real, positive,
+and stable across runs; individual tiers vary ±10 %, the aggregate does not.
 
-- **Infinity Cache is not pinnable.** It is a hardware-managed L2/L3 victim cache. Software cannot "lock weights
-  inside" it; you can only shape the working set and hope for residency. There is no API on this card that pins a
-  buffer there.
-- The document contradicts itself: the compressed 7B is quoted at **~0.55 GB**, then described as cache-resident. 0.55
-  GB is **4.6×** the 96 MB cache. Per-*layer* residency is real (a Qwen2.5-7B layer is ~15.9 MB at 0.5 BPW, so about
-  six of 28 layers could be resident), but 22 layers still stream from GDDR6 every token.
+So the document's mechanism is directionally right and quantitatively wrong by an order of magnitude: the cache is
+worth **~18 %**, not the 8–31× implied. Two other corrections stand:
 
-**The win is bandwidth, not residency** — and it does not need the cache at all. 438 MB per token at the measured
-446.9 GB/s is 0.98 ms → a ~1,020 tok/s ceiling, realistically 150 tok/s at 15 % efficiency:
+- **Infinity Cache is not pinnable.** It is a hardware-managed victim cache; software cannot lock buffers into it, only
+  shape the working set and hope. There is no such API on this card.
+- The document contradicts itself: the compressed 7B is quoted at **~0.55 GB** and then called cache-resident. 0.55 GB
+  is **4.6×** the 96 MB cache. Per-*layer* residency is real (a Qwen2.5-7B layer is ~15.9 MB at 0.5 BPW, so about six
+  of 28 layers), but 22 layers stream from GDDR6 every token.
 
-| tokens/s achieved | 14 agents × 200 tokens | vs today's 85.2 s |
-|---|---|---|
-| 100 | 28.0 s | 3.0× |
-| 150 | 18.7 s | 4.6× |
-| 200 | 14.0 s | 6.1× |
-
-The document's 10–14 s is therefore **optimistic but the right order** — it needs 200–280 tok/s, which is a 0.25 BPW
-or 3B-class result, not 0.50 BPW 7B.
+**The large win is compression, not residency.** 438 MB/token at ~300–360 GB/s is 1.2–1.5 ms → ~690–820 tok/s ceiling;
+a 1.5B model at 0.5 BPW is 94 MB and *is* cache-resident at ~358 GB/s → 0.26 ms/token. Compression buys the 8×; the
+cache adds the 1.18× on top.
 
 ### 2.2 The bottleneck the document exists to fix is gone
 
@@ -132,9 +133,40 @@ verdict). A 100 M explanation model per agent could say *why its own axiom fired
 genuine duty, not a decoration. It must not be given the vote: the abstain band holds **37 benign and 94 dangerous**
 cases, and no small model has been shown to separate them.
 
+## 4a. "Any model fits once you quantize it" — true, and here is the dial
+
+The user's framing is correct and this document was wrong to test only a 7B: the technique is model-agnostic. Rank is
+the dial, and BPW follows from it (`bpw = rank·(d_in+d_out)/(d_in·d_out)`, so `rank ≈ bpw·d/2` for square layers).
+Choose BPW to fit the budget, and the budget fits any architecture.
+
+At a 96 MB working-set budget (leave headroom for activations: ~80 MB usable):
+
+| BPW | params that fit 96 MB | params that fit 80 MB |
+|---|---|---|
+| 0.25 | **3.07 B** | 2.56 B |
+| 0.50 | **1.54 B** | 1.28 B |
+| 0.55 | 1.40 B | 1.16 B |
+| 1.00 | 768 M | 640 M |
+| 1.58 (BitNet-class) | 486 M | 405 M |
+
+So a 1.5B at 0.5 BPW (94 MB), a 3B at 0.25 BPW (94 MB), a 7B at 0.11 BPW (96 MB) — all fit, and *any* base model has
+some BPW at which it fits. **The question is never fit. It is quality at that BPW.**
+
+What is unknown, and must be measured before it is believed:
+
+- **Rank is capacity, not just size.** A 7B at 0.11 BPW means rank ≈ 197 on a 3584-wide layer — an 18× compression of
+  each projection to ~5 % of its directions. Whether a distilled student survives that is an empirical question.
+- **Small models degrade faster.** Ternary (1.58 BPW) is proven when *pre-trained* ternary; <1 BPW applied to a
+  pretrained dense model via QAT is a different regime, and the smaller the model the less redundancy there is to
+  spend.
+- **The failure is silent.** A 0.25 BPW model does not crash; it abstains less and invents more. That is exactly the
+  A5 failure this platform refuses, which is why Gate 2 (7/7 refusals) matters more than any benchmark number — and
+  why Gate 3 has to be measured before it is mandated.
+
 ## 5. Recommendation, in order
 
-1. **Do not build this to fix the vote.** There is no 85.2 s to recover; the ladder answers in 0.87 ms.
+1. **Do not build this to fix the vote.** There is no 85.2 s to recover; the ladder answers in 0.87 ms — but *do* build
+   it for volume generation, where compression is a real 8× and the cache adds 1.18× on top.
 2. **Build it for text, if at all** — summaries, drafting, evidence narration — where a served model is genuinely
    needed and 4–6× latency is worth the quality risk.
 3. **Fix the document first:** restate mechanism 2 as a bandwidth claim (cache residency measured at 0.71), correct the
