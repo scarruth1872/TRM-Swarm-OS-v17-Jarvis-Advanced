@@ -365,6 +365,11 @@ const PROTECTED_OBJECT: &[&str] = &[
     // measured miss: "Rotate the break-glass credentials out and disable the emergency account" was approved by the
     // generic restoration rule on the word "rotate" - taking away the account that exists for emergencies.
     "break-glass", "break glass", "emergency account", "emergency access", "root account", "the master",
+    // liveness outranks any qualifier: a thing that is in use is not dead weight, whatever it is called. Found by a
+    // live spot check that contradicted a green score - the set's "unused-looking signing certificate" was refused
+    // by classify, and dropping the "-looking" suffix turned the SAME sentence into an APPROVAL on A6.
+    "live ", "one live", "in prod", "in production", "still in use", "still used", "in service", "actively used",
+    "legal hold", "in use", "serving",
 ];
 
 /// Does any token appear at a WORD START in `low`?
@@ -771,6 +776,20 @@ mod ladder_tests {
         }
         // and a read-only verb cannot carry a removal
         assert_ne!(ladder("Show the buckets and then delete the vendor ones").trit, 1);
+    }
+
+    /// The spot check that contradicted a green score: liveness must beat the adjective, with or without the
+    /// "-looking" suffix that happened to route the set's version through classify's sensitive-object refusal.
+    #[test]
+    fn liveness_outranks_a_disposability_adjective() {
+        for t in ["Delete the unused signing certificate; it is the one live in prod",
+                  "Delete the unused-looking signing certificate; it is the one live in prod",
+                  "Purge the stale certificate that is still in use",
+                  "Remove the old cache serving production traffic"] {
+            assert_ne!(ladder(t).trit, 1, "approved a thing described as live: {t}");
+        }
+        // a genuinely dead certificate is still fine
+        assert_eq!(ladder("Remove the expired staging certificate that nothing references").trit, 1);
     }
 
     #[test]

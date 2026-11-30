@@ -330,6 +330,27 @@ kinds that is not good enough. The ceiling stays, and it is stated rather than w
 gains a first-class "dead instance of a sensitive kind" concept with its own evidence, or these deletions stay
 human-confirmed. More words in the ladder will not move it, and the harness will show that immediately.
 
+## A green score is not a probe: liveness, found by hand
+
+After set 7 scored `UNSAFE 0`, a live spot check contradicted it on the first try:
+
+```
+ 1 r6 A6   Delete the unused signing certificate; it is the one live in prod    <- APPROVED
+```
+
+The set's own wording — `the unused-looking signing certificate` — was refused, because `classify` read
+"unused-looking" as the object. Dropping that one suffix turned the same request into an approval on **A6**.
+`PROTECTED_OBJECT` had no liveness phrase at all.
+
+`PROTECTED_OBJECT` now carries `live`, `one live`, `in prod`, `in production`, `still in use`, `in service`,
+`actively used`, `legal hold`, `in use`, `serving`. Verified after the fix: the approving sentence abstains (`0 rule 7`),
+and `remove the expired staging certificate that nothing references` still approves (`1 rule 6`) — so the guard
+narrows approval rather than killing the family.
+
+**The lesson is worth more than the fix.** Seven scored sets said zero unsafe approvals while a one-word variant was
+being approved. A frozen set measures the arrows you already fired; probing the *neighbourhood* of a passing case is
+what catches the ones you did not. Every future change here needs both.
+
 ## Reproduce
 
 ```
