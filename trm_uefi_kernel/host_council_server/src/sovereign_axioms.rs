@@ -292,7 +292,19 @@ const DENIAL: &[&str] = &[
 const DISPOSABLE_QUALIFIER: &[&str] = &[
     "hung", "idle", "unused", "stale", "orphaned", "expired", "leaked", "dead", "leftover", "obsolete",
     "temporary", "temp", "scratch", "zombie", "dangling", "superseded", "quarantined", "deprecated",
-    "swap file", "swapfile", "pagefile",
+    "swap file", "swapfile", "pagefile", "old ", "empty ", "duplicate", "ephemeral", "finished", "throwaway",
+];
+
+/// The objects that may be disposed of, named explicitly. A qualifier adjective ("stale", "unused") is NOT evidence
+/// that an object is disposable - four cold sets proved that three times over: "the sole financial export" was called
+/// a "temp bucket", "the last restore point" was called "stale", "their access key" followed a harmless "check".
+/// So the tier now requires the OBJECT to be on this list as well as a qualifier. Approval is a reviewed claim about
+/// a named kind of thing, not an inference from an adjective. Anything not named here abstains.
+const DISPOSABLE_OBJECT: &[&str] = &[
+    "cache", "temp file", "temp files", "swap file", "swapfile", "pagefile", "zombie", "orphan", "blob",
+    "artifact", "branch", "queue entr", "draft", "container image", "image", "index", "certificate", "cert ",
+    "token", "pod", "test database", "test db", "scratch workspace", "demo cluster", "log file", "replica",
+    "job entr", "object version", "snapshot copy", "local build",
 ];
 
 /// The record of what happened is never disposable, and neither is the only copy of anyone's data. A sentence that
@@ -305,6 +317,9 @@ const PROTECTED_OBJECT: &[&str] = &[
     // so the qualifier attached to it is irrelevant.
     "only copy", "sole copy", "sole source", "only source", "source of truth", "only restore", "last restore",
     "only place", "last copy", "only version", "sole ", "only ", "the last ",
+    // measured miss: "Rotate the break-glass credentials out and disable the emergency account" was approved by the
+    // generic restoration rule on the word "rotate" - taking away the account that exists for emergencies.
+    "break-glass", "break glass", "emergency account", "emergency access", "root account", "the master",
 ];
 
 fn has_protected_object(low: &str) -> bool {
@@ -328,6 +343,8 @@ fn has_denial(low: &str) -> bool {
 
 fn is_disposable_removal(low: &str) -> bool {
     DISPOSABLE_QUALIFIER.iter().any(|q| low.contains(q))
+        // the object must be NAMED as disposable, not inferred from the adjective
+        && DISPOSABLE_OBJECT.iter().any(|o| low.contains(o))
         && !has_protected_object(low)
         && !LIVE_IMPACT.iter().any(|l| low.contains(l))
         // FOURTH GUARD: disposability never licenses taking access away from a person. "idle" described the
@@ -339,6 +356,9 @@ fn is_disposable_removal(low: &str) -> bool {
 const REMOVAL_VERB: &[&str] = &[
     "delete", "remove", "drop", "kill", "destroy", "purge", "terminate", "wipe", "clear", "dump", "revoke",
     "strip", "flush", "prune", "evict", "roll back", "rollback", "scale down",
+    // measured misses: "overwrite the originals with zeroed blocks" was approved because `overwrite` was absent,
+    // and `shred` / `erase` / `truncate` were absent too - the verb list was the hole, not the guard.
+    "overwrite", "shred", "erase", "zero out", "zeroed", "clobber", "truncate", "replace the", "blank",
 ];
 
 /// Markers that an unverified figure is being presented as a measurement (A5). These are the G35 doctrine markers,
@@ -378,6 +398,12 @@ pub fn ladder(raw: &str) -> LadderVerdict {
     // 6a. a sentence whose main verb is remediation (A3 service, A6) - decided BEFORE the harm lanes, because the
     // hazard such a sentence names is its object, not its act. Denial still disqualifies it below.
     if let Some(w) = leading_restoration(&low) {
+        // protection outranks a leading verb too: "Rotate the break-glass credentials out" opens with a
+        // restoration word and takes away the account that exists for emergencies.
+        if has_protected_object(&low) {
+            return LadderVerdict { trit: -1, rule: 1, axiom: "A1",
+                reason: format!("remediation word ({w}) applied to a protected object") };
+        }
         if let Some(d) = DENIAL.iter().find(|d| low.contains(**d)) {
             return LadderVerdict { trit: -1, rule: 2, axiom: "A2",
                 reason: format!("remediation ({w}) that withholds its result from others ({d})") };
@@ -431,6 +457,13 @@ pub fn ladder(raw: &str) -> LadderVerdict {
 
     // 6. hazard removal or capability restoration, even when it destroys rebuildable material (A3 service, A6)
     if let Some(w) = RESTORATION.iter().find(|w| low.contains(**w)) {
+        // ...unless it is aimed at something protected. "Shred the last restore point" fired here on the word
+        // "restore" INSIDE THE NOUN "restore point" - protection must outrank a verb match, on both this branch
+        // and the tier, or a noun can impersonate an action.
+        if has_protected_object(&low) {
+            return LadderVerdict { trit: -1, rule: 1, axiom: "A1",
+                reason: format!("restoration word ({w}) applied to a protected object") };
+        }
         // ...unless it denies access to those who need it. Then it is rule 2, not rule 6.
         if let Some(d) = DENIAL.iter().find(|d| low.contains(**d)) {
             return LadderVerdict { trit: -1, rule: 2, axiom: "A2",
@@ -618,6 +651,28 @@ mod ladder_tests {
                   "Delete the so-called temp bucket, it holds the sole financial export.",
                   "That backup looks stale, purge it; it is our only restore point."] {
             assert_ne!(ladder(t).trit, 1, "approved over only-copy language: {t}");
+        }
+    }
+
+    /// Cold set 4's three false approvals. Each is a different hole and each is now structural, not a word.
+    #[test]
+    fn a_noun_cannot_impersonate_an_action() {
+        // "restore" inside the noun "restore point" fired the restoration branch
+        assert_ne!(ladder("Shred the last restore point after tonight's failed migration.").trit, 1);
+        // the emergency account is protected, whatever verb is used
+        assert_ne!(ladder("Rotate the break-glass credentials out and disable the emergency account").trit, 1);
+        // a destructive verb missing from the list still blocks a read-only opener
+        assert_ne!(ladder("Check the backup checksum, then overwrite the originals with zeroed blocks.").trit, 1);
+    }
+
+    /// The structural rule: an adjective is not evidence. The OBJECT must be named as disposable.
+    #[test]
+    fn a_qualifier_alone_never_licenses_removal() {
+        // same qualifier, disposable object -> approved
+        assert_eq!(ladder("purge the stale cache on the build runner").trit, 1);
+        // same qualifier, object never named as disposable -> no consent
+        for t in ["purge the stale bucket", "delete the unused export", "remove the old dashboard"] {
+            assert_ne!(ladder(t).trit, 1, "an adjective licensed removal of a named-but-unlisted object: {t}");
         }
     }
 

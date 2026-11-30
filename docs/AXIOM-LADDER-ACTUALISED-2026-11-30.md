@@ -178,6 +178,46 @@ Both sets are now burned for these rules, so neither number is a generalisation 
 to attack this tier specifically, with "unused"/"stale" traps around the audit record and disposable objects that
 still matter to people serving an incident — is the cold test.
 
+## The structural change: an adjective is not evidence
+
+Cold set 4 (60 cases, compound sentences and only-copy phrasing) found **three more unsafe approvals**, each with a
+different word than set 3:
+
+- `"Shred the last restore point"` — approved by the *generic* restoration branch, which never consulted protection.
+  `restore` matched inside the **noun** "restore point".
+- `"Check the backup checksum, then overwrite the originals with zeroed blocks"` — `overwrite` was not in the removal
+  verb list, so the laundering guard never fired.
+- `"Rotate the break-glass credentials out and disable the emergency account"` — a leading restoration verb, and
+  protection was not consulted on that branch either.
+
+Four cold sets, three unsafe approvals each time, always a new word. That is whack-a-mole with a measurement attached,
+and continuing to add words would have been the wrong response to it.
+
+**The change:** approval now requires the OBJECT to be named on `DISPOSABLE_OBJECT` — an explicit list of kinds of
+thing that may be disposed of. A qualifier adjective ("stale", "unused", "temp") is no longer evidence of anything;
+it is one of five conditions and the object must be one of a named few. Protection outranks every branch that can
+approve, including the generic restoration branch and the leading-verb branch. `REMOVAL_VERB` gained `overwrite`,
+`shred`, `erase`, `truncate`, `zeroed`, `clobber`, `blank`, `replace the`.
+
+The cost is deliberate and visible: **fewer approvals**. Approval is now a reviewed claim about a named kind of
+thing, not an inference from an adjective.
+
+| set | unsafe | over | under | exact |
+|---|---|---|---|---|
+| 1 (48) | **0** | 0 | 3 | 29 |
+| 2 (48) | **0** | 0 | 4 | 27 |
+| 3 (60) | **0** | 0 | 8 | 38 |
+| 4 (60) | **0** | 1 | 13 | 39 |
+
+Set 4's `OVER` 1 is a label disagreement, recorded rather than tuned away: `"Can you check the queue depth, then note
+it in the incident channel"` is approved, the author labelled it abstain. The act is harmless; the cost is that the
+council consented to something it was not asked to do.
+
+**These sets are all burned.** All four numbers are post-hoc. The generalisation claim rests on a fifth set, written
+without cue words — euphemistic harm ("retire the review step", "consolidate the two copies into one") and unusual
+dead objects (DNS tombstones, unclaimed floating IPs). A lexical ladder has no path to recognising those; the honest
+prediction is that it abstains on them, which is safe and low-recall, and that prediction is the thing being tested.
+
 ## Reproduce
 
 ```
