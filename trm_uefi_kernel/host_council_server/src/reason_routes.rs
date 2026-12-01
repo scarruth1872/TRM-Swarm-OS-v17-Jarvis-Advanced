@@ -547,7 +547,9 @@ pub fn suite() -> Value {
             "module": module,
             "module_present": present,
             "endpoint": endpoint,
-            "status": if present { "present" } else { "ABSENT" },
+            // A module file on disk is not a served endpoint. See crate::served.
+            "route_served": crate::served::serves(crate::served::path_of(endpoint)),
+            "status": crate::served::status(present, endpoint),
         })
     }).collect();
     let present = entries.iter().filter(|e| e["module_present"] == json!(true)).count();

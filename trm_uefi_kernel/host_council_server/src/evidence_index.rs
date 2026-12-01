@@ -118,6 +118,7 @@ fn load() -> Vec<Chunk> {
         }
         out.push(Chunk { source, text, vec });
     }
+    let _ = LOADED_FROM.set(path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
     eprintln!("[evidence] native index loaded: {} chunks from {}", out.len(), path.display());
     out
 }
@@ -125,6 +126,14 @@ fn load() -> Vec<Chunk> {
 fn chunks() -> &'static Vec<Chunk> {
     INDEX.get_or_init(load)
 }
+
+/// The file the running process actually loaded its vectors from.
+///
+/// `index_path()` answers "which file would be used if we loaded now"; the vectors in memory came from whatever was
+/// present when `load()` first ran. After a rebuild those differ, and reporting the discovered name beside the loaded
+/// count produced a payload that said v6 while serving v5's 2,994 chunks. A reader deserves the file that is in use and
+/// a flag saying a restart is needed to pick up the new one.
+static LOADED_FROM: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 fn json_escape(s: &str) -> String {
     let mut o = String::with_capacity(s.len() + 8);
@@ -388,4 +397,106 @@ pub fn mean_pairwise_redundancy(hits: &[Hit]) -> f32 {
         }
     }
     if n > 0 { sum / n as f32 } else { 0.0 }
+}
+
+
+/// Corpus freshness, so staleness is a reported number instead of an invisible cause.
+///
+/// A stale index cannot be seen in any verdict it produces: retrieval finds nothing for a document written after the
+/// last build, and the checker honestly answers UNKNOWN. That reads as caution and is really an out-of-date corpus —
+/// it is what made tasks 585 and 591 look like broken reasoners. Nothing here rebuilds anything; it only measures the
+/// gap and says how many documents are newer than the index that is being used.
+pub fn status() -> serde_json::Value {
+    let mtime_s = |p: &std::path::Path| -> u64 {
+        std::fs::metadata(p)
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(0)
+    };
+
+    let idx = index_path();
+    let idx_mtime = idx.as_ref().map(|p| mtime_s(p)).unwrap_or(0);
+
+    // repo root: the nearest ancestor holding both `data` and `docs`, walked the same way index_path walks
+    let mut root: Option<std::path::PathBuf> = None;
+    if let Ok(mut dir) = std::env::current_dir() {
+        for _ in 0..5 {
+            if dir.join("data").is_dir() && dir.join("docs").is_dir() {
+                root = Some(dir.clone());
+                break;
+            }
+            if !dir.pop() {
+                break;
+            }
+        }
+    }
+
+    let mut total_docs = 0usize;
+    let mut stale_docs = 0usize;
+    let mut newest: Option<(u64, String)> = None;
+    if let Some(r) = &root {
+        if let Ok(rd) = std::fs::read_dir(r.join("docs")) {
+            for e in rd.flatten() {
+                let p = e.path();
+                if p.extension().map(|x| x == "md").unwrap_or(false) {
+                    total_docs += 1;
+                    let m = mtime_s(&p);
+                    if idx_mtime > 0 && m > idx_mtime {
+                        stale_docs += 1;
+                    }
+                    let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                    if newest.as_ref().map(|(t, _)| m > *t).unwrap_or(true) {
+                        newest = Some((m, name));
+                    }
+                }
+            }
+        }
+    }
+
+    // NB: no binding may be named `chunks` here — it would shadow the chunks() fn that the LOADED_FROM lookup needs.
+    let (n_chunks, n_files) = {
+        let c = chunks();
+        let mut set = std::collections::BTreeSet::new();
+        for x in c.iter() {
+            set.insert(x.source.clone());
+        }
+        (c.len(), set.len())
+    };
+
+    let discovered = idx
+        .as_ref()
+        .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()))
+        .unwrap_or_else(|| "none".to_string());
+    // the file in use is the one load() read, which is not necessarily the one discovery would pick now
+    let _ = chunks(); // ensures load() has run, so LOADED_FROM is set when it succeeded
+    let index_file = LOADED_FROM
+        .get()
+        .cloned()
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| discovered.clone());
+
+    serde_json::json!({
+        "index_file": index_file,
+        "index_file_discovered": discovered,
+        "reload_required": discovered != index_file,
+        "chunks": n_chunks,
+        "files": n_files,
+        "index_age_s": if idx_mtime > 0 { now_s().saturating_sub(idx_mtime) } else { 0 },
+        "docs_on_disk": total_docs,
+        "docs_newer_than_index": stale_docs,
+        "newest_doc": newest.map(|(_, n)| n).unwrap_or_default(),
+        "stale": stale_docs > 0,
+        // the sentence a reader needs, in the API rather than in a wiki page
+        "semantics": "docs_newer_than_index>0 means retrieval cannot cite those documents: a claim about them answers UNKNOWN, which reads as caution and is an out-of-date corpus. reload_required means a newer index exists on disk that this process has not loaded",
+        "rebuild": "python tools/build_council_index.py --out v<N+1>; evidence_index.rs discovers the highest vN",
+    })
+}
+
+fn now_s() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }

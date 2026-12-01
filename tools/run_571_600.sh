@@ -25,7 +25,7 @@ reading_document_verify reading_qa_verify reading_summarize_verify reading_evide
 reading_claim_verify reading_suite_verify reading_scientific_verify reading_recommend_verify
 reading_contradiction_verify reading_synthesis_verify
 kv_factcheck_verify kv_consistency_verify kv_source_verify kv_conflict_verify kv_uncertainty_verify
-kv_suite_verify kv_peerreview_verify kv_reproducibility_verify kv_retraction_verify"
+kv_suite_verify kv_report_verify kv_peerreview_verify kv_reproducibility_verify kv_retraction_verify"
 
 echo "RAILS_START $(rails start)" | tee -a "$OUT"
 

@@ -444,18 +444,19 @@ pub fn suite() -> Value {
         (592, "knowledge consistency", "claims.rs", "POST /kv/consistency", "tools/kv_consistency_verify.py"),
         (593, "source verification", "knowledge_verification.rs", "POST /kv/source", "tools/kv_source_verify.py"),
         (594, "conflict resolution", "knowledge_verification.rs", "POST /kv/conflict", "tools/kv_conflict_verify.py"),
-        (595, "uncertainty quantification", "knowledge_verification.rs", "POST /kv/uncertainty", "tools/kv_factcheck_verify.py"),
+        (595, "uncertainty quantification", "knowledge_verification.rs", "POST /kv/uncertainty", "tools/kv_uncertainty_verify.py"),
         (596, "complete verification suite", "kv_routes.rs", "GET /kv/suite", "tools/kv_suite_verify.py"),
         (597, "peer review automation", "knowledge_verification.rs", "POST /kv/peerreview", "tools/kv_peerreview_verify.py"),
         (598, "reproducibility checking", "kv_routes.rs", "POST /kv/reproducibility", "tools/kv_reproducibility_verify.py"),
         (599, "retraction detection", "knowledge_verification.rs", "POST /kv/retraction", "tools/kv_retraction_verify.py"),
-        (600, "comprehensive verification report", "kv_routes.rs", "POST /kv/report", "tools/kv_suite_verify.py"),
+        (600, "comprehensive verification report", "kv_routes.rs", "POST /kv/report", "tools/kv_report_verify.py"),
     ];
     let entries: Vec<Value> = tasks.iter().map(|(id, name, module, endpoint, harness)| {
         let present = kernel_src.join(module).exists() || here.join(module).exists();
         json!({"id": id, "name": name, "module": module, "module_present": present,
                "endpoint": endpoint, "harness": harness,
-               "status": if present { "present" } else { "ABSENT" }})
+               "route_served": crate::served::serves(crate::served::path_of(endpoint)),
+               "status": crate::served::status(present, endpoint)})
     }).collect();
     let present = entries.iter().filter(|e| e["module_present"] == json!(true)).count();
     json!({

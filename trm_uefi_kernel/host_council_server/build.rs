@@ -147,4 +147,26 @@ fn main() {
     }
     // And the source itself, so the edit that made a build dirty also invalidates it.
     println!("cargo:rerun-if-changed=src");
+
+    // Routes the router ACTUALLY dispatches, read from its own source. A suite that lists an endpoint from a hand-typed
+    // table can advertise a route with no branch — that is exactly how task 600 read as "present" while /kv/report
+    // answered NOT_FOUND. Deriving the set from the same `url.starts_with(...)` lines the matcher uses means the two
+    // cannot disagree.
+    let mut routes: Vec<String> = Vec::new();
+    if let Ok(mainrs) = std::fs::read_to_string("src/main.rs") {
+        for line in mainrs.lines() {
+            if let Some(pos) = line.find("url.starts_with(\"") {
+                let rest = &line[pos + "url.starts_with(\"".len()..];
+                if let Some(end) = rest.find('"') {
+                    let route = &rest[..end];
+                    if !route.is_empty() && !routes.iter().any(|x| x == route) {
+                        routes.push(route.to_string());
+                    }
+                }
+            }
+        }
+    }
+    println!("cargo:rustc-env=TRM_ROUTES={}", routes.join(","));
+    println!("cargo:rustc-env=TRM_ROUTE_COUNT={}", routes.len());
+    println!("cargo:rerun-if-changed=src/main.rs");
 }

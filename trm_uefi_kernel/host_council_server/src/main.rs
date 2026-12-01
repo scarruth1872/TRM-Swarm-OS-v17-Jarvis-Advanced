@@ -10,6 +10,7 @@ use tiny_http::{Server, Response, Header, Method};
 use serde::{Serialize, Deserialize};
 use serde_json::json;
 
+mod served;
 mod voltage;
 mod parity_probe;
 mod orphan_probe;
@@ -5500,6 +5501,9 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "monad_anchor": "0x4D4F4E4144000001",
             "real_modules_count": env!("TRM_MODULES_DECLARED").parse::<u32>().unwrap_or(0),
             "real_modules_count_source": "build.rs: `mod X;` declarations in src/main.rs (not a literal)",
+            // Corpus freshness. 585 and 591 read as broken reasoners when the real cause was an index built before the
+            // documents they were asked about. A reader should not have to infer that from a run of UNKNOWNs.
+            "evidence_index": crate::evidence_index::status(),
             "module_files_on_disk": env!("TRM_MODULE_FILES").parse::<u32>().unwrap_or(0),
             "module_files_orphaned": env!("TRM_MODULES_ORPHANED").parse::<u32>().unwrap_or(0),
             "module_inline_blocks": env!("TRM_MODULES_INLINE").parse::<u32>().unwrap_or(0),
