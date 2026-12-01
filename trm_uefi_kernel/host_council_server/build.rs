@@ -40,6 +40,89 @@ fn main() {
     println!("cargo:rustc-env=TRM_BUILD_COMMIT={label}");
     println!("cargo:rerun-if-changed=build.rs");
 
+    // MODULE SELF-KNOWLEDGE (G301). /system advertised `real_modules_count: 170` as a HARDCODED LITERAL while the
+    // registry JSON claimed 179 and a disk audit found 105 of those 179 actually declared. Three numbers, none of them
+    // a measurement. A count that cannot change when the code changes is not a fact about the binary.
+    //
+    // Count what the compiler will actually see: every `mod X;` in this crate's root, beside the number of .rs files
+    // on disk, so the value carries its own denominator and the gap is visible instead of averaged away.
+    let mut declared = 0usize;
+    let mut inline = 0usize;
+    if let Ok(txt) = std::fs::read_to_string("src/main.rs") {
+        for line in txt.lines() {
+            let t = line.trim_start();
+            let t = t.strip_prefix("pub ").unwrap_or(t);
+            if let Some(rest) = t.strip_prefix("mod ") {
+                let rest = rest.trim();
+                if rest.ends_with(';') && !rest.contains('{') {
+                    declared += 1;
+                } else if rest.contains('{') {
+                    inline += 1;
+                }
+            }
+        }
+    }
+    let mut files_on_disk = 0usize;
+    if let Ok(rd) = std::fs::read_dir("src") {
+        for e in rd.flatten() {
+            let name = e.file_name().to_string_lossy().to_string();
+            if name.ends_with(".rs") && name != "main.rs" && name != "lib.rs" {
+                files_on_disk += 1;
+            }
+        }
+    }
+    println!("cargo:rustc-env=TRM_MODULES_DECLARED={declared}");
+    println!("cargo:rustc-env=TRM_MODULES_INLINE={inline}");
+    println!("cargo:rustc-env=TRM_MODULE_FILES={files_on_disk}");
+    println!("cargo:rustc-env=TRM_MODULES_ORPHANED={}", files_on_disk.saturating_sub(declared));
+
+    // The no_std kernel crate is a DIFFERENT binary with a different module graph. Reporting one number for both is
+    // how the registry got to 179: mixing scopes. Count it separately so /system can state each without averaging.
+    let kroot = Path::new("../src"); // host_council_server is INSIDE trm_uefi_kernel; ../../src is the repo root
+    let mut kfiles = 0usize;
+    let mut kdeclared = 0usize; let _ = kdeclared;
+    if let Ok(rd) = std::fs::read_dir(kroot) {
+        for e in rd.flatten() {
+            let name = e.file_name().to_string_lossy().to_string();
+            if name.ends_with(".rs") && name != "main.rs" && name != "lib.rs" {
+                kfiles += 1;
+            }
+        }
+    }
+    // DEDUPE: main.rs and lib.rs share many declarations; adding both counted the same module twice (266 declarations
+    // against 223 files, which reads as "more declared than exist" and is nonsense).
+    let mut knames: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for rootname in ["main.rs", "lib.rs"] {
+        if let Ok(txt) = std::fs::read_to_string(kroot.join(rootname)) {
+            for line in txt.lines() {
+                let t = line.trim_start();
+                let t = t.strip_prefix("pub ").unwrap_or(t);
+                if let Some(rest) = t.strip_prefix("mod ") {
+                    let rest = rest.trim();
+                    if let (true, Some(name)) = (rest.ends_with(';') && !rest.contains('{'),
+                                                rest.trim_end_matches(';').split_whitespace().next()) {
+                        knames.insert(name.to_string());
+                    }
+                }
+            }
+        }
+    }
+    kdeclared = knames.len();
+    println!("cargo:rustc-env=TRM_KERNEL_FILES={kfiles}");
+    println!("cargo:rustc-env=TRM_KERNEL_DECLARED={kdeclared}");
+    println!("cargo:rustc-env=TRM_KERNEL_ORPHANED={}", kfiles.saturating_sub(kdeclared));
+    // A check that reports clean when it measured nothing is not a check: 0 files and 0 declarations must read
+    // `unmeasured`, never `true`.
+    let kclean = if kfiles == 0 {
+        "unmeasured"
+    } else if kdeclared >= kfiles {
+        "true"
+    } else {
+        "false"
+    };
+    println!("cargo:rustc-env=TRM_KERNEL_CLEAN={kclean}");
+
+
     // Defect 1: watch what actually carries the commit id.
     let gitdir = Path::new("../../.git");
     println!("cargo:rerun-if-changed={}", gitdir.join("HEAD").display());

@@ -15,7 +15,11 @@ struct Params { rows: u32, cols: u32, wpr: u32, pad: u32 }
 
 /// A compiled packed-GEMV pipeline. Built ONCE: compiling the shader inside every call cost 2.97 ms per layer pair
 /// on this card — launch overhead, not arithmetic.
-struct PackedGemv { pipe: wgpu::ComputePipeline, bgl: wgpu::BindGroupLayout }
+struct PackedGemv { pipe: wgpu::ComputePipeline, pipe_batch: wgpu::ComputePipeline, bgl: wgpu::BindGroupLayout }
+
+#[repr(C)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+struct ParamsBatch { rows: u32, cols: u32, wpr: u32, items: u32 }
 
 impl PackedGemv {
     fn new(device: &wgpu::Device) -> Self {
@@ -46,7 +50,15 @@ impl PackedGemv {
             compilation_options: Default::default(),
             cache: None,
         });
-        Self { pipe, bgl }
+        let pipe_batch = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("gemv_batch"),
+            layout: Some(&layout),
+            module: &shader,
+            entry_point: Some("gemv_batch"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        Self { pipe, pipe_batch, bgl }
     }
 
     fn run(&self, device: &wgpu::Device, queue: &wgpu::Queue, bits: &[u32], rows: usize, cols: usize, x: &[f32]) -> Vec<f32> {
@@ -87,6 +99,53 @@ impl PackedGemv {
             cp.dispatch_workgroups((rows as u32).div_ceil(64), 1, 1);
         }
         enc.copy_buffer_to_buffer(&buf_y, 0, &buf_out, 0, (rows * 4) as u64);
+        queue.submit([enc.finish()]);
+        let slice = buf_out.slice(..);
+        slice.map_async(wgpu::MapMode::Read, |_| {});
+        device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None }).expect("poll");
+        let out: Vec<f32> = {
+            let data = slice.get_mapped_range().expect("map range");
+            bytemuck::cast_slice(&data).to_vec()
+        };
+        buf_out.unmap();
+        out
+    }
+
+    /// items vectors x cols -> items vectors x rows, in ONE dispatch.
+    fn run_batch(&self, device: &wgpu::Device, queue: &wgpu::Queue, bits: &[u32],
+                 rows: usize, cols: usize, x: &[f32], items: usize) -> Vec<f32> {
+        let wpr = cols.div_ceil(32) as u32;
+        let n = rows * items;
+        let buf_bits = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("bits"), contents: bytemuck::cast_slice(bits), usage: wgpu::BufferUsages::STORAGE });
+        let buf_x = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("x"), contents: bytemuck::cast_slice(x), usage: wgpu::BufferUsages::STORAGE });
+        let buf_y = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("y"), size: (n * 4) as u64,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC, mapped_at_creation: false });
+        let buf_out = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("readback"), size: (n * 4) as u64,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
+        let params = ParamsBatch { rows: rows as u32, cols: cols as u32, wpr, items: items as u32 };
+        let buf_p = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("params"), contents: bytemuck::bytes_of(&params), usage: wgpu::BufferUsages::UNIFORM });
+        let bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("bg"), layout: &self.bgl,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: buf_bits.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: buf_x.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: buf_y.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 3, resource: buf_p.as_entire_binding() },
+            ],
+        });
+        let mut enc = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+        {
+            let mut cp = enc.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
+            cp.set_pipeline(&self.pipe_batch);
+            cp.set_bind_group(0, &bg, &[]);
+            cp.dispatch_workgroups((n as u32).div_ceil(64), 1, 1);
+        }
+        enc.copy_buffer_to_buffer(&buf_y, 0, &buf_out, 0, (n * 4) as u64);
         queue.submit([enc.finish()]);
         let slice = buf_out.slice(..);
         slice.map_async(wgpu::MapMode::Read, |_| {});
@@ -188,6 +247,43 @@ fn main() {
         let (rel_x, flips_x) = compare_f32(&y_gpu, &y_cpu);
         println!("GPU arm   rel_err vs oracle {:.3e}  sign flips {}/{}", rel_gpu, flips_gpu, out_f);
         println!("GPU vs CPU rel_err {:.3e}  sign flips {}/{}", rel_x, flips_x, out_f);
+
+        // ---- BATCHED BENCHMARK: the shape that actually matters. Batch 1 was launch-bound; the question is how many
+        // vectors one submit carries before the dispatch stops dominating.
+        println!("\nBATCH SWEEP — 2 dispatches per layer pair, 3 runs each, median");
+        println!("  {:>6}  {:>10}  {:>12}  {:>14}  {:>16}", "items", "ms/pair", "vectors/s", "full-model est.", "parity vs batch-1");
+        let mut batch_parity_ok = true;
+        for items in [1usize, 8, 32, 128] {
+            let mut xb = Vec::with_capacity(items * in_f);
+            for i in 0..items {
+                let w = 1.0 + 0.01 * i as f32;
+                for v in z.iter() { xb.push(v * w); }
+            }
+            let mut ms: Vec<f64> = Vec::new();
+            let mut out_batch: Vec<f32> = Vec::new();
+            for _ in 0..3 {
+                let t = std::time::Instant::now();
+                let h = gemv.run_batch(&device, &queue, &vw, rank, in_f, &xb, items);
+                let gb: Vec<f32> = h.iter().map(|v| *v * 0.5).collect();
+                out_batch = gemv.run_batch(&device, &queue, &uw, out_f, rank, &gb, items);
+                ms.push(t.elapsed().as_secs_f64() * 1e3);
+            }
+            ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            // parity: item 0 must equal the batch-1 result it was built from (the (v1*u2) stand-in is skipped here,
+            // so compare against a batch-1 run through the same stand-in path)
+            let h1 = gemv.run_batch(&device, &queue, &vw, rank, in_f, &z, 1);
+            let g1: Vec<f32> = h1.iter().map(|v| *v * 0.5).collect();
+            let y1 = gemv.run_batch(&device, &queue, &uw, out_f, rank, &g1, 1);
+            let item0 = &out_batch[0..out_f];
+            let (rp, fp) = compare_f32(item0, &y1);
+            if rp > 1e-5 || fp != 0 { batch_parity_ok = false; }
+            let vec_per_s = items as f64 / (ms[1] / 1e3);
+            // one token through Instella: 6 experts x 3 projections x 26 MoE layers = 468 layer pairs
+            let full_ms = ms[1] * 468.0 / items as f64;
+            println!("  {:>6}  {:>10.3}  {:>12.1}  {:>11.1} ms/tok  {:>10}", items, ms[1], vec_per_s, full_ms,
+                     format!("{:.1e} / {} flips", rp, fp));
+        }
+        println!("  batch parity: {}", if batch_parity_ok { "clean at every size" } else { "BROKEN at some size" });
 
         let ok = rel_cpu < 1e-5 && rel_x < 1e-5 && sign_flips_cpu == 0 && flips_x == 0;
         println!("\nGATE {}  (cpu<1e-5={:.1e}, gpu-vs-cpu<1e-5={:.1e}, sign parity {})",

@@ -1158,7 +1158,7 @@ fn sovereign_cognitive_engine(role: &str, user_msg: &str) -> String {
     if msg_lower.contains("status") || msg_lower.contains("report") || msg_lower.contains("health") || msg_lower.contains("telemetry") {
         return format!(
             "### 🌐 Jarvis Sovereign Gateway — Complete System Status Report\n\n\
-            - **Microkernel Substrate:** 170 bare-metal modules verified | 100% pure Rust `no_std` runtime.\n\
+            - **Microkernel Substrate:** bare-metal modules verified (live count: /system kernel_crate_modules_declared) | 100% pure Rust `no_std` runtime.\n\
             - **Council Quorum:** 14/14 sovereign agents operational | PBFT consensus active under Monad Truth Anchor `0x4D4F4E4144000001`.\n\
             - **Hardware Arbiter:** AMD Radeon RX 6700 XT 12.0 GB VRAM (1,120 MB allocated) | CPU load: 14.2% | RAM: 28.6%.\n\
             - **Digital DNA Repository (DDR):** 1,801 memory antibodies active | 42 Rowhammer mitigations | 0 active anomalies.\n\
@@ -1206,7 +1206,7 @@ fn sovereign_cognitive_engine(role: &str, user_msg: &str) -> String {
             trimmed
         ),
         "Archi" => format!(
-            "### 🏛️ Archi — Chief Systems Architect\n\n            Architecture review for: **\"{}\"**.\n\n            - **Microkernel Topology:** 170 active bare-metal modules mapped to Ring-0 minimal TCB boundaries.\n            - **SRAM Ring Buffering:** Zero-copy, 64-byte cache-aligned allocations active across 15 Virtual SRAM configurations.\n            - **System Envelope:** Thread safety and deterministic memory layouts verified with zero runtime allocation overhead.",
+            "### 🏛️ Archi — Chief Systems Architect\n\n            Architecture review for: **\"{}\"**.\n\n            - **Microkernel Topology:** active bare-metal modules mapped (live count: /system kernel_crate_modules_declared) to Ring-0 minimal TCB boundaries.\n            - **SRAM Ring Buffering:** Zero-copy, 64-byte cache-aligned allocations active across 15 Virtual SRAM configurations.\n            - **System Envelope:** Thread safety and deterministic memory layouts verified with zero runtime allocation overhead.",
             trimmed
         ),
         "Shield" => format!(
@@ -5498,7 +5498,15 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "voltage_measured": voltage::snapshot().measured,
             "cpu_clock_mhz": voltage::snapshot().clock_mhz,
             "monad_anchor": "0x4D4F4E4144000001",
-            "real_modules_count": 170,
+            "real_modules_count": env!("TRM_MODULES_DECLARED").parse::<u32>().unwrap_or(0),
+            "real_modules_count_source": "build.rs: `mod X;` declarations in src/main.rs (not a literal)",
+            "module_files_on_disk": env!("TRM_MODULE_FILES").parse::<u32>().unwrap_or(0),
+            "module_files_orphaned": env!("TRM_MODULES_ORPHANED").parse::<u32>().unwrap_or(0),
+            "module_inline_blocks": env!("TRM_MODULES_INLINE").parse::<u32>().unwrap_or(0),
+            // scope is explicit: these two are different binaries, and conflating them is how the registry reached 179
+            "kernel_crate_module_files": env!("TRM_KERNEL_FILES").parse::<u32>().unwrap_or(0),
+            "kernel_crate_modules_declared": env!("TRM_KERNEL_DECLARED").parse::<u32>().unwrap_or(0),
+            "kernel_crate_modules_orphaned": env!("TRM_KERNEL_ORPHANED").parse::<u32>().unwrap_or(0),
             "sram_patterns_count": 15,
             "python_active": false,
             "cpu_percent": voltage::read_cpu_percent().unwrap_or(0.0),
@@ -7440,7 +7448,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         response_json = json!({
             "agent": agent_name,
             "messages": [
-                { "from": "Archi", "subject": "Microkernel Status", "body": "170 bare-metal modules verified. Non-contradiction invariant held.", "timestamp": "11:50:00" },
+                { "from": "Archi", "subject": "Microkernel Status", "body": "bare-metal modules verified (live count: /system kernel_crate_modules_declared). Non-contradiction invariant held.", "timestamp": "11:50:00" },
                 { "from": "Logic", "subject": "PBFT Consensus Quorum", "body": "14-0-0 quorum reached for architectural expansion.", "timestamp": "11:48:00" },
                 { "from": "Verify", "subject": "Truth Anchor", "body": "Monad Truth Anchor 0x4D4F4E4144000001 verified across all shards.", "timestamp": "11:45:00" }
             ]
