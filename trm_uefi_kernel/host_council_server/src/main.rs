@@ -6411,6 +6411,10 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         route_reason(&mut request, &mut status_code, &mut response_json, crate::ie_routes::structured)
     } else if method == Method::Get && url.starts_with("/kv/suite") {
         response_json = crate::kv_routes::suite();
+    } else if method == Method::Post && url.starts_with("/kv/report") {
+        // 600 — the aggregate report. `kv_routes::report` existed and was advertised by /kv/suite as "present" while
+        // the router had no branch for it, so the endpoint answered NOT_FOUND. A printed route is not a served route.
+        route_reason(&mut request, &mut status_code, &mut response_json, crate::kv_routes::report)
     } else if method == Method::Post && url.starts_with("/kv/factcheck") {
         route_reason(&mut request, &mut status_code, &mut response_json, crate::kv_routes::factcheck)
     } else if method == Method::Post && url.starts_with("/kv/consistency") {

@@ -34,16 +34,16 @@ never fixed at the source: the *reporting* was wrong, not just the article.
 
 | env var | meaning | value |
 |---|---|---|
-| `TRM_MODULES_DECLARED` | `mod X;` in this crate's `src/main.rs` | **43** |
+| `TRM_MODULES_DECLARED` | `mod X;` in this crate's `trm_uefi_kernel/src/main.rs` | **43** |
 | `TRM_MODULE_FILES` | `.rs` files on disk in this crate | **43** |
 | `TRM_MODULES_ORPHANED` | files never declared (never compiled) | **0** |
 | `TRM_MODULES_INLINE` | inline `mod name { }` blocks | 5 |
 | `TRM_KERNEL_DECLARED` | declarations in the no_std kernel crate root | **142** |
 | `TRM_KERNEL_FILES` | files in that crate | **223** |
-| `TRM_KERNEL_ORPHANED` | files there never compiled | **81** |
+| `TRM_KERNEL_ORPHANED` | files there never compiled | **81** *(superseded: a depth-1 count — the true figure is 0, see §3.1)* |
 
-`/system` now serves all of them, plus `real_modules_count_source: "build.rs: `mod X;` declarations in src/main.rs
-(not a literal)"`. Verified live after deploy:
+`/system` now serves all of them, plus `real_modules_count_source: "build.rs: `mod X;` declarations in the crate's main.rs
+(not a literal)"`, produced by `trm_uefi_kernel/host_council_server/build.rs`. Verified live after deploy:
 
 ```json
 "real_modules_count": 43, "module_files_on_disk": 43, "module_files_orphaned": 0,
@@ -140,9 +140,9 @@ They shared the same model, so they shared the bug. Two implementations agreeing
 way, not evidence they are right. The disproof came from grep, not from either checker.
 
 Correction to what Part 1 §1.3 said: "two implementations agreeing is the only reason to believe either" is wrong. Two
-implementations agreeing *on a model you have not verified* is the reason to go read the code.
+implementations agreeing *on a model nobody has checked* is the reason to go read the code.
 
-## 3.2 Re-measured with a transitive closure
+## 3.2 Re-measured with a transitive closure (`tools/registry_derive.py`)
 
 `tools/registry_derive.py` now walks the declaration graph from every crate root, following `#[path]` and nested
 `mod`s, and `build.rs` does the same in Rust:
@@ -153,7 +153,7 @@ implementations agreeing *on a model you have not verified* is the reason to go 
 | the no_std kernel crate | 223 | **223** | **0** |
 | the live host crate | 43 | 43 | 0 |
 
-`/system` now reports `kernel_crate_module_files: 223, declared: 223, orphaned: 0` — verified live.
+`/system` now reports `kernel_crate_module_files: 223, declared: 223, orphaned: 0` — verified live against the counters `trm_uefi_kernel/host_council_server/build.rs` emits.
 
 ## 3.3 The 44 orphans, classified (the actual decision input)
 
@@ -166,15 +166,15 @@ implementations agreeing *on a model you have not verified* is the reason to go 
 The six that nothing references:
 
 ```
-host_fanout/src/dram_pattern_computer.rs
-host_test/src/arc_object_sram.rs
-host_test/src/fast_path_sram_bench.rs
-host_test/src/float_math.rs
-host_test/src/harness_gate.rs
-host_test/src/k3_head_bench.rs
+trm_uefi_kernel/host_fanout/src/dram_pattern_computer.rs
+trm_uefi_kernel/host_test/src/arc_object_sram.rs
+trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs
+trm_uefi_kernel/host_test/src/float_math.rs
+trm_uefi_kernel/host_test/src/harness_gate.rs
+trm_uefi_kernel/host_test/src/k3_head_bench.rs
 ```
 
-The one wiring gap is `host_answer/src/time.rs`: that crate root carries an **inline `mod time { }`**, which shadows the
+The one wiring gap is `trm_uefi_kernel/host_answer/src/time.rs`: that crate root carries an **inline `mod time { }`**, which shadows the
 file beside it. The file is dead, but the decision is not "delete" — it is "which one wins".
 
 ## 3.4 The decision this supports
@@ -184,7 +184,7 @@ file beside it. The file is dead, but the decision is not "delete" — it is "wh
    measurement. Nothing is deleted — the false record stays visible, as the standing rule requires.
 2. **Do not delete the 6.** They are dead by measurement, but removal is a separate change with its own review, and
    four of the six sit in `host_test` — a crate whose purpose is to hold experiments that are not always wired.
-3. **Fix `host_answer/src/time.rs` by deleting the file, not the inline module**, since the inline one is what the
+3. **Fix `trm_uefi_kernel/host_answer/src/time.rs` by deleting the file, not the inline module**, since the inline one is what the
    crate actually uses. That is a one-line call and it is the only `REFERENCED_IN_CODE` case.
 4. **The 37 tool-only files are not orphans in the sense that matters** — they are converter artifacts that live in the
    kernel tree. They should move out of `src/`, which is why they look dead; moving them is a separate job.

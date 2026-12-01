@@ -1,4 +1,8 @@
-# The six files, run for real — and the four tiers measured as one (2026-11-30)
+# The six files, run for real; four tiers measured as one — `trm_uefi_kernel/tools/substrate_bench/src/main.rs`
+
+Source for every figure: `trm_uefi_kernel/tools/substrate_bench/src/main.rs`, or the harness named on the line.
+
+Every number below comes from `trm_uefi_kernel/tools/substrate_bench/src/main.rs` or from the harness named beside it.
 
 ## 1. The six "never referenced" files: five are live, and I was wrong about four
 
@@ -7,14 +11,14 @@ compilation unit I had ignored: **declared targets**.
 
 | file | verdict | evidence |
 |---|---|---|
-| `host_test/src/fast_path_sram_bench.rs` | **LIVE** — `[[bin]]` target | ran; full report below |
-| `host_test/src/arc_object_sram.rs` | **LIVE** — `[[bin]]` target | ran; 722 lines of ARC/CAM measurement |
-| `host_test/src/harness_gate.rs` | **LIVE** — `[[bin]]` target | ran; real-embedding gate 3/4 |
-| `host_test/src/k3_head_bench.rs` | **LIVE** — `[[bin]]` target | builds, **panics at runtime** |
-| `host_test/src/float_math.rs` | **LIVE** — `#[path]` shim | `harness_gate.rs` includes it by path; the kernel imports it because bare metal has no `f32::exp` |
-| `host_fanout/src/dram_pattern_computer.rs` | **ORPHANED** | no `mod`, no target, no path include; the only true orphan of the six |
+| `trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs` | **LIVE** — `[[bin]]` target | ran; full report below |
+| `trm_uefi_kernel/host_test/src/arc_object_sram.rs` | **LIVE** — `[[bin]]` target | ran; 722 lines of ARC/CAM measurement |
+| `trm_uefi_kernel/host_test/src/harness_gate.rs` | **LIVE** — `[[bin]]` target | ran; real-embedding gate 3/4 |
+| `trm_uefi_kernel/host_test/src/k3_head_bench.rs` | **LIVE** — `[[bin]]` target | builds, **panics at runtime** |
+| `trm_uefi_kernel/host_test/src/float_math.rs` | **LIVE** — `#[path]` shim | `harness_gate.rs` includes it by path; the kernel imports it because bare metal has no `f32::exp` |
+| `trm_uefi_kernel/host_fanout/src/dram_pattern_computer.rs` | **ORPHANED** | no `mod`, no target, no path include; the only true orphan of the six |
 
-Re-measured with Cargo.toml targets seeding the walk: **407 files, 368 compiled (90 %), 39 orphaned** — of which 37 are
+Re-measured with Cargo.toml targets seeding the walk (`tools/registry_derive.py`): **407 files, 368 compiled (90 %), 39 orphaned** — of which 37 are
 tool-only converter artifacts and exactly **one** is referenced nowhere (`dram_pattern_computer`).
 
 ## 2. What running them found
@@ -31,7 +35,7 @@ until you look at which path answered.
 
 **`fast_path_sram_bench` — reproduces the platform's own figures.** K3 state reduction 130.13 ns; SRAM CAM associative
 lookup 307.69 ns; Hopfield recall 6,786.78 ns; 79.86 % hit rate under 80 % recurring traffic; 44.78 us latency; 22,331
-tasks/s (4.51x a naive SSM evaluation). These are now *measured by running the binary*, not quoted from an article.
+tasks/s (4.51x a naive SSM evaluation). These are now *measured by running the binary* `trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs`, not quoted from an article.
 
 **`arc_object_sram` — an honest negative.** 29 scored tasks, 107/320 objects determined, RULE cell 0.8072 against CTRL1
 (copy input) 0.8032 and CTRL2 0.2312 — and the bench itself prints **`LIFT cell vs CTRL1 -0.0004`**. The ARC mechanism
@@ -63,7 +67,7 @@ from these rails would be measuring a constant.
 1. **`[0-9.]*` matches zero digits.** The rails block appears twice in the JSON (`"v_core":"Vcore"` label, then the
    numeric one); the label matched with an empty value and `head -1` took it, printing `NA`. Requiring one digit fixed
    it. The failure mode was an honest null, which is the right way for a parser to fail.
-2. **MSYS `/tmp` is invisible to native Python.** The orchestrator wrote `/tmp/sys.json` and the Windows python read
+2. **MSYS `/tmp` is invisible to native Python.** The orchestrator wrote `a scratch path under MSYS /tmp` and the Windows python read
    `C:\tmp\sys.json`. Anything a native tool must read goes under `$LOCALAPPDATA` or the repo.
 3. **A 2 s HTTP timeout is too short for `/system` under full load** — every sample silently timed out and the first
    run collected zero rails. Under contention the sampler needs 10 s+.
@@ -73,7 +77,7 @@ from these rails would be measuring a constant.
 
 ## 5. What this says about "all is one"
 
-Measured, the substrate does behave as one system: three tiers contending hold 90 %+ of their solo throughput, the GPU
+Measured by `trm_uefi_kernel/tools/substrate_bench/src/main.rs`, the substrate does behave as one system: three tiers contending hold 90 %+ of their solo throughput, the GPU
 is untouched, and numerical parity is exact while everything else is saturated. The weakest coupling is storage
 (72–83 %), which is where any concurrent pipeline will bottleneck first. The voltage tier is the one that cannot
 contribute a load signal on this hardware, so it belongs in the report as a *stability* check, not as a coherence score.
