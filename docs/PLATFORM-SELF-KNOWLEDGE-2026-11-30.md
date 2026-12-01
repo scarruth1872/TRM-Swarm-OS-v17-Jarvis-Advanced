@@ -116,3 +116,75 @@ dispatch overhead, not arithmetic.
 
 Neither brake is fatal — they say where to aim. The sub-1-bit path is attractive for throughput on many tokens through
 one expert, which is exactly the shape of a single agent generating, not of a council of fourteen deliberating at once.
+
+---
+
+# PART 3 — The registry is now derived, and my "81 orphans" was wrong
+
+## 3.1 The number I shipped was an artifact of a depth-1 checker
+
+Part 1 reported **81 orphaned kernel files** and put it in `/system`. It was wrong. The real cause was found by reading
+the code instead of trusting the count:
+
+```
+trm_uefi_kernel/src/main.rs:91     mod modmap_all;
+trm_uefi_kernel/src/modmap_all.rs  165 x { #[path = "x.rs"] pub mod x; }
+```
+
+The declaration graph is **transitive**. A file is compiled if the graph reaches it — through `modmap_all.rs`, through
+`#[path]` indirection, through nested `mod` declarations. A checker that only scans the crate root's `mod` lines calls
+all 165 of those orphans. Both of my implementations did exactly that.
+
+**Consequence, and the lesson: the Python checker and the Rust build script agreeing on "81" was not corroboration.**
+They shared the same model, so they shared the bug. Two implementations agreeing is evidence they were written the same
+way, not evidence they are right. The disproof came from grep, not from either checker.
+
+Correction to what Part 1 §1.3 said: "two implementations agreeing is the only reason to believe either" is wrong. Two
+implementations agreeing *on a model you have not verified* is the reason to go read the code.
+
+## 3.2 Re-measured with a transitive closure
+
+`tools/registry_derive.py` now walks the declaration graph from every crate root, following `#[path]` and nested
+`mod`s, and `build.rs` does the same in Rust:
+
+| scope | files | compiled | orphaned |
+|---|---|---|---|
+| all kernel crates | **407** | **363 (89 %)** | **44 (11 %)** |
+| the no_std kernel crate | 223 | **223** | **0** |
+| the live host crate | 43 | 43 | 0 |
+
+`/system` now reports `kernel_crate_module_files: 223, declared: 223, orphaned: 0` — verified live.
+
+## 3.3 The 44 orphans, classified (the actual decision input)
+
+| class | count | meaning |
+|---|---|---|
+| `REFERENCED_IN_CODE` | **1** | same-crate code names it, no declaration compiles it — a real wiring gap |
+| `REFERENCED_IN_TOOL` | **37** | only Python/tooling mentions it — conversion and one-off tools, not kernel modules |
+| `NEVER_REFERENCED` | **6** | nothing anywhere names it — dead weight |
+
+The six that nothing references:
+
+```
+host_fanout/src/dram_pattern_computer.rs
+host_test/src/arc_object_sram.rs
+host_test/src/fast_path_sram_bench.rs
+host_test/src/float_math.rs
+host_test/src/harness_gate.rs
+host_test/src/k3_head_bench.rs
+```
+
+The one wiring gap is `host_answer/src/time.rs`: that crate root carries an **inline `mod time { }`**, which shadows the
+file beside it. The file is dead, but the decision is not "delete" — it is "which one wins".
+
+## 3.4 The decision this supports
+
+1. **Adopt `evidence/MODULE_REGISTRY_DERIVED.json` as the registry.** Every entry carries the measurement that produced
+   it; `module_registry.json` is retained as `superseded_claim` with its numbers and a note that it is not a
+   measurement. Nothing is deleted — the false record stays visible, as the standing rule requires.
+2. **Do not delete the 6.** They are dead by measurement, but removal is a separate change with its own review, and
+   four of the six sit in `host_test` — a crate whose purpose is to hold experiments that are not always wired.
+3. **Fix `host_answer/src/time.rs` by deleting the file, not the inline module**, since the inline one is what the
+   crate actually uses. That is a one-line call and it is the only `REFERENCED_IN_CODE` case.
+4. **The 37 tool-only files are not orphans in the sense that matters** — they are converter artifacts that live in the
+   kernel tree. They should move out of `src/`, which is why they look dead; moving them is a separate job.

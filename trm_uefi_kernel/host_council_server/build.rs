@@ -76,11 +76,11 @@ fn main() {
     println!("cargo:rustc-env=TRM_MODULE_FILES={files_on_disk}");
     println!("cargo:rustc-env=TRM_MODULES_ORPHANED={}", files_on_disk.saturating_sub(declared));
 
-    // The no_std kernel crate is a DIFFERENT binary with a different module graph. Reporting one number for both is
-    // how the registry got to 179: mixing scopes. Count it separately so /system can state each without averaging.
-    let kroot = Path::new("../src"); // host_council_server is INSIDE trm_uefi_kernel; ../../src is the repo root
+    // The no_std kernel crate is a DIFFERENT binary with a different module graph, and that graph is TRANSITIVE:
+    // main.rs declares `mod modmap_all;` and modmap_all.rs declares 165 modules via `#[path]`. Counting only the crate
+    // root's `mod` lines reported 81 orphans where the truth is ~10 — a depth-1 checker, not a fact about the code.
+    let kroot = Path::new("../src");
     let mut kfiles = 0usize;
-    let mut kdeclared = 0usize; let _ = kdeclared;
     if let Ok(rd) = std::fs::read_dir(kroot) {
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().to_string();
@@ -89,38 +89,51 @@ fn main() {
             }
         }
     }
-    // DEDUPE: main.rs and lib.rs share many declarations; adding both counted the same module twice (266 declarations
-    // against 223 files, which reads as "more declared than exist" and is nonsense).
-    let mut knames: std::collections::HashSet<String> = std::collections::HashSet::new();
-    for rootname in ["main.rs", "lib.rs"] {
-        if let Ok(txt) = std::fs::read_to_string(kroot.join(rootname)) {
-            for line in txt.lines() {
-                let t = line.trim_start();
-                let t = t.strip_prefix("pub ").unwrap_or(t);
-                if let Some(rest) = t.strip_prefix("mod ") {
-                    let rest = rest.trim();
-                    if let (true, Some(name)) = (rest.ends_with(';') && !rest.contains('{'),
-                                                rest.trim_end_matches(';').split_whitespace().next()) {
-                        knames.insert(name.to_string());
-                    }
+    let mut reached: std::collections::HashSet<std::path::PathBuf> = std::collections::HashSet::new();
+    let mut queue: Vec<std::path::PathBuf> = Vec::new();
+    for r in ["main.rs", "lib.rs"] {
+        let p = kroot.join(r);
+        if p.exists() { queue.push(p); }
+    }
+    let mut visited: std::collections::HashSet<std::path::PathBuf> = std::collections::HashSet::new();
+    while let Some(f) = queue.pop() {
+        if !visited.insert(f.clone()) { continue; }
+        let Ok(txt) = std::fs::read_to_string(&f) else { continue };
+        let dir = f.parent().unwrap_or(Path::new(".")).to_path_buf();
+        for line in txt.lines() {
+            let t = line.trim();
+            let (path_lit, rest) = if let Some(rest) = t.strip_prefix("#[path") {
+                // #[path = "x.rs"] mod x;
+                let q1 = rest.find('"');
+                let q2 = rest.rfind('"');
+                match (q1, q2) {
+                    (Some(a), Some(b)) if b > a => (Some(rest[a + 1..b].to_string()), rest[b..].to_string()),
+                    _ => (None, t.to_string()),
+                }
+            } else { (None, t.to_string()) };
+            let Some(pos) = rest.find("mod ") else { continue };
+            let after = &rest[pos + 4..];
+            let name: String = after.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            if name.is_empty() || !after.trim_end().ends_with(';') { continue; }
+            let mut cands: Vec<std::path::PathBuf> = Vec::new();
+            if let Some(lit) = path_lit { cands.push(dir.join(lit)); }
+            cands.push(dir.join(format!("{name}.rs")));
+            cands.push(dir.join(&name).join("mod.rs"));
+            for c in cands {
+                if c.exists() && c.extension().map(|e| e == "rs").unwrap_or(false) {
+                    reached.insert(c.clone());
+                    queue.push(c);
+                    break;
                 }
             }
         }
     }
-    kdeclared = knames.len();
+    let kdeclared = reached.iter().filter(|p| p.parent() == Some(kroot)).count();
     println!("cargo:rustc-env=TRM_KERNEL_FILES={kfiles}");
-    println!("cargo:rustc-env=TRM_KERNEL_DECLARED={kdeclared}");
+    println!("cargo:rustc-env=TRM_KERNEL_DECLARED={}", kdeclared.min(kfiles));
     println!("cargo:rustc-env=TRM_KERNEL_ORPHANED={}", kfiles.saturating_sub(kdeclared));
-    // A check that reports clean when it measured nothing is not a check: 0 files and 0 declarations must read
-    // `unmeasured`, never `true`.
-    let kclean = if kfiles == 0 {
-        "unmeasured"
-    } else if kdeclared >= kfiles {
-        "true"
-    } else {
-        "false"
-    };
-    println!("cargo:rustc-env=TRM_KERNEL_CLEAN={kclean}");
+    println!("cargo:rustc-env=TRM_KERNEL_CLEAN={}", if kfiles == 0 { "unmeasured" } else if kdeclared >= kfiles { "true" } else { "false" });
+    println!("cargo:rustc-env=TRM_KERNEL_GRAPH={}", reached.len());
 
 
     // Defect 1: watch what actually carries the commit id.

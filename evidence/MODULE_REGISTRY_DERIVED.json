@@ -1,0 +1,4382 @@
+{
+ "schema": "module-registry/2-derived",
+ "method": "measured from the tree by tools/registry_derive.py; nothing in this file is typed by hand",
+ "generated": "2026-11-30",
+ "monad_anchor": "0x4D4F4E4144000001",
+ "counts": {
+  "kernel_files_measured": 407,
+  "kernel_verified": 363,
+  "kernel_orphaned": 44,
+  "orphan_classes": {
+   "REFERENCED_IN_CODE": 1,
+   "REFERENCED_IN_TOOL": 37,
+   "NEVER_REFERENCED": 6
+  }
+ },
+ "superseded_claim": {
+  "file": "module_registry.json",
+  "claimed_kernel_modules": 179,
+  "claimed_platform_modules": 192,
+  "status": "NOT A MEASUREMENT \u2014 kept for the record, do not read as inventory"
+ },
+ "kernel_modules": [
+  {
+   "name": "agent_runtime",
+   "file": "trm_uefi_kernel/host_answer/src/agent_runtime.rs",
+   "crate_root": "trm_uefi_kernel/host_answer/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_answer/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "council",
+   "file": "trm_uefi_kernel/host_answer/src/council.rs",
+   "crate_root": "trm_uefi_kernel/host_answer/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_answer/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "digital_twin",
+   "file": "trm_uefi_kernel/host_answer/src/digital_twin.rs",
+   "crate_root": "trm_uefi_kernel/host_answer/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_answer/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_symbiosis",
+   "file": "trm_uefi_kernel/host_answer/src/jarvis_symbiosis.rs",
+   "crate_root": "trm_uefi_kernel/host_answer/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_answer/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "time",
+   "file": "trm_uefi_kernel/host_answer/src/time.rs",
+   "crate_root": "trm_uefi_kernel/host_answer/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_CODE",
+   "referenced_by": [
+    "trm_uefi_kernel/host_answer/src/agent_runtime.rs",
+    "trm_uefi_kernel/host_answer/src/council.rs"
+   ]
+  },
+  {
+   "name": "coherence_thresholds",
+   "file": "trm_uefi_kernel/host_batch2/src/coherence_thresholds.rs",
+   "crate_root": "trm_uefi_kernel/host_batch2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "feedback_loops",
+   "file": "trm_uefi_kernel/host_batch2/src/feedback_loops.rs",
+   "crate_root": "trm_uefi_kernel/host_batch2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "heuristic_consensus",
+   "file": "trm_uefi_kernel/host_batch2/src/heuristic_consensus.rs",
+   "crate_root": "trm_uefi_kernel/host_batch2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "semantic_index",
+   "file": "trm_uefi_kernel/host_batch2/src/semantic_index.rs",
+   "crate_root": "trm_uefi_kernel/host_batch2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sentinel",
+   "file": "trm_uefi_kernel/host_batch2/src/sentinel.rs",
+   "crate_root": "trm_uefi_kernel/host_batch2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "simd_accelerator",
+   "file": "trm_uefi_kernel/host_batch2/src/simd_accelerator.rs",
+   "crate_root": "trm_uefi_kernel/host_batch2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "predictive_watchdog",
+   "file": "trm_uefi_kernel/host_batch3/src/predictive_watchdog.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "semantic_cache",
+   "file": "trm_uefi_kernel/host_batch3/src/semantic_cache.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sram_pattern_computer",
+   "file": "trm_uefi_kernel/host_batch3/src/sram_pattern_computer.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "swarm_engine",
+   "file": "trm_uefi_kernel/host_batch3/src/swarm_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "task_arbiter",
+   "file": "trm_uefi_kernel/host_batch3/src/task_arbiter.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "telemetry",
+   "file": "trm_uefi_kernel/host_batch3/src/telemetry.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "thz_wave_gateway",
+   "file": "trm_uefi_kernel/host_batch3/src/thz_wave_gateway.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "turbovec_memory",
+   "file": "trm_uefi_kernel/host_batch3/src/turbovec_memory.rs",
+   "crate_root": "trm_uefi_kernel/host_batch3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_healing_infra",
+   "file": "trm_uefi_kernel/host_batchB/src/self_healing_infra.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "semantic_knowledge_graph",
+   "file": "trm_uefi_kernel/host_batchB/src/semantic_knowledge_graph.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skill_matrix_sync",
+   "file": "trm_uefi_kernel/host_batchB/src/skill_matrix_sync.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skill_validator",
+   "file": "trm_uefi_kernel/host_batchB/src/skill_validator.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "small_diffusion_engine",
+   "file": "trm_uefi_kernel/host_batchB/src/small_diffusion_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sub_atomic_kernel",
+   "file": "trm_uefi_kernel/host_batchB/src/sub_atomic_kernel.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "symbology_etymology_monad",
+   "file": "trm_uefi_kernel/host_batchB/src/symbology_etymology_monad.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "telemetry_fabric",
+   "file": "trm_uefi_kernel/host_batchB/src/telemetry_fabric.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "thz_bonsai_gateway",
+   "file": "trm_uefi_kernel/host_batchB/src/thz_bonsai_gateway.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "tool_forge",
+   "file": "trm_uefi_kernel/host_batchB/src/tool_forge.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_7m_optimized",
+   "file": "trm_uefi_kernel/host_batchB/src/trm_7m_optimized.rs",
+   "crate_root": "trm_uefi_kernel/host_batchB/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "resonance_engine",
+   "file": "trm_uefi_kernel/host_catalyst/src/resonance_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_catalyst/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_catalyst/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "security_scanner",
+   "file": "trm_uefi_kernel/host_catalyst/src/security_scanner.rs",
+   "crate_root": "trm_uefi_kernel/host_catalyst/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_catalyst/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "adopt_probe",
+   "file": "trm_uefi_kernel/host_council_server/src/adopt_probe.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_bitboard",
+   "file": "trm_uefi_kernel/host_council_server/src/agent_bitboard.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "amr_surveillance",
+   "file": "trm_uefi_kernel/host_council_server/src/amr_surveillance.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "arc_routes",
+   "file": "trm_uefi_kernel/host_council_server/src/arc_routes.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "bench",
+   "file": "trm_uefi_kernel/host_council_server/src/bench.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cadence",
+   "file": "trm_uefi_kernel/host_council_server/src/cadence.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "continuum",
+   "file": "trm_uefi_kernel/host_council_server/src/continuum.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cosmos_bridge",
+   "file": "trm_uefi_kernel/host_council_server/src/cosmos_bridge.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "council_ssm_pipeline",
+   "file": "trm_uefi_kernel/host_council_server/src/council_ssm_pipeline.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ddr_mitigation",
+   "file": "trm_uefi_kernel/host_council_server/src/ddr_mitigation.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "domain1_routes",
+   "file": "trm_uefi_kernel/host_council_server/src/domain1_routes.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "evidence_index",
+   "file": "trm_uefi_kernel/host_council_server/src/evidence_index.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "federation_probe",
+   "file": "trm_uefi_kernel/host_council_server/src/federation_probe.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "gpu_compute",
+   "file": "trm_uefi_kernel/host_council_server/src/gpu_compute.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "hands",
+   "file": "trm_uefi_kernel/host_council_server/src/hands.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ie_routes",
+   "file": "trm_uefi_kernel/host_council_server/src/ie_routes.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_logic",
+   "file": "trm_uefi_kernel/host_council_server/src/k3_logic.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_ternary",
+   "file": "trm_uefi_kernel/host_council_server/src/k3_ternary.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_ternary_sram",
+   "file": "trm_uefi_kernel/host_council_server/src/k3_ternary_sram.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "kanban_verifier",
+   "file": "trm_uefi_kernel/host_council_server/src/kanban_verifier.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "kv_routes",
+   "file": "trm_uefi_kernel/host_council_server/src/kv_routes.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "lexical_gate",
+   "file": "trm_uefi_kernel/host_council_server/src/lexical_gate.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "local_inference",
+   "file": "trm_uefi_kernel/host_council_server/src/local_inference.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ofp_wire",
+   "file": "trm_uefi_kernel/host_council_server/src/ofp_wire.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "orphan_probe",
+   "file": "trm_uefi_kernel/host_council_server/src/orphan_probe.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "parity_probe",
+   "file": "trm_uefi_kernel/host_council_server/src/parity_probe.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "platform_facts",
+   "file": "trm_uefi_kernel/host_council_server/src/platform_facts.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "platonic_wavelengths",
+   "file": "trm_uefi_kernel/host_council_server/src/platonic_wavelengths.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "reading_routes",
+   "file": "trm_uefi_kernel/host_council_server/src/reading_routes.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "reason_routes",
+   "file": "trm_uefi_kernel/host_council_server/src/reason_routes.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "resonance",
+   "file": "trm_uefi_kernel/host_council_server/src/resonance.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sci_routes",
+   "file": "trm_uefi_kernel/host_council_server/src/sci_routes.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "semantic_signal",
+   "file": "trm_uefi_kernel/host_council_server/src/semantic_signal.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "shield_rules",
+   "file": "trm_uefi_kernel/host_council_server/src/shield_rules.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skills",
+   "file": "trm_uefi_kernel/host_council_server/src/skills.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sovereign_axioms",
+   "file": "trm_uefi_kernel/host_council_server/src/sovereign_axioms.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "spectral_acousto_k3",
+   "file": "trm_uefi_kernel/host_council_server/src/spectral_acousto_k3.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sram_fourier",
+   "file": "trm_uefi_kernel/host_council_server/src/sram_fourier.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sram_pattern_computer",
+   "file": "trm_uefi_kernel/host_council_server/src/sram_pattern_computer.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "time",
+   "file": "trm_uefi_kernel/host_council_server/src/time.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "topic_norm",
+   "file": "trm_uefi_kernel/host_council_server/src/topic_norm.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "turbovec",
+   "file": "trm_uefi_kernel/host_council_server/src/turbovec.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "voltage",
+   "file": "trm_uefi_kernel/host_council_server/src/voltage.rs",
+   "crate_root": "trm_uefi_kernel/host_council_server/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_council_server/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ddr_antibody",
+   "file": "trm_uefi_kernel/host_ddr/src/ddr_antibody.rs",
+   "crate_root": "trm_uefi_kernel/host_ddr/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_ddr/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "security_scanner",
+   "file": "trm_uefi_kernel/host_defense/src/security_scanner.rs",
+   "crate_root": "trm_uefi_kernel/host_defense/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_defense/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_healing",
+   "file": "trm_uefi_kernel/host_defense/src/self_healing.rs",
+   "crate_root": "trm_uefi_kernel/host_defense/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_defense/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sentinel",
+   "file": "trm_uefi_kernel/host_defense/src/sentinel.rs",
+   "crate_root": "trm_uefi_kernel/host_defense/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_defense/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "quantum_drug_screen",
+   "file": "trm_uefi_kernel/host_drugscreen/src/quantum_drug_screen.rs",
+   "crate_root": "trm_uefi_kernel/host_drugscreen/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_drugscreen/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "benchmark_epistemology",
+   "file": "trm_uefi_kernel/host_epi/src/benchmark_epistemology.rs",
+   "crate_root": "trm_uefi_kernel/host_epi/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_epi/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_mailbox",
+   "file": "trm_uefi_kernel/host_fanout/src/agent_mailbox.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_fanout/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "attempt_sampler",
+   "file": "trm_uefi_kernel/host_fanout/src/attempt_sampler.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline23/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/task_arbiter.py",
+    "swarm_v2/scripts/verify_phase_14.py"
+   ]
+  },
+  {
+   "name": "dram_pattern_computer",
+   "file": "trm_uefi_kernel/host_fanout/src/dram_pattern_computer.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "NEVER_REFERENCED",
+   "referenced_by": []
+  },
+  {
+   "name": "gpu_infinity_computer",
+   "file": "trm_uefi_kernel/host_fanout/src/gpu_infinity_computer.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/capability_test.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "llm_brain",
+   "file": "trm_uefi_kernel/host_fanout/src/llm_brain.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_direct_memory_runner/src/main.rs",
+    "trm_uefi_kernel/host_intel/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/base_agent.py",
+    "swarm_v2/core/final_porting_pass.py",
+    "swarm_v2/core/final_porting_pass2.py"
+   ]
+  },
+  {
+   "name": "persona_matrix",
+   "file": "trm_uefi_kernel/host_fanout/src/persona_matrix.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/base_agent.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "self_healing_infra",
+   "file": "trm_uefi_kernel/host_fanout/src/self_healing_infra.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/app_v2.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/swarm_performance_insights.py"
+   ]
+  },
+  {
+   "name": "semantic_knowledge_graph",
+   "file": "trm_uefi_kernel/host_fanout/src/semantic_knowledge_graph.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_fanout/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skill_validator",
+   "file": "trm_uefi_kernel/host_fanout/src/skill_validator.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_fanout/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sub_atomic_kernel",
+   "file": "trm_uefi_kernel/host_fanout/src/sub_atomic_kernel.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs",
+    "trm_uefi_kernel/host_intel/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "symbology_etymology_monad",
+   "file": "trm_uefi_kernel/host_fanout/src/symbology_etymology_monad.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/cosmos_bridge.py",
+    "swarm_v2/core/cosmos_microkernel_entanglement.py"
+   ]
+  },
+  {
+   "name": "trm_brain",
+   "file": "trm_uefi_kernel/host_fanout/src/trm_brain.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_continuous_ops/src/main.rs",
+    "trm_uefi_kernel/host_direct_memory_runner/src/main.rs",
+    "trm_uefi_kernel/host_global_ops/src/main.rs",
+    "trm_uefi_kernel/host_intel/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/cognitive_ingestion_engine.py",
+    "swarm_v2/core/cognitive_stack.py"
+   ]
+  },
+  {
+   "name": "voltage_node_engine",
+   "file": "trm_uefi_kernel/host_fanout/src/voltage_node_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_fanout/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "worktree_manager",
+   "file": "trm_uefi_kernel/host_fanout/src/worktree_manager.rs",
+   "crate_root": "trm_uefi_kernel/host_fanout/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/kanban_board.py",
+    "swarm_v2/scripts/verify_phase_12.py"
+   ]
+  },
+  {
+   "name": "fractal_telemetry",
+   "file": "trm_uefi_kernel/host_fractal/src/fractal_telemetry.rs",
+   "crate_root": "trm_uefi_kernel/host_fractal/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_fractal/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_logic",
+   "file": "trm_uefi_kernel/host_gaps/src/k3_logic.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_ternary_sram",
+   "file": "trm_uefi_kernel/host_gaps/src/k3_ternary_sram.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "memory_mapped_ipc",
+   "file": "trm_uefi_kernel/host_gaps/src/memory_mapped_ipc.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "microkernel_spawner",
+   "file": "trm_uefi_kernel/host_gaps/src/microkernel_spawner.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "p2p_direct_route",
+   "file": "trm_uefi_kernel/host_gaps/src/p2p_direct_route.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "rare_disease",
+   "file": "trm_uefi_kernel/host_gaps/src/rare_disease.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "spawn_subagent",
+   "file": "trm_uefi_kernel/host_gaps/src/spawn_subagent.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sram_pattern_computer",
+   "file": "trm_uefi_kernel/host_gaps/src/sram_pattern_computer.rs",
+   "crate_root": "trm_uefi_kernel/host_gaps/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_gaps/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "holographic_fabric",
+   "file": "trm_uefi_kernel/host_holo/src/holographic_fabric.rs",
+   "crate_root": "trm_uefi_kernel/host_holo/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_holo/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "llm_brain",
+   "file": "trm_uefi_kernel/host_intel/src/llm_brain.rs",
+   "crate_root": "trm_uefi_kernel/host_intel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_intel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mamba3_turbovec_ssm",
+   "file": "trm_uefi_kernel/host_intel/src/mamba3_turbovec_ssm.rs",
+   "crate_root": "trm_uefi_kernel/host_intel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_intel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sub_atomic_kernel",
+   "file": "trm_uefi_kernel/host_intel/src/sub_atomic_kernel.rs",
+   "crate_root": "trm_uefi_kernel/host_intel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_intel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_brain",
+   "file": "trm_uefi_kernel/host_intel/src/trm_brain.rs",
+   "crate_root": "trm_uefi_kernel/host_intel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_intel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_cognitive",
+   "file": "trm_uefi_kernel/host_jarvis/src/jarvis_cognitive.rs",
+   "crate_root": "trm_uefi_kernel/host_jarvis/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_jarvis/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_quantum",
+   "file": "trm_uefi_kernel/host_jarvis/src/jarvis_quantum.rs",
+   "crate_root": "trm_uefi_kernel/host_jarvis/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py"
+   ]
+  },
+  {
+   "name": "jarvis_substrate",
+   "file": "trm_uefi_kernel/host_jarvis/src/jarvis_substrate.rs",
+   "crate_root": "trm_uefi_kernel/host_jarvis/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py"
+   ]
+  },
+  {
+   "name": "jarvis_vibe",
+   "file": "trm_uefi_kernel/host_jarvis/src/jarvis_vibe.rs",
+   "crate_root": "trm_uefi_kernel/host_jarvis/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py"
+   ]
+  },
+  {
+   "name": "jarvis_vibethinker",
+   "file": "trm_uefi_kernel/host_jarvis/src/jarvis_vibethinker.rs",
+   "crate_root": "trm_uefi_kernel/host_jarvis/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_jarvis/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mcts_plan",
+   "file": "trm_uefi_kernel/host_mcts/src/mcts_plan.rs",
+   "crate_root": "trm_uefi_kernel/host_mcts/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_mcts/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "monad",
+   "file": "trm_uefi_kernel/host_monad/src/monad.rs",
+   "crate_root": "trm_uefi_kernel/host_monad/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_monad/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_runtime",
+   "file": "trm_uefi_kernel/host_operate/src/agent_runtime.rs",
+   "crate_root": "trm_uefi_kernel/host_operate/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_operate/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "autonomous_cadence",
+   "file": "trm_uefi_kernel/host_operate/src/autonomous_cadence.rs",
+   "crate_root": "trm_uefi_kernel/host_operate/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_operate/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "daily_evolution_engine",
+   "file": "trm_uefi_kernel/host_operate/src/daily_evolution_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_operate/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_operate/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "security_scanner",
+   "file": "trm_uefi_kernel/host_operate/src/security_scanner.rs",
+   "crate_root": "trm_uefi_kernel/host_operate/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_operate/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_runtime",
+   "file": "trm_uefi_kernel/host_pipeline1/src/agent_runtime.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "council",
+   "file": "trm_uefi_kernel/host_pipeline1/src/council.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ddr_antibody",
+   "file": "trm_uefi_kernel/host_pipeline1/src/ddr_antibody.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "security_scanner",
+   "file": "trm_uefi_kernel/host_pipeline1/src/security_scanner.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sentinel",
+   "file": "trm_uefi_kernel/host_pipeline1/src/sentinel.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "attempt_sampler",
+   "file": "trm_uefi_kernel/host_pipeline23/src/attempt_sampler.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline23/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline23/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "coordination_protocol",
+   "file": "trm_uefi_kernel/host_pipeline23/src/coordination_protocol.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline23/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline23/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "heuristic_consensus",
+   "file": "trm_uefi_kernel/host_pipeline23/src/heuristic_consensus.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline23/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline23/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "task_arbiter",
+   "file": "trm_uefi_kernel/host_pipeline23/src/task_arbiter.rs",
+   "crate_root": "trm_uefi_kernel/host_pipeline23/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline23/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "chaos_engine",
+   "file": "trm_uefi_kernel/host_probe/src/chaos_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_probe/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_probe/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cognitive_load_balancer",
+   "file": "trm_uefi_kernel/host_probe/src/cognitive_load_balancer.rs",
+   "crate_root": "trm_uefi_kernel/host_probe/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_probe/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "coordination_protocol",
+   "file": "trm_uefi_kernel/host_probe/src/coordination_protocol.rs",
+   "crate_root": "trm_uefi_kernel/host_probe/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_probe/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skill_loader",
+   "file": "trm_uefi_kernel/host_probe/src/skill_loader.rs",
+   "crate_root": "trm_uefi_kernel/host_probe/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_probe/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "module_registry",
+   "file": "trm_uefi_kernel/host_registry/src/module_registry.rs",
+   "crate_root": "trm_uefi_kernel/host_registry/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_registry/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "expert_registry",
+   "file": "trm_uefi_kernel/host_small1/src/expert_registry.rs",
+   "crate_root": "trm_uefi_kernel/host_small1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "kernel_instructions",
+   "file": "trm_uefi_kernel/host_small1/src/kernel_instructions.rs",
+   "crate_root": "trm_uefi_kernel/host_small1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "radix_trie_matcher",
+   "file": "trm_uefi_kernel/host_small1/src/radix_trie_matcher.rs",
+   "crate_root": "trm_uefi_kernel/host_small1/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small1/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_mesh",
+   "file": "trm_uefi_kernel/host_small2/src/agent_mesh.rs",
+   "crate_root": "trm_uefi_kernel/host_small2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "microkernel_spawner",
+   "file": "trm_uefi_kernel/host_small2/src/microkernel_spawner.rs",
+   "crate_root": "trm_uefi_kernel/host_small2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_fuzzing_engine",
+   "file": "trm_uefi_kernel/host_small2/src/self_fuzzing_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_small2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_healing",
+   "file": "trm_uefi_kernel/host_small2/src/self_healing.rs",
+   "crate_root": "trm_uefi_kernel/host_small2/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small2/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "artifact_pipeline",
+   "file": "trm_uefi_kernel/host_small3/src/artifact_pipeline.rs",
+   "crate_root": "trm_uefi_kernel/host_small3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_integration",
+   "file": "trm_uefi_kernel/host_small3/src/trm_integration.rs",
+   "crate_root": "trm_uefi_kernel/host_small3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_orchestrator",
+   "file": "trm_uefi_kernel/host_small3/src/trm_orchestrator.rs",
+   "crate_root": "trm_uefi_kernel/host_small3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "zero_human_test_gen",
+   "file": "trm_uefi_kernel/host_small3/src/zero_human_test_gen.rs",
+   "crate_root": "trm_uefi_kernel/host_small3/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small3/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "arc_object_sram",
+   "file": "trm_uefi_kernel/host_test/src/arc_object_sram.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "NEVER_REFERENCED",
+   "referenced_by": []
+  },
+  {
+   "name": "fast_path_sram_bench",
+   "file": "trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "NEVER_REFERENCED",
+   "referenced_by": []
+  },
+  {
+   "name": "float_math",
+   "file": "trm_uefi_kernel/host_test/src/float_math.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "NEVER_REFERENCED",
+   "referenced_by": []
+  },
+  {
+   "name": "harness_gate",
+   "file": "trm_uefi_kernel/host_test/src/harness_gate.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "NEVER_REFERENCED",
+   "referenced_by": []
+  },
+  {
+   "name": "instella_router",
+   "file": "trm_uefi_kernel/host_test/src/instella_router.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_test/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_head_bench",
+   "file": "trm_uefi_kernel/host_test/src/k3_head_bench.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "NEVER_REFERENCED",
+   "referenced_by": []
+  },
+  {
+   "name": "k3_logic",
+   "file": "trm_uefi_kernel/host_test/src/k3_logic.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_test/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm7m",
+   "file": "trm_uefi_kernel/host_test/src/trm7m.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_test/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "turbovec",
+   "file": "trm_uefi_kernel/host_test/src/turbovec.rs",
+   "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_test/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "digital_twin",
+   "file": "trm_uefi_kernel/host_test_batch0/src/digital_twin.rs",
+   "crate_root": "trm_uefi_kernel/host_test_batch0/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_answer/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/final_porting_pass.py"
+   ]
+  },
+  {
+   "name": "star_matrix",
+   "file": "trm_uefi_kernel/host_test_batch0/src/star_matrix.rs",
+   "crate_root": "trm_uefi_kernel/host_test_batch0/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_test_batch0/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "totality",
+   "file": "trm_uefi_kernel/host_totality/src/totality.rs",
+   "crate_root": "trm_uefi_kernel/host_totality/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_totality/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "chaos_engine",
+   "file": "trm_uefi_kernel/host_tranche/src/chaos_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_probe/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "chaos_simulator",
+   "file": "trm_uefi_kernel/host_tranche/src/chaos_simulator.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "cognitive_load_balancer",
+   "file": "trm_uefi_kernel/host_tranche/src/cognitive_load_balancer.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_probe/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "coherence_thresholds",
+   "file": "trm_uefi_kernel/host_tranche/src/coherence_thresholds.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "comm_protocol",
+   "file": "trm_uefi_kernel/host_tranche/src/comm_protocol.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/agent_mailbox.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/final_porting_pass.py"
+   ]
+  },
+  {
+   "name": "coordination_protocol",
+   "file": "trm_uefi_kernel/host_tranche/src/coordination_protocol.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_pipeline23/src/main.rs",
+    "trm_uefi_kernel/host_probe/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "daily_evolution_engine",
+   "file": "trm_uefi_kernel/host_tranche/src/daily_evolution_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_operate/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/final_porting_pass.py",
+    "swarm_v2/core/final_porting_pass2.py"
+   ]
+  },
+  {
+   "name": "ddr_antibody",
+   "file": "trm_uefi_kernel/host_tranche/src/ddr_antibody.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_ddr/src/main.rs",
+    "trm_uefi_kernel/host_pipeline1/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/app_v2.py",
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py"
+   ]
+  },
+  {
+   "name": "expert_registry",
+   "file": "trm_uefi_kernel/host_tranche/src/expert_registry.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small1/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/app_v2.py",
+    "swarm_v2/core/base_agent.py",
+    "swarm_v2/core/catalyst_phase0.py"
+   ]
+  },
+  {
+   "name": "feedback_loops",
+   "file": "trm_uefi_kernel/host_tranche/src/feedback_loops.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/app_v2.py",
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py"
+   ]
+  },
+  {
+   "name": "gpu_infinity_computer",
+   "file": "trm_uefi_kernel/host_tranche/src/gpu_infinity_computer.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/capability_test.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "heuristic_consensus",
+   "file": "trm_uefi_kernel/host_tranche/src/heuristic_consensus.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch2/src/main.rs",
+    "trm_uefi_kernel/host_pipeline23/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/heuristic_consensus.py"
+   ]
+  },
+  {
+   "name": "persona_matrix",
+   "file": "trm_uefi_kernel/host_tranche/src/persona_matrix.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/base_agent.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "predictive_watchdog",
+   "file": "trm_uefi_kernel/host_tranche/src/predictive_watchdog.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "radix_trie_matcher",
+   "file": "trm_uefi_kernel/host_tranche/src/radix_trie_matcher.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_tranche/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "resonance_engine",
+   "file": "trm_uefi_kernel/host_tranche/src/resonance_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_catalyst/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "security_scanner",
+   "file": "trm_uefi_kernel/host_tranche/src/security_scanner.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_catalyst/src/main.rs",
+    "trm_uefi_kernel/host_defense/src/main.rs",
+    "trm_uefi_kernel/host_operate/src/main.rs",
+    "trm_uefi_kernel/host_pipeline1/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "self_fuzzing_engine",
+   "file": "trm_uefi_kernel/host_tranche/src/self_fuzzing_engine.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_small2/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "semantic_knowledge_graph",
+   "file": "trm_uefi_kernel/host_tranche/src/semantic_knowledge_graph.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs",
+    "trm_uefi_kernel/host_fanout/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/app_v2.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/generative_architect.py"
+   ]
+  },
+  {
+   "name": "skill_matrix_sync",
+   "file": "trm_uefi_kernel/host_tranche/src/skill_matrix_sync.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/microkernel_spawner.py"
+   ]
+  },
+  {
+   "name": "sram_pattern_computer",
+   "file": "trm_uefi_kernel/host_tranche/src/sram_pattern_computer.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs",
+    "trm_uefi_kernel/host_continuous_ops/src/main.rs",
+    "trm_uefi_kernel/host_council_server/src/main.rs",
+    "trm_uefi_kernel/host_direct_memory_runner/src/main.rs",
+    "trm_uefi_kernel/host_gaps/src/main.rs",
+    "trm_uefi_kernel/host_invariant_stress/src/main.rs",
+    "trm_uefi_kernel/host_sramsim/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "star_matrix_lattice",
+   "file": "trm_uefi_kernel/host_tranche/src/star_matrix_lattice.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/build_totality_memory.py",
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/full_64_agent_orchestrator.py"
+   ]
+  },
+  {
+   "name": "sub_atomic_kernel",
+   "file": "trm_uefi_kernel/host_tranche/src/sub_atomic_kernel.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batchB/src/main.rs",
+    "trm_uefi_kernel/host_intel/src/main.rs",
+    "trm_uefi_kernel/src/lib.rs",
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/manual_clearing_engine.py",
+    "swarm_v2/core/ultrawork_tranche.py"
+   ]
+  },
+  {
+   "name": "thz_wave_gateway",
+   "file": "trm_uefi_kernel/host_tranche/src/thz_wave_gateway.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/external_socket_bridge.py",
+    "swarm_v2/core/manual_clearing_engine.py"
+   ]
+  },
+  {
+   "name": "turbovec_memory",
+   "file": "trm_uefi_kernel/host_tranche/src/turbovec_memory.rs",
+   "crate_root": "trm_uefi_kernel/host_tranche/src/main.rs",
+   "status": "ORPHANED",
+   "declared_in": [
+    "trm_uefi_kernel/host_batch3/src/main.rs"
+   ],
+   "why": "no `mod` declaration in its own crate root -> never compiled",
+   "class": "REFERENCED_IN_TOOL",
+   "referenced_by": [
+    "swarm_v2/core/catalyst_phase0.py",
+    "swarm_v2/core/generative_architect.py",
+    "swarm_v2/core/global_memory.py"
+   ]
+  },
+  {
+   "name": "epistemology_core",
+   "file": "trm_uefi_kernel/host_vep/src/epistemology_core.rs",
+   "crate_root": "trm_uefi_kernel/host_vep/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/host_vep/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "abduction",
+   "file": "trm_uefi_kernel/src/abduction.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "advanced_scene_fusion",
+   "file": "trm_uefi_kernel/src/advanced_scene_fusion.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_mailbox",
+   "file": "trm_uefi_kernel/src/agent_mailbox.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_mailbox_bus",
+   "file": "trm_uefi_kernel/src/agent_mailbox_bus.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_mesh",
+   "file": "trm_uefi_kernel/src/agent_mesh.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "agent_runtime",
+   "file": "trm_uefi_kernel/src/agent_runtime.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "allocator",
+   "file": "trm_uefi_kernel/src/allocator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "analogical_reasoning",
+   "file": "trm_uefi_kernel/src/analogical_reasoning.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "apic_core_binding",
+   "file": "trm_uefi_kernel/src/apic_core_binding.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "architectural_rl_agent",
+   "file": "trm_uefi_kernel/src/architectural_rl_agent.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "artifact_pipeline",
+   "file": "trm_uefi_kernel/src/artifact_pipeline.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "attempt_sampler",
+   "file": "trm_uefi_kernel/src/attempt_sampler.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "aura_spectrum",
+   "file": "trm_uefi_kernel/src/aura_spectrum.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "auto_changelog",
+   "file": "trm_uefi_kernel/src/auto_changelog.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "autonomous_cadence",
+   "file": "trm_uefi_kernel/src/autonomous_cadence.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "autonomous_scenario_setup",
+   "file": "trm_uefi_kernel/src/autonomous_scenario_setup.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "background_tasks",
+   "file": "trm_uefi_kernel/src/background_tasks.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "baremetal_transition",
+   "file": "trm_uefi_kernel/src/baremetal_transition.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "base_agent",
+   "file": "trm_uefi_kernel/src/base_agent.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "benchmark_epistemology",
+   "file": "trm_uefi_kernel/src/benchmark_epistemology.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "brain_ai_microkernel_bridge",
+   "file": "trm_uefi_kernel/src/brain_ai_microkernel_bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "bridge",
+   "file": "trm_uefi_kernel/src/bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "case_base",
+   "file": "trm_uefi_kernel/src/case_base.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "chain_of_verification",
+   "file": "trm_uefi_kernel/src/chain_of_verification.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "chaos_engine",
+   "file": "trm_uefi_kernel/src/chaos_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "chaos_simulator",
+   "file": "trm_uefi_kernel/src/chaos_simulator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "claims",
+   "file": "trm_uefi_kernel/src/claims.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cognitive_ingestion_engine",
+   "file": "trm_uefi_kernel/src/cognitive_ingestion_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cognitive_load_balancer",
+   "file": "trm_uefi_kernel/src/cognitive_load_balancer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cognitive_stack",
+   "file": "trm_uefi_kernel/src/cognitive_stack.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "coherence_thresholds",
+   "file": "trm_uefi_kernel/src/coherence_thresholds.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cold_start_recovery",
+   "file": "trm_uefi_kernel/src/cold_start_recovery.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "collaborative_reasoning",
+   "file": "trm_uefi_kernel/src/collaborative_reasoning.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "comm_protocol",
+   "file": "trm_uefi_kernel/src/comm_protocol.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "continuum_genomics",
+   "file": "trm_uefi_kernel/src/continuum_genomics.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "continuum_pbft",
+   "file": "trm_uefi_kernel/src/continuum_pbft.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "coordination_protocol",
+   "file": "trm_uefi_kernel/src/coordination_protocol.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "coordination_responder",
+   "file": "trm_uefi_kernel/src/coordination_responder.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cosmos3_edge_bridge",
+   "file": "trm_uefi_kernel/src/cosmos3_edge_bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cosmos_bridge",
+   "file": "trm_uefi_kernel/src/cosmos_bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cosmos_microkernel_entanglement",
+   "file": "trm_uefi_kernel/src/cosmos_microkernel_entanglement.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cosmos_moe_instella_shunter",
+   "file": "trm_uefi_kernel/src/cosmos_moe_instella_shunter.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cosmos_sparse_moe_teams",
+   "file": "trm_uefi_kernel/src/cosmos_sparse_moe_teams.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "council",
+   "file": "trm_uefi_kernel/src/council.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "cqs",
+   "file": "trm_uefi_kernel/src/cqs.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "daemon_discovery",
+   "file": "trm_uefi_kernel/src/daemon_discovery.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "daily_evolution_engine",
+   "file": "trm_uefi_kernel/src/daily_evolution_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ddr_antibody",
+   "file": "trm_uefi_kernel/src/ddr_antibody.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ddr_scan",
+   "file": "trm_uefi_kernel/src/ddr_scan.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ddr_self_training",
+   "file": "trm_uefi_kernel/src/ddr_self_training.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "deterministic_forge",
+   "file": "trm_uefi_kernel/src/deterministic_forge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "dge",
+   "file": "trm_uefi_kernel/src/dge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "digital_dna_loop",
+   "file": "trm_uefi_kernel/src/digital_dna_loop.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "digital_twin",
+   "file": "trm_uefi_kernel/src/digital_twin.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "dram_pattern_computer",
+   "file": "trm_uefi_kernel/src/dram_pattern_computer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "epistemology_core",
+   "file": "trm_uefi_kernel/src/epistemology_core.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "evolutionary_sandbox",
+   "file": "trm_uefi_kernel/src/evolutionary_sandbox.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "expert_registry",
+   "file": "trm_uefi_kernel/src/expert_registry.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "expert_team_harnesses",
+   "file": "trm_uefi_kernel/src/expert_team_harnesses.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "external_socket_bridge",
+   "file": "trm_uefi_kernel/src/external_socket_bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "faceted_torus_ternary",
+   "file": "trm_uefi_kernel/src/faceted_torus_ternary.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "fb_console",
+   "file": "trm_uefi_kernel/src/fb_console.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "federation",
+   "file": "trm_uefi_kernel/src/federation.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "federation_manager",
+   "file": "trm_uefi_kernel/src/federation_manager.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "federation_sync_upgrade",
+   "file": "trm_uefi_kernel/src/federation_sync_upgrade.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "federation_task_coordinator",
+   "file": "trm_uefi_kernel/src/federation_task_coordinator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "feedback_loops",
+   "file": "trm_uefi_kernel/src/feedback_loops.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "float_math",
+   "file": "trm_uefi_kernel/src/float_math.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "font",
+   "file": "trm_uefi_kernel/src/font.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "formal_verification_engine",
+   "file": "trm_uefi_kernel/src/formal_verification_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "fractal_pattern_engine",
+   "file": "trm_uefi_kernel/src/fractal_pattern_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "fractal_telemetry",
+   "file": "trm_uefi_kernel/src/fractal_telemetry.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "full_64_agent_orchestrator",
+   "file": "trm_uefi_kernel/src/full_64_agent_orchestrator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "gan_design_synthesizer",
+   "file": "trm_uefi_kernel/src/gan_design_synthesizer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "generative_architect",
+   "file": "trm_uefi_kernel/src/generative_architect.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "global_memory",
+   "file": "trm_uefi_kernel/src/global_memory.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "gpu_cuda_microkernel_binder",
+   "file": "trm_uefi_kernel/src/gpu_cuda_microkernel_binder.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "gpu_infinity_computer",
+   "file": "trm_uefi_kernel/src/gpu_infinity_computer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "gpu_unlock_architecture",
+   "file": "trm_uefi_kernel/src/gpu_unlock_architecture.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "hardware_voltage_microkernel_binder",
+   "file": "trm_uefi_kernel/src/hardware_voltage_microkernel_binder.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "heartbeat_scheduler",
+   "file": "trm_uefi_kernel/src/heartbeat_scheduler.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "heuristic_consensus",
+   "file": "trm_uefi_kernel/src/heuristic_consensus.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "hf_brain",
+   "file": "trm_uefi_kernel/src/hf_brain.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "higher_mind",
+   "file": "trm_uefi_kernel/src/higher_mind.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "hmac_sha256",
+   "file": "trm_uefi_kernel/src/hmac_sha256.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "holographic_fabric",
+   "file": "trm_uefi_kernel/src/holographic_fabric.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "human_swarm_interaction",
+   "file": "trm_uefi_kernel/src/human_swarm_interaction.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "hw_truth",
+   "file": "trm_uefi_kernel/src/hw_truth.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "hwprobe",
+   "file": "trm_uefi_kernel/src/hwprobe.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "information_extraction",
+   "file": "trm_uefi_kernel/src/information_extraction.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "instella_router",
+   "file": "trm_uefi_kernel/src/instella_router.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "instella_sparse_agent_teams",
+   "file": "trm_uefi_kernel/src/instella_sparse_agent_teams.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "intent_buffer",
+   "file": "trm_uefi_kernel/src/intent_buffer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "interrupt_stubs",
+   "file": "trm_uefi_kernel/src/interrupt_stubs.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ipc",
+   "file": "trm_uefi_kernel/src/ipc.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_cognitive",
+   "file": "trm_uefi_kernel/src/jarvis_cognitive.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_quantum",
+   "file": "trm_uefi_kernel/src/jarvis_quantum.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_substrate",
+   "file": "trm_uefi_kernel/src/jarvis_substrate.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_symbiosis",
+   "file": "trm_uefi_kernel/src/jarvis_symbiosis.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_vibe",
+   "file": "trm_uefi_kernel/src/jarvis_vibe.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "jarvis_vibethinker",
+   "file": "trm_uefi_kernel/src/jarvis_vibethinker.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_head",
+   "file": "trm_uefi_kernel/src/k3_head.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_logic",
+   "file": "trm_uefi_kernel/src/k3_logic.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "k3_ternary_sram",
+   "file": "trm_uefi_kernel/src/k3_ternary_sram.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "kanban_board",
+   "file": "trm_uefi_kernel/src/kanban_board.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "kernel_instructions",
+   "file": "trm_uefi_kernel/src/kernel_instructions.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "kernel_lora_adapter",
+   "file": "trm_uefi_kernel/src/kernel_lora_adapter.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "knowledge_verification",
+   "file": "trm_uefi_kernel/src/knowledge_verification.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "llm_brain",
+   "file": "trm_uefi_kernel/src/llm_brain.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "llm_orchestrator",
+   "file": "trm_uefi_kernel/src/llm_orchestrator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "llm_router",
+   "file": "trm_uefi_kernel/src/llm_router.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "lobster_shell",
+   "file": "trm_uefi_kernel/src/lobster_shell.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "local_lora_trainer",
+   "file": "trm_uefi_kernel/src/local_lora_trainer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "lora_response_modulator",
+   "file": "trm_uefi_kernel/src/lora_response_modulator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mamba3_turbovec_ssm",
+   "file": "trm_uefi_kernel/src/mamba3_turbovec_ssm.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "manus_engine",
+   "file": "trm_uefi_kernel/src/manus_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mcp_bus",
+   "file": "trm_uefi_kernel/src/mcp_bus.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mcp_tool_evolver",
+   "file": "trm_uefi_kernel/src/mcp_tool_evolver.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mcts_plan",
+   "file": "trm_uefi_kernel/src/mcts_plan.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "memory",
+   "file": "trm_uefi_kernel/src/memory.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "memory_mapped_ipc",
+   "file": "trm_uefi_kernel/src/memory_mapped_ipc.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "memory_synchronizer",
+   "file": "trm_uefi_kernel/src/memory_synchronizer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "meta_orchestrator",
+   "file": "trm_uefi_kernel/src/meta_orchestrator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "microkernel_chat_bridge",
+   "file": "trm_uefi_kernel/src/microkernel_chat_bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "microkernel_spawner",
+   "file": "trm_uefi_kernel/src/microkernel_spawner.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "modmap_all",
+   "file": "trm_uefi_kernel/src/modmap_all.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "module_registry",
+   "file": "trm_uefi_kernel/src/module_registry.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "module_registry_generated",
+   "file": "trm_uefi_kernel/src/module_registry_generated.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "moltbook",
+   "file": "trm_uefi_kernel/src/moltbook.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "monad",
+   "file": "trm_uefi_kernel/src/monad.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "monitor_daemon",
+   "file": "trm_uefi_kernel/src/monitor_daemon.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mpu",
+   "file": "trm_uefi_kernel/src/mpu.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "multimodal_fusion",
+   "file": "trm_uefi_kernel/src/multimodal_fusion.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "multimodal_ingestion",
+   "file": "trm_uefi_kernel/src/multimodal_ingestion.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "multimodal_predictive_analytics",
+   "file": "trm_uefi_kernel/src/multimodal_predictive_analytics.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "mutation_engine",
+   "file": "trm_uefi_kernel/src/mutation_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "nand_fs",
+   "file": "trm_uefi_kernel/src/nand_fs.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "native_mailbox_bridge",
+   "file": "trm_uefi_kernel/src/native_mailbox_bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "native_ops_bridge",
+   "file": "trm_uefi_kernel/src/native_ops_bridge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "neural_wall",
+   "file": "trm_uefi_kernel/src/neural_wall.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "neuro_continuum",
+   "file": "trm_uefi_kernel/src/neuro_continuum.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "openclaw_gateway",
+   "file": "trm_uefi_kernel/src/openclaw_gateway.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "optimization_engine",
+   "file": "trm_uefi_kernel/src/optimization_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "p2p_direct_route",
+   "file": "trm_uefi_kernel/src/p2p_direct_route.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "pbft_consensus",
+   "file": "trm_uefi_kernel/src/pbft_consensus.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "persistent_mmap_allocator",
+   "file": "trm_uefi_kernel/src/persistent_mmap_allocator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "persona_matrix",
+   "file": "trm_uefi_kernel/src/persona_matrix.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "phoenix_protocol_engine",
+   "file": "trm_uefi_kernel/src/phoenix_protocol_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "platform",
+   "file": "trm_uefi_kernel/src/platform.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "port_manager",
+   "file": "trm_uefi_kernel/src/port_manager.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "predictive_watchdog",
+   "file": "trm_uefi_kernel/src/predictive_watchdog.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "prism_fqm",
+   "file": "trm_uefi_kernel/src/prism_fqm.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "proactive_loop",
+   "file": "trm_uefi_kernel/src/proactive_loop.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "qisa_optimizer",
+   "file": "trm_uefi_kernel/src/qisa_optimizer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "quantum_debugger",
+   "file": "trm_uefi_kernel/src/quantum_debugger.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "quantum_drug_screen",
+   "file": "trm_uefi_kernel/src/quantum_drug_screen.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "quic_protocol",
+   "file": "trm_uefi_kernel/src/quic_protocol.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "quorum_consensus",
+   "file": "trm_uefi_kernel/src/quorum_consensus.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "radix_trie_matcher",
+   "file": "trm_uefi_kernel/src/radix_trie_matcher.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "rare_disease",
+   "file": "trm_uefi_kernel/src/rare_disease.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "reasoning_engine",
+   "file": "trm_uefi_kernel/src/reasoning_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "reconnaissance_daemon",
+   "file": "trm_uefi_kernel/src/reconnaissance_daemon.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "redis_mock",
+   "file": "trm_uefi_kernel/src/redis_mock.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "remediation_engine",
+   "file": "trm_uefi_kernel/src/remediation_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "resonance_engine",
+   "file": "trm_uefi_kernel/src/resonance_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "resource_arbiter",
+   "file": "trm_uefi_kernel/src/resource_arbiter.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "rust_kernel_binder",
+   "file": "trm_uefi_kernel/src/rust_kernel_binder.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "scientific_computing",
+   "file": "trm_uefi_kernel/src/scientific_computing.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "secrets_vault",
+   "file": "trm_uefi_kernel/src/secrets_vault.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "security_scanner",
+   "file": "trm_uefi_kernel/src/security_scanner.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_fuzzing_engine",
+   "file": "trm_uefi_kernel/src/self_fuzzing_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_healing",
+   "file": "trm_uefi_kernel/src/self_healing.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_healing_infra",
+   "file": "trm_uefi_kernel/src/self_healing_infra.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_healing_orchestrator",
+   "file": "trm_uefi_kernel/src/self_healing_orchestrator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "self_modification_api",
+   "file": "trm_uefi_kernel/src/self_modification_api.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "semantic_cache",
+   "file": "trm_uefi_kernel/src/semantic_cache.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "semantic_index",
+   "file": "trm_uefi_kernel/src/semantic_index.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "semantic_knowledge_graph",
+   "file": "trm_uefi_kernel/src/semantic_knowledge_graph.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sentinel",
+   "file": "trm_uefi_kernel/src/sentinel.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "serial",
+   "file": "trm_uefi_kernel/src/serial.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ses",
+   "file": "trm_uefi_kernel/src/ses.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "simd_accelerator",
+   "file": "trm_uefi_kernel/src/simd_accelerator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skill_loader",
+   "file": "trm_uefi_kernel/src/skill_loader.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skill_matrix_sync",
+   "file": "trm_uefi_kernel/src/skill_matrix_sync.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "skill_validator",
+   "file": "trm_uefi_kernel/src/skill_validator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "small_diffusion_engine",
+   "file": "trm_uefi_kernel/src/small_diffusion_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "smp_trampoline",
+   "file": "trm_uefi_kernel/src/smp_trampoline.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "spatial_reasoning",
+   "file": "trm_uefi_kernel/src/spatial_reasoning.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "spawn_subagent",
+   "file": "trm_uefi_kernel/src/spawn_subagent.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sram_pattern_computer",
+   "file": "trm_uefi_kernel/src/sram_pattern_computer.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "star_matrix",
+   "file": "trm_uefi_kernel/src/star_matrix.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "star_matrix_lattice",
+   "file": "trm_uefi_kernel/src/star_matrix_lattice.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "sub_atomic_kernel",
+   "file": "trm_uefi_kernel/src/sub_atomic_kernel.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "swarm_engine",
+   "file": "trm_uefi_kernel/src/swarm_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "swarm_orchestrator",
+   "file": "trm_uefi_kernel/src/swarm_orchestrator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "swarm_performance_insights",
+   "file": "trm_uefi_kernel/src/swarm_performance_insights.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "symbology_etymology_monad",
+   "file": "trm_uefi_kernel/src/symbology_etymology_monad.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "task_arbiter",
+   "file": "trm_uefi_kernel/src/task_arbiter.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "telemetry",
+   "file": "trm_uefi_kernel/src/telemetry.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "telemetry_fabric",
+   "file": "trm_uefi_kernel/src/telemetry_fabric.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "temporal_reasoning",
+   "file": "trm_uefi_kernel/src/temporal_reasoning.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "text_extract",
+   "file": "trm_uefi_kernel/src/text_extract.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "text_reading",
+   "file": "trm_uefi_kernel/src/text_reading.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "thz_bonsai_gateway",
+   "file": "trm_uefi_kernel/src/thz_bonsai_gateway.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "thz_wave_gateway",
+   "file": "trm_uefi_kernel/src/thz_wave_gateway.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "time",
+   "file": "trm_uefi_kernel/src/time.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "tool_forge",
+   "file": "trm_uefi_kernel/src/tool_forge.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "totality",
+   "file": "trm_uefi_kernel/src/totality.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm7m",
+   "file": "trm_uefi_kernel/src/trm7m.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_7m_full",
+   "file": "trm_uefi_kernel/src/trm_7m_full.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_7m_optimized",
+   "file": "trm_uefi_kernel/src/trm_7m_optimized.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_brain",
+   "file": "trm_uefi_kernel/src/trm_brain.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_integration",
+   "file": "trm_uefi_kernel/src/trm_integration.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "trm_orchestrator",
+   "file": "trm_uefi_kernel/src/trm_orchestrator.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "turbovec",
+   "file": "trm_uefi_kernel/src/turbovec.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "turbovec_memory",
+   "file": "trm_uefi_kernel/src/turbovec_memory.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "ultrawork_loop",
+   "file": "trm_uefi_kernel/src/ultrawork_loop.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "unified_transistor_fabric",
+   "file": "trm_uefi_kernel/src/unified_transistor_fabric.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "voltage_node_engine",
+   "file": "trm_uefi_kernel/src/voltage_node_engine.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "vote_qualification",
+   "file": "trm_uefi_kernel/src/vote_qualification.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/lib.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "web_fetch_utility",
+   "file": "trm_uefi_kernel/src/web_fetch_utility.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/modmap_all.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "worktree_manager",
+   "file": "trm_uefi_kernel/src/worktree_manager.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "zero_human_test_gen",
+   "file": "trm_uefi_kernel/src/zero_human_test_gen.rs",
+   "crate_root": "trm_uefi_kernel/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/src/main.rs"
+   ],
+   "why": ""
+  },
+  {
+   "name": "gputail",
+   "file": "trm_uefi_kernel/tools/gpu_ssm_parity/src/gputail.rs",
+   "crate_root": "trm_uefi_kernel/tools/gpu_ssm_parity/src/main.rs",
+   "status": "VERIFIED",
+   "declared_in": [
+    "trm_uefi_kernel/tools/gpu_ssm_parity/src/main.rs"
+   ],
+   "why": ""
+  }
+ ]
+}
