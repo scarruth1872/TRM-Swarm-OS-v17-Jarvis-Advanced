@@ -8,7 +8,7 @@ this document; every number below was read back from the platform, not recalled.
 
 A document (`docs/TASKS-571-600-RUN-2026-11-30.md`) is parsed, its evidence spans resolved, a claim taken from it
 checked, the same claim fact-checked and quantified, and then **those subsystem verdicts are asserted as facts** so the
-reasoner concludes over them. 16/16 arms pass.
+reasoner concludes over them. 17/17 arms pass.
 
 | # | arm | result |
 |---|---|---|
@@ -28,6 +28,7 @@ reasoner concludes over them. 16/16 arms pass.
 | 14 | type confusion on 4 fields | 4/4 rejected as 4xx, no 5xx |
 | 15 | `k = 2^63−1` | 200 in 0.02 s |
 | 16 | path traversal on `/kv/report` | no out-of-tree marker in the body |
+| 17 | ledger integrity is self-describing | 39,129 records, hash 39129/39129, `verified_here: false` |
 
 Arm 11 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN
 rather than leaving it TRUE.
@@ -71,11 +72,15 @@ I nearly filed this as an arithmetic failure — recomputing the K3 fold from th
 recomputation was **invalid**: it used the wrong artefact (the SSM readout) as if it were the vote. Recorded here so the
 false finding is not repeated.
 
-### F3 — `/council/ledger` exposes no chain
+### F3 — the council ledger has no chain (corrected 2026-11-30, same day)
 
-1,648 entries, keys `id, topic, phase, approve/reject/abstain counts, timestamp, quorum_evidence, vote_qualification,
-weighted_score, evidence_ranked`. **No `hash`, `prev_hash`, `prev` or `digest` field on any of the first 50.** Whatever
-hash chain the ledger maintains is not verifiable from this endpoint, so "hash-chained" cannot be checked by a client.
+I first wrote that the council ledger's chain was "not verifiable from this endpoint". That was too generous.
+`data/council_ledger.json` is a plain JSON array of 1,649 proposal records with no `seq`, `hash` or `prev_hash`, so
+there is no chain to verify — `/council/ledger` exposes none because none exists.
+
+The hash-chained artifact is `swarm_v2_global_memory/system_event_ledger.jsonl`, and it was audited properly with
+`tools/ledger_audit.py`: **39,129/39,129 hashes rederive, 0 chain breaks, genesis correct, 0 torn lines, seq contiguous
+1..39,129**. Its claim field is separate: 153 records carry `phoenix_status: CONFIRMED` with `severity: WARNING` (`data/ledger_audit.json`), all written between 2026-11-04 and 2026-11-12, none since the writer began deriving the status. They are recorded as errata in `docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md` and not rewritten. Served at `GET /ledger/integrity` (`trm_uefi_kernel/host_council_server/src/main.rs`), which states `verified_here: false` because the chain is verified in Python, not in the kernel.
 
 ### F4 — the governance arithmetic holds (positive)
 

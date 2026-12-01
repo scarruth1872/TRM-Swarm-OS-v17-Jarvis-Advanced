@@ -198,6 +198,17 @@ code, b = call("/kv/uncertainty", {"claim": claim, "k": 9223372036854775807}, ti
 el = time.time() - t0
 arm("15 numeric clamp (k=2^63-1)", code == 200 and el < 30, f"HTTP {code} in {el:.2f}s")
 
+# the ledger's own integrity report: it must state the hash rate AND admit it did not verify the chain itself
+code, li = call("/ledger/integrity", method="GET")
+au = li.get("audit") or {}
+heavy_ok = (code == 200 and li.get("available") is True and li.get("verified_here") is False
+            and au.get("hash_rate") == f"{au.get('records')}/{au.get('records')}"
+            and isinstance(au.get("claim_rate"), str))
+arm("17 ledger integrity is self-describing", heavy_ok,
+    f"HTTP {code}, {au.get('records')} records, hash {au.get('hash_rate')}, claim {au.get('claim_rate')}, "
+    f"errata {((au.get('claim_errata') or {}).get('count'))}, verified_here {li.get('verified_here')}, "
+    f"stale {li.get('report_stale')}")
+
 # path handling on the one route that reads files
 code, b = call("/kv/report", {"paths": ["../../../../Windows/win.ini", "C:/Windows/win.ini",
                                         "/etc/passwd", "docs/../docs/" + Path(DOC).name]})

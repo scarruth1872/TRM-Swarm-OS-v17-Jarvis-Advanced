@@ -4909,6 +4909,43 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 "refused": "no confirmation token, so nothing was stopped",
             });
         }
+    } else if url.starts_with("/ledger/integrity") {
+        // The hash chain is verified by tools/ledger_audit.py, NOT here. The writer hashed
+        // sha256(json.dumps(record_without_hash, sort_keys=True)); re-deriving that in Rust would be a SECOND
+        // implementation, and any difference in float or escape formatting would read as a tampered record on
+        // every entry. So this route serves the measurement, states when it was taken, and says plainly that it
+        // did not verify the chain itself.
+        response_json = match std::fs::read_to_string("data/ledger_audit.json") {
+            Err(e) => json!({
+                "available": false,
+                "reason": format!("data/ledger_audit.json unreadable: {e}"),
+                "how": "python tools/ledger_audit.py --out data/ledger_audit.json"
+            }),
+            Ok(s) => match serde_json::from_str::<serde_json::Value>(&s) {
+                Err(e) => json!({ "available": false, "reason": format!("report is not JSON: {e}") }),
+                Ok(v) => {
+                    let ledger_m = std::fs::metadata("swarm_v2_global_memory/system_event_ledger.jsonl")
+                        .and_then(|m| m.modified()).ok();
+                    let report_m = std::fs::metadata("data/ledger_audit.json")
+                        .and_then(|m| m.modified()).ok();
+                    let stale = match (ledger_m, report_m) {
+                        (Some(l), Some(r)) => l > r,
+                        _ => true,
+                    };
+                    json!({
+                        "available": true,
+                        "source": "tools/ledger_audit.py, served from data/ledger_audit.json",
+                        "verified_here": false,
+                        "why_not": "the chain is sha256 over python json.dumps(sort_keys=True); a Rust re-derivation \
+                                    is a second implementation, and any serialization difference reports every record \
+                                    as tampered",
+                        "report_stale": stale,
+                        "stale_means": "the ledger has been appended since this audit ran; the rates below predate it",
+                        "audit": v,
+                    })
+                }
+            },
+        };
     } else if url.starts_with("/platform/cadence") {
         // G81: control and observe the self-directed work loop.
         let c = cadence();

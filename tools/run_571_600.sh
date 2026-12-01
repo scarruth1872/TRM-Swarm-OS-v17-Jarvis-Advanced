@@ -38,8 +38,15 @@ for t in $TOOLS; do
   ms=$(( ( $(date +%s%N) - s ) / 1000000 ))
   # a verdict is the tool's own last non-empty line, plus its exit code
   last=$(printf '%s\n' "$out" | grep -v '^[[:space:]]*$' | tail -1 | cut -c1-150)
-  fails=$(printf '%s' "$out" | grep -ciE "\bFAIL\b|\bFAILED\b|MISMATCH|TRACE_ERROR" || true)
-  echo "TOOL $t rc=$rc ms=$ms fails=$fails verdict=$last" | tee -a "$OUT"
+  # Word boundaries matter: the previous pattern was `MISMATCH` with none, so a harness line saying
+  # "preview mismatches 0" counted as a failure while its own verdict said PASS. Three harnesses reported
+  # fails=1 beside RESULT: PASS for exactly that reason.
+  fails=$(printf '%s' "$out" | grep -ciE "\bFAIL(ED|URE)?\b|\bMISMATCH\b|TRACE_ERROR" || true)
+  # A harness whose counter says it failed and whose verdict says PASS is contradicting itself. Surface it
+  # instead of letting the verdict win.
+  contra=""
+  if [ "$fails" -gt 0 ] && printf '%s' "$last" | grep -qi "PASS"; then contra=" CONTRADICTION"; fi
+  echo "TOOL $t rc=$rc ms=$ms fails=$fails verdict=$last$contra" | tee -a "$OUT"
   printf '{"tool":"%s","rc":%d,"ms":%d,"fails":%d,"verdict":%s}\n' \
     "$t" "$rc" "$ms" "$fails" "$(printf '%s' "$last" | "$PY" -c 'import json,sys; print(json.dumps(sys.stdin.read().strip()))')" >> "$RES"
   printf '%s\n' "$out" > "$HOME/AppData/Local/hermes/cache/scratch/tool_$t.out"

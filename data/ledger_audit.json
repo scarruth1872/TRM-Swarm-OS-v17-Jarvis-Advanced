@@ -1,0 +1,65 @@
+{
+ "ledger": "F:\\Development sites\\TRM-Swarm-OS-v2\\swarm_v2_global_memory\\system_event_ledger.jsonl",
+ "records": 39129,
+ "torn_lines": 0,
+ "seq_contiguous": true,
+ "seq_duplicates": 0,
+ "seq_gaps_or_dups_sample": [],
+ "genesis_ok": true,
+ "hash_recompute_ok": 39129,
+ "hash_recompute_bad": 0,
+ "chain_breaks": 0,
+ "claim_rederive_ok": 38976,
+ "claim_rederive_bad": 153,
+ "missing_chain_fields": 0,
+ "hash_bad_sample": [],
+ "chain_break_sample": [],
+ "claim_bad_sample": [
+  23985,
+  23987,
+  27374,
+  30095,
+  30110,
+  31508,
+  32574,
+  32576,
+  32578,
+  32580
+ ],
+ "by_status": {
+  "CONFIRMED": 29840,
+  "PARTIAL": 9289
+ },
+ "by_source": {
+  "cognitive_ingestion": 38946,
+  "app_v2_lifespan": 180,
+  "api_cognitive_ingest": 2,
+  "manual_api": 1
+ },
+ "hash_rate": "39129/39129",
+ "claim_rate": "38976/39129",
+ "claim_errata": {
+  "count": 153,
+  "seq_range": [
+   23985,
+   32879
+  ],
+  "ts_range": [
+   "2026-11-04T13:46:53.040271Z",
+   "2026-11-12T03:30:58.702131Z"
+  ],
+  "severities": {
+   "WARNING": 153
+  },
+  "by_source": {
+   "cognitive_ingestion": 149,
+   "app_v2_lifespan": 4
+  },
+  "offenders_after_newest": 0,
+  "offenders_after": 0,
+  "note": "Historical. The writer derives phoenix_status from the block's own content since 2026-11-12 (swarm_v2/core/cognitive_ingestion_engine.py); these records predate that and are NOT rewritten, because re-sealing them would break the chain that proves they were never edited."
+ },
+ "measured_at": "2026-12-01T15:16:17.123444Z",
+ "ledger_mtime": "2026-11-28T14:14:58.953094Z",
+ "auditor": "tools/ledger_audit.py"
+}
