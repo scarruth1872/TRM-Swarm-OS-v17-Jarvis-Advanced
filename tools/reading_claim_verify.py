@@ -48,16 +48,51 @@ def main():
     # acceptance test was three behaviours — quoting sentence SUPPORTED, flipped number REFUTED, absent claim
     # UNKNOWN — and those are checked here. Recall across arbitrary corpus sentences is measured separately
     # below, because it depends on retrieval rather than on the checker.
-    doc = ROOT / "docs" / "REASONING-SUITE-COMPLETE.md"
-    text = doc.read_text(errors="replace").replace("\n", " ")
-    controlled = []
-    for chunk in re.split(r"(?<=[.!?])\s+", text):
-        s = chunk.strip()
-        if 40 <= len(s) <= 200 and len(NUM.findall(s)) == 1 \
-           and not any(ch in s for ch in ("`", "|", "{", "}", "<", ">", "#")):
-            controlled.append(s)
-        if len(controlled) >= 10:
+    # SAMPLE SIZE IS PART OF THE TEST. This previously drew from one hard-named document and got n=1, so the
+    # 80% bar demanded 1/1 and a single miss failed the task - a harness defect reported as a capability failure.
+    # It also drew from documents the evidence index does not contain, which makes SUPPORTED impossible: the
+    # retriever cannot cite a sentence it never indexed. Both are fixed: demand a real sample, and draw only from
+    # documents the newest index actually covers.
+    indexed = set()
+    # match vN.json ONLY: the glob also matches v5_meta.json, and reading a manifest with no "chunks" made
+    # `indexed` empty, which silently widened the pool to every document - a guard that could not fire.
+    idx_files = sorted(f for f in ROOT.glob("data/council_evidence_index_v*.json")
+                       if re.fullmatch(r"council_evidence_index_v\d+\.json", f.name))
+    if idx_files:
+        try:
+            idx = json.loads(idx_files[-1].read_text())
+            indexed = {Path(c["source"]).name for c in idx.get("chunks", []) if c.get("source")}
+        except Exception:
+            indexed = set()
+
+    def qualifying(path):
+        out = []
+        for chunk in re.split(r"(?<=[.!?])\s+", path.read_text(errors="replace").replace("\n", " ")):
+            s = chunk.strip()
+            if 40 <= len(s) <= 200 and len(NUM.findall(s)) == 1 \
+               and not any(ch in s for ch in ("`", "|", "{", "}", "<", ">", "#")):
+                out.append(s)
+        return out
+
+    MIN_SAMPLE = 8
+    controlled, doc = [], None
+    pool = [f for f in sorted((ROOT / "docs").glob("*.md")) if not indexed or f.name in indexed]
+    for f in pool:
+        got = qualifying(f)
+        if len(got) >= MIN_SAMPLE:
+            controlled, doc = got[:10], f
             break
+    if not controlled:                      # no single document is dense enough - widen and say so
+        for f in pool:
+            controlled.extend(qualifying(f))
+            if len(controlled) >= MIN_SAMPLE:
+                break
+        controlled = controlled[:10]
+        doc = Path(f"{len(pool)} indexed documents")
+    if len(controlled) < MIN_SAMPLE:
+        print(f"RESULT: FAIL (only {len(controlled)} testable sentences in the indexed corpus; "
+              f"a sample below {MIN_SAMPLE} cannot verify anything)")
+        return 1
 
     ok_sup = ok_ref = 0
     for s in controlled:
@@ -87,7 +122,7 @@ def main():
             silence_as_refutation += 1
 
     n = len(controlled)
-    print(f"controlled set: {n} sentences from {doc.name}")
+    print(f"controlled set: {n} sentences from {doc.name if isinstance(doc, Path) else doc} (index: {idx_files[-1].name if idx_files else 'none'})")
     print(f"  quoting sentence SUPPORTED : {ok_sup}/{n}")
     print(f"  flipped number REFUTED     : {ok_ref}/{n}")
     print(f"  absent claim UNKNOWN       : {ok_unk}/{len(absent)}")

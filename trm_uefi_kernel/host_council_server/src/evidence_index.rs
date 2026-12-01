@@ -45,21 +45,32 @@ fn index_path() -> Option<std::path::PathBuf> {
         let pb = std::path::PathBuf::from(p);
         return pb.exists().then_some(pb);
     }
-    // The council binary runs with its own crate directory as cwd, so walk upward. Prefer the newest index:
-    // v4 holds 2,403 chunks from 191 files against v1's 558 chunks from 105, and a reader that silently used
-    // the older file would answer from a smaller corpus while the meta says otherwise.
+    // The council binary runs with its own crate directory as cwd, so walk upward. DISCOVER the newest version
+    // instead of listing filenames: the previous version hardcoded v4→v3→v2→v1, so the next build would be
+    // silently ignored and the retriever would answer from an older corpus while the manifest said otherwise.
     let mut dir = std::env::current_dir().ok()?;
     for _ in 0..5 {
-        for name in [
-            "council_evidence_index_v4.json",
-            "council_evidence_index_v3.json",
-            "council_evidence_index_v2.json",
-            "council_evidence_index.json",
-        ] {
-            let candidate = dir.join("data").join(name);
-            if candidate.exists() {
-                return Some(candidate);
+        let data = dir.join("data");
+        let mut best: Option<(u32, std::path::PathBuf)> = None;
+        if let Ok(rd) = std::fs::read_dir(&data) {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                if let Some(rest) = name.strip_prefix("council_evidence_index_v") {
+                    if let Some(num) = rest.strip_suffix(".json").and_then(|s| s.parse::<u32>().ok()) {
+                        let p = e.path();
+                        if best.as_ref().map(|(b, _)| num > *b).unwrap_or(true) {
+                            best = Some((num, p));
+                        }
+                    }
+                }
             }
+        }
+        if let Some((_, p)) = best {
+            return Some(p);
+        }
+        let base = data.join("council_evidence_index.json");
+        if base.exists() {
+            return Some(base);
         }
         if !dir.pop() {
             break;

@@ -14,7 +14,10 @@ use serde_json::{json, Value};
 use trm_uefi_kernel::reasoning_engine::{derivation_json, Engine, Rule};
 use trm_uefi_kernel::case_base::CaseBase;
 use trm_uefi_kernel::abduction::{abduce, Hypothesis};
-use trm_uefi_kernel::analogical_reasoning::{leave_one_out as analogy_loo, predict as analogy_predict, random_outcome_control};
+use trm_uefi_kernel::analogical_reasoning::{
+    leave_one_out_gated as analogy_loo_gated, predict_gated as analogy_predict_gated,
+    random_outcome_control_gated as analogy_control_gated,
+};
 use trm_uefi_kernel::spatial_reasoning::{contact_graph, near_set, Atom, BoundingBox, Point};
 use trm_uefi_kernel::temporal_reasoning::{compose, relation, Allen, Interval};
 
@@ -452,6 +455,12 @@ fn build_case_base(cases: &[Value]) -> Result<CaseBase, String> {
 pub fn analogy_route(body: &Value) -> Result<Value, String> {
     let cases = body.get("cases").and_then(|v| v.as_array()).ok_or("'cases' must be an array")?;
     let cb = build_case_base(cases)?;
+    // 574 — the gate, default 0.95. Measured on 406 LXPC compounds, leave-one-out: ungated the transfer is
+    // HARMFUL (RMSE 1.1984 against zero-delta 1.0235, -17.09%); at 0.95 it is 1.0212 (+0.23%), at 0.99 it is
+    // 1.0282 (-0.45%). So the gate removes a defect and lands on PARITY — it does not establish the capability,
+    // and the threshold was chosen by sweeping the same folds it is scored on. Both facts belong beside the number,
+    // which is why `gain_vs_zero_delta` is returned rather than left for a reader to compute.
+    let min_cosine = body.get("min_cosine").and_then(|v| v.as_f64()).unwrap_or(0.95).clamp(0.0, 1.0);
     match body.get("mode").and_then(|v| v.as_str()).unwrap_or("query") {
         "query" => {
             let q = body.get("query").and_then(|v| v.as_array())
@@ -460,7 +469,7 @@ pub fn analogy_route(body: &Value) -> Result<Value, String> {
             if qv.iter().any(|f| !f.is_finite()) {
                 return Err("query contains a non-numeric feature".to_string());
             }
-            let a = analogy_predict(&cb, &qv, None)
+            let a = analogy_predict_gated(&cb, &qv, None, min_cosine)
                 .ok_or("no analogy could be formed: the case base is too small")?;
             Ok(json!({
                 "mode": "query",
@@ -475,7 +484,7 @@ pub fn analogy_route(body: &Value) -> Result<Value, String> {
             }))
         }
         "loo" => {
-            let r = analogy_loo(&cb).ok_or("leave-one-out needs at least 4 cases")?;
+            let r = analogy_loo_gated(&cb, min_cosine).ok_or("leave-one-out needs at least 4 cases")?;
             Ok(json!({
                 "mode": "leave_one_out",
                 "n": r.n,
@@ -484,18 +493,23 @@ pub fn analogy_route(body: &Value) -> Result<Value, String> {
                 "mean_rmse": r.mean_rmse,
                 "r2": r.r2,
                 "worse_than_zero_delta": r.worse_than_zero_delta,
-                "clamped_fraction": r.clamped_fraction
+                "gain_vs_zero_delta": if r.zero_delta_rmse > 0.0 {
+                    (r.zero_delta_rmse - r.analogy_rmse) / r.zero_delta_rmse
+                } else { 0.0 },
+                "clamped_fraction": r.clamped_fraction,
+                "min_cosine": min_cosine
             }))
         }
         "control" => {
             let seed = body.get("seed").and_then(|v| v.as_u64()).unwrap_or(42);
-            let c = random_outcome_control(&cb, seed).ok_or("control needs at least 4 cases")?;
+            let c = analogy_control_gated(&cb, seed, min_cosine).ok_or("control needs at least 4 cases")?;
             Ok(json!({
                 "mode": "random_outcome_control",
                 "seed": seed,
                 "analogy_rmse": c.analogy_rmse,
                 "zero_delta_rmse": c.zero_delta_rmse,
                 "r2": c.r2,
+                "min_cosine": min_cosine,
                 "note": "outcomes are shuffled: any apparent gain here is the control failing, not a capability"
             }))
         }

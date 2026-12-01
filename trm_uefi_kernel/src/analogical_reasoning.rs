@@ -76,6 +76,17 @@ fn norm(a: &[f64]) -> f64 {
 
 /// Predict a query by analogy against the case base. `exclude` removes a case (leave-one-out).
 pub fn predict(base: &CaseBase, query: &[f64], exclude: Option<&str>) -> Option<Analogy> {
+    predict_gated(base, query, exclude, 0.0)
+}
+
+/// Same, but the transfer is only made when the best transformation alignment reaches `min_cosine`.
+///
+/// The ungated form always moves the prediction off the neighbour's outcome by a fraction of some other pair's
+/// delta. When retrieval is already strong and the transformation carries no signal about the outcome, that
+/// movement is noise — which is exactly what leave-one-out measured (RMSE 1.1984 against zero-delta 1.0235).
+/// A gate makes the mechanism answerable to its own evidence: below the threshold it returns the neighbour's
+/// outcome and SAYS SO in `note`, so a fallback is never indistinguishable from a transfer.
+pub fn predict_gated(base: &CaseBase, query: &[f64], exclude: Option<&str>, min_cosine: f64) -> Option<Analogy> {
     if base.len() < 3 {
         return None;
     }
@@ -163,6 +174,21 @@ pub fn predict(base: &CaseBase, query: &[f64], exclude: Option<&str>) -> Option<
         });
     };
 
+    if cosine < min_cosine {
+        return Some(Analogy {
+            source_id: source_case.id.clone(),
+            transformation_id: reference_case.id.clone(),
+            cosine,
+            scale: 0.0,
+            extrapolated: false,
+            prediction: source_case.outcome,
+            source_outcome: source_case.outcome,
+            note: alloc::format!(
+                "gate: best alignment {cosine:.3} < {min_cosine:.3}; used the neighbour's outcome"
+            ),
+        });
+    }
+
     let raw_scale = if nba > 1e-12 { nac / nba } else { 0.0 };
     let extrapolated = raw_scale > 1.0;
     let scale = if extrapolated { 1.0 } else { raw_scale };
@@ -187,6 +213,10 @@ pub fn predict(base: &CaseBase, query: &[f64], exclude: Option<&str>) -> Option<
 
 /// Leave-one-out comparison: analogy vs zero-delta (copy the neighbour) vs mean.
 pub fn leave_one_out(base: &CaseBase) -> Option<AnalogyLoo> {
+    leave_one_out_gated(base, 0.0)
+}
+
+pub fn leave_one_out_gated(base: &CaseBase, min_cosine: f64) -> Option<AnalogyLoo> {
     let n = base.len();
     if n < 4 {
         return None;
@@ -199,7 +229,7 @@ pub fn leave_one_out(base: &CaseBase) -> Option<AnalogyLoo> {
     let mut preds = Vec::new();
 
     for case in base.cases() {
-        let an = predict(base, &case.features, Some(&case.id))?;
+        let an = predict_gated(base, &case.features, Some(&case.id), min_cosine)?;
         if an.extrapolated {
             clamped += 1;
         }
@@ -244,6 +274,10 @@ pub fn leave_one_out(base: &CaseBase) -> Option<AnalogyLoo> {
 /// fitting the shuffle. The control is expected to show `worse_than_zero_delta = true`; if it does not, the
 /// earlier result means nothing.
 pub fn random_outcome_control(base: &CaseBase, seed: u64) -> Option<AnalogyLoo> {
+    random_outcome_control_gated(base, seed, 0.0)
+}
+
+pub fn random_outcome_control_gated(base: &CaseBase, seed: u64, min_cosine: f64) -> Option<AnalogyLoo> {
     let mut shuffled: Vec<f64> = base.cases().iter().map(|c| c.outcome).collect();
     let mut state = seed | 1;
     let n = shuffled.len();
@@ -259,5 +293,5 @@ pub fn random_outcome_control(base: &CaseBase, seed: u64) -> Option<AnalogyLoo> 
     for (case, y) in base.cases().iter().zip(shuffled.iter()) {
         control.add(&case.id, &case.features, *y).ok()?;
     }
-    leave_one_out(&control)
+    leave_one_out_gated(&control, min_cosine)
 }
