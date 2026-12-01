@@ -3,14 +3,30 @@
  "method": "measured from the tree by tools/registry_derive.py; nothing in this file is typed by hand",
  "generated": "2026-11-30",
  "monad_anchor": "0x4D4F4E4144000001",
+ "cargo_targets": [
+  "trm_uefi_kernel/host_batchB/src/main.rs",
+  "trm_uefi_kernel/host_council_server/src/bin/test_ollama.rs",
+  "trm_uefi_kernel/host_probe/src/main.rs",
+  "trm_uefi_kernel/host_small2/src/main.rs",
+  "trm_uefi_kernel/host_sramsim/src/main.rs",
+  "trm_uefi_kernel/host_test/src/arc_object_sram.rs",
+  "trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs",
+  "trm_uefi_kernel/host_test/src/harness_gate.rs",
+  "trm_uefi_kernel/host_test/src/k3_head_bench.rs",
+  "trm_uefi_kernel/host_test/src/main.rs",
+  "trm_uefi_kernel/moe_router/src/main.rs",
+  "trm_uefi_kernel/sovereign_fusion_scanner/src/main.rs",
+  "trm_uefi_kernel/sovereign_installer/src/main.rs",
+  "trm_uefi_kernel/trm_companion_bridge/src/main.rs"
+ ],
  "counts": {
   "kernel_files_measured": 407,
-  "kernel_verified": 363,
-  "kernel_orphaned": 44,
+  "kernel_verified": 368,
+  "kernel_orphaned": 39,
   "orphan_classes": {
    "REFERENCED_IN_CODE": 1,
    "REFERENCED_IN_TOOL": 37,
-   "NEVER_REFERENCED": 6
+   "NEVER_REFERENCED": 1
   }
  },
  "superseded_claim": {
@@ -1572,44 +1588,35 @@
    "name": "arc_object_sram",
    "file": "trm_uefi_kernel/host_test/src/arc_object_sram.rs",
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
-   "status": "ORPHANED",
+   "status": "VERIFIED",
    "declared_in": [],
-   "why": "no `mod` declaration in its own crate root -> never compiled",
-   "class": "NEVER_REFERENCED",
-   "referenced_by": []
+   "why": ""
   },
   {
    "name": "fast_path_sram_bench",
    "file": "trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs",
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
-   "status": "ORPHANED",
+   "status": "VERIFIED",
    "declared_in": [],
-   "why": "no `mod` declaration in its own crate root -> never compiled",
-   "class": "NEVER_REFERENCED",
-   "referenced_by": []
+   "why": ""
   },
   {
    "name": "float_math",
    "file": "trm_uefi_kernel/host_test/src/float_math.rs",
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
-   "status": "ORPHANED",
+   "status": "VERIFIED",
    "declared_in": [
-    "trm_uefi_kernel/src/lib.rs",
-    "trm_uefi_kernel/src/main.rs"
+    "trm_uefi_kernel/host_test/src/k3_head_bench.rs"
    ],
-   "why": "no `mod` declaration in its own crate root -> never compiled",
-   "class": "NEVER_REFERENCED",
-   "referenced_by": []
+   "why": ""
   },
   {
    "name": "harness_gate",
    "file": "trm_uefi_kernel/host_test/src/harness_gate.rs",
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
-   "status": "ORPHANED",
+   "status": "VERIFIED",
    "declared_in": [],
-   "why": "no `mod` declaration in its own crate root -> never compiled",
-   "class": "NEVER_REFERENCED",
-   "referenced_by": []
+   "why": ""
   },
   {
    "name": "instella_router",
@@ -1617,7 +1624,7 @@
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
    "status": "VERIFIED",
    "declared_in": [
-    "trm_uefi_kernel/host_test/src/main.rs"
+    "trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs"
    ],
    "why": ""
   },
@@ -1625,11 +1632,9 @@
    "name": "k3_head_bench",
    "file": "trm_uefi_kernel/host_test/src/k3_head_bench.rs",
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
-   "status": "ORPHANED",
+   "status": "VERIFIED",
    "declared_in": [],
-   "why": "no `mod` declaration in its own crate root -> never compiled",
-   "class": "NEVER_REFERENCED",
-   "referenced_by": []
+   "why": ""
   },
   {
    "name": "k3_logic",
@@ -1637,7 +1642,7 @@
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
    "status": "VERIFIED",
    "declared_in": [
-    "trm_uefi_kernel/host_test/src/main.rs"
+    "trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs"
    ],
    "why": ""
   },
@@ -1647,7 +1652,7 @@
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
    "status": "VERIFIED",
    "declared_in": [
-    "trm_uefi_kernel/host_test/src/main.rs"
+    "trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs"
    ],
    "why": ""
   },
@@ -1657,7 +1662,7 @@
    "crate_root": "trm_uefi_kernel/host_test/src/main.rs",
    "status": "VERIFIED",
    "declared_in": [
-    "trm_uefi_kernel/host_test/src/main.rs"
+    "trm_uefi_kernel/host_test/src/fast_path_sram_bench.rs"
    ],
    "why": ""
   },

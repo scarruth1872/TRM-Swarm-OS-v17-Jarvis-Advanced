@@ -65,6 +65,21 @@ def declares(roots, name: str) -> bool:
 NON_MODULE_DIRS = {"tests", "bin", "benches", "examples", "archive"}
 
 
+def cargo_targets():
+    """THIRD compilation unit my checker missed: [[bin]] / [[bench]] / [[test]] / [[example]] entries in Cargo.toml.
+    host_test declares four of the six 'dead' files as real binary targets — they compile and run. A file named as a
+    target is not an orphan, and the target root can declare further modules, so these roots must seed the walk too."""
+    out = set()
+    for toml in KTREE.rglob("Cargo.toml"):
+        if any(part in SKIP_PARTS for part in toml.parts):
+            continue
+        txt = toml.read_text(encoding="utf-8", errors="replace")
+        for section in re.finditer(r"\[\[\s*(?:bin|bench|test|example)\s*\]\](.*?)(?=\n\[|\Z)", txt, re.S):
+            for m in re.finditer(r'path\s*=\s*"([^"]+\.rs)"', section.group(1)):
+                out.add((toml.parent / m.group(1)).resolve())
+    return out
+
+
 def rust_files():
     """Files that a crate root could actually declare: *.rs directly in a crate's src/."""
     for p in KTREE.rglob("*.rs"):
@@ -122,6 +137,10 @@ def main():
     compiled = {}
     for r in crate_roots():
         compiled.update(module_graph(r))
+    targets = cargo_targets()
+    for t in targets:                     # a declared target is compiled, and it can declare modules of its own
+        if t.exists():
+            compiled.update(module_graph(t))
 
     entries = []
     seen = set()
@@ -134,7 +153,7 @@ def main():
         seen.add((str(p), name))
         roots = owner_roots(p)
         root = roots[0]
-        ok = p in compiled or declares(roots, name)
+        ok = p.resolve() in compiled or p.resolve() in targets or declares(roots, name)
         entries.append({
             "name": name,
             "file": p.relative_to(ROOT).as_posix(),
@@ -192,6 +211,7 @@ def main():
         "method": "measured from the tree by tools/registry_derive.py; nothing in this file is typed by hand",
         "generated": "2026-11-30",
         "monad_anchor": "0x4D4F4E4144000001",
+        "cargo_targets": sorted(str(t.relative_to(ROOT).as_posix()) for t in targets if t.exists()),
         "counts": {
             "kernel_files_measured": len(entries),
             "kernel_verified": k_stat.get("VERIFIED", 0),
