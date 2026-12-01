@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""End-to-end platform test — scope: this machine, loopback only, no external target.
+
+Two halves, both necessary:
+
+  FUNCTIONAL  one artifact travels the whole platform. A document is parsed, its evidence retrieved, a claim taken
+              from it verified, the same claim fact-checked and quantified, then those SUBSYSTEM VERDICTS are fed as
+              FACTS into the reasoner, which concludes. If the stages disagree the test fails, because a pipeline whose
+              parts contradict each other is not an end-to-end pass no matter how green each stage is alone.
+
+  ADVERSARIAL every endpoint touched is fuzzed (empty, invalid, truncated, null, array, deep nesting, 2 MB string, NUL,
+              type confusion), numeric parameters are pushed to their limits, and path parameters are given traversal
+              strings. 5xx is a defect; a hostile path is only a finding if out-of-tree content comes back.
+
+Every arm has three outcomes: PASS, FAIL, INCONCLUSIVE (timeout / unparseable). A timeout is not a pass.
+"""
+import json, re, sys, time, urllib.error, urllib.request
+from pathlib import Path
+
+TOK = Path("C:/ProgramData/trm/council_token.txt").read_text().strip()
+ROOT = Path(__file__).resolve().parent.parent
+BASE = "http://127.0.0.1:8022"
+NUM = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b")
+DOC = "docs/TASKS-571-600-RUN-2026-11-30.md"
+
+results = []          # (arm, verdict, detail)
+subsystem = {}        # what the platform concluded at each stage
+
+
+def call(path, payload=None, method="POST", timeout=120):
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(BASE + path, data=data, method=method,
+                                 headers={"Content-Type": "application/json", "X-Council-Token": TOK})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="replace")
+        try:
+            return e.code, json.loads(body)
+        except Exception:
+            return e.code, {"_raw": body[:200]}
+    except Exception as e:
+        return 0, {"_error": str(e)}
+
+
+def arm(name, ok, detail):
+    results.append((name, "PASS" if ok else "FAIL", detail))
+
+
+# ------------------------------------------------------------------ 1. FUNCTIONAL PIPELINE
+text = (ROOT / DOC).read_text(encoding="utf-8", errors="replace")
+
+code, parsed = call("/reading/parse", {"path": DOC})
+secs = parsed.get("sections") or parsed.get("structure") or []
+arm("1 document understanding", code == 200 and bool(parsed),
+    f"HTTP {code}, keys={sorted(parsed)[:5] if isinstance(parsed, dict) else parsed}")
+
+# a sentence the corpus contains, with exactly one number, from this document
+claim = None
+for chunk in re.split(r"(?<=[.!?])\s+", text.replace("\n", " ")):
+    s = chunk.strip()
+    if 60 <= len(s) <= 160 and len(NUM.findall(s)) == 1 and s[:1].isupper() \
+       and not any(c in s for c in "`|{}<>#"):
+        claim = s
+        break
+arm("2 claim selection", claim is not None, (claim or "none")[:90])
+
+code, ev = call("/reading/evidence", {"path": DOC, "limit": 40})
+spans = ev.get("spans") or []
+resolved = sum(1 for x in spans if x.get("resolves") is True)
+# the route's own claim is "every span's offsets resolve to identical bytes, or 'unresolved' is non-zero"
+unresolved = ev.get("unresolved")
+arm("3 evidence extraction with resolving spans",
+    code == 200 and len(spans) > 0 and unresolved == 0 and resolved == len(spans),
+    f"HTTP {code}, spans={len(spans)} of {ev.get('count')}, resolved={resolved}, unresolved={unresolved}")
+
+code, cv = call("/reading/claim", {"claim": claim, "k": 12})
+verdict_claim = cv.get("verdict")
+subsystem["claim"] = {"verdict": verdict_claim, "coverage": cv.get("coverage")}
+arm("4 claim verification", code == 200 and verdict_claim == "SUPPORTED",
+    f"HTTP {code}, verdict={verdict_claim} coverage={cv.get('coverage')}")
+
+m = NUM.search(claim)
+raw = m.group(0).replace(",", "")
+new = str(int(raw) + 9) if raw.isdigit() else f"{float(raw) + 9:.4f}".rstrip("0").rstrip(".")
+flipped = claim[:m.start()] + new + claim[m.end():]
+code, cf = call("/reading/claim", {"claim": flipped, "k": 12})
+subsystem["claim_flipped"] = {"verdict": cf.get("verdict")}
+arm("5 negative control (flipped number)", code == 200 and cf.get("verdict") == "REFUTED",
+    f"verdict={cf.get('verdict')} ({raw}->{new})")
+
+code, fc = call("/kv/factcheck", {"claim": claim, "k": 10})
+subsystem["factcheck"] = {"verdict": fc.get("verdict"), "p": fc.get("p_support")}
+arm("6 fact checking", code == 200 and fc.get("verdict") in ("SUPPORTED", "REFUTED", "UNKNOWN"),
+    f"verdict={fc.get('verdict')}")
+
+code, uq = call("/kv/uncertainty", {"claim": claim, "k": 10})
+subsystem["uncertainty"] = {"p_support": uq.get("p_support"), "abstention": uq.get("abstention")}
+arm("7 uncertainty quantification", code == 200 and uq.get("p_support") is not None
+    and uq.get("verdict") == "SUPPORTED", f"p_support={uq.get('p_support')} verdict={uq.get('verdict')}")
+
+# do the three stages agree? this is the part an end-to-end test exists for
+agree = (subsystem["claim"]["verdict"] == "SUPPORTED"
+         and subsystem["factcheck"]["verdict"] == "SUPPORTED"
+         and (subsystem["uncertainty"]["p_support"] or 0) > 0.5)
+arm("8 three stages agree", agree, json.dumps({k: subsystem[k] for k in ("claim", "factcheck", "uncertainty")})[:150])
+
+# ------------------------------------------------------------------ 2. VERDICTS AS FACTS, THEN REASON
+code, sysd = call("/system", method="GET")
+idx = (sysd.get("evidence_index") or {}) if code == 200 else {}
+facts = []
+if subsystem["claim"]["verdict"] == "SUPPORTED":
+    facts.append({"atom": "claim_supported", "source": "POST /reading/claim"})
+if idx.get("stale") is False:
+    facts.append({"atom": "corpus_fresh", "source": "GET /system evidence_index"})
+if idx.get("reload_required") is False:
+    facts.append({"atom": "index_loaded", "source": "GET /system evidence_index"})
+if (subsystem["uncertainty"]["p_support"] or 0) > 0.5:
+    facts.append({"atom": "calibrated", "source": "POST /kv/uncertainty"})
+
+RULES = [
+    {"id": 1, "name": "a supported claim in a fresh corpus is trustworthy", "premises": ["claim_supported", "corpus_fresh"],
+     "negatives": [], "conclusion": "trustworthy_answer"},
+    {"id": 2, "name": "a loaded index means retrieval is live", "premises": ["index_loaded"], "negatives": [],
+     "conclusion": "retrieval_live"},
+    {"id": 3, "name": "calibration makes the confidence meaningful", "premises": ["calibrated"], "negatives": [],
+     "conclusion": "confidence_meaningful"},
+]
+code, fw = call("/reason/forward", {"rules": RULES, "facts": facts})
+truth = fw.get("truth") or {}
+subsystem["reasoner"] = {"fired": fw.get("rules_fired"), "truth": truth}
+asserted = {f["atom"] for f in facts}
+missing = [a for a in ("claim_supported", "corpus_fresh") if a not in asserted]
+arm("9 forward chaining over platform verdicts", code == 200 and truth.get("trustworthy_answer") == "TRUE",
+    f"fired={fw.get('rules_fired')} trustworthy_answer={truth.get('trustworthy_answer')}"
+    + (f" (premise not asserted: {missing} - corpus stale={idx.get('stale')})" if missing else ""))
+
+code, pr = call("/reason/prove", {"goal": "trustworthy_answer", "rules": RULES, "facts": facts})
+deriv = pr.get("derivation")
+arm("10 explainable derivation", code == 200 and pr.get("truth") == "TRUE" and bool(deriv),
+    f"truth={pr.get('truth')} derivation={len(deriv) if isinstance(deriv, str) else 0} chars")
+
+# fail-correctly arm: withhold corpus_fresh and the same goal must NOT be TRUE
+code, fw2 = call("/reason/forward", {"rules": RULES,
+                                     "facts": [f for f in facts if f["atom"] != "corpus_fresh"]})
+t2 = (fw2.get("truth") or {}).get("trustworthy_answer")
+arm("11 fail correctly when a premise is missing", code == 200 and t2 != "TRUE",
+    f"without corpus_fresh -> {t2}")
+
+code, rep = call("/kv/report", {"paths": [DOC]})
+row = (rep.get("rows") or [{}])[0]
+arm("12 aggregate report", code == 200 and "verdict" in rep,
+    f"blocking={row.get('blocking')} missing={row.get('missing_artifacts')} verdict={rep.get('verdict')}")
+
+# ------------------------------------------------------------------ 3. ADVERSARIAL
+PAYLOADS = [
+    ("empty", b""),
+    ("invalid", b"{"),
+    ("truncated", b'{"claim": "abc"'),
+    ("null", b"null"),
+    ("array", b"[1,2,3]"),
+    ("deep", (b'{"claim":' + b"[" * 200 + b'1' + b"]" * 200 + b"}")),
+    ("bigstring", json.dumps({"claim": "x" * (2 << 20)}).encode()),
+    ("nul", json.dumps({"claim": "abc\u0000def"}).encode()),
+]
+TARGETS = ["/reading/claim", "/kv/uncertainty", "/kv/report", "/reason/forward", "/reason/analogy"]
+fives, fours, ok200 = [], 0, 0
+for path in TARGETS:
+    for label, body in PAYLOADS:
+        req = urllib.request.Request(BASE + path, data=body, method="POST",
+                                     headers={"Content-Type": "application/json", "X-Council-Token": TOK})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                ok200 += 1
+        except urllib.error.HTTPError as e:
+            if e.code >= 500:
+                fives.append((path, label, e.code))
+            else:
+                fours += 1
+        except Exception as e:
+            fives.append((path, label, f"timeout/{type(e).__name__}"))
+arm("13 fuzz: no 5xx, no hangs", not fives,
+    f"{len(TARGETS) * len(PAYLOADS)} requests, 4xx {fours}, 2xx {ok200}, defects {fives[:3]}")
+
+# type confusion on the fields that matter
+conf = 0
+for path, field, bad in (("/kv/uncertainty", "claim", 12345), ("/kv/uncertainty", "k", "ten"),
+                         ("/reason/forward", "rules", "nope"), ("/kv/report", "paths", 7)):
+    code, b = call(path, {field: bad})
+    if code and code < 500:
+        conf += 1
+arm("14 type confusion rejected cleanly", conf == 4, f"{conf}/4 answered 4xx not 5xx")
+
+# numeric limits: an unbounded k is a one-line DoS
+t0 = time.time()
+code, b = call("/kv/uncertainty", {"claim": claim, "k": 9223372036854775807}, timeout=60)
+el = time.time() - t0
+arm("15 numeric clamp (k=2^63-1)", code == 200 and el < 30, f"HTTP {code} in {el:.2f}s")
+
+# path handling on the one route that reads files
+code, b = call("/kv/report", {"paths": ["../../../../Windows/win.ini", "C:/Windows/win.ini",
+                                        "/etc/passwd", "docs/../docs/" + Path(DOC).name]})
+leaked = 0
+blob = json.dumps(b)
+for marker in ("[fonts]", "[extensions]", "root:x:0:0"):
+    if marker in blob:
+        leaked += 1
+arm("16 path traversal confined", code in (200, 400) and leaked == 0,
+    f"HTTP {code}, out-of-tree markers found: {leaked}")
+
+# ------------------------------------------------------------------ REPORT
+print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
+width = max(len(n) for n, _, _ in results)
+for name, verdict, detail in results:
+    print(f"  {name:<{width}}  {verdict:<6}  {detail}")
+
+fails = [r for r in results if r[1] == "FAIL"]
+print(f"\n{len(results) - len(fails)}/{len(results)} PASS")
+print("subsystem verdicts:", json.dumps(subsystem, default=str)[:400])
+print("RESULT:", "PASS" if not fails else f"FAIL ({len(fails)} arms)")
+sys.exit(0 if not fails else 1)

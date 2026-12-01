@@ -1,0 +1,93 @@
+{
+ "checkpoint": "checkpoint-2026-11-30-endtoend",
+ "head": "bfccc24ad4a290ef91a5598072cc6f07af4ee4a3",
+ "head_subject": "G306: the platform now reports whether its own corpus is stale, and whether a route is really served",
+ "git_dirty_paths": 30,
+ "system": {
+  "build_commit": "bfccc24",
+  "real_modules_count": 44,
+  "module_files_on_disk": 44,
+  "module_files_orphaned": 0,
+  "kernel_crate_module_files": 223,
+  "kernel_crate_modules_declared": 223,
+  "kernel_crate_modules_orphaned": 0,
+  "monad_anchor": "0x4D4F4E4144000001",
+  "voltage_phi_v": 0.8783,
+  "evidence_index": {
+   "chunks": 3005,
+   "docs_newer_than_index": 0,
+   "docs_on_disk": 112,
+   "files": 229,
+   "index_age_s": 1175,
+   "index_file": "council_evidence_index_v6.json",
+   "index_file_discovered": "council_evidence_index_v6.json",
+   "newest_doc": "CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+   "rebuild": "python tools/build_council_index.py --out v<N+1>; evidence_index.rs discovers the highest vN",
+   "reload_required": false,
+   "semantics": "docs_newer_than_index>0 means retrieval cannot cite those documents: a claim about them answers UNKNOWN, which reads as caution and is an out-of-date corpus. reload_required means a newer index exists on disk that this process has not loaded",
+   "stale": false
+  }
+ },
+ "suites": {
+  "reason": {
+   "rows": 10,
+   "served": 10,
+   "not_served": []
+  },
+  "reading": {
+   "rows": 10,
+   "served": 10,
+   "not_served": []
+  },
+  "kv": {
+   "rows": 10,
+   "served": 10,
+   "not_served": []
+  }
+ },
+ "health": {
+  "build_commit": "bfccc24",
+  "cpu_clock_mhz": 3800.0,
+  "kernel": "Native Rust Sovereign Kernel v19.1.0-sovereign",
+  "memory_kb": 32768,
+  "memory_percent": 50.14,
+  "monad_anchor": "0x4D4F4E4144000001",
+  "python_active": false,
+  "status": "HEALTHY",
+  "uptime_seconds": 18,
+  "voltage_measured": true,
+  "voltage_phi_v": 0.8774,
+  "voltage_rails": {
+   "labels": {
+    "v_core": "Vcore",
+    "v_gpu": "GPU Core Voltage (VDDCR_GFX)",
+    "v_soc": "SoC Voltage (SVI2 TFN)"
+   },
+   "measured": true,
+   "readings": 417,
+   "source": "HWiNFO64 shared memory (SM2)",
+   "v_core": 1.472,
+   "v_core_source": "HWiNFO64 SM2: Vcore (SVI2)",
+   "v_ddr": 1.2,
+   "v_ddr_source": "WMI Win32_PhysicalMemory.ConfiguredVoltage (SPD configured, not a live rail)",
+   "v_gpu": 1.158132553100586,
+   "v_soc": 1.024999976158142
+  }
+ },
+ "rail_sample": {
+  "labels": {
+   "v_core": "Vcore",
+   "v_gpu": "GPU Core Voltage (VDDCR_GFX)",
+   "v_soc": "SoC Voltage (SVI2 TFN)"
+  },
+  "measured": true,
+  "readings": 417,
+  "source": "HWiNFO64 shared memory (SM2)",
+  "v_core": 1.472,
+  "v_core_source": "HWiNFO64 SM2: Vcore (SVI2)",
+  "v_ddr": 1.2,
+  "v_ddr_source": "WMI Win32_PhysicalMemory.ConfiguredVoltage (SPD configured, not a live rail)",
+  "v_gpu": 1.158132553100586,
+  "v_soc": 1.024999976158142
+ }
+}

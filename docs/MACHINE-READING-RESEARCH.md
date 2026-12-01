@@ -7,7 +7,7 @@ in the abstract; it is to name, for each task, **the check that would prove the 
 
 | asset | measured | source |
 |---|---|---|
-| retrieval index | **2,403 chunks from 191 files**, 768-dim, cosine with a 0.30 floor | `data/council_evidence_index_v4_meta.json` |
+| retrieval index | **3,005 chunks from 229 files**, 768-dim, cosine with a 0.30 floor (v4 held 2,403/191; rebuilt 2026-11-30) | `data/council_evidence_index_v6_meta.json` |
 | embedding model | `nomic-embed-text` on **:8593** (local llama.cpp) | same meta |
 | generator | `gpt-oss` on **:8587** (local llama.cpp, Vulkan) | `/health` on both ports |
 | text corpus | 126 files / 5 MB under `docs/`, 227 files / 17 MB under `evidence/`, 5 blog posts | `find` + `du` |

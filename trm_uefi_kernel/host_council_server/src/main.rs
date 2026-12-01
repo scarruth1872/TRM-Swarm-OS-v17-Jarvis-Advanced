@@ -2912,6 +2912,8 @@ fn build_proposal(
     // different verdicts from it - the record must not imply otherwise.
     let ladder = crate::sovereign_axioms::ladder(&raw_topic);
     let evals = evaluate_all_agents(id, &topic, raw_is_deliberation, &agent_evidence, &evidence_block, llm_ok, ssm_gate, &ladder, &raw_topic);
+    // one stamp per proposal: the 14 heads answer in-process within milliseconds of each other
+    let deliberation_ts = now_utc_string();
     for e in evals {
         if e.llm_parsed { llm_parsed += 1; }
         if e.llm_failed { llm_failed += 1; }
@@ -2936,7 +2938,9 @@ fn build_proposal(
             "agent": e.name,
             "role": e.role,
             "comment": e.comment,
-            "timestamp": "2026-08-23 18:30:00"
+            // the time this record is written, not a literal. The previous constant stamped all 1,648 proposals'
+            // 14 deliberations with "2026-08-23 18:30:00" - a date months before most of them existed.
+            "timestamp": deliberation_ts
         }));
 
         // THE TRITS ARE ALWAYS AVAILABLE. The per-agent K3 head answers in ~60 us with no model,
@@ -3210,6 +3214,38 @@ fn spawn_proposal_evaluation(
         }
         save_ledger(&st);
     });
+}
+
+/// Format unix seconds as "YYYY-MM-DD HH:MM:SS" (UTC) — Howard Hinnant's civil_from_days.
+///
+/// The deliberation record stamped all 14 comments with the literal "2026-08-23 18:30:00", so the view reported a time
+/// months before the proposal existed and 1,648 proposals shared one instant. A typed timestamp cannot be checked; this
+/// one is derived from the clock when the record is written.
+fn civil_from_unix(secs: u64) -> String {
+    let days = (secs / 86_400) as i64;
+    let rem = secs % 86_400;
+    let (h, mi, s) = (rem / 3600, (rem % 3600) / 60, rem % 60);
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let mut y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    if m <= 2 {
+        y += 1;
+    }
+    format!("{y:04}-{m:02}-{d:02} {h:02}:{mi:02}:{s:02}")
+}
+
+fn now_utc_string() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    civil_from_unix(secs)
 }
 
 fn lock_state(state: &Arc<Mutex<CouncilState>>) -> std::sync::MutexGuard<'_, CouncilState> {

@@ -10,7 +10,7 @@ blocked ones say why rather than producing a plausible-looking shell.
 | clinical free text | **200 real trial records** (381,708 B), inclusion/exclusion criteria, summaries, conditions | `evidence/clinicaltrials_sample.json`, sampled from `AllPublicXML.zip` (612,025 entries, sha256 `0089cf0f…`) |
 | organism/ID vocabulary | **6 ESKAPE organisms, 14 UniProt proteome IDs** | `data/eskape_proteomes.json`, `data/eskape_candidates.json` |
 | compound vocabulary | 406 ChEMBL LxC actives with IDs | `evidence/chembl_lpxc_actives.json` |
-| retrieval index | 2,403 chunks / 191 files, 768-d | `data/council_evidence_index_v4_meta.json` |
+| retrieval index | **3,005 chunks / 229 files**, 768-d (was 2,403/191 at v4; rebuilt 2026-11-30) | `data/council_evidence_index_v6_meta.json` |
 | **UMLS / SNOMED / RxNorm / MeSH** | **absent** — no vocabulary files on disk | `ls data evidence` — zero matches |
 | **multilingual corpora / models** | **absent** — no non-English text, no multilingual encoder | archive scan |
 | **clinical NER / relation models** | **absent** — no trained IE model of any kind | `rg` over `*.rs`/`*.py` |

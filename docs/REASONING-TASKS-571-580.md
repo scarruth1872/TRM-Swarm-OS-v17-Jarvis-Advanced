@@ -1,3 +1,24 @@
+> **ERRATA (2026-11-30) — this is a dated investigation, not current status.**
+>
+> Every `ABSENT` below was accurate on 2026-11-24: the code did not exist. It has since been built, wired and
+> harnessed. Current status, from `GET /reason/suite` (all ten rows report `served`, checked against
+> `trm_uefi_kernel/host_council_server/src/served.rs`) and the runs recorded in `docs/TASKS-571-600-RUN-2026-11-30.md`:
+>
+> | task | 2026-11-24 | 2026-11-30 |
+> |---|---|---|
+> | 571 forward chaining | ABSENT | `POST /reason/forward`, `tools/reasoning_verify.py` passes |
+> | 572 backward chaining | ABSENT | `POST /reason/prove`, derivation trace |
+> | 573 case-based | ABSENT | `POST /reason/case`, beats the mean predictor |
+> | 574 analogical | ABSENT | `POST /reason/analogy` — **parity with zero-delta (+0.23 %), capability unproven** |
+> | 575 abductive | ABSENT | `POST /reason/abduce`, `tools/reasoning_abduction_verify.py` passes |
+> | 576 default | ABSENT | exception gate in `trm_uefi_kernel/src/reasoning_engine.rs`, applies and is defeated |
+> | 577 temporal | ABSENT | `POST /reason/temporal`, Allen relations |
+> | 578 spatial | ABSENT | `POST /reason/spatial`, contact graph |
+> | 579 suite | NOTHING TO INDEX | `GET /reason/suite`, 10 served |
+> | 580 explainable reports | PARTIAL | `POST /reason/prove` returns a derivation tree |
+>
+> The body below is kept unedited as the record of what was missing and why. Do not read it as present state.
+
 # Tasks 571-580 (Reasoning Systems) — where the platform actually is
 
 Investigated 2026-11-24 against the code, not the module register. Every claim below is a search result or a
@@ -32,7 +53,7 @@ finding: **all 97 exist on disk.** They live in the cdylib tree and the staging 
 | `staging/v20/swarm_v2_rust_kernel/src` | 110 | no |
 | `scratch/wt_verify{,2}`, `scratch/wt_models`, `scratch/wt_memory` | several | no — worktrees |
 
-What was actually wrong with the registry, measured:
+What was actually wrong with the registry, counted by `tools/registry_derive.py`:
 
 1. **Stale in both directions.** It claimed 322 modules across (uefi 188, dll 93, trm-rust 41) against 218
    live modules today, and **34 live modules were missing from it** (`aura_spectrum`, `ddr_scan`,
@@ -150,7 +171,7 @@ actives (`evidence/chembl_lpxc_actives.json`).
 | strict (`mw>450, logp>4, hbd>4, hba>8`) | 406 | **406 (100%)** | 5 | 401 | PASS |
 
 The second profile exists because the published thresholds are so lenient that **not one of the 406 reaches two
-violations** — a rule base that never derives a positive cannot be verified by running it. The strict thresholds
+violations** — a rule base that never derives a positive cannot be checked by running it. The strict thresholds
 are stated up front, not tuned until something passed.
 
 **The harness earned its keep on the first run.** With 8 pairwise rules instead of 10, CHEMBL242031 (hbd 5,
