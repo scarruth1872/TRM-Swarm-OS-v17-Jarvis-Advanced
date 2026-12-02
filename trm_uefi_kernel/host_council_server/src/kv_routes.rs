@@ -57,42 +57,6 @@ fn read_confined(path: &str) -> Result<(String, String, String), String> {
 }
 
 /// Scores every sentence of the retrieved chunks and returns the best evidence with its signals.
-/// Rejoin sentences that the splitter cut at a HARD WRAP rather than a sentence end.
-///
-/// These docs wrap prose at ~120 columns and `split_sentences` breaks at every newline, so one sentence can arrive as
-/// two fragments: the words in one, the number in the other. A claim quoting such a sentence verbatim then scored 0.9
-/// coverage with its quantity "absent" (measured 2026-12-02). A fragment that ends WITHOUT terminal punctuation is a
-/// wrap, so it is appended to the previous unit; a fragment that ends with `.`, `!`, `?`, `:` or `;` - or with `|`,
-/// which is how a markdown table row ends - starts a new unit, so a table's numbers never contaminate a prose claim.
-///
-/// Scoring the whole chunk instead was tried and measured worse (accuracy 20/27, Brier 0.1735): at chunk granularity
-/// every number in the chunk "agrees" with the claim, so a falsified figure passed.
-fn join_soft_wraps(text: &str) -> Vec<String> {
-    let mut units: Vec<String> = Vec::new();
-    for s in split_sentences(text) {
-        let t = s.text.trim();
-        if t.is_empty() {
-            continue;
-        }
-        let ends_unit = t.ends_with('.') || t.ends_with('!') || t.ends_with('?')
-            || t.ends_with(':') || t.ends_with(';') || t.ends_with('|');
-        match units.last_mut() {
-            Some(last)
-                if !(last.ends_with('.') || last.ends_with('!') || last.ends_with('?')
-                     || last.ends_with(':') || last.ends_with(';') || last.ends_with('|')) =>
-            {
-                last.push(' ');
-                last.push_str(t);
-                if ends_unit {
-                    // the wrap completed the sentence; nothing further to do
-                }
-            }
-            _ => units.push(t.to_string()),
-        }
-    }
-    units
-}
-
 fn best_evidence(claim: &str, k: usize) -> (Vec<String>, Option<(String, String, f64)>, usize, usize) {
     // Two arms, deliberately: semantic similarity for "about the same thing", lexical overlap for "says this".
     // The second exists because a claim that quotes one sentence of the corpus was missed by the first on 3/12
@@ -109,7 +73,7 @@ fn best_evidence(claim: &str, k: usize) -> (Vec<String>, Option<(String, String,
     let mut sentences: Vec<String> = Vec::new();
     let mut best: Option<(String, String, f64)> = None; // (source, sentence, score)
     for h in &hits {
-        for unit in join_soft_wraps(&h.text) {
+        for unit in trm_uefi_kernel::text_reading::join_soft_wraps(&h.text) {
             let c = verify(claim, &[unit.clone()]);
             if c.coverage > 0.0 && best.as_ref().map(|(_, _, b)| c.coverage > *b).unwrap_or(true) {
                 best = Some((h.source.clone(), unit.clone(), c.coverage));

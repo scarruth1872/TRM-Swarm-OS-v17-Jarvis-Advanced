@@ -188,6 +188,17 @@ fn contains_contiguous(hay: &[String], needle: &[String]) -> bool {
     hay.windows(needle.len()).any(|w| w == needle)
 }
 
+/// Tokens for the VERBATIM test only. `content_tokens` drops every 1-character token, which silently deletes
+/// single-digit numbers: "majority 9" and "majority 2" then compare as identical, and a flipped digit is
+/// excused as a verbatim quote at the verbatim check below (measured 2026-12-03: task 585 flip case 8).
+fn verbatim_tokens(text: &str) -> Vec<String> {
+    normalise(text)
+        .split(|c: char| !c.is_alphanumeric() && c != '.' && c != '%' && c != '-')
+        .filter(|t| (t.len() > 1 || t.chars().all(|c| c.is_ascii_digit())) && !STOP.contains(t))
+        .map(|t| t.to_string())
+        .collect()
+}
+
 /// Task 585 — verify a claim against a set of evidence sentences.
 ///
 /// Order of decision, and each branch says why:
@@ -216,7 +227,7 @@ pub fn verify(claim_text: &str, evidence: &[String]) -> Check {
         };
     };
 
-    let claim_full = content_tokens(&claim.text);
+    let claim_full = verbatim_tokens(&claim.text);
     let claim_tokens = content_tokens_without_numbers(&claim.text);
     // the same quantities `extract` produced, kept with their offsets so hedging can be scoped per number
     let claim_q = quantities(&claim.text);
@@ -285,7 +296,7 @@ pub fn verify(claim_text: &str, evidence: &[String]) -> Check {
 
     let (best_i, best_cov) = best.expect("checked non-empty");
     // The claim's own sentence, present in the index, is evidence FOR it. Nothing else in the chunk may refute it.
-    let best_is_verbatim = contains_contiguous(&content_tokens(&evidence[best_i]), &claim_full);
+    let best_is_verbatim = contains_contiguous(&verbatim_tokens(&evidence[best_i]), &claim_full);
     let conflict_decides = |cov: f64| !best_is_verbatim && cov + COVERAGE_EPS >= best_cov;
     let mut discounted: Option<f64> = None;
 

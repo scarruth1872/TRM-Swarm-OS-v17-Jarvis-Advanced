@@ -273,7 +273,16 @@ fn fence_ranges(text: &str) -> Vec<(usize, usize)> {
         }
     }
     if let Some(bs) = open {
-        out.push((bs, text.len()));
+        // A chunk that begins inside a fenced block carries the CLOSING fence and no opener. Treating that dangling
+        // fence as an opener hid every prose line after it - task 585 item 2 had no scorable unit at all because of it
+        // (measured 2026-12-03, docs/READING-RECALL-DIAGNOSIS-2026-12-03.md). Only a fence at the very start of the
+        // text can be a genuinely unclosed block, and only that case may swallow the remainder.
+        let le = text[bs..].find('\n').map(|i| bs + i + 1).unwrap_or(text.len());
+        if bs == 0 {
+            out.push((bs, text.len()));
+        } else {
+            out.push((bs, le));
+        }
     }
     out
 }
@@ -518,4 +527,40 @@ pub fn find_normalised(haystack: &str, needle: &str) -> Option<usize> {
     let (h, map) = normalise_map(haystack);
     let pos = h.find(&n)?;
     map.get(pos).copied()
+}
+
+/// Rejoin sentences that the splitter cut at a HARD WRAP rather than a sentence end.
+///
+/// These docs wrap prose at ~120 columns and `split_sentences` breaks at every newline, so one sentence can arrive as
+/// two fragments: the words in one, the number in the other. A claim quoting such a sentence verbatim then scored 0.9
+/// coverage with its quantity "absent" (measured 2026-12-02). A fragment that ends WITHOUT terminal punctuation is a
+/// wrap, so it is appended to the previous unit; a fragment that ends with `.`, `!`, `?`, `:` or `;` - or with `|`,
+/// which is how a markdown table row ends - starts a new unit, so a table's numbers never contaminate a prose claim.
+///
+/// Scoring the whole chunk instead was tried and measured worse (accuracy 20/27, Brier 0.1735): at chunk granularity
+/// every number in the chunk "agrees" with the claim, so a falsified figure passed.
+pub fn join_soft_wraps(text: &str) -> Vec<String> {
+    let mut units: Vec<String> = Vec::new();
+    for s in split_sentences(text) {
+        let t = s.text.trim();
+        if t.is_empty() {
+            continue;
+        }
+        let ends_unit = t.ends_with('.') || t.ends_with('!') || t.ends_with('?')
+            || t.ends_with(':') || t.ends_with(';') || t.ends_with('|');
+        match units.last_mut() {
+            Some(last)
+                if !(last.ends_with('.') || last.ends_with('!') || last.ends_with('?')
+                     || last.ends_with(':') || last.ends_with(';') || last.ends_with('|')) =>
+            {
+                last.push(' ');
+                last.push_str(t);
+                if ends_unit {
+                    // the wrap completed the sentence; nothing further to do
+                }
+            }
+            _ => units.push(t.to_string()),
+        }
+    }
+    units
 }

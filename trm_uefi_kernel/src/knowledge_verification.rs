@@ -371,6 +371,193 @@ fn looks_like_path(tok: &str) -> bool {
             || t.ends_with(".txt") || t.ends_with(".k3"))
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// 597 — the provenance predicate (see docs/KV-REPORT-PREDICATE-PATCH-2026-12-03.md)
+// ---------------------------------------------------------------------------------------------------------
+
+/// The four words from the pre-filter at the call site, kept here because the scope test needs their
+/// positions, not a boolean.
+const TRIGGER_WORDS: [&str; 4] = ["measured", "verified", "passes", "confirmed"]; // see docs/KV-REPORT-PRECISION-AUDIT-2026-12-03.md
+
+/// The extensions a citation in this repository actually uses. Wider than `looks_like_path` on purpose: a
+/// document that names `START_TRM_PLATFORM.bat:250` or `test_ledger.py` has cited something a reader can open,
+/// and the old six-ending list reported those citations as missing provenance.
+const PROVENANCE_EXTS: [&str; 16] = [
+    ".rs", ".py", ".md", ".json", ".txt", ".k3", ".bat", ".ps1", ".toml", ".yml", ".yaml", ".js", ".ts",
+    ".sql", ".csv", ".sh",
+];
+
+fn ends_in_extension(s: &str) -> bool {
+    PROVENANCE_EXTS.iter().any(|e| s.ends_with(e) && s.len() > e.len())
+}
+
+/// Strip the punctuation a sentence wraps a token in. `:` and `/` survive because a `file.ext:line` citation
+/// needs them; the trailing full stop belongs to the sentence, not to the path.
+fn trim_token(tok: &str) -> &str {
+    let t = tok.trim_matches(|c: char| c.is_ascii_punctuation() && !matches!(c, '_' | ':' | '/' | '\\' | '.'));
+    let t = t.trim_end_matches(|c: char| matches!(c, ',' | ';' | '!' | '?' | ':'));
+    if t.ends_with('.') && !ends_in_extension(t) {
+        &t[..t.len() - 1]
+    } else {
+        t
+    }
+}
+
+/// True when the token names something a reader can check: a path, a bare file name, a `file.ext:line`
+/// citation, a commit hash, or a `a::b` test id. The rule exists to catch a result asserted with nothing
+/// behind it, so any of these is provenance.
+fn looks_like_provenance(tok: &str) -> bool {
+    let t = trim_token(tok);
+    if t.is_empty() {
+        return false;
+    }
+    if t.contains("::") {
+        return true;
+    }
+    let stem = match t.rsplit_once(':') {
+        Some((head, tail)) if !tail.is_empty() && tail.chars().all(|c| c.is_ascii_digit()) => head,
+        _ => t,
+    };
+    if ends_in_extension(stem) {
+        return true;
+    }
+    let hex = t.trim_matches(|c: char| !c.is_ascii_alphanumeric());
+    (7..=40).contains(&hex.len())
+        && hex.chars().all(|c| c.is_ascii_hexdigit())
+        && hex.chars().any(|c| c.is_ascii_digit())
+        && hex.chars().any(|c| c.is_ascii_alphabetic())
+}
+
+fn line_has_provenance(line: &str) -> bool {
+    line.split_whitespace().any(looks_like_provenance)
+}
+
+/// True when the citation sits on the line immediately above or below (blank lines skipped). A sentence that
+/// wraps, or a bullet whose source is on its second line, is not an unsupported assertion; reading one line at
+/// a time reported 22 findings that cited the very next line.
+/// True when the line closes a sentence: a citation beyond that point belongs to a different claim.
+fn ends_sentence(s: &str) -> bool {
+    let t = s.trim_end_matches(|c: char| matches!(c, '*' | '_' | '`' | ')' | ']' | '"' | '\''));
+    t.ends_with('.') || t.ends_with('!') || t.ends_with('?')
+}
+
+/// True when the citation belongs to the same sentence, on the line immediately above or below. A sentence
+/// that wraps, or a bullet whose source is on its second line, is not an unsupported assertion; the naive
+/// version of this rule reported 22 findings that cited the very next line.
+fn neighbour_has_provenance(lines: &[&str], i: usize) -> bool {
+    let cur = lines[i].trim_end();
+    let next = if i + 1 < lines.len() { lines[i + 1].trim() } else { "" };
+    // A lead-in ends with a colon and hands its content to the next line, so only the line below can
+    // carry its citation; the line above belongs to the previous sentence.
+    if cur.trim_end_matches(|c: char| matches!(c, '*' | '_' | '`')).ends_with(':') {
+        return !next.is_empty() && line_has_provenance(next);
+    }
+    // Read a neighbour only when the sentence actually runs across the line break. A line that ends a
+    // sentence is a complete assertion: a citation two lines up belongs to a different claim, and
+    // accepting it is how a "Base Commit:" header silently absolved the sentence below it.
+    if ends_sentence(cur) {
+        return false;
+    }
+    if i > 0 {
+        let prev = lines[i - 1].trim();
+        if !prev.is_empty() && line_has_provenance(prev) {
+            return true;
+        }
+    }
+    !next.is_empty() && line_has_provenance(next)
+}
+
+/// A substring test cannot tell a trigger word from its denial: `un…`, `not …`, `never …` and the verb that
+/// begins with `by` all carry the affirmative spelling inside them, so a line denying a result was reported
+/// for asserting one. This checks the word immediately before each occurrence instead, which keeps the 15
+/// lines that carry both forms of the same word.
+fn negated_before(lower: &str, at: usize) -> bool {
+    const DENIALS: [&str; 9] = ["un", "not", "no", "never", "n't", "non", "by", "cannot", "without"];
+    let start = at.saturating_sub(18);
+    let pre = lower.get(start..at).unwrap_or("").trim_end();
+    DENIALS.iter().any(|n| {
+        pre.ends_with(n) && {
+            let head = &pre[..pre.len() - n.len()];
+            head.chars().last().map(|c| !c.is_alphabetic()).unwrap_or(true)
+        }
+    })
+}
+
+fn affirmative(lower: &str) -> bool {
+    for k in TRIGGER_WORDS {
+        let mut from = 0;
+        while let Some(rel) = lower[from..].find(k) {
+            let at = from + rel;
+            if !negated_before(lower, at) {
+                return true;
+            }
+            from = at + k.len();
+        }
+    }
+    false
+}
+
+/// A line that states a result states a quantity, or names the quantity it reports. A line with neither is a
+/// status tag, a title, an instruction or a fragment. Digits cover most of it; `eight of ten` and `three files`
+/// are why the number words are spelled out.
+fn has_quantity(line: &str) -> bool {
+    const CLAIM_NOUNS: [&str; 24] = [
+        "throughput", "latency", "tests", "test", "recall", "accuracy", "score", "scores", "tokens", "tasks",
+        "fail", "delta", "share", "errors", "cases", "modules", "probes", "services", "nodes", "pairs",
+        "records", "chunks", "dockets", "artifacts",
+    ];
+    const NUMBER_WORDS: [&str; 24] = [
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "dozen", "hundred", "thousand", "million", "billion", "half", "twice", "both", "single", "double",
+        "triple", "quarter",
+    ];
+    line.chars().any(|c| c.is_ascii_digit())
+        || line.split(|c: char| !c.is_ascii_alphabetic()).any(|w| {
+            CLAIM_NOUNS.iter().chain(NUMBER_WORDS.iter()).any(|n| w.eq_ignore_ascii_case(n))
+        })
+}
+
+/// Is the result word used as a PASSIVE PREDICATE about a subject - "the corpus was verified end to end"?
+///
+/// The quantity gate alone was measured to be too weak: it exempted exactly the sentence this rule exists to catch
+/// (`tools/kv_report_verify.py` FIRES fixture: "The retriever was verified end to end with a fresh corpus after the
+/// rebuild." carries no figure, so nothing fired). A titled use ("Verification") and a negated use are handled by the
+/// structure and affirmation gates; an auxiliary verb plus a result participle is an assertion of fact about
+/// something, and without a path on the line it is exactly what the reviewer should report.
+fn passive_result_assertion(line: &str) -> bool {
+    const AUX: [&str; 11] = ["was", "were", "is", "are", "been", "being", "gets", "got", "be", "became", "remains"];
+    const VERB: [&str; 5] = ["measured", "verified", "confirmed", "tested", "checked"];
+    let words: Vec<String> = line
+        .split(|c: char| !c.is_ascii_alphabetic())
+        .filter(|w| !w.is_empty())
+        .map(|w| w.to_ascii_lowercase())
+        .collect();
+    words.windows(2).any(|w| AUX.contains(&w[0].as_str()) && VERB.contains(&w[1].as_str()))
+        || words.windows(3).any(|w| {
+            AUX.contains(&w[0].as_str())
+                && VERB.contains(&w[2].as_str())
+                && ["been", "not", "just", "already", "now", "again", "fully", "independently"].contains(&w[1].as_str())
+        })
+}
+
+/// Inside a fenced block, skip only what is syntax rather than prose. The corpus holds real result rows inside
+/// transcripts (5 of 9 sampled fenced findings), so skipping every fenced line would buy precision by hiding
+/// them. A `name: value` line counts as code only when the name is an identifier (`_` or `.` in it), which
+/// keeps a transcript line that opens with a word and a colon in scope.
+fn is_code_syntax(line: &str) -> bool {
+    let s = line.trim();
+    if s.starts_with("```") || s.starts_with("//") || s.starts_with("--") || s.starts_with("$ ") {
+        return true;
+    }
+    if matches!(s.chars().next(), Some('{' | '}' | '[' | ']' | '(' | ')' | '<' | '"' | '\'' | '\\')) {
+        return true;
+    }
+    let name_end = s.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '.')).unwrap_or(s.len());
+    let name = &s[..name_end];
+    let rest = s[name_end..].trim_start();
+    (name.contains('_') || name.contains('.')) && (rest.starts_with(':') || rest.starts_with('='))
+}
+
 /// Review a document against four mechanical rules.
 ///
 /// 1. **BLOCKING** — a line asserts a measurement (`measured`, `verified`, `passes`, `PASS`) with no path or
@@ -382,21 +569,43 @@ fn looks_like_path(tok: &str) -> bool {
 /// These are cheap textual rules, not understanding. They are stated so a reader can see exactly what was and was
 /// not checked.
 pub fn review_document(text: &str) -> Vec<Finding> {
+    let lines: Vec<&str> = text.lines().collect();
+    // Fence state is computed once for the document. The rule used to read one line at a time with no idea
+    // whether that line sat inside a transcript.
+    let mut in_fence = false;
+    let mut fenced: Vec<bool> = Vec::with_capacity(lines.len());
+    for l in &lines {
+        if l.trim_start().starts_with("```") {
+            fenced.push(true);
+            in_fence = !in_fence;
+        } else {
+            fenced.push(in_fence);
+        }
+    }
     let mut out = Vec::new();
-    for (i, line) in text.lines().enumerate() {
+    for (i, line) in lines.iter().enumerate() {
         let n = i + 1;
         let lower = line.to_lowercase();
         let has_path = line.split_whitespace().any(looks_like_path);
         let has_offset = lower.contains("offset") || lower.contains("byte") || lower.contains("@");
 
-        // Markdown table rows are skipped for the provenance rules: the source sits in its own column, and the
-        // path rarely survives as a single token. Running the checker on real documents produced four BLOCKING
-        // findings that were all table rows — a false-positive class, fixed here rather than waived.
-        let is_table = line.trim_start().starts_with('|');
-        if !is_table
+        // Structural lines are not assertions by the author: a heading is a title or a status tag (a tag in a
+        // title says the section below reports a result), a blockquote is someone else's text — five of them
+        // quote a claim this platform rejected — and a table row keeps its source in its own column. Table
+        // rows have been skipped since the first fix; the other three were 329 of the 1247 findings.
+        let trimmed = line.trim_start();
+        let is_table = trimmed.starts_with('|');
+        let is_structure = trimmed.starts_with('#') || trimmed.starts_with('>') || is_table;
+        let is_fenced_code = fenced.get(i).copied().unwrap_or(false) && is_code_syntax(line);
+        if !is_structure
+            && !is_fenced_code
             && ["measured", "verified", "passes", "passes:", "confirmed"].iter().any(|k| lower.contains(k))
+            && affirmative(&lower)
+            && (has_quantity(line) || passive_result_assertion(line))
             && !has_path
             && !has_offset
+            && !line_has_provenance(line)
+            && !neighbour_has_provenance(&lines, i)
         {
             out.push(Finding {
                 severity: Severity::Blocking,

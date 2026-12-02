@@ -329,14 +329,25 @@ pub fn summarize(body: &Value) -> Result<Value, String> {
 pub fn claim(body: &Value) -> Result<Value, String> {
     let text = body.get("claim").and_then(|v| v.as_str()).ok_or("'claim' must be a string")?;
     let k = body.get("k").and_then(|v| v.as_u64()).unwrap_or(8) as usize;
-    let hits = evidence_index::search(text, k);
+    // Same two arms as /kv/factcheck: cosine for "about the same thing", content-word overlap for "says this".
+    // A claim quoting one sentence of a 349-character chunk ranked 227 of 3,253 by cosine alone and was never seen
+    // (measured 2026-12-03, docs/READING-RECALL-DIAGNOSIS-2026-12-03.md).
+    let mut hits = evidence_index::search(text, k);
+    for h in evidence_index::search_lexical(text, k) {
+        if !hits.iter().any(|e| e.source == h.source && e.text == h.text) {
+            hits.push(h);
+        }
+    }
     // evidence is sentences, not chunks: a chunk that supports half a claim should not be scored as if it
     // supported the whole thing
     let mut sentences: Vec<String> = Vec::new();
     let mut provenance: Vec<(String, usize)> = Vec::new();
     for h in &hits {
-        for s in split_sentences(&h.text) {
-            sentences.push(s.text.clone());
+        // Joined units, as /kv/factcheck does: these docs wrap at ~120 columns and `split_sentences` breaks at every
+        // newline, so scoring the raw fragments loses the half of the sentence that carries the number or the
+        // negation (task 585: 5 of 15 corpus sentences unverifiable, 3 of them for exactly this).
+        for unit in trm_uefi_kernel::text_reading::join_soft_wraps(&h.text) {
+            sentences.push(unit);
             provenance.push((h.source.clone(), 0));
         }
     }

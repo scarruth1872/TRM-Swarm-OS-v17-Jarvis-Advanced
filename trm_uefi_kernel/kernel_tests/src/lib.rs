@@ -2440,3 +2440,45 @@ mod council_reporting_tests {
         assert_eq!(c.eligible, 14);
     }
 }
+
+
+#[cfg(test)]
+mod reading_recall_tests {
+    //! Task 585 — the two mechanisms measured on 2026-12-03 (docs/READING-RECALL-DIAGNOSIS-2026-12-03.md).
+
+    use trm_uefi_kernel::claims::verify;
+    use trm_uefi_kernel::text_reading::join_soft_wraps;
+
+    /// These docs wrap prose at ~120 columns. A sentence cut at the wrap has its words in one fragment and its number
+    /// in the other, so a claim quoting the sentence matched neither - 5 of 15 corpus sentences were unverifiable
+    /// against the corpus containing them until the units were rejoined.
+    #[test]
+    fn a_hard_wrapped_sentence_is_one_unit_carrying_both_halves() {
+        let text = "The rebuild finished in 41 seconds and\nthe index serves 3,363 chunks.\n\nNext paragraph.";
+        let units = join_soft_wraps(text);
+        let first = units.first().expect("a unit");
+        assert!(first.contains("41 seconds"), "left half lost: {first}");
+        assert!(first.contains("3,363"), "right half lost: {first}");
+        assert_eq!(units.len(), 2, "the blank line must still end the unit: {units:?}");
+    }
+
+    /// A wrapped unit is what makes a verbatim claim findable; the join must not be what makes a claim pass.
+    #[test]
+    fn a_claim_is_supported_by_its_own_joined_sentence() {
+        let evidence = join_soft_wraps(
+            "The rebuild finished in 41 seconds and\nthe index serves 3,363 chunks.",
+        );
+        let check = verify("The rebuild finished in 41 seconds and the index serves 3,363 chunks.", &evidence);
+        assert_eq!(check.verdict.as_str(), "SUPPORTED", "reason: {}", check.reason);
+    }
+
+    /// `content_tokens` drops every 1-character token, which silently deleted single-digit numbers: "majority 9" and
+    /// "majority 2" compared as identical and a flipped digit was excused as a verbatim quote. The verbatim test now
+    /// keeps them, so a changed digit is a conflict and the claim is refuted.
+    #[test]
+    fn a_flipped_single_digit_number_is_not_treated_as_verbatim() {
+        let evidence = vec!["The council reached a majority 9 in favour of the change.".to_string()];
+        let check = verify("The council reached a majority 2 in favour of the change.", &evidence);
+        assert_eq!(check.verdict.as_str(), "REFUTED", "reason: {}", check.reason);
+    }
+}

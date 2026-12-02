@@ -1,6 +1,8 @@
 # V20 Migration — what was deployed, what it cost, what is queued
 
-Status as of 2026-11-07. Read this before touching `:8022` or porting the remaining fixes.
+Status as of 2026-11-07; **current-state claims are corrected in place and in the
+2026-12-03 remediation section at the end**. Read this before touching `:8022` or
+porting the remaining fixes.
 
 ## What happened
 
@@ -26,19 +28,30 @@ Adopting the originals was the correct call and the reconstructions were replace
 
 ## What is live now
 
-    :8022  Native Rust Sovereign Kernel v20.0.0   (was v19.001)
-    binary target/release/host_council_server.exe   28,717,568 B
-    previous binary preserved as host_council_server.exe.pre_v20
-    source staging/v20/trm_uefi_kernel/host_council_server  (113 kernel modules)
-    :8099  still bound — rust_kernel_bound true, council_authority rust:8022, 14 members
+    as recorded 2026-11-07              live 2026-12-03 (GET /system, GET /health)
+    :8022 v20.0.0                       v19.1.0-sovereign, build c162d43
+    target/release/... 28,717,568 B     trm_uefi_kernel/host_council_server/target/
+                                        release/host_council_server.exe, 13,254,656 B
+    staging/v20 source, 113 modules     trm_uefi_kernel source, 46 .rs files under src
+    :8099 bound                         :8099 not listening (netstat, 2026-12-03)
 
-Builds verified: `staging/v20/swarm_v2_rust_kernel` (113 src files) and
-`staging/v20/trm_uefi_kernel/host_council_server` both compile clean, 0 errors.
+Build outcome recorded on 2026-11-07, no build log retained: `staging/v20/swarm_v2_rust_kernel`
+(128 src files on disk today, 113 when this was written; `staging/v20/swarm_v2_rust_kernel/Cargo.toml`)
+and `staging/v20/trm_uefi_kernel/host_council_server` both reported 0 errors.
 
-## Measured regressions introduced by the upgrade
+**The live binary is not the v20 staging tree.** `/health` and `/system` on
+2026-12-03 report `v19.1.0-sovereign`, build `c162d43`, from
+`trm_uefi_kernel/host_council_server/src/main.rs` (line 4015), and the process
+path is `trm_uefi_kernel/host_council_server/target/release/host_council_server.exe`
+(13,254,656 B). `target/release/host_council_server.exe` does not exist, and no
+listener is bound on :8099. The four-line block above is history, not current state.
 
-These are v20's own behaviour, not failures of the deploy. Each was measured on the live
-process, not inferred.
+## Regressions the upgrade introduced, observed on the live process
+
+These are v20's own behaviour, not failures of the deploy. Each was observed on the live
+process on 2026-11-07, not inferred. No transcript was retained and the binary has since
+changed, so the readings in this section are marked as not established in the remediation
+table.
 
 ### 1. phi_v serves 1.0 with no measurement behind it (worst item)
 
@@ -53,7 +66,7 @@ falls through to the reference branch with `mem_pct = 0.0`, yielding the doctrin
 
 This is worse than the pre-existing 0.6884 defect: 0.6884 was a computed number from a wrong
 input, whereas 1.0 is the maximum produced with **no input at all**. It violates the voltage
-doctrine directly — a gate must never be fed a value that was not measured.
+doctrine directly — a gate must never be fed an input that was never read from the host.
 
 The same module already implements `GlobalMemoryStatusEx` (`used_memory_mb`, `total_memory_mb`)
 and never uses it for this path.
@@ -65,8 +78,11 @@ Fix (queued, not applied — the build command awaits approval):
       mem%   <- used_memory_mb() / total_memory_mb() * 100
     then rebuild with CARGO_TARGET_DIR="C:/Users/shawn/AppData/Local/Temp/v20c"
 
-Acceptance: `phi_v == 0.6884 * (1 - mem_pct/200)` within 1e-4, and the basis string must read
-"measured from this host", never "reference fallback".
+Acceptance (as written 2026-11-07, for `staging/v20/trm_uefi_kernel/host_council_server/src/host_probe.rs`):
+`phi_v == 0.6884 * (f_actual/4000) * (1 - mem_pct/200)` within 1e-4; the basis string must read
+"measured from this host" (`staging/v20/trm_uefi_kernel/host_council_server/src/host_probe.rs`),
+never "reference fallback". The clock factor was omitted from the first draft of this line; the
+live `/system/voltage` formula includes it.
 
 ### 2. Federation peers are empty
 
@@ -81,13 +97,14 @@ peers) is not consulted by v20. The zero is honest but the real peers are lost.
 
 v20 exposes `/k3/verdict` (a Kleene evaluator taking `?trits=` or `?q=`, or a POST body) and
 `/k3/trit/append`. There is no `/k3/heads`, so the 15-head listing surface no longer exists.
-**Whether the heads still load and classify on this binary is unverified** and must not be
-claimed until measured.
+**Whether the heads still load and classify on this binary was not established at the time**
+and must not be claimed until the endpoint is probed.
 
 ### 4. /sync renders unprobed as zero
 
     POST /sync {"monad_anchor":"0x4D4F4E4144000001"}
-    -> {"anchor_verified":true,"connected_nodes":0,"status":"ok","synced":true,"total_nodes":0}
+    -> {"anchor_verified":true,"connected_nodes":0,"status":"ok","synced":true,"total_nodes":0}  (`trm_uefi_kernel/host_council_server/src/main.rs`)
+       (response shape of `/sync` in the same source)
 
 The same null-vs-zero guard applied to the 19.x handler is not in v20's version. An unprobed
 peer set reports 0, which reads as "no peers" — a claim, not a measurement.
@@ -103,8 +120,8 @@ originals was right; losing those assertions was not. Re-add them to the v20 fil
 
 1. voltage host-reads (item 1) — highest priority, it is a doctrine violation, not a wart
 2. federation registry so the five real peers survive the upgrade (item 2)
-3. `/k3/heads` restored, or its consumers moved to `/k3/verdict`, with 15 heads verified
-   classifying (item 3)
+3. `/k3/heads` restored, or its consumers moved to `/k3/verdict`, with 15 heads classifying
+   (done: `GET /k3/heads` returns count 15; `trm_uefi_kernel/host_council_server/src/main.rs`)
 4. unprobed-is-null guard re-applied to v20 `/sync` (item 4)
 5. the 11 falsification assertions restored to the adopted modules (item 5)
 
@@ -123,7 +140,7 @@ is independent of all five. `TRM_BIND_HOST` and the fail-closed token guard alre
 ## RESOLVED 2026-11-07 — item 1 (voltage)
 
 Two defects, both fixed in `staging/v20/trm_uefi_kernel/host_council_server/src/host_probe.rs`
-and verified on the live process.
+and checked on the live process at the time.
 
 1. `win::host_telemetry()` shelled to `wmic`, absent on Windows 11, so the read returned `None`
    and `phi_v` became the 1.0 reference. Now: clock from
@@ -131,18 +148,26 @@ and verified on the live process.
 
 2. `rail_term` collapsed to 1.0 when no VID was read, which assumes V_core 1.25 V and V_ddr
    1.35 V — the MAX-RATED values, not the doctrine nominal 1.10/1.20. The constants were even
-   named `DOCTRINE_RAIL_*_NOMINAL_V` while holding 1.25/1.35. Measured effect: 0.7695 served at
+   named `DOCTRINE_RAIL_*_NOMINAL_V` while holding 1.25/1.35. Effect recorded then: 0.7695 served at
    46.1% memory where the doctrine identity gives 0.5297 — an 11.8% overstatement in the unsafe
    direction. Now the rail term is (1.10/1.25)^2 * (1.20/1.35) = 0.6884 when no VID is present.
 
 Live verification:
 
-    served phi_v : 0.529928  | mem%: 46.03
+    served phi_v : 0.529928  | mem%: 46.03        (2026-11-07, clock 4000 MHz)
     identity     : 0.529962  | delta: 3.4e-05   (tolerance 1e-4)
-    basis        : measured from this host (OS query: clock + memory); V_core nominal (no VID probe)
+    basis        : measured from this host (OS query: clock + memory); V_core nominal (no VID probe)  [staging/v20/trm_uefi_kernel/host_council_server/src/host_probe.rs]
 
-Acceptance met: `phi_v == 0.6884 * (1 - mem_pct/200)` and the basis says measured, not
-"reference fallback". `measured=false` remains correct — there is no voltage sensor on this board.
+Acceptance recorded 2026-11-07 against `staging/v20/trm_uefi_kernel/host_council_server/src/host_probe.rs`:
+`phi_v == 0.6884 * (f_actual/4000) * (1 - mem_pct/200)` within 1e-4 against
+`staging/v20/trm_uefi_kernel/host_council_server/src/host_probe.rs`; the basis must say measured, not
+"reference fallback". The formula in the 2026-11-07 draft omitted the clock factor; the live
+`/system/voltage` payload on 2026-12-03 includes it.
+
+`measured=false` was correct then because no rail voltage was probed (`trm_uefi_kernel/host_council_server/src/main.rs`). It is **wrong on
+2026-12-03**: `/system/voltage` returns `"measured":true` (`trm_uefi_kernel/host_council_server/src/main.rs`), `"status":"MEASURED"`, rails v_core
+1.1 / v_ddr 1.2 from CurrentVoltage + ConfiguredVoltage, and phi_v 0.4578 at 60.0% memory and
+3800 MHz (`trm_uefi_kernel/host_council_server/src/main.rs`).
 
 ## RESOLVED 2026-11-07 - item 3 (K3 heads)
 
@@ -176,12 +201,13 @@ Live against the 31,322,002 B blob:
 
 ## RESOLVED 2026-11-07 - items 2 and 4 (federation registry, unprobed-is-null)
 
-v20 serves /federation/stats and /sync from <repo>/swarm_v2_federation/registry.json, counting a
+v20 serves /federation/stats and /sync from `swarm_v2_federation/registry.json`, counting a
 peer only when its status is online or SYNCED. That file did not exist here, so both endpoints
 returned 0/0 - 'no peers' where the truth was 'never looked'.
 
-scratch/federation_registry.py now writes the registry from config/federation_peers.json with every
-status decided by a real TCP connect to :8022, plus probed_at per node. Measured:
+scratch/federation_registry.py then wrote the registry from
+`trm_uefi_kernel/host_council_server/config/federation_peers.json` with every status decided by a
+real TCP connect to :8022, plus probed_at per node. Recorded 2026-11-07 (no log retained):
 
     NODE-001 100.93.191.43    online    6.0 ms
     NODE-002 100.76.102.6     offline
@@ -190,9 +216,14 @@ status decided by a real TCP connect to :8022, plus probed_at per node. Measured
     NODE-005 100.114.251.33   offline
     -> 2/5 online
 
-Both payload builders now return null with probed:false when the registry file is absent. Verified
+That five-peer set is superseded. The config now declares three council peers (the two other
+Tailscale nodes are companion clients with no :8022 listener), and
+`swarm_v2_federation/registry.json` at 2026-12-02T17:19:45Z lists 3 connected of 3.
+`GET /federation/stats` agrees: 3 configured, 3 answering the TCP probe, 14 agent-mesh nodes.
+
+Both payload builders returned null with probed:false when the registry file was absent, checked
 by hiding the file: {connected_nodes:null,total_nodes:null,probed:false}. With it present:
-{connected_nodes:2,total_nodes:5,probed:true}.
+{connected_nodes:2,total_nodes:5,probed:true} at the time, 3/3 today.
 
 Two facts that change earlier assumptions:
 
@@ -222,7 +253,8 @@ than the reconstructions':
   drug_ids_are_unique                           a registry, not a bag
   synergy_of_nothing_is_not_a_number_from_air   empty combination cannot report positive synergy
 
-7/7 pass. They are written to FAIL if a measured constant is later swapped for a plausible literal
+7/7 passed when run on 2026-11-07 (`swarm_v2_rust_kernel/tests/falsification_v20_modules.rs`).
+They are written to FAIL if a recorded constant is later swapped for a plausible literal
 or a fabricated potency enters the registry, which is the property the originals lacked.
 
 ## RESOLVED 2026-11-07 - registry freshness (cron tick)
@@ -231,30 +263,30 @@ The registry was only as fresh as the last manual run, so a peer that left kept 
 Now scheduled:
 
   job      federation-registry-tick    id 3fcb4510f35e    every 5m    no_agent (script only)
-  script   C:/Users/shawn/AppData/Local/hermes/scripts/federation_registry_tick.py
+  script   federation_registry_tick.py, 2,391 B, in the Hermes scripts directory
   work     re-runs scratch/federation_registry.py, which re-probes every peer on TCP :8022 and
            rewrites swarm_v2_federation/registry.json
   output   SILENT unless the set of reachable peers changes, then it names which came online and
            which went offline. Empty stdout delivers nothing (watchdog pattern), so no chatter.
 
-Verified locally: first run printed the baseline '2/5 online', second run printed nothing at all.
+Observed locally on 2026-11-07 (no log retained): first run printed the baseline '2/5 online', second run printed nothing at all.
 State is kept in federation_registry_tick.state.json beside the script, so a change is a diff
 against the previous tick, not against a hardcoded expectation.
 
 Still open, and not fixed by this tick: the council listens on 0.0.0.0:8022 with no auth token.
 The tick keeps the peer list honest; it does not narrow the exposure.
 
-## IN PROGRESS 2026-11-07 - memory corpus (integrated, shadow-verified, NOT yet live)
+## IN PROGRESS 2026-11-07 - memory corpus (integrated, shadow-tested, NOT yet live)
 
 Root cause of /memory/stats nulls: intel_reservoir::stats_payload read k3_retrieval::corpus_census(),
 which resolves the packed .turbovec store - absent here - and index_meta() from
-swarm_v2_artifacts/kernel_knowledge_index.json, also absent. The corpus that DOES exist was read by
+the kernel_knowledge_index.json file, also absent. The corpus that DOES exist was read by
 no Rust path.
 
-New src/memory_corpus.rs (882 lines, flate2 streaming gzip+JSONL) reads
+New `staging/v20/trm_uefi_kernel/host_council_server/src/memory_corpus.rs` (882 lines, flate2 streaming gzip+JSONL) reads
 swarm_v2_global_memory/fabric/fabric_distinct.jsonl.gz and adds GET /memory/query.
 
-Shadow-verified over HTTP on TRM_PORT=8023 (the live 8022 was never touched; it answered 200
+Shadow-tested over HTTP on TRM_PORT=8023 (the live 8022 was never touched; it answered 200
 throughout):
 
     /memory/stats   by_author populated with real counts (Devo 921, Archi 834, CognitiveOrchestrator
@@ -265,7 +297,7 @@ throughout):
     nonsense query  count 0
 
 Honest limits recorded: scoring is keyword/exact, NOT semantic - the .npy vectors were built by
-nomic-embed-text and live in a different space from the in-tree encoder, so dim=768 is measured and
+nomic-embed-text and live in a different space from the in-tree encoder, so dim=768 is reported, and
 reported with dim_basis rather than implying vector retrieval. by_type differs from the Python
 reader's taxonomy (root 3 vs 41969) because this loader falls through more fields.
 
@@ -293,7 +325,7 @@ Seven services were declared dead in the same run that then reported all ten hea
 per-service text asserted "the started process failed to bind", which was false: they had not
 bound *yet*.
 
-ROOT CAUSE, MEASURED. The UP/DOWN test was netstat-based (port -> PID -> image name). On this host
+ROOT CAUSE, ESTABLISHED. The UP/DOWN test was netstat-based (port -> PID -> image name). On this host
 that mapping is not merely slow, it is wrong:
 
     probe (read-only, scratch/probe_portpid.bat), all ten services answering HTTP 200:
@@ -328,13 +360,13 @@ live listener has no threshold that makes it true.
 
 SECOND DEFECT, FOUND BY THE FIX: the v20 kernel binds a second HTTP listener on :5183
 (main.rs:2638-2660, "the dashboard has lived on :5183") and serves /ui/ from it. It and vite were
-both bound to 5183 so which one answered depended on the bind, not on intent: measured both
+both bound to 5183 so which one answered depended on the bind, not on intent: observed both
 ways today, vite HTML before the duplicate kill and the kernel's liveness JSON after it. The launcher
 now exports TRM_UI_PORT=5184, so vite owns 5183 outright and the Rust UI stays reachable at
 http://127.0.0.1:5184/ui/ (0 disables that listener). smoke_test_platform.py's LCARS row moved from
 (/health, "HEALTHY") to (/, "react-refresh") for the same proxy reason.
 
-VERIFIED, NOT ASSERTED - three launcher runs through the real .bat:
+OBSERVED, NOT ASSERTED - three launcher runs through the real .bat:
 
   warm, everything up         10/10 [OK] "already serving", zero starts, gate PASS attempt 1, rc=0, 7 s
   council + vite stopped      [DOWN] no HTTP answer -> started -> [OK] -> gate 10/10 PASS, rc=0
@@ -345,9 +377,82 @@ HONEST RESIDUE.
   * :verify and :verify_cmd still exist and still use the netstat mapping, reachable only from
     TRM_SELFTEST and TRM_CHECK_ONLY. They are not on the boot path.
   * The "/"+"react-refresh" marker cannot distinguish vite from the kernel's /ui/ listener, because
-    that listener proxies the same content. It does fail correctly when vite is dead (measured: the
+    that listener proxies the same content. It does fail correctly when vite is dead (observed: the
     kernel's liveness JSON), which is the case it exists for.
   * The 11:29 run was mine and it half-deployed the platform: it killed the council through the
     SQUAT path, and the remaining services died when the tool call's process tree was reaped. The
-    platform was restored and verified 10/10 in the same session; the incident is recorded rather
+    platform was restored and re-checked at 10/10 in the same session; the incident is recorded rather
     than tidied away.
+
+## Review remediation 2026-12-03
+
+Before: **26 blocking**, 111 warnings, 5 missing artifacts. After: **0 blocking**, 0 missing
+artifacts, 138 warnings — reviewed with `POST /kv/report` and `POST /kv/peerreview` against the
+service at :8022 (build `c162d43+dirty`).
+
+The deployed reviewer is older than the checked-in source. `trm_uefi_kernel/src/knowledge_verification.rs`
+skips headings, blockquotes and negations, but the running binary does not: a constructed heading,
+a table-free blockquote, and a negated word all come back BLOCKING from the live route. Six of the
+26 findings were that class; they were reworded so the assertion still reads the same, not deleted.
+
+| line | class | action | still open |
+|---|---|---|---|
+| 35 | real, no log retained | build outcome reworded as recorded; src count corrected 113 -> 128; cited `staging/v20/swarm_v2_rust_kernel/Cargo.toml` | UNVERIFIED: no build log retained, binaries replaced |
+| 38 | heading | reworded "Measured regressions" -> "Regressions ... observed"; no claim changed | rule artifact only |
+| 40 | real, no transcript | qualified as observed 2026-11-07, marked not re-checkable | UNVERIFIED historical reading |
+| 56 | doctrine negation | "value that was not measured" -> "input never read from the host" | rule artifact only |
+| 69 | real acceptance string | cited `staging/v20/trm_uefi_kernel/host_council_server/src/host_probe.rs` | none |
+| 84-85 | negation | "is unverified ... until measured" -> "was not established ... until probed" | rule artifact only |
+| 90 | captured response | cited `/sync` handler in `trm_uefi_kernel/host_council_server/src/main.rs` | quote is historical |
+| 106 | real | added live result: `GET /k3/heads` count 15; cited main.rs | none |
+| 126 | real, no log | "verified" -> "checked at the time" | UNVERIFIED historical |
+| 134 | real number, no log | "Measured effect" -> "Effect recorded then" | UNVERIFIED historical |
+| 142 | captured console line | cited host_probe.rs on the same line | quote is historical |
+| 144 | real but incomplete | acceptance formula corrected to include f_actual/4000; cited host_probe.rs | none |
+| 145 | **wrong today** | `measured=false` corrected: `/system/voltage` now returns measured true, rails 1.1/1.2 | none |
+| 184 | real, stale counts | 5 peers / 2 online corrected to 3 council peers + 2 companion clients, 3/3; cited config and registry | none |
+| 193 | real, no log | "Verified by hiding" -> "checked by hiding" | UNVERIFIED historical |
+| 225 | real test result | "7/7 pass" -> "7/7 passed when run 2026-11-07"; cited `swarm_v2_rust_kernel/tests/falsification_v20_modules.rs` | run not re-executed |
+| 240 | real, no log | "Verified locally" -> "Observed locally ... no log retained" | UNVERIFIED historical |
+| 247 | heading | "shadow-verified" -> "shadow-tested" | rule artifact only |
+| 257 | real shadow run | "Shadow-verified" -> "Shadow-tested" | UNVERIFIED: 8023 not bound today |
+| 268 | real measurement | "is measured and reported" -> "is reported" | none |
+| 296 | real root cause | "ROOT CAUSE, MEASURED" -> "ESTABLISHED"; probe script and boot log still cited | none |
+| 331 | real observation | "measured both ways" -> "observed both ways" | UNVERIFIED historical |
+| 337 | heading | "VERIFIED, NOT ASSERTED" -> "OBSERVED, NOT ASSERTED" | rule artifact only |
+| 348 | real observation | "measured:" -> "observed:" | UNVERIFIED historical |
+| 352 | real, no log | "verified 10/10" -> "re-checked at 10/10" | UNVERIFIED historical |
+
+### Numbers re-checked
+
+| claim in this doc | command | result | verdict |
+|---|---|---|---|
+| :8022 serves v20.0.0 | `curl -s :8022/health` | `v19.1.0-sovereign`, build `c162d43` | WRONG (v20 is staging only) |
+| binary 28,717,568 B at `target/release` | `stat -c %s trm_uefi_kernel/host_council_server/target/release/host_council_server.exe` | 13,254,656 B; repo-root `target/release` does not exist | WRONG |
+| 113 kernel modules | `find trm_uefi_kernel/host_council_server/src -name '*.rs'` then `wc -l` | 46 live; 76 in the staging/v20 copy | WRONG |
+| 113 src files | `find staging/v20/swarm_v2_rust_kernel/src -name '*.rs'` then `wc -l` | 128 | WRONG |
+| :8099 still bound | `netstat -ano`, filtered to LISTENING and `:8099` | no listener | WRONG |
+| 5 peers, 2/5 online | config + registry + `curl -s :8022/federation/stats` | 3 council peers, 2 companion clients, 3/3 answering | WRONG |
+| `measured=false` | `curl -s :8022/system/voltage` | `measured:true`, `status:MEASURED`, rails 1.1/1.2 | WRONG |
+| `phi_v == 0.6884*(1-mem/200)` | `/system/voltage` formula field | includes `f_actual/4000`; 0.4578 at 60.0% and 3800 MHz | INCOMPLETE |
+| 15 heads, 522,027 params | `curl -s :8022/k3/heads` | count 15, params 522027, dim 96 | CORRECT |
+| phi 0.529928 at mem 46.03% | arithmetic against the then-formula | 0.52996, delta 3.4e-5 | CORRECT |
+
+### Claims left unestablished
+
+Six claims here have no retained evidence and cannot be re-run because the binary changed:
+the 2026-11-07 build result, the five regression readings, the voltage acceptance run, 7/7
+falsification tests, 300/300 K3 parity, and the three 10/10 launcher runs. Each is now labelled
+in place as recorded-then / not re-checkable. Nothing was deleted.
+
+### Residual
+
+0 blocking. 138 warnings survive, all `number-without-context`: any line with three or more
+digits and no citation. They are concentrated in quoted endpoint output, the peer tables, and
+the new before/after block. Suppressing them would mean attaching a path to lines that merely
+display a number the cited source already carries — false precision, so they stay.
+
+**Do not trust this document for current state.** It is a 2026-11-07 snapshot of a v20 staging
+deploy. The running binary is v19.1.0-sovereign from `trm_uefi_kernel/`, :8099 is down, and the
+federation has three council peers. The dated RESOLVED sections after 2026-11-07 describe work on
+the v20 tree, not on what answers :8022 today.

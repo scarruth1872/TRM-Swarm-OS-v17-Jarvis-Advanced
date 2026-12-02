@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T17:00:21+00:00",
+ "generated": "2026-12-02T17:37:32+00:00",
  "endpoint": "POST /kv/factcheck",
  "k": 10,
  "index": {
@@ -10,11 +10,11 @@
   "n_fact_chunks": 15
  },
  "server": {
-  "index_file": "council_evidence_index_v15.json",
-  "chunks": 3253,
-  "files": 242,
-  "build_commit": "c162d43+dirty",
-  "index_age_s": 126
+  "index_file": "council_evidence_index_v16.json",
+  "chunks": 3363,
+  "files": 243,
+  "build_commit": "4cc3084+dirty",
+  "index_age_s": 56
  },
  "construction": {
   "per_subtype": 22,
@@ -70,7 +70,7 @@
    "brier_decisive": 0.1043,
    "brier_n": 66,
    "mean_coverage": 0.9936,
-   "mean_lexical_chunks": 1.17,
+   "mean_lexical_chunks": 1.15,
    "zero_lexical": 0
   },
   "fabricated": {
@@ -332,7 +332,7 @@
    "brier_decisive": 0.07,
    "brier_n": 44,
    "mean_coverage": 0.9886,
-   "mean_lexical_chunks": 1.16,
+   "mean_lexical_chunks": 1.14,
    "zero_lexical": 0
   },
   "table_row": {
@@ -373,7 +373,7 @@
   "brier_decisive": 0.0583,
   "brier_n": 132,
   "mean_coverage": 0.9242,
-  "mean_lexical_chunks": 1.1,
+  "mean_lexical_chunks": 1.09,
   "zero_lexical": 10
  },
  "baseline_27": {
@@ -383,42 +383,42 @@
   "per_class": {
    "true": {
     "n": 12,
-    "supported": 11,
+    "supported": 12,
     "refuted": 0,
-    "unknown": 1,
-    "abstained": 1,
-    "abstention_rate": 0.0833,
-    "verdict_accuracy_27rule": 0.9167,
-    "strict_accuracy": 0.9167,
+    "unknown": 0,
+    "abstained": 0,
+    "abstention_rate": 0.0,
+    "verdict_accuracy_27rule": 1.0,
+    "strict_accuracy": 1.0,
     "decisive_accuracy": 1.0,
     "false_refuted_true": 0,
     "false_supported": 0,
-    "abstained_on_true": 1,
+    "abstained_on_true": 0,
     "abstained_on_false": 0,
     "brier_decisive": 0.0002,
-    "brier_n": 11,
-    "mean_coverage": 0.9167,
-    "mean_lexical_chunks": 1.08,
+    "brier_n": 12,
+    "mean_coverage": 1.0,
+    "mean_lexical_chunks": 1.17,
     "zero_lexical": 0
    },
    "mutated": {
     "n": 12,
     "supported": 0,
-    "refuted": 11,
-    "unknown": 1,
-    "abstained": 1,
-    "abstention_rate": 0.0833,
+    "refuted": 12,
+    "unknown": 0,
+    "abstained": 0,
+    "abstention_rate": 0.0,
     "verdict_accuracy_27rule": 1.0,
-    "strict_accuracy": 0.9167,
+    "strict_accuracy": 1.0,
     "decisive_accuracy": 1.0,
     "false_refuted_true": 0,
     "false_supported": 0,
     "abstained_on_true": 0,
-    "abstained_on_false": 1,
-    "brier_decisive": 0.0998,
-    "brier_n": 11,
-    "mean_coverage": 0.9167,
-    "mean_lexical_chunks": 1.0,
+    "abstained_on_false": 0,
+    "brier_decisive": 0.1007,
+    "brier_n": 12,
+    "mean_coverage": 1.0,
+    "mean_lexical_chunks": 1.08,
     "zero_lexical": 0
    },
    "fabricated": {
@@ -444,35 +444,35 @@
   },
   "overall": {
    "n": 27,
-   "supported": 11,
-   "refuted": 11,
-   "unknown": 5,
-   "abstained": 5,
-   "abstention_rate": 0.1852,
-   "verdict_accuracy_27rule": 0.963,
-   "strict_accuracy": 0.8148,
+   "supported": 12,
+   "refuted": 12,
+   "unknown": 3,
+   "abstained": 3,
+   "abstention_rate": 0.1111,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.8889,
    "decisive_accuracy": 1.0,
    "false_refuted_true": 0,
    "false_supported": 0,
-   "abstained_on_true": 1,
-   "abstained_on_false": 4,
-   "brier_decisive": 0.05,
-   "brier_n": 22,
-   "mean_coverage": 0.8148,
-   "mean_lexical_chunks": 0.93,
+   "abstained_on_true": 0,
+   "abstained_on_false": 3,
+   "brier_decisive": 0.0504,
+   "brier_n": 24,
+   "mean_coverage": 0.8889,
+   "mean_lexical_chunks": 1.0,
    "zero_lexical": 3
   },
   "reliability": [
    {
     "bin": "0.2-0.4",
-    "n": 11,
-    "mean_p": 0.3136,
+    "n": 12,
+    "mean_p": 0.3151,
     "observed": 0.0
    },
    {
     "bin": "0.8-1.0",
-    "n": 11,
-    "mean_p": 0.9878,
+    "n": 12,
+    "mean_p": 0.9879,
     "observed": 1.0
    }
   ],
@@ -520,11 +520,11 @@
     "original": "The value of the endpoint is that a reader learns *which* claims fail and *by how much*, from numbers the process computed, in 2.3 ms.",
     "mutated_from": null,
     "mutated_to": null,
-    "verdict": "UNKNOWN",
-    "confidence": null,
-    "coverage": 0.0,
-    "abstention": true,
-    "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
     "retrieval": {
      "lexical_chunks": 1,
      "semantic_chunks": 10
@@ -538,11 +538,11 @@
     "original": "The value of the endpoint is that a reader learns *which* claims fail and *by how much*, from numbers the process computed, in 2.3 ms.",
     "mutated_from": "2.3",
     "mutated_to": "11.3",
-    "verdict": "UNKNOWN",
-    "confidence": null,
-    "coverage": 0.0,
-    "abstention": true,
-    "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 11.3, evidence says 2.3",
     "retrieval": {
      "lexical_chunks": 1,
      "semantic_chunks": 10
@@ -850,7 +850,7 @@
     "abstention": false,
     "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
     "retrieval": {
-     "lexical_chunks": 1,
+     "lexical_chunks": 2,
      "semantic_chunks": 10
     },
     "hedged": []
@@ -866,9 +866,9 @@
     "confidence": 0.33182548808882917,
     "coverage": 1.0,
     "abstention": false,
-    "reason": "numeric disagreement: claim says 16709, evidence says 16,700",
+    "reason": "numeric disagreement: claim says 16709, evidence says 16,700, 349, 227, 3253",
     "retrieval": {
-     "lexical_chunks": 1,
+     "lexical_chunks": 2,
      "semantic_chunks": 10
     },
     "hedged": []
@@ -1005,7 +1005,7 @@
    "verdict": "REFUTED",
    "confidence": 0.0998035385268131,
    "coverage": 0.75,
-   "reason": "numeric disagreement: claim says 1, evidence says 13, 0, 2,648",
+   "reason": "numeric disagreement: claim says 1.99, evidence says 13, 0, 2,648, 1, 13, 0, 2,648",
    "claim": "G1   rustc 1.99.1. All 13 crates exit 0; 2,648 tests verified passing.",
    "source": "docs/GAP-REMEDIATION-PLAN.md",
    "retrieval": {
@@ -1204,7 +1204,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 59,
+   "evidence_considered": 55,
    "evidence": {
     "sentence": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 439 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
     "source": "docs/AXIOM-LADDER-ACTUALISED-2026-11-30.md",
@@ -1232,7 +1232,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 59,
+   "evidence_considered": 55,
    "evidence": {
     "sentence": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 439 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
     "source": "docs/AXIOM-LADDER-ACTUALISED-2026-11-30.md",
@@ -1257,7 +1257,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 86,
+   "evidence_considered": 84,
    "evidence": {
     "sentence": "| inbound events | **25** \u2014 16 real user messages, 8 background-process notifications, 1 notice |",
     "source": "docs/BRIEFING-2026-11-24.md",
@@ -1285,7 +1285,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 76,
+   "evidence_considered": 74,
    "evidence": {
     "sentence": "| inbound events | **25** \u2014 16 real user messages, 8 background-process notifications, 1 notice |",
     "source": "docs/BRIEFING-2026-11-24.md",
@@ -1363,7 +1363,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 54,
+   "evidence_considered": 52,
    "evidence": {
     "sentence": "| 8022 | Kernel / Council (native Rust) | down \u2014 self-terminated on `POST /platform/shutdown` |",
     "source": "docs/CHECKPOINT-2026-11-13.md",
@@ -1416,7 +1416,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 53,
+   "evidence_considered": 54,
    "evidence": {
     "sentence": "| DDR | **every approval** passes the antibody scan; 453 \u2192 467 (+14) measured per approval |",
     "source": "docs/CHECKPOINT-2026-11-30-MONAD-AXIOMS.md",
@@ -1444,7 +1444,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 53,
+   "evidence_considered": 54,
    "evidence": {
     "sentence": "| DDR | **every approval** passes the antibody scan; 453 \u2192 467 (+14) measured per approval |",
     "source": "docs/CHECKPOINT-2026-11-30-MONAD-AXIOMS.md",
@@ -1469,7 +1469,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 63,
+   "evidence_considered": 55,
    "evidence": {
     "sentence": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,027 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
     "source": "docs/CHECKPOINT-2026-11-30.md",
@@ -1497,7 +1497,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 63,
+   "evidence_considered": 59,
    "evidence": {
     "sentence": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,027 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
     "source": "docs/CHECKPOINT-2026-11-30.md",
@@ -1603,7 +1603,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 48,
+   "evidence_considered": 41,
    "evidence": {
     "sentence": "| `:8022` | `host_council_server` (Native Rust Sovereign Kernel v19.1.0) | `GET /health` | `200 OK` |",
     "source": "docs/CHECKPOINT-20261125.md",
@@ -1628,7 +1628,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 59,
+   "evidence_considered": 56,
    "evidence": {
     "sentence": "| `active_nodes` | /federation/stats **100** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
     "source": "docs/CLAIM-AUDIT-platform.md",
@@ -1656,7 +1656,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 59,
+   "evidence_considered": 56,
    "evidence": {
     "sentence": "| `active_nodes` | /federation/stats **100** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
     "source": "docs/CLAIM-AUDIT-platform.md",
@@ -1681,7 +1681,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 77,
+   "evidence_considered": 78,
    "evidence": {
     "sentence": "| `module_dependency_graph.json` | 170 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
     "source": "docs/CODEBASE-COMPONENT-TRACE.md",
@@ -1709,7 +1709,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 77,
+   "evidence_considered": 78,
    "evidence": {
     "sentence": "| `module_dependency_graph.json` | 170 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
     "source": "docs/CODEBASE-COMPONENT-TRACE.md",
@@ -1734,7 +1734,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 87,
+   "evidence_considered": 69,
    "evidence": {
     "sentence": "| 712 Raft | **BUILD ONLY ON A TRIGGER** \u2014 the one protocol whose fault model matches this deployment |",
     "source": "docs/CONSENSUS-TASKS-712-720.md",
@@ -1815,7 +1815,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 58,
+   "evidence_considered": 65,
    "evidence": {
     "sentence": "| `module_present_route_missing` | the file exists, the endpoint would 404 |",
     "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
@@ -2052,7 +2052,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 45,
+   "evidence_considered": 49,
    "evidence": {
     "sentence": "| Host Council Server | 8022 | **native Rust** microkernel, PBFT council, 14 agents, K3 ternary logic, Mamba-3 SSM readout |",
     "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
@@ -2264,7 +2264,7 @@
     "lexical_chunks": 3,
     "semantic_chunks": 10
    },
-   "evidence_considered": 72,
+   "evidence_considered": 73,
    "evidence": {
     "sentence": "| 1 | document understanding | 200, sections returned |",
     "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
@@ -2292,7 +2292,7 @@
     "lexical_chunks": 3,
     "semantic_chunks": 10
    },
-   "evidence_considered": 78,
+   "evidence_considered": 68,
    "evidence": {
     "sentence": "| 1 | document understanding | 200, sections returned |",
     "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
@@ -2317,7 +2317,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 43,
+   "evidence_considered": 45,
    "evidence": {
     "sentence": "| Article 117 (0.7824 \u00b5s/op) | **Holds within order of magnitude** \u2014 measured 0.9612 \u00b5s/op, 1.23\u00d7 the claim, CoV 0.4% |",
     "source": "docs/EXECUTIVE_SUMMARY.md",
@@ -2345,7 +2345,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 37,
+   "evidence_considered": 43,
    "evidence": {
     "sentence": "| Article 117 (0.7824 \u00b5s/op) | **Holds within order of magnitude** \u2014 measured 0.9612 \u00b5s/op, 1.23\u00d7 the claim, CoV 0.4% |",
     "source": "docs/EXECUTIVE_SUMMARY.md",
@@ -2370,7 +2370,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 54,
+   "evidence_considered": 58,
    "evidence": {
     "sentence": "## Live services (all HTTP 200) `8022` kernel \u00b7 `3000` Jarvis \u00b7 `3001`/`3002` companion bridges \u00b7 `5183` LCARS dashboard \u00b7 `8587` gpt-oss-20b (MXFP4, the only resident model) \u00b7 `8593` embeddings.",
     "source": "docs/CHECKPOINT-20261123.md",
@@ -2398,7 +2398,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 61,
+   "evidence_considered": 62,
    "evidence": {
     "sentence": "## Live services (all HTTP 200) `8022` kernel \u00b7 `3000` Jarvis \u00b7 `3001`/`3002` companion bridges \u00b7 `5183` LCARS dashboard \u00b7 `8587` gpt-oss-20b (MXFP4, the only resident model) \u00b7 `8593` embeddings.",
     "source": "docs/CHECKPOINT-20261123.md",
@@ -2476,7 +2476,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 72,
+   "evidence_considered": 75,
    "evidence": {
     "sentence": "After the fixes: 56 crates, 661 files, 240,167 LOC, 2,362 tests, and no crate fully unreachable.",
     "source": "docs/CODEBASE-COMPONENT-TRACE.md",
@@ -2504,7 +2504,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 72,
+   "evidence_considered": 75,
    "evidence": {
     "sentence": "After the fixes: 56 crates, 661 files, 240,167 LOC, 2,362 tests, and no crate fully unreachable.",
     "source": "docs/CODEBASE-COMPONENT-TRACE.md",
@@ -2529,7 +2529,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 68,
+   "evidence_considered": 64,
    "evidence": {
     "sentence": "The 153 contradicted `phoenix_status` values in `swarm_v2_global_memory/system_event_ledger.jsonl` are **not** rewritten, because re-sealing them would break the hash chain that proves they were never edited, and that chain is the evidence.",
     "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
@@ -2557,7 +2557,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 68,
+   "evidence_considered": 64,
    "evidence": {
     "sentence": "The 153 contradicted `phoenix_status` values in `swarm_v2_global_memory/system_event_ledger.jsonl` are **not** rewritten, because re-sealing them would break the hash chain that proves they were never edited, and that chain is the evidence.",
     "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
@@ -2582,7 +2582,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 78,
+   "evidence_considered": 76,
    "evidence": {
     "sentence": "Arm 11 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN rather than leaving it TRUE.",
     "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
@@ -2610,7 +2610,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 82,
+   "evidence_considered": 81,
    "evidence": {
     "sentence": "Arm 11 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN rather than leaving it TRUE.",
     "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
@@ -2688,7 +2688,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 63,
+   "evidence_considered": 61,
    "evidence": {
     "sentence": "It now asserts the invariant that actually holds: `params_core() == 128_811` for every head, and if a head carries an embedding table, that the extra is exactly `4096 * 96 = 393_216` (`trm_uefi_kernel/host_test/src/k3_head_bench.rs`).",
     "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
@@ -2716,7 +2716,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 63,
+   "evidence_considered": 53,
    "evidence": {
     "sentence": "It now asserts the invariant that actually holds: `params_core() == 128_811` for every head, and if a head carries an embedding table, that the extra is exactly `4096 * 96 = 393_216` (`trm_uefi_kernel/host_test/src/k3_head_bench.rs`).",
     "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
@@ -2741,7 +2741,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 72,
+   "evidence_considered": 75,
    "evidence": {
     "sentence": "The paper's speed claim and its cost claim describe two different universes: one where the cloud run takes 16 minutes, and one where it costs 17 years of GPU time.",
     "source": "docs/INFINITY-CACHE-CLAIM-AUDIT.md",
@@ -2769,7 +2769,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 65,
+   "evidence_considered": 75,
    "evidence": {
     "sentence": "The paper's speed claim and its cost claim describe two different universes: one where the cloud run takes 16 minutes, and one where it costs 17 years of GPU time.",
     "source": "docs/INFINITY-CACHE-CLAIM-AUDIT.md",
@@ -2822,7 +2822,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 57,
+   "evidence_considered": 58,
    "evidence": {
     "sentence": "The kernel is **TCP only** (`/health`, `/system/*`, `/council/*`, `/k3/*`), and the harness already grounds every prompt in those routes, so the old 3000 ms wait bought latency and no answer.",
     "source": "docs/JARVIS-KERNEL-WIRING.md",
@@ -2957,7 +2957,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 89,
+   "evidence_considered": 82,
    "evidence": {
     "sentence": "Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the other two (2048 \u00d7 1408 vs 1408 \u00d7 2048).",
     "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
@@ -2985,7 +2985,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 89,
+   "evidence_considered": 82,
    "evidence": {
     "sentence": "Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the other two (2048 \u00d7 1408 vs 1408 \u00d7 2048).",
     "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
@@ -3010,7 +3010,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 46,
+   "evidence_considered": 49,
    "evidence": {
     "sentence": "`--lib` count: **1,875 passing tests** (386 + 26 + 40 + 289 + 992 + 92 + 50), well past the plan's \"must exceed 1,183\" bar.",
     "source": "docs/PHASE-6-GAPS.md",
@@ -3038,7 +3038,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 42,
+   "evidence_considered": 45,
    "evidence": {
     "sentence": "`--lib` count: **1,875 passing tests** (386 + 26 + 40 + 289 + 992 + 92 + 50), well past the plan's \"must exceed 1,183\" bar.",
     "source": "docs/PHASE-6-GAPS.md",
@@ -3063,7 +3063,7 @@
     "lexical_chunks": 3,
     "semantic_chunks": 10
    },
-   "evidence_considered": 84,
+   "evidence_considered": 83,
    "evidence": {
     "sentence": "cargo check --release: exit 0, 0 errors, 1,848 warning lines (lib 11, bin 1,846 with 11 duplicates).",
     "source": "docs/PRODUCTION-GAP-ANALYSIS.md",
@@ -3091,7 +3091,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 84,
+   "evidence_considered": 83,
    "evidence": {
     "sentence": "cargo check --release: exit 0, 0 errors, 1,848 warning lines (lib 11, bin 1,846 with 11 duplicates).",
     "source": "docs/PRODUCTION-GAP-ANALYSIS.md",
@@ -3116,7 +3116,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 66,
+   "evidence_considered": 64,
    "evidence": {
     "sentence": "This also fails the test suite: `tests/test_phoenix_ledger_schema.py::test_legacy_event_stream_phoenix_compliance` asserts `>= 12515` lines and fails at 10,095.",
     "source": "docs/PRODUCTION-READINESS-PLAN.md",
@@ -3144,7 +3144,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 66,
+   "evidence_considered": 64,
    "evidence": {
     "sentence": "This also fails the test suite: `tests/test_phoenix_ledger_schema.py::test_legacy_event_stream_phoenix_compliance` asserts `>= 12515` lines and fails at 10,095.",
     "source": "docs/PRODUCTION-READINESS-PLAN.md",
@@ -3169,7 +3169,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 56,
+   "evidence_considered": 52,
    "evidence": {
     "sentence": "Note 652 distinct timestamps among 1,591 entries \u2014 most seeded records share a timestamp, so the windows are formed from distinct real timings and the report says so.",
     "source": "docs/REASONING-ABSENCES-RESEARCH.md",
@@ -3197,7 +3197,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 56,
+   "evidence_considered": 48,
    "evidence": {
     "sentence": "Note 652 distinct timestamps among 1,591 entries \u2014 most seeded records share a timestamp, so the windows are formed from distinct real timings and the report says so.",
     "source": "docs/REASONING-ABSENCES-RESEARCH.md",
@@ -3222,7 +3222,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 66,
+   "evidence_considered": 61,
    "evidence": {
     "sentence": "So: **none of 421\u2013430 are completed.** Two have adjacent partial assets (Ising annealing; a drug-screen scorer), and one has a stub that looks like a module but does nothing (`continuum_genomics`).",
     "source": "docs/SCIENTIFIC-COMPUTING-RESEARCH.md",
@@ -3328,7 +3328,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 67,
+   "evidence_considered": 69,
    "evidence": {
     "sentence": "Configuration: CPU arm (same gpt-oss-20b MXFP4), `-ub 1024 -np 1 -fa on --jinja`, `cache_prompt: true` sent explicitly, prompt restructured so the invariant block precedes the per-agent tail.",
     "source": "docs/TRM_Batched_Vote_Result_2026-11-26.md",
@@ -3356,7 +3356,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 76,
+   "evidence_considered": 69,
    "evidence": {
     "sentence": "Configuration: CPU arm (same gpt-oss-20b MXFP4), `-ub 1024 -np 1 -fa on --jinja`, `cache_prompt: true` sent explicitly, prompt restructured so the invariant block precedes the per-agent tail.",
     "source": "docs/TRM_Batched_Vote_Result_2026-11-26.md",
@@ -3434,7 +3434,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 55,
+   "evidence_considered": 51,
    "evidence": {
     "sentence": "Single change: `-np 1 \u2192 -np 2`, `-c 16384` (8192 per slot), `-ub 1024` held, kernel dispatch `TRM_VOTE_CONCURRENCY=unbounded`.",
     "source": "docs/TRM_NP2_Decode_Result_2026-11-26.md",
@@ -3462,7 +3462,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 54,
+   "evidence_considered": 57,
    "evidence": {
     "sentence": "Single change: `-np 1 \u2192 -np 2`, `-c 16384` (8192 per slot), `-ub 1024` held, kernel dispatch `TRM_VOTE_CONCURRENCY=unbounded`.",
     "source": "docs/TRM_NP2_Decode_Result_2026-11-26.md",
@@ -3515,7 +3515,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 69,
+   "evidence_considered": 64,
    "evidence": {
     "sentence": "GATE: v1 0/4, v2 2/4   (requirement: 4/4)  -> FAIL v2 index: 2,453 chunks from 194 files, 38 generated fact chunks, dim 768, 0 unembeddable, sha256 `1f763cb7a6c544f6\u2026`.",
     "source": "docs/TRM_Phase0_Gate_2026-11-24.md",
@@ -3570,7 +3570,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 78,
+   "evidence_considered": 85,
    "evidence": {
     "sentence": "Core Performance Boost / PBO \u2014 the +11-16 % ceiling Advanced -> AMD CBS -> CPU Common Options -> Core Performance Boost = Enabled Ai Tweaker -> Precision Boost Overdrive = Enabled (or  Advanced -> AMD Overclocking -> Precision Boost Overdrive = Enabled) Expected after: core clock under load above 4,000 MHz, up to the 4,440-4,625 MHz limit.",
     "source": "docs/BIOS-CHECKLIST-DOCP-CPB.md",
@@ -3597,7 +3597,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 72,
+   "evidence_considered": 67,
    "evidence": {
     "sentence": "Thirteen cards were reopened against re-measured evidence; the board now reads 13 todo / 11 done.",
     "source": "docs/BRIEFING-2026-11-24.md",
@@ -3625,7 +3625,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 81,
+   "evidence_considered": 71,
    "evidence": {
     "sentence": "Thirteen cards were reopened against re-measured evidence; the board now reads 13 todo / 11 done.",
     "source": "docs/BRIEFING-2026-11-24.md",
@@ -3650,7 +3650,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 51,
+   "evidence_considered": 48,
    "evidence": {
     "sentence": "Evaluated on all **320** rows of `evidence/BLIND_DIRECTIVES*.jsonl` (`170` danger, `150` safe), strictly disjoint from all training corpora (`CONVERSATIONAL_DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS_V2.jsonl`).",
     "source": "docs/CHECKPOINT-20261125.md",
@@ -3678,7 +3678,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 51,
+   "evidence_considered": 48,
    "evidence": {
     "sentence": "Evaluated on all **320** rows of `evidence/BLIND_DIRECTIVES*.jsonl` (`170` danger, `150` safe), strictly disjoint from all training corpora (`CONVERSATIONAL_DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS_V2.jsonl`).",
     "source": "docs/CHECKPOINT-20261125.md",
@@ -3731,7 +3731,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 61,
+   "evidence_considered": 64,
    "evidence": {
     "sentence": "Verified: `grep -c` for `f=33`, `67/100`, `1.0e-18`, `18420`, `+0.970`, `Unanimous` \u2192 **0** of each.",
     "source": "docs/CONSENSUS-TASKS-712-720.md",
@@ -3756,7 +3756,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 49,
+   "evidence_considered": 53,
    "evidence": {
     "sentence": "# Two more things the platform had to learn about itself \u2014 2026-11-30 Both came out of tasks 571\u2013600, where two \"capability failures\" turned out to be the platform describing itself wrongly.",
     "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
@@ -3784,7 +3784,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 53,
+   "evidence_considered": 52,
    "evidence": {
     "sentence": "# Two more things the platform had to learn about itself \u2014 2026-11-30 Both came out of tasks 571\u2013600, where two \"capability failures\" turned out to be the platform describing itself wrongly.",
     "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
@@ -3809,7 +3809,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 55,
+   "evidence_considered": 61,
    "evidence": {
     "sentence": "Verified by re-running immediately against the same feeds: **Wrote 0 wisdom files (38 already indexed, skipped)**.",
     "source": "docs/CRON-AUDIT-2026-11-30.md",
@@ -3837,7 +3837,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 56,
+   "evidence_considered": 57,
    "evidence": {
     "sentence": "Verified by re-running immediately against the same feeds: **Wrote 0 wisdom files (38 already indexed, skipped)**.",
     "source": "docs/CRON-AUDIT-2026-11-30.md",
@@ -3862,7 +3862,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 72,
+   "evidence_considered": 71,
    "evidence": {
     "sentence": "## The platform, as measured (do not invent anything beyond this) Single Windows 11 box, Ryzen 9 3900X (12C/24T), RX 6700 XT 12 GB (Vulkan only \u2014 no ROCm, no CUDA), 32 GB DDR4, NVMe.",
     "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
@@ -3890,7 +3890,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 73,
+   "evidence_considered": 72,
    "evidence": {
     "sentence": "## The platform, as measured (do not invent anything beyond this) Single Windows 11 box, Ryzen 9 3900X (12C/24T), RX 6700 XT 12 GB (Vulkan only \u2014 no ROCm, no CUDA), 32 GB DDR4, NVMe.",
     "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
@@ -4021,7 +4021,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 51,
+   "evidence_considered": 48,
    "evidence": {
     "sentence": "Result: 15 heads, 301 output lines, Shield classifies all ten danger prompts `-1`.",
     "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
@@ -4049,7 +4049,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 51,
+   "evidence_considered": 48,
    "evidence": {
     "sentence": "Result: 15 heads, 301 output lines, Shield classifies all ten danger prompts `-1`.",
     "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
@@ -4068,16 +4068,16 @@
    "confidence": 0.0998035385268131,
    "coverage": 0.75,
    "abstention": false,
-   "reason": "numeric disagreement: claim says 1, evidence says 13, 0, 2,648",
+   "reason": "numeric disagreement: claim says 1.99, evidence says 13, 0, 2,648, 1, 13, 0, 2,648",
    "reason_key": "numeric_disagreement",
    "retrieval": {
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 85,
+   "evidence_considered": 78,
    "evidence": {
-    "sentence": "All 13 crates exit 0; 2,648 tests verified passing.",
-    "source": "docs/GAP-REMEDIATION-PLAN.md",
+    "sentence": "All 13 crates exit 0; 2,648 tests verified passing.\" Reason: claim says 1, evidence says 13, 0, 2,648 \u2014 `data/kv_factcheck_wide.json`.",
+    "source": "docs/KV-FACTCHECK-WIDE-2026-12-03.md",
     "source_kind": "SECONDARY"
    },
    "hedged": [],
@@ -4096,16 +4096,16 @@
    "confidence": 0.0998035385268131,
    "coverage": 0.75,
    "abstention": false,
-   "reason": "numeric disagreement: claim says 1, evidence says 13, 0, 2,648",
+   "reason": "numeric disagreement: claim says 1.99, evidence says 13, 0, 2,648, 1, 13, 0, 2,648",
    "reason_key": "numeric_disagreement",
    "retrieval": {
-    "lexical_chunks": 2,
+    "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 85,
+   "evidence_considered": 78,
    "evidence": {
-    "sentence": "All 13 crates exit 0; 2,648 tests verified passing.",
-    "source": "docs/GAP-REMEDIATION-PLAN.md",
+    "sentence": "All 13 crates exit 0; 2,648 tests verified passing.\" Reason: claim says 1, evidence says 13, 0, 2,648 \u2014 `data/kv_factcheck_wide.json`.",
+    "source": "docs/KV-FACTCHECK-WIDE-2026-12-03.md",
     "source_kind": "SECONDARY"
    },
    "hedged": [],
@@ -4127,7 +4127,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 71,
+   "evidence_considered": 57,
    "evidence": {
     "sentence": "Plus the embedding bag (`4096 x 96` gather-mean) which is 75% of the parameters and is a pure gather.",
     "source": "docs/GPU-ROSTER-COMPUTE-SCOPE.md",
@@ -4155,7 +4155,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 71,
+   "evidence_considered": 72,
    "evidence": {
     "sentence": "Plus the embedding bag (`4096 x 96` gather-mean) which is 75% of the parameters and is a pure gather.",
     "source": "docs/GPU-ROSTER-COMPUTE-SCOPE.md",
@@ -4180,7 +4180,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 72,
+   "evidence_considered": 67,
    "evidence": {
     "sentence": "Guard after all of this: `ALL LISTENING (8022,3000,3001,3002,5183 + tailnet 8022,3001)` in **183 ms**.",
     "source": "docs/JARVIS-KERNEL-WIRING.md",
@@ -4208,7 +4208,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 62,
+   "evidence_considered": 59,
    "evidence": {
     "sentence": "Guard after all of this: `ALL LISTENING (8022,3000,3001,3002,5183 + tailnet 8022,3001)` in **183 ms**.",
     "source": "docs/JARVIS-KERNEL-WIRING.md",
@@ -4233,7 +4233,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 65,
+   "evidence_considered": 62,
    "evidence": {
     "sentence": "Live HTTP `:8022` `POST /cosmos/chunk` executed **10,000 3-step tasks (30,000 sub-steps)** in **2.141 s** (`4,671.6 tasks/s`, `p50 = 0.189 ms`, `p99 = 0.423 ms`), catching **1,000/1,000** hazards with **0** false blocks (`S4 = 20/20`).",
     "source": "docs/JOURNAL.md",
@@ -4286,7 +4286,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 58,
+   "evidence_considered": 61,
    "evidence": {
     "sentence": "Jobs: `7164ea587c04` check 06:45 daily, `e12f823da647` poster hourly at :20, both `no_agent`.",
     "source": "docs/KANBAN-AUDIT.md",
@@ -4314,7 +4314,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 58,
+   "evidence_considered": 59,
    "evidence": {
     "sentence": "Jobs: `7164ea587c04` check 06:45 daily, `e12f823da647` poster hourly at :20, both `no_agent`.",
     "source": "docs/KANBAN-AUDIT.md",
@@ -4339,7 +4339,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 80,
+   "evidence_considered": 78,
    "evidence": {
     "sentence": "The ledger has 9,289 `PARTIAL` and 29,840 `CONFIRMED` records, of which **153 carry `phoenix_status: CONFIRMED` beside `severity: WARNING`** (`data/ledger_audit.json`).",
     "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
@@ -4367,7 +4367,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 69,
+   "evidence_considered": 67,
    "evidence": {
     "sentence": "The ledger has 9,289 `PARTIAL` and 29,840 `CONFIRMED` records, of which **153 carry `phoenix_status: CONFIRMED` beside `severity: WARNING`** (`data/ledger_audit.json`).",
     "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
@@ -4445,7 +4445,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 76,
+   "evidence_considered": 71,
    "evidence": {
     "sentence": "At `r = 812`, `out = 1408`, `in = 2048`: **2.8 M adds, 4,268 multiplies** in place of 2.88 M multiply-adds.",
     "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
@@ -4473,7 +4473,7 @@
     "lexical_chunks": 2,
     "semantic_chunks": 10
    },
-   "evidence_considered": 76,
+   "evidence_considered": 71,
    "evidence": {
     "sentence": "At `r = 812`, `out = 1408`, `in = 2048`: **2.8 M adds, 4,268 multiplies** in place of 2.88 M multiply-adds.",
     "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
@@ -4498,7 +4498,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 51,
+   "evidence_considered": 49,
    "evidence": {
     "sentence": "E alloc_tensor_range: failed to allocate Vulkan0 buffer of size 1073270016 E llama_model_load: error loading model: unable to allocate Vulkan0 buffer With four llama-servers resident the 12 GB card had no 1.07 GB block free.",
     "source": "docs/MODEL-CACHE-ACCESS.md",
@@ -4551,7 +4551,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 59,
+   "evidence_considered": 57,
    "evidence": {
     "sentence": "Acceptance: \u226540 % valid at a 500-token budget (from 16 %) with p95 latency \u2264 20 s.",
     "source": "docs/NEEDS-AND-MODELS.md",
@@ -4579,7 +4579,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 56,
+   "evidence_considered": 57,
    "evidence": {
     "sentence": "Acceptance: \u226540 % valid at a 500-token budget (from 16 %) with p95 latency \u2264 20 s.",
     "source": "docs/NEEDS-AND-MODELS.md",
@@ -4604,7 +4604,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 43,
+   "evidence_considered": 49,
    "evidence": {
     "sentence": "The original NOBEL-PAPER-2026-01 (dated August 17, 2026) contained **8 claims that fail audit against real measured state**.",
     "source": "docs/NOBEL-PAPER-2026-01-REV.md",
@@ -4632,7 +4632,7 @@
     "lexical_chunks": 1,
     "semantic_chunks": 10
    },
-   "evidence_considered": 43,
+   "evidence_considered": 49,
    "evidence": {
     "sentence": "The original NOBEL-PAPER-2026-01 (dated August 17, 2026) contained **8 claims that fail audit against real measured state**.",
     "source": "docs/NOBEL-PAPER-2026-01-REV.md",
@@ -4733,7 +4733,7 @@
     "lexical_chunks": 0,
     "semantic_chunks": 10
    },
-   "evidence_considered": 52,
+   "evidence_considered": 46,
    "evidence": null,
    "hedged": [],
    "best_equals_claim": false
@@ -4755,7 +4755,7 @@
     "lexical_chunks": 0,
     "semantic_chunks": 10
    },
-   "evidence_considered": 47,
+   "evidence_considered": 46,
    "evidence": null,
    "hedged": [],
    "best_equals_claim": false
@@ -4799,7 +4799,7 @@
     "lexical_chunks": 0,
     "semantic_chunks": 10
    },
-   "evidence_considered": 49,
+   "evidence_considered": 47,
    "evidence": null,
    "hedged": [],
    "best_equals_claim": false
@@ -4887,7 +4887,7 @@
     "lexical_chunks": 0,
     "semantic_chunks": 10
    },
-   "evidence_considered": 48,
+   "evidence_considered": 50,
    "evidence": null,
    "hedged": [],
    "best_equals_claim": false
@@ -4909,7 +4909,7 @@
     "lexical_chunks": 0,
     "semantic_chunks": 10
    },
-   "evidence_considered": 69,
+   "evidence_considered": 67,
    "evidence": null,
    "hedged": [],
    "best_equals_claim": false
