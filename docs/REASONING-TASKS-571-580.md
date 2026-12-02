@@ -17,6 +17,8 @@
 > | 579 suite | NOTHING TO INDEX | `GET /reason/suite`, 10 served |
 > | 580 explainable reports | PARTIAL | `POST /reason/prove` returns a derivation tree |
 >
+> **Errata 2026-12-03:** the 574 row's +0.23 % is in-sample — measured on the folds the gate threshold was selected on; held out it is −0.53 % (95 % CI [−1.14 %, −0.12 %]), and the gate abstains on 87.9 % of compounds (`docs/EVAL-574-HELDOUT-2026-12-03.md`). The row stands as the 2026-11-30 record.
+>
 > The body below is kept unedited as the record of what was missing and why. Do not read it as present state.
 
 # Tasks 571-580 (Reasoning Systems) — where the platform actually is

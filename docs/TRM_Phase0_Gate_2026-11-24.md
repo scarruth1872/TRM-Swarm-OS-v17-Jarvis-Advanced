@@ -4,6 +4,10 @@
 written: *"Gate: the four probe questions from the MoE study (council port, axiom A2, TLS/MITM,
 hash-chain tamper-evidence) each return a **top-1 chunk containing the key string**."*
 
+**Status (recorded 2026-11-24, unchanged since):** the gate as written failed 2/4 and stays failed. A later
+split re-run (`docs/TRM_Phase0_Gate_Split_2026-11-24.md`) measured two *different* questions — module count and
+embed port — and scored v3 4/4; it does not alter these numbers or erase the failure.
+
 ## What was built
 
 - `trm_uefi_kernel/host_council_server/src/platform_facts.rs` — canonical facts published **from code**
@@ -16,7 +20,7 @@ hash-chain tamper-evidence) each return a **top-1 chunk containing the key strin
   plus prose docs; fail-closed if the embedder is unreachable, never overwrites v1, writes a manifest
   with sha256/counts/timings, and records any chunk it could not embed.
 
-## Measured result (same embedder, same cosine, same probes, both indexes)
+## Measured result (same embedder, same cosine, same probes, both indexes; v2 manifest `data/council_evidence_index_v2_meta.json`)
 
 | probe | v1 top-1 | key in top-1 | v2 top-1 | key in top-1 |
 |---|---|---|---|---|
@@ -35,12 +39,14 @@ v2 index: 2,453 chunks from 194 files, 38 generated fact chunks, dim 768, 0 unem
 The four probes were not all the same kind of question. Two ask **what this platform is** (port, axiom);
 two ask **what is generally true** (TLS/MITM, hash chains). The index can only answer the first kind —
 and did, with a large margin (0.650 → 0.919 and 0.615 → 0.746). The second kind is the model's job and
-was already measured at **6/6** on general domains in the same study.
+was already measured at **6/6** on general domains in the same study (`docs/TRM_MoE_Inventory_Probe_2026-11-24.md`
+§2: gpt-oss-20b passed 6 of 8 probes, the two misses both being platform facts).
 
 So the honest statement is:
 
     platform-fact retrieval:  v1 0/2  ->  v2 2/2   (0.919 / 0.746, keys present)
-    general-knowledge retrieval: v1 0/2 -> v2 0/2  (out of scope for an index; model measured 6/6)
+    general-knowledge retrieval: v1 0/2 -> v2 0/2  (out of scope for an index; model 6/6 general —
+                                   `docs/TRM_MoE_Inventory_Probe_2026-11-24.md` §2)
 
 **The gate as written fails and stays failed.** The correction is that it conflated two requirements and
 should have been split, which is my error in writing it, not a property of the index.
@@ -61,7 +67,7 @@ should have been split, which is my error in writing it, not a property of the i
    The same probes, the same index, a gate that asks one question instead of two.
 2. **Add a general-knowledge block** — the Phase 2 teacher (gpt-oss-20b, 6/6) generates the answers, so the
    text is attributed rather than invented. That is distillation, and it belongs in Phase 2.
-3. **Leave v2 unbuilt-by-default** until one of the above passes.
+3. **Leave v2 unbuilt-by-default** until one of the above is met.
 
 Note on artifacts: the 43 MB index is **not committed** (it is reproducible from
 `tools/build_council_index.py` against a running `:8593`); the manifest that pins its sha256 is committed,

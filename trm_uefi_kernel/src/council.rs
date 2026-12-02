@@ -229,3 +229,91 @@ impl NativeSwarmCouncil {
         }
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Reporting arithmetic for the host council status surface.
+//
+// Two published numbers were measured against the live platform on 2026-12-02 and both were arithmetically
+// unable to tell the truth:
+//
+// * `stats.stalled` counted every record whose phase was `STALLED`. `STALLED` is TERMINAL - written by
+//   `recover_stalled_on_startup` and by the runtime sweep, and no route can move a record out of it - so the
+//   number could only grow. It was a tombstone census published under the name of a backlog.
+// * `vote_qualification` was folded from `approve_count/abstain_count/reject_count`. Those fields are written
+//   at settle time and stay zero on a proposal killed mid-deliberation, so proposal 2621 served five vote
+//   records while claiming "only 0 of 14 agents voted a position".
+//
+// Both functions are pure and live in the shared library so the host server and `trm_kernel_tests` read the
+// same arithmetic instead of two copies that can drift. They live in `council` rather than a new module so the
+// module registry (kernel_tests::registry_guard) keeps naming exactly the modules on disk.
+// ---------------------------------------------------------------------------------------------------------
+
+/// Phases a proposal can never leave.
+///
+/// `STALLED` is in this list on purpose: `stall_decision` (host_council_server/src/main.rs) returns `None` for
+/// any phase other than `EVALUATING`, so a stalled record is a tombstone, not backlog. An unknown phase is
+/// deliberately treated as NON-terminal: a future phase that can still move must show up in the backlog count
+/// rather than be silently filed as finished.
+pub fn phase_is_terminal(phase: &str) -> bool {
+    matches!(
+        phase,
+        "ENACTED" | "CONSENSUS" | "REJECTED" | "NO_CONSENSUS" | "UNDECIDED" | "ESCALATED" | "STALLED"
+    )
+}
+
+/// The stalled split: what is wedged right now versus what is already a tombstone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct StallCensus {
+    /// Non-terminal proposals older than the threshold. This is the backlog, and it can fall.
+    pub open_past_threshold: usize,
+    /// Records already marked `STALLED`. Terminal, historical, can only grow.
+    pub terminal_stalled: usize,
+    /// Sum of the two buckets, so neither number can hide inside the other.
+    pub total: usize,
+}
+
+/// Count `(phase, created_at_unix_secs)` records into the two buckets. `now_secs` is passed in so the
+/// classification is testable without a clock.
+pub fn stall_census(records: &[(&str, u64)], now_secs: u64, threshold_secs: u64) -> StallCensus {
+    let mut c = StallCensus::default();
+    for (phase, created) in records {
+        if *phase == "STALLED" {
+            c.terminal_stalled += 1;
+            c.total += 1;
+            continue;
+        }
+        if phase_is_terminal(phase) {
+            continue;
+        }
+        if now_secs.saturating_sub(*created) > threshold_secs {
+            c.open_past_threshold += 1;
+            c.total += 1;
+        }
+    }
+    c
+}
+
+/// Count the positions a vote array actually carries: one vote per distinct agent, last trit wins.
+///
+/// This mirrors the settle-path tally (distinct agents in a `BTreeMap`, duplicates counted once) and reads the
+/// same `votes` array `GET /council/proposal/<id>` serves, so the qualification line and the vote list cannot
+/// disagree. `eligible` is the council size, or the distinct-voter count if that somehow exceeds it - never the
+/// raw record count, which duplicate submissions would inflate.
+pub fn tally_from_votes(votes: &[(&str, i64)]) -> crate::vote_qualification::VoteCounts {
+    use crate::quorum_consensus::N_AGENTS;
+    use crate::vote_qualification::VoteCounts;
+    let mut latest: Vec<(&str, i64)> = Vec::with_capacity(votes.len());
+    for (agent, trit) in votes {
+        if let Some(slot) = latest.iter_mut().find(|(a, _)| a == agent) {
+            slot.1 = *trit;
+        } else {
+            latest.push((agent, *trit));
+        }
+    }
+    let approve = latest.iter().filter(|(_, t)| *t > 0).count() as u64;
+    let reject = latest.iter().filter(|(_, t)| *t < 0).count() as u64;
+    let abstain = latest.len() as u64 - approve - reject;
+    let voters = latest.len() as u64;
+    let eligible = if voters > N_AGENTS { voters } else { N_AGENTS };
+    VoteCounts::new(approve, abstain, reject, eligible)
+}

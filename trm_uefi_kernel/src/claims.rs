@@ -70,12 +70,48 @@ fn is_negated(text: &str) -> bool {
         .any(|m| n.contains(m))
 }
 
-/// Rough hedging detection: a claim that says "may" or "approximately" is not refuted by a different number.
+/// Markers that can qualify a NUMBER or make a sentence tentative. Used whole-sentence by [`is_hedged`] (a
+/// reporting signal) and positionally by [`number_is_hedged`] (the only place hedging relaxes a numeric check).
+const HEDGE_MARKERS: [&str; 10] = [
+    "may", "might", "could", "approximately", "about", "roughly", "estimated", "up to", "at most", "at least",
+];
+
+/// Rough hedging detection over the whole sentence. This is a REPORTING signal ("this sentence is tentative");
+/// it must not switch numeric comparison off, because a hedge word elsewhere in the sentence says nothing about a
+/// specific figure (see [`number_is_hedged`]).
 fn is_hedged(text: &str) -> bool {
     let n = normalise(text);
-    ["may", "might", "could", "approximately", "about", "roughly", "estimated", "up to", "at most", "at least"]
-        .iter()
-        .any(|m| n.contains(m))
+    HEDGE_MARKERS.iter().any(|m| n.contains(m))
+}
+
+/// Does a hedge marker govern the quantity starting at byte `start`?
+///
+/// Scoped the way task 537 scopes its cues (trm_uefi_kernel/src/information_extraction.rs:290-297): the marker
+/// must sit in the SAME CLAUSE as the number and reach it without an intervening content word (a determiner is
+/// allowed, so "up to the 4,440" still attaches). That separates a hedge on the figure ("about 581 chunks") from
+/// a hedge that merely shares the sentence ("GitHub warned about ... 18 bytes", "up to the 4,440-4,625 limit"
+/// beside a different clock figure).
+///
+/// Measured 2026-12-03 (data/kv_factcheck_wide.json, items 63 and 89): a sentence-wide hedge test let a mutated
+/// figure through as SUPPORTED at p=0.332 because "about"/"up to" appeared anywhere in the claim sentence.
+fn number_is_hedged(text: &str, start: usize) -> bool {
+    if start == 0 || start > text.len() {
+        return false;
+    }
+    let head = &text[..start];
+    // same clause: cut at the last boundary punctuation, and at a line break
+    let clause = head
+        .rfind(|c: char| matches!(c, ',' | ';' | ':' | '.' | '!' | '?' | '|' | '(' | ')' | '\n' | '"'))
+        .map(|p| p + 1)
+        .unwrap_or(0);
+    let mut tail = normalise(&head[clause..]);
+    for det in [&" the"[..], " a", " an"] {
+        if let Some(stripped) = tail.strip_suffix(det) {
+            tail = stripped.to_string();
+            break;
+        }
+    }
+    HEDGE_MARKERS.iter().any(|m| tail == *m || tail.ends_with(&format!(" {m}")))
 }
 
 /// A structured claim extracted from one sentence.
@@ -138,13 +174,38 @@ pub struct Check {
 /// Minimum coverage for evidence to count as "about the claim".
 pub const MIN_COVERAGE: f64 = 0.60;
 
+/// Tolerance when comparing two coverages computed from the same tokenisation.
+const COVERAGE_EPS: f64 = 1e-9;
+
+/// Is `needle` a contiguous run of tokens inside `hay` (numbers included)?
+///
+/// The verbatim test. A claim whose full token sequence appears, in order and unbroken, inside an evidence unit is
+/// that unit's own sentence; it is not a paraphrase being matched by something else.
+fn contains_contiguous(hay: &[String], needle: &[String]) -> bool {
+    if needle.is_empty() || needle.len() > hay.len() {
+        return false;
+    }
+    hay.windows(needle.len()).any(|w| w == needle)
+}
+
 /// Task 585 — verify a claim against a set of evidence sentences.
 ///
 /// Order of decision, and each branch says why:
-///   1. no evidence covers the claim  -> UNKNOWN  (silence is not refutation)
-///   2. numeric disagreement          -> REFUTED  (unless the claim is hedged)
-///   3. polarity disagreement         -> REFUTED
+///   1. no evidence covers the claim        -> UNKNOWN  (silence is not refutation)
+///   2. numeric disagreement               -> REFUTED  (only from the unit that BEST covers the claim, and only for
+///                                                      a number no hedge actually governs)
+///   3. polarity disagreement              -> REFUTED  (same best-coverage rule)
 ///   4. otherwise the best-covering sentence -> SUPPORTED
+///
+/// # Why the conflicts are ranked and not latched
+///
+/// A conflict used to be taken from the FIRST evidence unit reaching [`MIN_COVERAGE`], and to return at once. A
+/// table row, a wrapped fragment, or a rival restatement elsewhere in the retrieved chunk therefore refuted text
+/// that was present verbatim in the index: measured 2026-12-03 (data/kv_factcheck_wide.json) 10 of 66
+/// verbatim-true sentences were REFUTED at p=0.92-0.98, and in 9 of them the response's own `evidence` field WAS
+/// the claim's sentence. A unit that covers less of the claim may not outvote the unit that covers all of it, so a
+/// conflict now decides only when its unit's coverage is at least the best coverage in the set, and never when the
+/// best unit contains the claim verbatim.
 pub fn verify(claim_text: &str, evidence: &[String]) -> Check {
     let Some(claim) = extract(claim_text) else {
         return Check {
@@ -155,13 +216,17 @@ pub fn verify(claim_text: &str, evidence: &[String]) -> Check {
         };
     };
 
+    let claim_full = content_tokens(&claim.text);
+    let claim_tokens = content_tokens_without_numbers(&claim.text);
+    // the same quantities `extract` produced, kept with their offsets so hedging can be scoped per number
+    let claim_q = quantities(&claim.text);
+
     let mut best: Option<(usize, f64)> = None;
     let mut numeric_conflict: Option<(usize, f64, String, String)> = None;
     let mut polarity_conflict: Option<(usize, f64)> = None;
 
     for (i, ev) in evidence.iter().enumerate() {
         let ev_tokens = content_tokens_without_numbers(ev);
-        let claim_tokens = content_tokens_without_numbers(&claim.text);
         let cov = coverage(&claim_tokens, &ev_tokens);
         if cov < MIN_COVERAGE {
             continue;
@@ -170,20 +235,25 @@ pub fn verify(claim_text: &str, evidence: &[String]) -> Check {
             best = Some((i, cov));
         }
         let ev_q = quantities(ev);
-        // numeric disagreement, when the claim asserts a number and the evidence asserts a different one
+        // numeric disagreement, when the claim asserts a number and the evidence asserts a different one.
         // EVERY number the claim asserts must appear in the evidence. Accepting any one shared number was the
         // first rule tried, and it let "558 chunks from 191 files" pass as SUPPORTED against evidence saying
         // "2,403 chunks from 191 files" because 191 matched.
-        if !claim.numbers.is_empty() && !ev_q.is_empty() && !claim.hedged {
+        // A number is excused only when a hedge marker governs THAT number ("about 581"), never because the
+        // sentence contains a hedge word somewhere else ("GitHub warned about ... 18 bytes").
+        if !claim_q.is_empty() && !ev_q.is_empty() {
             let ev_vals: Vec<f64> = ev_q.iter().map(|q| q.value).collect();
-            let missing: Option<(&String, f64)> = claim
-                .numbers_literal
+            let missing: Option<(&String, f64)> = claim_q
                 .iter()
-                .zip(claim.numbers.iter())
-                .map(|(lit, (v, _))| (lit, *v))
-                .find(|(_, v)| !ev_vals.iter().any(|e| (v - e).abs() < 1e-9));
+                .zip(claim.numbers_literal.iter())
+                .find(|(q, _)| {
+                    !number_is_hedged(&claim.text, q.start)
+                        && !ev_vals.iter().any(|e| (q.value - e).abs() < 1e-9)
+                })
+                .map(|(q, lit)| (lit, q.value));
             if let Some((lit, _)) = missing {
-                if numeric_conflict.is_none() {
+                // keep the conflict with the STRONGEST coverage: the first one seen is not the best witness
+                if numeric_conflict.as_ref().map(|(_, c, _, _)| cov > *c + COVERAGE_EPS).unwrap_or(true) {
                     let ev_lit = ev_q
                         .iter()
                         .map(|q| q.text.clone())
@@ -194,7 +264,9 @@ pub fn verify(claim_text: &str, evidence: &[String]) -> Check {
             }
         }
         // polarity disagreement on the same subject
-        if claim.negated != is_negated(ev) && polarity_conflict.is_none() {
+        if claim.negated != is_negated(ev)
+            && polarity_conflict.map(|(_, c)| cov > c + COVERAGE_EPS).unwrap_or(true)
+        {
             polarity_conflict = Some((i, cov));
         }
     }
@@ -211,28 +283,57 @@ pub fn verify(claim_text: &str, evidence: &[String]) -> Check {
         };
     }
 
+    let (best_i, best_cov) = best.expect("checked non-empty");
+    // The claim's own sentence, present in the index, is evidence FOR it. Nothing else in the chunk may refute it.
+    let best_is_verbatim = contains_contiguous(&content_tokens(&evidence[best_i]), &claim_full);
+    let conflict_decides = |cov: f64| !best_is_verbatim && cov + COVERAGE_EPS >= best_cov;
+    let mut discounted: Option<f64> = None;
+
     if let Some((i, cov, claim_lit, ev_lit)) = numeric_conflict {
-        return Check {
-            verdict: Verdict::Refuted,
-            evidence_index: Some(i),
-            reason: format!("numeric disagreement: claim says {claim_lit}, evidence says {ev_lit}"),
-            coverage: cov,
-        };
+        if conflict_decides(cov) {
+            return Check {
+                verdict: Verdict::Refuted,
+                evidence_index: Some(i),
+                reason: format!("numeric disagreement: claim says {claim_lit}, evidence says {ev_lit}"),
+                coverage: cov,
+            };
+        }
+        discounted = Some(cov);
     }
     if let Some((i, cov)) = polarity_conflict {
-        return Check {
-            verdict: Verdict::Refuted,
-            evidence_index: Some(i),
-            reason: "polarity disagreement: one is negated and the other is not".to_string(),
-            coverage: cov,
-        };
+        if conflict_decides(cov) {
+            return Check {
+                verdict: Verdict::Refuted,
+                evidence_index: Some(i),
+                reason: "polarity disagreement: one is negated and the other is not".to_string(),
+                coverage: cov,
+            };
+        }
+        discounted = Some(cov);
     }
-    let (i, cov) = best.expect("checked non-empty");
+    let mut reason = format!(
+        "evidence covers {:.0}% of the claim's content words with no numeric or polarity conflict",
+        best_cov * 100.0
+    );
+    if let Some(cov) = discounted {
+        if cov + COVERAGE_EPS >= best_cov {
+            // only reachable when the cited unit is the claim verbatim: no lower unit could tie it otherwise
+            reason.push_str(
+                "; a rival unit covering the same words disagreed on a figure, but the cited unit contains the claim verbatim so it is not a refutation",
+            );
+        } else {
+            reason.push_str(&format!(
+                "; a rival unit at {:.0}% coverage disagreed and was not allowed to decide, because it covers less of the claim than the {:.0}% unit cited",
+                cov * 100.0,
+                best_cov * 100.0
+            ));
+        }
+    }
     Check {
         verdict: Verdict::Supported,
-        evidence_index: Some(i),
-        reason: format!("evidence covers {:.0}% of the claim's content words with no numeric or polarity conflict", cov * 100.0),
-        coverage: cov,
+        evidence_index: Some(best_i),
+        reason,
+        coverage: best_cov,
     }
 }
 

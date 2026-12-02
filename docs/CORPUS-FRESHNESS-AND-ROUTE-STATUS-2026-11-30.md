@@ -79,3 +79,5 @@ which is why the self-test document is written, used and deleted inside the harn
 and the new 595 and 600 harnesses. 574 reaches parity (+0.23 %) with the caveat recorded in its own section of
 `docs/TASKS-571-600-RUN-2026-11-30.md`: parity is not capability, and the threshold was chosen on the folds it is scored
 on.
+
+> **Errata 2026-12-03:** the (+0.23 %) parity figure above is in-sample, measured on the folds the threshold was chosen on; held out it is −0.53 % (95 % CI [−1.14 %, −0.12 %]), with the gate abstaining on 87.9 % of compounds (`docs/EVAL-574-HELDOUT-2026-12-03.md`). Parity itself did not survive the held-out fold split.

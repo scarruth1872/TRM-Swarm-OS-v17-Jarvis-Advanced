@@ -87,6 +87,8 @@ Analogical reasoning is unchanged and still **parity, not capability** (+0.23 % 
 on). Nothing in this document improves it. Proving capability needs held-out folds with the threshold selected on a
 split the score never sees; that is a separate experiment and it is not done.
 
+> **Errata 2026-12-03:** that separate experiment has since been run — 5 Murcko-scaffold folds, threshold swept on train folds only, gated gain −0.53 % (95 % CI [−1.14 %, −0.12 %]) (`docs/EVAL-574-HELDOUT-2026-12-03.md`). The +0.23 % parity figure above is in-sample and does not reproduce (`docs/EVAL-574-HELDOUT-2026-12-03.md`).
+
 ## Regression state after all of the above
 
 - `bash tools/run_571_600.sh` — **27/27 tools, rc=0, fails=0, 0 contradictions**.

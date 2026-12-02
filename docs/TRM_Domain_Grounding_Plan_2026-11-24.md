@@ -2,7 +2,7 @@
 
 **2026-11-24.** Before writing any new code, this inventories what the crates and tools already do.
 Most of the pipeline the last four investigations called for is **already implemented**; the plan reuses
-it and adds three small pieces. Every phase carries a gate that is measured, not asserted.
+it and adds three small pieces. Every phase carries a gate that must be measured before the next phase opens; the Phase 0 measurement is recorded in `docs/TRM_Phase0_Gate_2026-11-24.md` (2/4, failed as written), and none of these gates had been run when this plan was written.
 
 ## What already exists (reuse, do not rebuild)
 
@@ -39,8 +39,9 @@ known accuracy cost.
 
 ## Phase 0 — make the platform's own facts retrievable (smallest change, biggest lever)
 
-Measured problem: the council index is 558 chunks from docs/evidence text, and every top-1 for a platform
-question is semantically unrelated (0.60–0.65 cosine). The canonical sources exist but are not indexed.
+Measured problem (`data/council_evidence_index.json`, `n_chunks` 558): the council index is 558 chunks from
+docs/evidence text, and every top-1 for a platform question is semantically unrelated (0.61–0.65 cosine, four
+probes recorded in `docs/TRM_MoE_Inventory_Probe_2026-11-24.md` §5). The canonical sources exist but are not indexed.
 
 New code, one file plus one route:
 1. `GET /platform/facts` in `main.rs` — emits facts **from code**, so they cannot drift:
@@ -73,7 +74,7 @@ state or an errata is recorded.
 resume). What it needs is a **domain corpus and a trit-shaped checker**:
 - corpus: 6 domains × ~120 prompts drawn from the platform's own work (security, build, ledger,
   inference, network, retrieval), each with a known correct trit and the axiom that licenses it;
-- teacher: **gpt-oss-20b on `:8587`** (6/6 on general-domain probes, measured);
+- teacher: **gpt-oss-20b on `:8587`** (6/6 on general-domain probes, measured — `docs/TRM_MoE_Inventory_Probe_2026-11-24.md` §2);
 - checker: accept a label only if it parses to `VOTE/AXIS` and the axis is the expected one for that item.
 
 Gate: yield ≥60 % accepted labels, and teacher self-agreement ≥90 % when 20 labels are re-run.
@@ -93,8 +94,9 @@ Gate (all three, or the run fails as written):
 
 - **gpt-oss-20b (32 experts, top-4)**: teacher and escalation judge. Resident, parses ~99 %.
 - **Instella-MoE-think (64 experts, top-6)**: **not seatable** until an explicit `--chat-template`
-  strips `` — measured: `enable_thinking:false`, `thinking:false`, plain and `/no_think` all still
-  emit it and burn the whole budget. Gate to revisit: parse rate ≥95 % on the vote contract.
+  strips ``. Measured (`docs/TRM_MoE_Inventory_Probe_2026-11-24.md` §4): `enable_thinking:false`,
+  `thinking:false`, plain and `/no_think` all still emit it and burn the whole budget. Gate to revisit: parse
+  rate ≥95 % on the vote contract.
 - Per-expert routing is **not observable** in llama.cpp, so no plan may claim "expert N is the security
   expert". Domain competence is the only measurable claim.
 

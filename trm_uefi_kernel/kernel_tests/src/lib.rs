@@ -1626,6 +1626,128 @@ mod claims_tests {
         let b = "The retrieval index holds 2,403 chunks from 191 files, each with a 768-dim vector.";
         assert!(contradicts(a, b).is_none());
     }
+
+    // ---------------------------------------------------------------------------------------------------
+    // 2026-12-03 — the conflict latch and the sentence-wide hedge. Both are pinned on the real strings from
+    // data/kv_factcheck_wide.json, because both defects were measured there and neither is hypothetical.
+    // ---------------------------------------------------------------------------------------------------
+
+    /// Item 40 of data/kv_factcheck_wide.json: the claim IS a table row present verbatim in the index, and a
+    /// rival fragment elsewhere in the retrieved chunk carries 581. The old code latched that fragment's conflict
+    /// (first unit to reach 60% coverage) and returned REFUTED at p=0.953 with the response's own evidence field
+    /// holding the true sentence.
+    #[test]
+    fn a_verbatim_claim_is_not_refuted_by_a_rival_fragment_in_the_same_chunk() {
+        let claim = "| 1 | document understanding | 200, sections returned |";
+        let evidence = vec![
+            // the rival comes FIRST: under the old latch, first-seen won
+            "The document run returned 581 sections in the chunk.".to_string(),
+            "| 1 | document understanding | 200, sections returned |".to_string(),
+        ];
+        let r = verify(claim, &evidence);
+        assert_eq!(r.verdict, Verdict::Supported,
+                   "a verbatim sentence must not be refuted on another unit's number: {} ({})",
+                   r.verdict.as_str(), r.reason);
+        assert_eq!(r.evidence_index, Some(1), "the cited unit must be the one that covers the claim");
+        assert!(!r.reason.contains("claim says 1"), "the rival's figure must not be reported as the claim's: {}", r.reason);
+    }
+
+    /// A unit that covers less of the claim must never outvote the unit that covers all of it, even when the
+    /// better unit is a paraphrase rather than a verbatim copy (no verbatim shortcut applies here).
+    #[test]
+    fn a_lower_coverage_conflict_does_not_outvote_a_better_covering_unit() {
+        let claim = "The retrieval index holds 2,403 chunks from 191 files with a 768-dim vector.";
+        let evidence = vec![
+            // 0.89 coverage, and it asserts 512-dim where the claim asserts 768-dim
+            "The retrieval index holds 558 chunks from 191 files, each with a 512-dim vector.".to_string(),
+            // 1.00 coverage, word order changed so the verbatim shortcut cannot be what saves it
+            "The retrieval index holds, from 191 files, 2,403 chunks with a 768-dim vector.".to_string(),
+        ];
+        let r = verify(claim, &evidence);
+        assert_eq!(r.verdict, Verdict::Supported, "reason: {}", r.reason);
+        assert_eq!(r.evidence_index, Some(1));
+    }
+
+    /// Item 122: a polarity conflict was taken from a 60%-covering rival while the claim's own sentence sat in the
+    /// set at 100%. Polarity is gated by the same coverage rule as numbers.
+    #[test]
+    fn a_lower_coverage_polarity_conflict_does_not_refute_a_verbatim_claim() {
+        let claim = "The ledger records 9,289 PARTIAL and 29,840 CONFIRMED records.";
+        let evidence = vec![
+            "The ledger does not record PARTIAL records.".to_string(),
+            claim.to_string(),
+        ];
+        let r = verify(claim, &evidence);
+        assert_eq!(r.verdict, Verdict::Supported, "reason: {}", r.reason);
+    }
+
+    /// Item 63: the mutation is 82 MB -> 73 MB. "warned about" is a verb phrase, not a hedge on the figure, but the
+    /// old whole-sentence hedge test switched numeric comparison off and returned SUPPORTED at p=0.332 — the
+    /// dangerous direction.
+    #[test]
+    fn a_hedge_word_that_does_not_govern_the_figure_does_not_excuse_it() {
+        let claim = "The 82 MB file GitHub warned about contained 18 non-zero bytes; it was deleted.";
+        let evidence = vec![
+            "The 73 MB file GitHub warned about contained 18 non-zero bytes; it was deleted.".to_string(),
+        ];
+        let r = verify(claim, &evidence);
+        assert_eq!(r.verdict, Verdict::Refuted,
+                   "a hedge elsewhere in the sentence must not excuse a changed figure: {} ({})",
+                   r.verdict.as_str(), r.reason);
+        assert!(r.reason.contains("82"), "the reason must name the claim's figure: {}", r.reason);
+    }
+
+    /// Item 89: "up to the 4,440-4,625 MHz limit" hedges the LIMIT, not the 4,360 MHz figure mutated to 4,000.
+    #[test]
+    fn a_hedge_on_one_figure_does_not_excuse_another_figure() {
+        let claim = "Expected after: core clock under load above 4,360 MHz, up to the 4,440-4,625 MHz limit.";
+        let evidence = vec![
+            "Expected after: core clock under load above 4,000 MHz, up to the 4,440-4,625 MHz limit.".to_string(),
+        ];
+        let r = verify(claim, &evidence);
+        assert_eq!(r.verdict, Verdict::Refuted, "reason: {}", r.reason);
+        assert!(r.reason.contains("4,360"), "the mutated figure must be named: {}", r.reason);
+    }
+
+    /// A specific claim number against evidence that phrases its own figure as "about N" is still a refutation:
+    /// hedging belongs to the claim's assertion, not to the evidence's diction.
+    #[test]
+    fn a_specific_claim_figure_is_refuted_by_evidence_saying_about_n() {
+        let claim = "The retrieval index holds 558 chunks from 191 files.";
+        let evidence = vec!["The retrieval index holds about 2,403 chunks from 191 files.".to_string()];
+        let r = verify(claim, &evidence);
+        assert_eq!(r.verdict, Verdict::Refuted,
+                   "evidence hedging must not excuse the claim's figure: {} ({})",
+                   r.verdict.as_str(), r.reason);
+    }
+
+    /// The hedge-tolerant path survives for a claim that really does hedge the figure it states.
+    #[test]
+    fn a_genuinely_hedged_figure_is_still_tolerated() {
+        let claim = "The run processed about 581 chunks from 191 files.";
+        let evidence = vec!["The run processed 2,403 chunks from 191 files.".to_string()];
+        let r = verify(claim, &evidence);
+        assert_ne!(r.verdict, Verdict::Refuted,
+                   "a claim hedging its own figure must not be refuted on it: {}", r.reason);
+    }
+
+    /// Abstention rule 1: silence is UNKNOWN, never REFUTED — unchanged by the coverage ranking.
+    #[test]
+    fn abstention_rule_one_silence_is_unknown() {
+        let r = verify("The spacecraft carries 12 ion thrusters for orbital correction.", &ev());
+        assert_eq!(r.verdict, Verdict::Unknown);
+        assert!(r.evidence_index.is_none());
+        assert!(r.reason.contains("silence is not refutation"), "reason: {}", r.reason);
+    }
+
+    /// Abstention rule 2: a claim with no content words cannot be checked, so it abstains instead of scoring 0.
+    #[test]
+    fn abstention_rule_two_a_claim_with_no_content_words_is_unknown() {
+        let r = verify("the of and to", &ev());
+        assert_eq!(r.verdict, Verdict::Unknown);
+        assert!(r.evidence_index.is_none());
+        assert!(r.reason.contains("no content words"), "reason: {}", r.reason);
+    }
 }
 
 
@@ -2216,5 +2338,105 @@ mod vote_qualification_tests {
         let q = qualify("REJECTED", VoteCounts::new(0, 0, 14, 0));
         assert_eq!(q.counts.eligible, 14);
         assert!(q.qualified);
+    }
+}
+
+/// The two numbers the host council published that could not be true, pinned against the arithmetic the server
+/// now calls (trm_uefi_kernel/src/council.rs).
+#[cfg(test)]
+mod council_reporting_tests {
+    use trm_uefi_kernel::council::{phase_is_terminal, stall_census, tally_from_votes};
+    use trm_uefi_kernel::vote_qualification::qualify;
+
+    const THRESHOLD: u64 = 300;
+
+    /// Defect 1 (2026-12-02): `stats.stalled` counted every STALLED record with no age bound. STALLED is
+    /// terminal (host_council_server/src/main.rs: stall_decision returns None for any phase but EVALUATING), so
+    /// 28 tombstones read as a backlog that could never shrink. A tombstone older than the threshold must be
+    /// absent from the current count and present in the historical total.
+    #[test]
+    fn a_stalled_tombstone_is_historical_not_current_backlog() {
+        let now = 1_800_000_000u64;
+        let records = [
+            ("STALLED", now - 4_000),   // proposal 2621 shape: terminal, older than the threshold
+            ("EVALUATING", now - 301),  // genuinely open past the threshold - real backlog
+            ("EVALUATING", now - 5),    // in flight, young
+            ("REJECTED", now - 999),    // terminal verdict
+            ("CONSENSUS", now - 999),   // terminal verdict
+        ];
+        let c = stall_census(&records, now, THRESHOLD);
+        assert_eq!(c.open_past_threshold, 1, "only the old non-terminal record is stuck now");
+        assert_eq!(c.terminal_stalled, 1, "the tombstone must still be visible");
+        assert_eq!(c.total, 2, "total is the sum of both buckets");
+    }
+
+    /// The boundary belongs to the sweep: `stall_decision` uses `age_secs <= STALL_AFTER_SECS => None`, so the
+    /// census must not call a proposal stalled at exactly the threshold.
+    #[test]
+    fn the_census_boundary_matches_the_sweep_boundary() {
+        let now = 1_800_000_000u64;
+        let c = stall_census(&[("EVALUATING", now - THRESHOLD)], now, THRESHOLD);
+        assert_eq!(c.open_past_threshold, 0);
+        let c = stall_census(&[("EVALUATING", now - THRESHOLD - 1)], now, THRESHOLD);
+        assert_eq!(c.open_past_threshold, 1);
+    }
+
+    /// STALLED is the only phase that lands in the historical bucket; settled verdicts are neither backlog nor
+    /// tombstones.
+    #[test]
+    fn only_stalled_records_are_historical_tombstones() {
+        assert!(phase_is_terminal("STALLED"));
+        assert!(!phase_is_terminal("EVALUATING"));
+        let now = 1_800_000_000u64;
+        let c = stall_census(&[("ENACTED", now - 9_999), ("UNDECIDED", now - 9_999)], now, THRESHOLD);
+        assert_eq!((c.open_past_threshold, c.terminal_stalled, c.total), (0, 0, 0));
+    }
+
+    /// Defect 2 (2026-12-02): proposal 2621 served five vote records while `vote_qualification` claimed
+    /// "only 0 of 14 agents voted a position", because the folded counters were still 0/0/0. Five position
+    /// votes must read as five.
+    #[test]
+    fn five_position_votes_read_as_five_not_zero() {
+        let votes = [
+            ("Hermes", 1i64),
+            ("Jarvis", 1),
+            ("Bridge", 1),
+            ("Shield", 1),
+            ("Logic", 1),
+        ];
+        let q = qualify("STALLED", tally_from_votes(&votes));
+        assert_eq!(q.decided_by, 5, "five approving records are five agents");
+        assert_eq!(q.counts.total_line(), "A5/R0/Ab0/14");
+        assert!(q.note.contains("5 of 14"), "note was: {}", q.note);
+        assert!(!q.note.contains("0 of 14"), "the old claim must be gone: {}", q.note);
+    }
+
+    /// The exact recovered record: 2621's journal held Hermes=+1, Jarvis=0, Bridge=0, Shield=0, Logic=+1.
+    /// The tally is A2/R0/Ab3, not A0/R0/Ab0.
+    #[test]
+    fn recovered_proposal_2621_reports_its_two_approvals_and_three_abstentions() {
+        let votes = [
+            ("Hermes", 1i64),
+            ("Jarvis", 0),
+            ("Bridge", 0),
+            ("Shield", 0),
+            ("Logic", 1),
+        ];
+        let q = qualify("STALLED", tally_from_votes(&votes));
+        assert_eq!(q.counts.total_line(), "A2/R0/Ab3/14");
+        assert_eq!(q.decided_by, 2);
+        assert!(!q.qualified, "2 of 14 is still not a quorum, and must say so");
+    }
+
+    /// Duplicate records for one agent must not inflate the tally; the last trit wins, as in the settle-path
+    /// BTreeMap. `eligible` stays the council size, never the raw record count.
+    #[test]
+    fn duplicate_vote_records_from_one_agent_count_once() {
+        let votes = [("Hermes", 1i64), ("Hermes", -1), ("Logic", 1)];
+        let c = tally_from_votes(&votes);
+        assert_eq!(c.approve, 1);
+        assert_eq!(c.reject, 1);
+        assert_eq!(c.abstain, 0);
+        assert_eq!(c.eligible, 14);
     }
 }

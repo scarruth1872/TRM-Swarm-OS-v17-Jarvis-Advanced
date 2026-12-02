@@ -468,16 +468,22 @@ fn aura_identity(text: &str) -> Option<serde_json::Value> {
 /// that two agents had made. `qualified` is false here, and an aggregate that ignores it is wrong in a way the
 /// number itself cannot show.
 fn vote_qualification_json(p: &Proposal) -> serde_json::Value {
-    use trm_uefi_kernel::vote_qualification::{counts_as_decision, qualify, VoteCounts};
-    let eligible = if p.votes.len() > trm_uefi_kernel::quorum_consensus::N_AGENTS as usize {
-        p.votes.len() as u64
-    } else {
-        trm_uefi_kernel::quorum_consensus::N_AGENTS
-    };
-    let q = qualify(
-        &p.phase,
-        VoteCounts::new(p.approve_count as u64, p.abstain_count as u64, p.reject_count as u64, eligible),
-    );
+    use trm_uefi_kernel::vote_qualification::{counts_as_decision, qualify};
+    // COUNT THE VOTES, NOT THE FOLDED COUNTERS. `approve_count`/`abstain_count`/`reject_count` are written at
+    // settle time; a proposal killed mid-deliberation and recovered from the journal keeps its trits but its
+    // counters are still 0/0/0. Proposal 2621 served five vote records (A2/R0/Ab3) while `counts_line` read
+    // A0/R0/Ab0/14 and the note claimed "only 0 of 14 agents voted a position". The tally is now derived from
+    // `p.votes` - the same array this endpoint serves - so the qualification and the vote list cannot disagree.
+    let pairs: Vec<(&str, i64)> = p
+        .votes
+        .iter()
+        .filter_map(|v| {
+            let agent = v.get("agent")?.as_str()?;
+            let trit = v.get("vote")?.as_i64()?;
+            Some((agent, trit))
+        })
+        .collect();
+    let q = qualify(&p.phase, trm_uefi_kernel::council::tally_from_votes(&pairs));
     json!({
         "basis": q.basis.as_str(),
         "qualified": q.qualified,
@@ -488,6 +494,7 @@ fn vote_qualification_json(p: &Proposal) -> serde_json::Value {
         "commit_required": q.commit_required,
         "deciding_share": q.deciding_share,
         "counts_line": q.counts.total_line(),
+        "counts_source": "votes[] (distinct agents, last trit wins)",
         "note": q.note,
     })
 }
@@ -4335,6 +4342,14 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             })
         }).collect();
 
+        let now_secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        let census = {
+            let records: Vec<(&str, u64)> = st.proposals.iter()
+                .map(|p| (p.phase.as_str(), p.timestamp)).collect();
+            trm_uefi_kernel::council::stall_census(&records, now_secs, STALL_AFTER_SECS)
+        };
+
         response_json = json!({
             "server": "Sovereign Native Rust Kernel v19.001",
             "python_active": false,
@@ -4350,8 +4365,16 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 // rejection rates - a wedged proposal is an absence of a decision,
                 // not a decision against.
                 "evaluating": st.proposals.iter().filter(|p| p.phase == "EVALUATING").count(),
-                "stalled": st.proposals.iter().filter(|p| p.phase == "STALLED").count(),
-                "stall_after_secs": STALL_AFTER_SECS
+                // STALLED IS A TOMBSTONE, NOT A BACKLOG. This line used to count every record whose phase was
+                // STALLED, with no age bound, right beside stall_after_secs. But STALLED is terminal - the
+                // sweep never moves a record out of it and no route reopens a proposal - so the number could
+                // only grow (28 on 2026-12-02: ids 2259-2285 and 2621). `stalled` now means non-terminal work
+                // older than the threshold, which can clear; the terminal census is published beside it.
+                "stalled": census.open_past_threshold,
+                "stalled_terminal_historical": census.terminal_stalled,
+                "stalled_total": census.total,
+                "stall_after_secs": STALL_AFTER_SECS,
+                "stalled_definition": "stalled = non-terminal proposals older than stall_after_secs, a backlog that can clear; stalled_terminal_historical = records already marked STALLED, a terminal tombstone count that never falls; stalled_total = the sum of both"
             }
         });
     } else if method == Method::Get && (url == "/council/proposals" || url == "/council/proposals/") {

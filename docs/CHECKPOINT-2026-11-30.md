@@ -38,6 +38,8 @@ unrelated edits elsewhere do not.
 1. **574 analogical reasoning is at parity, not capability.** Gated at `min_cosine 0.95` it scores +0.23 % against
    zero-delta; ungated it was −17.09 %. The threshold was chosen on the folds it is scored on. Recorded in
    `docs/TASKS-571-600-RUN-2026-11-30.md`.
+
+   > **Errata 2026-12-03:** the +0.23 % is in-sample — measured on the folds the 0.95 threshold was selected on (`docs/EVAL-574-HELDOUT-2026-12-03.md`). Held out over 5 Murcko-scaffold folds it is **−0.53 %** (95 % CI [−1.14 %, −0.12 %]), so the parity reading does not survive either (`docs/EVAL-574-HELDOUT-2026-12-03.md`).
 2. **591 still abstains on 10 of 27 claims, 3 of them true.** Calibration where it answers is good (Brier 0.0604).
 3. **Six kernel files are never referenced** — `dram_pattern_computer` plus five in `host_test`. Not deleted: four sit
    in a crate whose purpose is holding experiments.

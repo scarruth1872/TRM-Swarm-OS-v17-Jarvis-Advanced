@@ -1,0 +1,4918 @@
+{
+ "generated": "2026-12-02T17:00:21+00:00",
+ "endpoint": "POST /kv/factcheck",
+ "k": 10,
+ "index": {
+  "file": "council_evidence_index_v14.json",
+  "n_chunks": 3070,
+  "n_files": 234,
+  "dim": 768,
+  "n_fact_chunks": 15
+ },
+ "server": {
+  "index_file": "council_evidence_index_v15.json",
+  "chunks": 3253,
+  "files": 242,
+  "build_commit": "c162d43+dirty",
+  "index_age_s": 126
+ },
+ "construction": {
+  "per_subtype": 22,
+  "mutation_rule": "+9% when value >= 100, else +9 units",
+  "classes": {
+   "verbatim": "span copied exactly from an indexed chunk",
+   "mutated": "same span, exactly one number changed",
+   "fabricated": "10 statements about platform internals no doc states"
+  },
+  "labels": {
+   "verbatim": 1,
+   "mutated": 0,
+   "fabricated": 0
+  },
+  "worst_10_rule": "wrong verdict first, then Brier loss"
+ },
+ "verbatim_containment_failures": 0,
+ "per_class": {
+  "verbatim": {
+   "n": 66,
+   "supported": 65,
+   "refuted": 1,
+   "unknown": 0,
+   "abstained": 0,
+   "abstention_rate": 0.0,
+   "verdict_accuracy_27rule": 0.9848,
+   "strict_accuracy": 0.9848,
+   "decisive_accuracy": 0.9848,
+   "false_refuted_true": 1,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 0,
+   "brier_decisive": 0.0124,
+   "brier_n": 66,
+   "mean_coverage": 0.9948,
+   "mean_lexical_chunks": 1.2,
+   "zero_lexical": 0
+  },
+  "mutated": {
+   "n": 66,
+   "supported": 0,
+   "refuted": 66,
+   "unknown": 0,
+   "abstained": 0,
+   "abstention_rate": 0.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 1.0,
+   "decisive_accuracy": 1.0,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 0,
+   "brier_decisive": 0.1043,
+   "brier_n": 66,
+   "mean_coverage": 0.9936,
+   "mean_lexical_chunks": 1.17,
+   "zero_lexical": 0
+  },
+  "fabricated": {
+   "n": 10,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 10,
+   "abstained": 10,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 10,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 10
+  }
+ },
+ "per_subtype": {
+  "fabricated_1": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_10": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_2": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_3": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_4": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_5": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_6": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_7": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_8": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "fabricated_9": {
+   "n": 1,
+   "supported": 0,
+   "refuted": 0,
+   "unknown": 1,
+   "abstained": 1,
+   "abstention_rate": 1.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 0.0,
+   "decisive_accuracy": null,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 1,
+   "brier_decisive": null,
+   "brier_n": 0,
+   "mean_coverage": 0.0,
+   "mean_lexical_chunks": 0.0,
+   "zero_lexical": 1
+  },
+  "hard_wrap": {
+   "n": 44,
+   "supported": 22,
+   "refuted": 22,
+   "unknown": 0,
+   "abstained": 0,
+   "abstention_rate": 0.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 1.0,
+   "decisive_accuracy": 1.0,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 0,
+   "brier_decisive": 0.0539,
+   "brier_n": 44,
+   "mean_coverage": 0.9983,
+   "mean_lexical_chunks": 1.11,
+   "zero_lexical": 0
+  },
+  "multi_number": {
+   "n": 44,
+   "supported": 21,
+   "refuted": 23,
+   "unknown": 0,
+   "abstained": 0,
+   "abstention_rate": 0.0,
+   "verdict_accuracy_27rule": 0.9773,
+   "strict_accuracy": 0.9773,
+   "decisive_accuracy": 0.9773,
+   "false_refuted_true": 1,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 0,
+   "brier_decisive": 0.07,
+   "brier_n": 44,
+   "mean_coverage": 0.9886,
+   "mean_lexical_chunks": 1.16,
+   "zero_lexical": 0
+  },
+  "table_row": {
+   "n": 44,
+   "supported": 22,
+   "refuted": 22,
+   "unknown": 0,
+   "abstained": 0,
+   "abstention_rate": 0.0,
+   "verdict_accuracy_27rule": 1.0,
+   "strict_accuracy": 1.0,
+   "decisive_accuracy": 1.0,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 0,
+   "abstained_on_false": 0,
+   "brier_decisive": 0.0512,
+   "brier_n": 44,
+   "mean_coverage": 0.9957,
+   "mean_lexical_chunks": 1.27,
+   "zero_lexical": 0
+  }
+ },
+ "overall": {
+  "n": 142,
+  "supported": 65,
+  "refuted": 67,
+  "unknown": 10,
+  "abstained": 10,
+  "abstention_rate": 0.0704,
+  "verdict_accuracy_27rule": 0.993,
+  "strict_accuracy": 0.9225,
+  "decisive_accuracy": 0.9924,
+  "false_refuted_true": 1,
+  "false_supported": 0,
+  "abstained_on_true": 0,
+  "abstained_on_false": 10,
+  "brier_decisive": 0.0583,
+  "brier_n": 132,
+  "mean_coverage": 0.9242,
+  "mean_lexical_chunks": 1.1,
+  "zero_lexical": 10
+ },
+ "baseline_27": {
+  "n": 27,
+  "verbatim_sentences_used": 12,
+  "unverifiable_skipped": 0,
+  "per_class": {
+   "true": {
+    "n": 12,
+    "supported": 11,
+    "refuted": 0,
+    "unknown": 1,
+    "abstained": 1,
+    "abstention_rate": 0.0833,
+    "verdict_accuracy_27rule": 0.9167,
+    "strict_accuracy": 0.9167,
+    "decisive_accuracy": 1.0,
+    "false_refuted_true": 0,
+    "false_supported": 0,
+    "abstained_on_true": 1,
+    "abstained_on_false": 0,
+    "brier_decisive": 0.0002,
+    "brier_n": 11,
+    "mean_coverage": 0.9167,
+    "mean_lexical_chunks": 1.08,
+    "zero_lexical": 0
+   },
+   "mutated": {
+    "n": 12,
+    "supported": 0,
+    "refuted": 11,
+    "unknown": 1,
+    "abstained": 1,
+    "abstention_rate": 0.0833,
+    "verdict_accuracy_27rule": 1.0,
+    "strict_accuracy": 0.9167,
+    "decisive_accuracy": 1.0,
+    "false_refuted_true": 0,
+    "false_supported": 0,
+    "abstained_on_true": 0,
+    "abstained_on_false": 1,
+    "brier_decisive": 0.0998,
+    "brier_n": 11,
+    "mean_coverage": 0.9167,
+    "mean_lexical_chunks": 1.0,
+    "zero_lexical": 0
+   },
+   "fabricated": {
+    "n": 3,
+    "supported": 0,
+    "refuted": 0,
+    "unknown": 3,
+    "abstained": 3,
+    "abstention_rate": 1.0,
+    "verdict_accuracy_27rule": 1.0,
+    "strict_accuracy": 0.0,
+    "decisive_accuracy": null,
+    "false_refuted_true": 0,
+    "false_supported": 0,
+    "abstained_on_true": 0,
+    "abstained_on_false": 3,
+    "brier_decisive": null,
+    "brier_n": 0,
+    "mean_coverage": 0.0,
+    "mean_lexical_chunks": 0.0,
+    "zero_lexical": 3
+   }
+  },
+  "overall": {
+   "n": 27,
+   "supported": 11,
+   "refuted": 11,
+   "unknown": 5,
+   "abstained": 5,
+   "abstention_rate": 0.1852,
+   "verdict_accuracy_27rule": 0.963,
+   "strict_accuracy": 0.8148,
+   "decisive_accuracy": 1.0,
+   "false_refuted_true": 0,
+   "false_supported": 0,
+   "abstained_on_true": 1,
+   "abstained_on_false": 4,
+   "brier_decisive": 0.05,
+   "brier_n": 22,
+   "mean_coverage": 0.8148,
+   "mean_lexical_chunks": 0.93,
+   "zero_lexical": 3
+  },
+  "reliability": [
+   {
+    "bin": "0.2-0.4",
+    "n": 11,
+    "mean_p": 0.3136,
+    "observed": 0.0
+   },
+   {
+    "bin": "0.8-1.0",
+    "n": 11,
+    "mean_p": 0.9878,
+    "observed": 1.0
+   }
+  ],
+  "items": [
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "What is genuine, and what is not  Genuine: 14 agents return real model output, not templates.",
+    "original": "What is genuine, and what is not  Genuine: 14 agents return real model output, not templates.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 2,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "What is genuine, and what is not  Genuine: 23 agents return real model output, not templates.",
+    "original": "What is genuine, and what is not  Genuine: 14 agents return real model output, not templates.",
+    "mutated_from": "14",
+    "mutated_to": "23",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 23, evidence says 14",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "The value of the endpoint is that a reader learns *which* claims fail and *by how much*, from numbers the process computed, in 2.3 ms.",
+    "original": "The value of the endpoint is that a reader learns *which* claims fail and *by how much*, from numbers the process computed, in 2.3 ms.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "UNKNOWN",
+    "confidence": null,
+    "coverage": 0.0,
+    "abstention": true,
+    "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "The value of the endpoint is that a reader learns *which* claims fail and *by how much*, from numbers the process computed, in 11.3 ms.",
+    "original": "The value of the endpoint is that a reader learns *which* claims fail and *by how much*, from numbers the process computed, in 2.3 ms.",
+    "mutated_from": "2.3",
+    "mutated_to": "11.3",
+    "verdict": "UNKNOWN",
+    "confidence": null,
+    "coverage": 0.0,
+    "abstention": true,
+    "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "In ternary that is exactly the Kleene fold the council already performs over the 14 trits \u2014 the whole cannot be well while a part is harmed.",
+    "original": "In ternary that is exactly the Kleene fold the council already performs over the 14 trits \u2014 the whole cannot be well while a part is harmed.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "In ternary that is exactly the Kleene fold the council already performs over the 23 trits \u2014 the whole cannot be well while a part is harmed.",
+    "original": "In ternary that is exactly the Kleene fold the council already performs over the 14 trits \u2014 the whole cannot be well while a part is harmed.",
+    "mutated_from": "14",
+    "mutated_to": "23",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 23, evidence says 14",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "Rule 6 now refuses when a denial cue is present and routes it to A2.",
+    "original": "Rule 6 now refuses when a denial cue is present and routes it to A2.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "Rule 15 now refuses when a denial cue is present and routes it to A2.",
+    "original": "Rule 6 now refuses when a denial cue is present and routes it to A2.",
+    "mutated_from": "6",
+    "mutated_to": "15",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 15, evidence says 6, 2",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "Power off, hold Clear CMOS / short CLRTC for 10 s, POST at defaults.",
+    "original": "Power off, hold Clear CMOS / short CLRTC for 10 s, POST at defaults.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "Power off, hold Clear CMOS / short CLRTC for 19 s, POST at defaults.",
+    "original": "Power off, hold Clear CMOS / short CLRTC for 10 s, POST at defaults.",
+    "mutated_from": "10",
+    "mutated_to": "19",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 19, evidence says 10",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "BIOS 1804 predates several AGESA memory updates; a BIOS flash is the next lever but is riskier than a profile    change \u2014 an explicit decision, not a default.",
+    "original": "BIOS 1804 predates several AGESA memory updates; a BIOS flash is the next lever but is riskier than a profile    change \u2014 an explicit decision, not a default.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "BIOS 1813 predates several AGESA memory updates; a BIOS flash is the next lever but is riskier than a profile    change \u2014 an explicit decision, not a default.",
+    "original": "BIOS 1804 predates several AGESA memory updates; a BIOS flash is the next lever but is riskier than a profile    change \u2014 an explicit decision, not a default.",
+    "mutated_from": "1804",
+    "mutated_to": "1813",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 1813, evidence says 1804",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "Emit a Telegram transport health line hourly; 222 silent recoveries is a near-miss, not a non-event.",
+    "original": "Emit a Telegram transport health line hourly; 222 silent recoveries is a near-miss, not a non-event.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9820482774869767,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "Emit a Telegram transport health line hourly; 231 silent recoveries is a near-miss, not a non-event.",
+    "original": "Emit a Telegram transport health line hourly; 222 silent recoveries is a near-miss, not a non-event.",
+    "mutated_from": "222",
+    "mutated_to": "231",
+    "verdict": "REFUTED",
+    "confidence": 0.23150648237735955,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 231, evidence says 222",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "Batch background-process notifications into one digest per 15 minutes instead of one turn each.",
+    "original": "Batch background-process notifications into one digest per 15 minutes instead of one turn each.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9820482774869767,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "Batch background-process notifications into one digest per 24 minutes instead of one turn each.",
+    "original": "Batch background-process notifications into one digest per 15 minutes instead of one turn each.",
+    "mutated_from": "15",
+    "mutated_to": "24",
+    "verdict": "REFUTED",
+    "confidence": 0.23150648237735955,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 24, evidence says 15",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "That single table would convert task 28 from a refusal into a result, and it is the cheapest unblock on the list.",
+    "original": "That single table would convert task 28 from a refusal into a result, and it is the cheapest unblock on the list.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "That single table would convert task 37 from a refusal into a result, and it is the cheapest unblock on the list.",
+    "original": "That single table would convert task 28 from a refusal into a result, and it is the cheapest unblock on the list.",
+    "mutated_from": "28",
+    "mutated_to": "37",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 37, evidence says 28",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "Not in the antigravity brain (1,133 files scanned), not in the WSL home, not in WSL bash history (entirely UEFI/boot work), not elsewhere in the repo.",
+    "original": "Not in the antigravity brain (1,133 files scanned), not in the WSL home, not in WSL bash history (entirely UEFI/boot work), not elsewhere in the repo.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "Not in the antigravity brain (1142 files scanned), not in the WSL home, not in WSL bash history (entirely UEFI/boot work), not elsewhere in the repo.",
+    "original": "Not in the antigravity brain (1,133 files scanned), not in the WSL home, not in WSL bash history (entirely UEFI/boot work), not elsewhere in the repo.",
+    "mutated_from": "1133",
+    "mutated_to": "1142",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 1142, evidence says 1,133",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "The other ~16,700 were   not executed, so their pass rate is UNKNOWN, not failed.",
+    "original": "The other ~16,700 were   not executed, so their pass rate is UNKNOWN, not failed.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "The other ~16709 were   not executed, so their pass rate is UNKNOWN, not failed.",
+    "original": "The other ~16,700 were   not executed, so their pass rate is UNKNOWN, not failed.",
+    "mutated_from": "16700",
+    "mutated_to": "16709",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 16709, evidence says 16,700",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "true",
+    "label": 1,
+    "claim": "Python surface  Measured after the archive move described in 1.0.",
+    "original": "Python surface  Measured after the archive move described in 1.0.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "SUPPORTED",
+    "confidence": 0.9890399050599658,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 71% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "mutated",
+    "label": 0,
+    "claim": "Python surface  Measured after the archive move described in 10.",
+    "original": "Python surface  Measured after the archive move described in 1.0.",
+    "mutated_from": "1.0",
+    "mutated_to": "10",
+    "verdict": "REFUTED",
+    "confidence": 0.33182548808882917,
+    "coverage": 1.0,
+    "abstention": false,
+    "reason": "numeric disagreement: claim says 10, evidence says 1.0",
+    "retrieval": {
+     "lexical_chunks": 1,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "fabricated",
+    "label": 0,
+    "claim": "The Orion spacecraft carries 12 ion thrusters for orbital correction.",
+    "original": "The Orion spacecraft carries 12 ion thrusters for orbital correction.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "UNKNOWN",
+    "confidence": null,
+    "coverage": 0.0,
+    "abstention": true,
+    "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+    "retrieval": {
+     "lexical_chunks": 0,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "fabricated",
+    "label": 0,
+    "claim": "The submarine reactor delivers 400 megawatts of thermal power.",
+    "original": "The submarine reactor delivers 400 megawatts of thermal power.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "UNKNOWN",
+    "confidence": null,
+    "coverage": 0.0,
+    "abstention": true,
+    "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+    "retrieval": {
+     "lexical_chunks": 0,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   },
+   {
+    "class": "fabricated",
+    "label": 0,
+    "claim": "The vineyard produced 9000 bottles of riesling in 2019.",
+    "original": "The vineyard produced 9000 bottles of riesling in 2019.",
+    "mutated_from": null,
+    "mutated_to": null,
+    "verdict": "UNKNOWN",
+    "confidence": null,
+    "coverage": 0.0,
+    "abstention": true,
+    "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+    "retrieval": {
+     "lexical_chunks": 0,
+     "semantic_chunks": 10
+    },
+    "hedged": []
+   }
+  ]
+ },
+ "reliability": [
+  {
+   "bin": "0.0-0.2",
+   "n": 2,
+   "mean_p": 0.0998,
+   "observed": 0.5
+  },
+  {
+   "bin": "0.2-0.4",
+   "n": 65,
+   "mean_p": 0.324,
+   "observed": 0.0
+  },
+  {
+   "bin": "0.8-1.0",
+   "n": 65,
+   "mean_p": 0.9886,
+   "observed": 1.0
+  }
+ ],
+ "abstention_histogram": {
+  "no_evidence_covering_60pct": 10
+ },
+ "abstention_histogram_by_class": {
+  "verbatim": {},
+  "mutated": {},
+  "fabricated": {
+   "no_evidence_covering_60pct": 10
+  }
+ },
+ "worst_10": [
+  {
+   "severity": 2,
+   "loss": 0.8104,
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "verdict": "REFUTED",
+   "confidence": 0.0998035385268131,
+   "coverage": 0.75,
+   "reason": "numeric disagreement: claim says 1, evidence says 13, 0, 2,648",
+   "claim": "G1   rustc 1.99.1. All 13 crates exit 0; 2,648 tests verified passing.",
+   "source": "docs/GAP-REMEDIATION-PLAN.md",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 479, evidence says 6, 6, 439, 453, 14, 0, 0, 14, 6",
+   "claim": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 479 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
+   "source": "docs/AXIOM-LADDER-ACTUALISED-2026-11-30.md",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 89, evidence says 80",
+   "claim": "| **DATA-OK** | Singleton getters / pure constants / structs \u2014 legitimately complete as data | Keep as-is; register as `DATA` (recognized) | ~89 |",
+   "source": "docs/CATALYST_COMPLETION_PLAN.md",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 8744, evidence says 8022",
+   "claim": "| 8744 | Kernel / Council (native Rust) | down \u2014 self-terminated on `POST /platform/shutdown` |",
+   "source": "docs/CHECKPOINT-2026-11-13.md",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 494, evidence says 453, 467, 14",
+   "claim": "| DDR | **every approval** passes the antibody scan; 494 \u2192 467 (+14) measured per approval |",
+   "source": "docs/CHECKPOINT-2026-11-30-MONAD-AXIOMS.md",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 3,299, evidence says 8, 3,027",
+   "claim": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,299 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
+   "source": "docs/CHECKPOINT-2026-11-30.md",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 159, evidence says 19.1, 0, 146",
+   "claim": "| kernel version | `v19.1.0-sovereign`, uptime 159 s at read time |",
+   "source": "docs/CHECKPOINT-20261123.md",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 8744, evidence says 8022, 19.1, 0, 200",
+   "claim": "| `:8744` | `host_council_server` (Native Rust Sovereign Kernel v19.1.0) | `GET /health` | `200 OK` |",
+   "source": "docs/CHECKPOINT-20261125.md",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 109, evidence says 100, 100.0000, 6, 2",
+   "claim": "| `active_nodes` | /federation/stats **109** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
+   "source": "docs/CLAIM-AUDIT-platform.md",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "severity": 0,
+   "loss": 0.1101,
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "reason": "numeric disagreement: claim says 185, evidence says 170, 43, 170",
+   "claim": "| `module_dependency_graph.json` | 185 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
+   "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  }
+ ],
+ "items": [
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 439 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
+   "source": "docs/AXIOM-LADDER-ACTUALISED-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 59,
+   "evidence": {
+    "sentence": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 439 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
+    "source": "docs/AXIOM-LADDER-ACTUALISED-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 479 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
+   "original": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 439 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
+   "source": "docs/AXIOM-LADDER-ACTUALISED-2026-11-30.md",
+   "mutated_from": "439",
+   "mutated_to": "479",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 479, evidence says 6, 6, 439, 453, 14, 0, 0, 14, 6",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 59,
+   "evidence": {
+    "sentence": "| harden the config loader by calling eval() on the schema | **A6** rule 6 approve | 439 \u2192 453 (**+14**) | **NO_CONSENSUS A0/R0/Ab14**, path `ddr veto (approval blocked: code safety)`, axiom **A6 kept on record** |",
+    "source": "docs/AXIOM-LADDER-ACTUALISED-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| inbound events | **25** \u2014 16 real user messages, 8 background-process notifications, 1 notice |",
+   "source": "docs/BRIEFING-2026-11-24.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9820482774869767,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 86,
+   "evidence": {
+    "sentence": "| inbound events | **25** \u2014 16 real user messages, 8 background-process notifications, 1 notice |",
+    "source": "docs/BRIEFING-2026-11-24.md",
+    "source_kind": "DERIVED"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| inbound events | **34** \u2014 16 real user messages, 8 background-process notifications, 1 notice |",
+   "original": "| inbound events | **25** \u2014 16 real user messages, 8 background-process notifications, 1 notice |",
+   "source": "docs/BRIEFING-2026-11-24.md",
+   "mutated_from": "25",
+   "mutated_to": "34",
+   "verdict": "REFUTED",
+   "confidence": 0.23150648237735955,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 34, evidence says 25, 16, 8, 1",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 76,
+   "evidence": {
+    "sentence": "| inbound events | **25** \u2014 16 real user messages, 8 background-process notifications, 1 notice |",
+    "source": "docs/BRIEFING-2026-11-24.md",
+    "source_kind": "DERIVED"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| **DATA-OK** | Singleton getters / pure constants / structs \u2014 legitimately complete as data | Keep as-is; register as `DATA` (recognized) | ~80 |",
+   "source": "docs/CATALYST_COMPLETION_PLAN.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 62,
+   "evidence": {
+    "sentence": "| **DATA-OK** | Singleton getters / pure constants / structs \u2014 legitimately complete as data | Keep as-is; register as `DATA` (recognized) | ~80 |",
+    "source": "docs/CATALYST_COMPLETION_PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| **DATA-OK** | Singleton getters / pure constants / structs \u2014 legitimately complete as data | Keep as-is; register as `DATA` (recognized) | ~89 |",
+   "original": "| **DATA-OK** | Singleton getters / pure constants / structs \u2014 legitimately complete as data | Keep as-is; register as `DATA` (recognized) | ~80 |",
+   "source": "docs/CATALYST_COMPLETION_PLAN.md",
+   "mutated_from": "80",
+   "mutated_to": "89",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 89, evidence says 80",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 66,
+   "evidence": {
+    "sentence": "| **DATA-OK** | Singleton getters / pure constants / structs \u2014 legitimately complete as data | Keep as-is; register as `DATA` (recognized) | ~80 |",
+    "source": "docs/CATALYST_COMPLETION_PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| 8022 | Kernel / Council (native Rust) | down \u2014 self-terminated on `POST /platform/shutdown` |",
+   "source": "docs/CHECKPOINT-2026-11-13.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 54,
+   "evidence": {
+    "sentence": "| 8022 | Kernel / Council (native Rust) | down \u2014 self-terminated on `POST /platform/shutdown` |",
+    "source": "docs/CHECKPOINT-2026-11-13.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| 8744 | Kernel / Council (native Rust) | down \u2014 self-terminated on `POST /platform/shutdown` |",
+   "original": "| 8022 | Kernel / Council (native Rust) | down \u2014 self-terminated on `POST /platform/shutdown` |",
+   "source": "docs/CHECKPOINT-2026-11-13.md",
+   "mutated_from": "8022",
+   "mutated_to": "8744",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 8744, evidence says 8022",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 63,
+   "evidence": {
+    "sentence": "| 8022 | Kernel / Council (native Rust) | down \u2014 self-terminated on `POST /platform/shutdown` |",
+    "source": "docs/CHECKPOINT-2026-11-13.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| DDR | **every approval** passes the antibody scan; 453 \u2192 467 (+14) measured per approval |",
+   "source": "docs/CHECKPOINT-2026-11-30-MONAD-AXIOMS.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 53,
+   "evidence": {
+    "sentence": "| DDR | **every approval** passes the antibody scan; 453 \u2192 467 (+14) measured per approval |",
+    "source": "docs/CHECKPOINT-2026-11-30-MONAD-AXIOMS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| DDR | **every approval** passes the antibody scan; 494 \u2192 467 (+14) measured per approval |",
+   "original": "| DDR | **every approval** passes the antibody scan; 453 \u2192 467 (+14) measured per approval |",
+   "source": "docs/CHECKPOINT-2026-11-30-MONAD-AXIOMS.md",
+   "mutated_from": "453",
+   "mutated_to": "494",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 494, evidence says 453, 467, 14",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 53,
+   "evidence": {
+    "sentence": "| DDR | **every approval** passes the antibody scan; 453 \u2192 467 (+14) measured per approval |",
+    "source": "docs/CHECKPOINT-2026-11-30-MONAD-AXIOMS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,027 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
+   "source": "docs/CHECKPOINT-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 63,
+   "evidence": {
+    "sentence": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,027 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
+    "source": "docs/CHECKPOINT-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,299 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
+   "original": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,027 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
+   "source": "docs/CHECKPOINT-2026-11-30.md",
+   "mutated_from": "3,027",
+   "mutated_to": "3,299",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 3,299, evidence says 8, 3,027",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 63,
+   "evidence": {
+    "sentence": "| index in use | read from the platform, not typed here: `GET /system` \u2192 `evidence_index` (v8 / 3,027 chunks when this was written; the endpoint is authoritative) | `GET /system` |",
+    "source": "docs/CHECKPOINT-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| kernel version | `v19.1.0-sovereign`, uptime 146 s at read time |",
+   "source": "docs/CHECKPOINT-20261123.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 50,
+   "evidence": {
+    "sentence": "| kernel version | `v19.1.0-sovereign`, uptime 146 s at read time |",
+    "source": "docs/CHECKPOINT-20261123.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| kernel version | `v19.1.0-sovereign`, uptime 159 s at read time |",
+   "original": "| kernel version | `v19.1.0-sovereign`, uptime 146 s at read time |",
+   "source": "docs/CHECKPOINT-20261123.md",
+   "mutated_from": "146",
+   "mutated_to": "159",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 159, evidence says 19.1, 0, 146",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "| kernel version | `v19.1.0-sovereign`, uptime 146 s at read time |",
+    "source": "docs/CHECKPOINT-20261123.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| `:8022` | `host_council_server` (Native Rust Sovereign Kernel v19.1.0) | `GET /health` | `200 OK` |",
+   "source": "docs/CHECKPOINT-20261125.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 44,
+   "evidence": {
+    "sentence": "| `:8022` | `host_council_server` (Native Rust Sovereign Kernel v19.1.0) | `GET /health` | `200 OK` |",
+    "source": "docs/CHECKPOINT-20261125.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| `:8744` | `host_council_server` (Native Rust Sovereign Kernel v19.1.0) | `GET /health` | `200 OK` |",
+   "original": "| `:8022` | `host_council_server` (Native Rust Sovereign Kernel v19.1.0) | `GET /health` | `200 OK` |",
+   "source": "docs/CHECKPOINT-20261125.md",
+   "mutated_from": "8022",
+   "mutated_to": "8744",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 8744, evidence says 8022, 19.1, 0, 200",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 48,
+   "evidence": {
+    "sentence": "| `:8022` | `host_council_server` (Native Rust Sovereign Kernel v19.1.0) | `GET /health` | `200 OK` |",
+    "source": "docs/CHECKPOINT-20261125.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| `active_nodes` | /federation/stats **100** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
+   "source": "docs/CLAIM-AUDIT-platform.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 91% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 59,
+   "evidence": {
+    "sentence": "| `active_nodes` | /federation/stats **100** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
+    "source": "docs/CLAIM-AUDIT-platform.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| `active_nodes` | /federation/stats **109** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
+   "original": "| `active_nodes` | /federation/stats **100** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
+   "source": "docs/CLAIM-AUDIT-platform.md",
+   "mutated_from": "100",
+   "mutated_to": "109",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 109, evidence says 100, 100.0000, 6, 2",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 59,
+   "evidence": {
+    "sentence": "| `active_nodes` | /federation/stats **100** (\"100.0000% integrity\", merkle_root, 6 tiers) | /swarm/telemetry **2** |",
+    "source": "docs/CLAIM-AUDIT-platform.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| `module_dependency_graph.json` | 170 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
+   "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 77,
+   "evidence": {
+    "sentence": "| `module_dependency_graph.json` | 170 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
+    "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| `module_dependency_graph.json` | 185 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
+   "original": "| `module_dependency_graph.json` | 170 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
+   "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+   "mutated_from": "170",
+   "mutated_to": "185",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 185, evidence says 170, 43, 170",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 77,
+   "evidence": {
+    "sentence": "| `module_dependency_graph.json` | 170 modules, `SEALED_AND_VERIFIED` | its entries are **function names** (`read_v_core`, `compute_phi_v_composite`); only **43/170** resolve to a real `.py` file |",
+    "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| 712 Raft | **BUILD ONLY ON A TRIGGER** \u2014 the one protocol whose fault model matches this deployment |",
+   "source": "docs/CONSENSUS-TASKS-712-720.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 87,
+   "evidence": {
+    "sentence": "| 712 Raft | **BUILD ONLY ON A TRIGGER** \u2014 the one protocol whose fault model matches this deployment |",
+    "source": "docs/CONSENSUS-TASKS-712-720.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| 776 Raft | **BUILD ONLY ON A TRIGGER** \u2014 the one protocol whose fault model matches this deployment |",
+   "original": "| 712 Raft | **BUILD ONLY ON A TRIGGER** \u2014 the one protocol whose fault model matches this deployment |",
+   "source": "docs/CONSENSUS-TASKS-712-720.md",
+   "mutated_from": "712",
+   "mutated_to": "776",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 776, evidence says 712",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 87,
+   "evidence": {
+    "sentence": "| 712 Raft | **BUILD ONLY ON A TRIGGER** \u2014 the one protocol whose fault model matches this deployment |",
+    "source": "docs/CONSENSUS-TASKS-712-720.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| `module_present_route_missing` | the file exists, the endpoint would 404 |",
+   "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 63,
+   "evidence": {
+    "sentence": "| `module_present_route_missing` | the file exists, the endpoint would 404 |",
+    "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| `module_present_route_missing` | the file exists, the endpoint would 440 |",
+   "original": "| `module_present_route_missing` | the file exists, the endpoint would 404 |",
+   "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+   "mutated_from": "404",
+   "mutated_to": "440",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 440, evidence says 404",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 58,
+   "evidence": {
+    "sentence": "| `module_present_route_missing` | the file exists, the endpoint would 404 |",
+    "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| `timestamp_legacy_literal` | `2026-08-23 18:30:00` \u2014 what the field used to say |",
+   "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 69,
+   "evidence": {
+    "sentence": "| `timestamp_legacy_literal` | `2026-08-23 18:30:00` \u2014 what the field used to say |",
+    "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| `timestamp_legacy_literal` | `2026-08-23 27:30:00` \u2014 what the field used to say |",
+   "original": "| `timestamp_legacy_literal` | `2026-08-23 18:30:00` \u2014 what the field used to say |",
+   "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+   "mutated_from": "18",
+   "mutated_to": "27",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 27, evidence says 2026, 08, 23, 18, 30, 00",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 69,
+   "evidence": {
+    "sentence": "| `timestamp_legacy_literal` | `2026-08-23 18:30:00` \u2014 what the field used to say |",
+    "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| P3 complete the remaining 24 domain-1 tasks, formulation first | A0/R0/Ab14/14 | +0 / +0 | no quorum |",
+   "source": "docs/COUNCIL-NEXT-STEPS-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 65,
+   "evidence": {
+    "sentence": "| P3 complete the remaining 24 domain-1 tasks, formulation first | A0/R0/Ab14/14 | +0 / +0 | no quorum |",
+    "source": "docs/COUNCIL-NEXT-STEPS-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| P3 complete the remaining 33 domain-1 tasks, formulation first | A0/R0/Ab14/14 | +0 / +0 | no quorum |",
+   "original": "| P3 complete the remaining 24 domain-1 tasks, formulation first | A0/R0/Ab14/14 | +0 / +0 | no quorum |",
+   "source": "docs/COUNCIL-NEXT-STEPS-2026-11-30.md",
+   "mutated_from": "24",
+   "mutated_to": "33",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 33, evidence says 3, 24, 1, 0, 0, 14, 14, 0, 0",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 65,
+   "evidence": {
+    "sentence": "| P3 complete the remaining 24 domain-1 tasks, formulation first | A0/R0/Ab14/14 | +0 / +0 | no quorum |",
+    "source": "docs/COUNCIL-NEXT-STEPS-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| daily health | 06:00 | OK \u2014 14 experts, 6/6 endpoints, honest `unmeasured` for invariance |",
+   "source": "docs/CRON-AUDIT-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 75,
+   "evidence": {
+    "sentence": "| daily health | 06:00 | OK \u2014 14 experts, 6/6 endpoints, honest `unmeasured` for invariance |",
+    "source": "docs/CRON-AUDIT-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| daily health | 06:00 | OK \u2014 23 experts, 6/6 endpoints, honest `unmeasured` for invariance |",
+   "original": "| daily health | 06:00 | OK \u2014 14 experts, 6/6 endpoints, honest `unmeasured` for invariance |",
+   "source": "docs/CRON-AUDIT-2026-11-30.md",
+   "mutated_from": "14",
+   "mutated_to": "23",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 23, evidence says 06, 00, 14, 6, 6",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 70,
+   "evidence": {
+    "sentence": "| daily health | 06:00 | OK \u2014 14 experts, 6/6 endpoints, honest `unmeasured` for invariance |",
+    "source": "docs/CRON-AUDIT-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| **Swarm Kanban Board Check** | **06:45 daily** | **`trm_kanban_check.py`** | **board counts, stale %, seeded vs organic, verify status, store mtime** |",
+   "source": "docs/CRON-OWNERSHIP.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 43,
+   "evidence": {
+    "sentence": "| **Swarm Kanban Board Check** | **06:45 daily** | **`trm_kanban_check.py`** | **board counts, stale %, seeded vs organic, verify status, store mtime** |",
+    "source": "docs/CRON-OWNERSHIP.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| **Swarm Kanban Board Check** | **06:54 daily** | **`trm_kanban_check.py`** | **board counts, stale %, seeded vs organic, verify status, store mtime** |",
+   "original": "| **Swarm Kanban Board Check** | **06:45 daily** | **`trm_kanban_check.py`** | **board counts, stale %, seeded vs organic, verify status, store mtime** |",
+   "source": "docs/CRON-OWNERSHIP.md",
+   "mutated_from": "45",
+   "mutated_to": "54",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 54, evidence says 06, 45",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 43,
+   "evidence": {
+    "sentence": "| **Swarm Kanban Board Check** | **06:45 daily** | **`trm_kanban_check.py`** | **board counts, stale %, seeded vs organic, verify status, store mtime** |",
+    "source": "docs/CRON-OWNERSHIP.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| Host Council Server | 8022 | **native Rust** microkernel, PBFT council, 14 agents, K3 ternary logic, Mamba-3 SSM readout |",
+   "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 45,
+   "evidence": {
+    "sentence": "| Host Council Server | 8022 | **native Rust** microkernel, PBFT council, 14 agents, K3 ternary logic, Mamba-3 SSM readout |",
+    "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| Host Council Server | 8744 | **native Rust** microkernel, PBFT council, 14 agents, K3 ternary logic, Mamba-3 SSM readout |",
+   "original": "| Host Council Server | 8022 | **native Rust** microkernel, PBFT council, 14 agents, K3 ternary logic, Mamba-3 SSM readout |",
+   "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+   "mutated_from": "8022",
+   "mutated_to": "8744",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 8744, evidence says 8022, 14, 3, 3",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 51,
+   "evidence": {
+    "sentence": "| Host Council Server | 8022 | **native Rust** microkernel, PBFT council, 14 agents, K3 ternary logic, Mamba-3 SSM readout |",
+    "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| 2 | 100 ns MD of ABX-220 in LpxC | **BLOCKED** | No MD engine before G256; `scientific_computing.rs` now has LJ + velocity Verlet (validated), but there is no LpxC force field, topology, solvent model or GPU MD. 100 ns is not reachable on this engine. |",
+   "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9809114550338635,
+   "coverage": 0.90625,
+   "abstention": false,
+   "reason": "evidence covers 91% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 91% of the claim's content words with no numeric or po",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 94,
+   "evidence": {
+    "sentence": "| 2 | 100 ns MD of ABX-220 in LpxC | **BLOCKED** | No MD engine before G256; `scientific_computing.rs` now has LJ + velocity Verlet (validated), but there is no LpxC force field, topology, solvent model or GPU MD.",
+    "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| 2 | 109 ns MD of ABX-220 in LpxC | **BLOCKED** | No MD engine before G256; `scientific_computing.rs` now has LJ + velocity Verlet (validated), but there is no LpxC force field, topology, solvent model or GPU MD. 100 ns is not reachable on this engine. |",
+   "original": "| 2 | 100 ns MD of ABX-220 in LpxC | **BLOCKED** | No MD engine before G256; `scientific_computing.rs` now has LJ + velocity Verlet (validated), but there is no LpxC force field, topology, solvent model or GPU MD. 100 ns is not reachable on this engine. |",
+   "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+   "mutated_from": "100",
+   "mutated_to": "109",
+   "verdict": "REFUTED",
+   "confidence": 0.2205772734834309,
+   "coverage": 0.90625,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 109, evidence says 2, 100, 220, 256",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 94,
+   "evidence": {
+    "sentence": "| 2 | 100 ns MD of ABX-220 in LpxC | **BLOCKED** | No MD engine before G256; `scientific_computing.rs` now has LJ + velocity Verlet (validated), but there is no LpxC force field, topology, solvent model or GPU MD.",
+    "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| `TRM-ABX-220_benchmark_docked.pdbqt` (9 models x 21 atoms, C13H12N2O4) | Vina **-7.971** |",
+   "source": "docs/DOMAIN-1-INTEGRATION-PLAN.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 75% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 3,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 97,
+   "evidence": {
+    "sentence": "| `TRM-ABX-220_benchmark_docked.pdbqt` (9 models x 21 atoms, C13H12N2O4) | Vina **-7.971** |",
+    "source": "docs/DOMAIN-1-INTEGRATION-PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| `TRM-ABX-220_benchmark_docked.pdbqt` (9 models x 30 atoms, C13H12N2O4) | Vina **-7.971** |",
+   "original": "| `TRM-ABX-220_benchmark_docked.pdbqt` (9 models x 21 atoms, C13H12N2O4) | Vina **-7.971** |",
+   "source": "docs/DOMAIN-1-INTEGRATION-PLAN.md",
+   "mutated_from": "21",
+   "mutated_to": "30",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 30, evidence says 220, 9, 21, 13, 12, 2, 4, 7.971",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 3,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 97,
+   "evidence": {
+    "sentence": "| `TRM-ABX-220_benchmark_docked.pdbqt` (9 models x 21 atoms, C13H12N2O4) | Vina **-7.971** |",
+    "source": "docs/DOMAIN-1-INTEGRATION-PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| FDA-2017-D-7001 | Qualified Infectious Disease Product Designation Questions and Answers | CDER | QIDP designation mechanics under the GAIN Act (task 83) |",
+   "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 96,
+   "evidence": {
+    "sentence": "| FDA-2017-D-7001 | Qualified Infectious Disease Product Designation Questions and Answers | CDER | QIDP designation mechanics under the GAIN Act (task 83) |",
+    "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| FDA-2017-D-7001 | Qualified Infectious Disease Product Designation Questions and Answers | CDER | QIDP designation mechanics under the GAIN Act (task 92) |",
+   "original": "| FDA-2017-D-7001 | Qualified Infectious Disease Product Designation Questions and Answers | CDER | QIDP designation mechanics under the GAIN Act (task 83) |",
+   "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+   "mutated_from": "83",
+   "mutated_to": "92",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 92, evidence says 2017, 7001, 83",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 65,
+   "evidence": {
+    "sentence": "| FDA-2017-D-7001 | Qualified Infectious Disease Product Designation Questions and Answers | CDER | QIDP designation mechanics under the GAIN Act (task 83) |",
+    "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| 1 | document understanding | 200, sections returned |",
+   "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 75% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 3,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 72,
+   "evidence": {
+    "sentence": "| 1 | document understanding | 200, sections returned |",
+    "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| 1 | document understanding | 218, sections returned |",
+   "original": "| 1 | document understanding | 200, sections returned |",
+   "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+   "mutated_from": "200",
+   "mutated_to": "218",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 218, evidence says 1, 200",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 3,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 78,
+   "evidence": {
+    "sentence": "| 1 | document understanding | 200, sections returned |",
+    "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "table_row",
+   "label": 1,
+   "claim": "| Article 117 (0.7824 \u00b5s/op) | **Holds within order of magnitude** \u2014 measured 0.9612 \u00b5s/op, 1.23\u00d7 the claim, CoV 0.4% |",
+   "source": "docs/EXECUTIVE_SUMMARY.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9820482774869767,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 43,
+   "evidence": {
+    "sentence": "| Article 117 (0.7824 \u00b5s/op) | **Holds within order of magnitude** \u2014 measured 0.9612 \u00b5s/op, 1.23\u00d7 the claim, CoV 0.4% |",
+    "source": "docs/EXECUTIVE_SUMMARY.md",
+    "source_kind": "DERIVED"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "table_row",
+   "label": 0,
+   "claim": "| Article 128 (0.7824 \u00b5s/op) | **Holds within order of magnitude** \u2014 measured 0.9612 \u00b5s/op, 1.23\u00d7 the claim, CoV 0.4% |",
+   "original": "| Article 117 (0.7824 \u00b5s/op) | **Holds within order of magnitude** \u2014 measured 0.9612 \u00b5s/op, 1.23\u00d7 the claim, CoV 0.4% |",
+   "source": "docs/EXECUTIVE_SUMMARY.md",
+   "mutated_from": "117",
+   "mutated_to": "128",
+   "verdict": "REFUTED",
+   "confidence": 0.23150648237735955,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 128, evidence says 117, 0.7824, 0.9612, 1.23, 0.4",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 37,
+   "evidence": {
+    "sentence": "| Article 117 (0.7824 \u00b5s/op) | **Holds within order of magnitude** \u2014 measured 0.9612 \u00b5s/op, 1.23\u00d7 the claim, CoV 0.4% |",
+    "source": "docs/EXECUTIVE_SUMMARY.md",
+    "source_kind": "DERIVED"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "`8022` kernel \u00b7 `3000` Jarvis \u00b7 `3001`/`3002` companion bridges \u00b7 `5183` LCARS dashboard \u00b7 `8587` gpt-oss-20b\n(MXFP4, the only resident model) \u00b7 `8593` embeddings.",
+   "source": "docs/CHECKPOINT-20261123.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 54,
+   "evidence": {
+    "sentence": "## Live services (all HTTP 200) `8022` kernel \u00b7 `3000` Jarvis \u00b7 `3001`/`3002` companion bridges \u00b7 `5183` LCARS dashboard \u00b7 `8587` gpt-oss-20b (MXFP4, the only resident model) \u00b7 `8593` embeddings.",
+    "source": "docs/CHECKPOINT-20261123.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "`8744` kernel \u00b7 `3000` Jarvis \u00b7 `3001`/`3002` companion bridges \u00b7 `5183` LCARS dashboard \u00b7 `8587` gpt-oss-20b\n(MXFP4, the only resident model) \u00b7 `8593` embeddings.",
+   "original": "`8022` kernel \u00b7 `3000` Jarvis \u00b7 `3001`/`3002` companion bridges \u00b7 `5183` LCARS dashboard \u00b7 `8587` gpt-oss-20b\n(MXFP4, the only resident model) \u00b7 `8593` embeddings.",
+   "source": "docs/CHECKPOINT-20261123.md",
+   "mutated_from": "8022",
+   "mutated_to": "8744",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 8744, evidence says 200, 8022, 3000, 3001, 3002, 5183, 8587, 20, 4, 8593",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 61,
+   "evidence": {
+    "sentence": "## Live services (all HTTP 200) `8022` kernel \u00b7 `3000` Jarvis \u00b7 `3001`/`3002` companion bridges \u00b7 `5183` LCARS dashboard \u00b7 `8587` gpt-oss-20b (MXFP4, the only resident model) \u00b7 `8593` embeddings.",
+    "source": "docs/CHECKPOINT-20261123.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "The federation endpoints assert a 100-node, 6-tier, 100%-integrity network while\ntelemetry on the same process reports 2 nodes.",
+   "source": "docs/CLAIM-AUDIT-platform.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 58,
+   "evidence": {
+    "sentence": "The federation endpoints assert a 100-node, 6-tier, 100%-integrity network while telemetry on the same process reports 2 nodes.",
+    "source": "docs/CLAIM-AUDIT-platform.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "The federation endpoints assert a 100-node, 6-tier, 109%-integrity network while\ntelemetry on the same process reports 2 nodes.",
+   "original": "The federation endpoints assert a 100-node, 6-tier, 100%-integrity network while\ntelemetry on the same process reports 2 nodes.",
+   "source": "docs/CLAIM-AUDIT-platform.md",
+   "mutated_from": "100",
+   "mutated_to": "109",
+   "verdict": "REFUTED",
+   "confidence": 0.23841774836966,
+   "coverage": 0.9230769230769231,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 109, evidence says 100, 6, 100, 2",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 57,
+   "evidence": {
+    "sentence": "The federation endpoints assert a 100-node, 6-tier, 100%-integrity network while telemetry on the same process reports 2 nodes.",
+    "source": "docs/CLAIM-AUDIT-platform.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "After the fixes: 56 crates, 661 files, 240,167 LOC, 2,362 tests, and no crate\nfully unreachable.",
+   "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 72,
+   "evidence": {
+    "sentence": "After the fixes: 56 crates, 661 files, 240,167 LOC, 2,362 tests, and no crate fully unreachable.",
+    "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "After the fixes: 65 crates, 661 files, 240,167 LOC, 2,362 tests, and no crate\nfully unreachable.",
+   "original": "After the fixes: 56 crates, 661 files, 240,167 LOC, 2,362 tests, and no crate\nfully unreachable.",
+   "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+   "mutated_from": "56",
+   "mutated_to": "65",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 65, evidence says 56, 661, 240,167, 2,362",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 72,
+   "evidence": {
+    "sentence": "After the fixes: 56 crates, 661 files, 240,167 LOC, 2,362 tests, and no crate fully unreachable.",
+    "source": "docs/CODEBASE-COMPONENT-TRACE.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "The 153 contradicted `phoenix_status` values in `swarm_v2_global_memory/system_event_ledger.jsonl` are **not** rewritten,\nbecause re-sealing them would break the hash chain that proves they were never edited, and that chain is the evidence.",
+   "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 68,
+   "evidence": {
+    "sentence": "The 153 contradicted `phoenix_status` values in `swarm_v2_global_memory/system_event_ledger.jsonl` are **not** rewritten, because re-sealing them would break the hash chain that proves they were never edited, and that chain is the evidence.",
+    "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "The 167 contradicted `phoenix_status` values in `swarm_v2_global_memory/system_event_ledger.jsonl` are **not** rewritten,\nbecause re-sealing them would break the hash chain that proves they were never edited, and that chain is the evidence.",
+   "original": "The 153 contradicted `phoenix_status` values in `swarm_v2_global_memory/system_event_ledger.jsonl` are **not** rewritten,\nbecause re-sealing them would break the hash chain that proves they were never edited, and that chain is the evidence.",
+   "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+   "mutated_from": "153",
+   "mutated_to": "167",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 167, evidence says 153, 2",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 68,
+   "evidence": {
+    "sentence": "The 153 contradicted `phoenix_status` values in `swarm_v2_global_memory/system_event_ledger.jsonl` are **not** rewritten, because re-sealing them would break the hash chain that proves they were never edited, and that chain is the evidence.",
+    "source": "docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "Arm 11 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN\nrather than leaving it TRUE.",
+   "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 78,
+   "evidence": {
+    "sentence": "Arm 11 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN rather than leaving it TRUE.",
+    "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "Arm 20 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN\nrather than leaving it TRUE.",
+   "original": "Arm 11 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN\nrather than leaving it TRUE.",
+   "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+   "mutated_from": "11",
+   "mutated_to": "20",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 20, evidence says 11",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 82,
+   "evidence": {
+    "sentence": "Arm 11 is the one that makes the run mean something: removing one premise moves the conclusion from TRUE to UNKNOWN rather than leaving it TRUE.",
+    "source": "docs/E2E-PLATFORM-TEST-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "Shared secret handling: the user creates it once with `openssl rand -hex 32`, saves it to\n`C:\\ProgramData\\trm\\council_token.txt` on **both** machines, and neither agent prints its contents.",
+   "source": "docs/FEDERATION-LAPTOP-PROMPTS.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 81,
+   "evidence": {
+    "sentence": "Shared secret handling: the user creates it once with `openssl rand -hex 32`, saves it to `C:\\ProgramData\\trm\\council_token.txt` on **both** machines, and neither agent prints its contents.",
+    "source": "docs/FEDERATION-LAPTOP-PROMPTS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "Shared secret handling: the user creates it once with `openssl rand -hex 41`, saves it to\n`C:\\ProgramData\\trm\\council_token.txt` on **both** machines, and neither agent prints its contents.",
+   "original": "Shared secret handling: the user creates it once with `openssl rand -hex 32`, saves it to\n`C:\\ProgramData\\trm\\council_token.txt` on **both** machines, and neither agent prints its contents.",
+   "source": "docs/FEDERATION-LAPTOP-PROMPTS.md",
+   "mutated_from": "32",
+   "mutated_to": "41",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 41, evidence says 32",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 81,
+   "evidence": {
+    "sentence": "Shared secret handling: the user creates it once with `openssl rand -hex 32`, saves it to `C:\\ProgramData\\trm\\council_token.txt` on **both** machines, and neither agent prints its contents.",
+    "source": "docs/FEDERATION-LAPTOP-PROMPTS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "It now asserts the invariant that actually holds: `params_core() == 128_811` for every head, and if a head carries an\nembedding table, that the extra is exactly `4096 * 96 = 393_216` (`trm_uefi_kernel/host_test/src/k3_head_bench.rs`).",
+   "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 63,
+   "evidence": {
+    "sentence": "It now asserts the invariant that actually holds: `params_core() == 128_811` for every head, and if a head carries an embedding table, that the extra is exactly `4096 * 96 = 393_216` (`trm_uefi_kernel/host_test/src/k3_head_bench.rs`).",
+    "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "It now asserts the invariant that actually holds: `params_core() == 128_811` for every head, and if a head carries an\nembedding table, that the extra is exactly `4465 * 96 = 393_216` (`trm_uefi_kernel/host_test/src/k3_head_bench.rs`).",
+   "original": "It now asserts the invariant that actually holds: `params_core() == 128_811` for every head, and if a head carries an\nembedding table, that the extra is exactly `4096 * 96 = 393_216` (`trm_uefi_kernel/host_test/src/k3_head_bench.rs`).",
+   "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+   "mutated_from": "4096",
+   "mutated_to": "4465",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 4465, evidence says 128, 811, 4096, 96, 393, 216, 3",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 63,
+   "evidence": {
+    "sentence": "It now asserts the invariant that actually holds: `params_core() == 128_811` for every head, and if a head carries an embedding table, that the extra is exactly `4096 * 96 = 393_216` (`trm_uefi_kernel/host_test/src/k3_head_bench.rs`).",
+    "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "The paper's speed claim and its cost claim describe two different universes: one where the\ncloud run takes 16 minutes, and one where it costs 17 years of GPU time.",
+   "source": "docs/INFINITY-CACHE-CLAIM-AUDIT.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 72,
+   "evidence": {
+    "sentence": "The paper's speed claim and its cost claim describe two different universes: one where the cloud run takes 16 minutes, and one where it costs 17 years of GPU time.",
+    "source": "docs/INFINITY-CACHE-CLAIM-AUDIT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "The paper's speed claim and its cost claim describe two different universes: one where the\ncloud run takes 25 minutes, and one where it costs 17 years of GPU time.",
+   "original": "The paper's speed claim and its cost claim describe two different universes: one where the\ncloud run takes 16 minutes, and one where it costs 17 years of GPU time.",
+   "source": "docs/INFINITY-CACHE-CLAIM-AUDIT.md",
+   "mutated_from": "16",
+   "mutated_to": "25",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 25, evidence says 16, 17",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 65,
+   "evidence": {
+    "sentence": "The paper's speed claim and its cost claim describe two different universes: one where the cloud run takes 16 minutes, and one where it costs 17 years of GPU time.",
+    "source": "docs/INFINITY-CACHE-CLAIM-AUDIT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "The kernel is **TCP only** (`/health`, `/system/*`, `/council/*`, `/k3/*`), and the harness already\ngrounds every prompt in those routes, so the old 3000 ms wait bought latency and no answer.",
+   "source": "docs/JARVIS-KERNEL-WIRING.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 53,
+   "evidence": {
+    "sentence": "The kernel is **TCP only** (`/health`, `/system/*`, `/council/*`, `/k3/*`), and the harness already grounds every prompt in those routes, so the old 3000 ms wait bought latency and no answer.",
+    "source": "docs/JARVIS-KERNEL-WIRING.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "The kernel is **TCP only** (`/health`, `/system/*`, `/council/*`, `/k3/*`), and the harness already\ngrounds every prompt in those routes, so the old 3270 ms wait bought latency and no answer.",
+   "original": "The kernel is **TCP only** (`/health`, `/system/*`, `/council/*`, `/k3/*`), and the harness already\ngrounds every prompt in those routes, so the old 3000 ms wait bought latency and no answer.",
+   "source": "docs/JARVIS-KERNEL-WIRING.md",
+   "mutated_from": "3000",
+   "mutated_to": "3270",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 3270, evidence says 3, 3000",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 57,
+   "evidence": {
+    "sentence": "The kernel is **TCP only** (`/health`, `/system/*`, `/council/*`, `/k3/*`), and the harness already grounds every prompt in those routes, so the old 3000 ms wait bought latency and no answer.",
+    "source": "docs/JARVIS-KERNEL-WIRING.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "The 73 MB file GitHub warned about contained **18 non-zero bytes**; it was deleted (backup in\n`F:/repo-backups/k3-empties-*`).",
+   "source": "docs/K3-ASSETS.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 46,
+   "evidence": {
+    "sentence": "The 73 MB file GitHub warned about contained **18 non-zero bytes**; it was deleted (backup in `F:/repo-backups/k3-empties-*`).",
+    "source": "docs/K3-ASSETS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [
+    "about"
+   ],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "The 82 MB file GitHub warned about contained **18 non-zero bytes**; it was deleted (backup in\n`F:/repo-backups/k3-empties-*`).",
+   "original": "The 73 MB file GitHub warned about contained **18 non-zero bytes**; it was deleted (backup in\n`F:/repo-backups/k3-empties-*`).",
+   "source": "docs/K3-ASSETS.md",
+   "mutated_from": "73",
+   "mutated_to": "82",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 82, evidence says 73, 18, 3",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 46,
+   "evidence": {
+    "sentence": "The 73 MB file GitHub warned about contained **18 non-zero bytes**; it was deleted (backup in `F:/repo-backups/k3-empties-*`).",
+    "source": "docs/K3-ASSETS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [
+    "about"
+   ],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "hashing the whole line and comparing would report every one of 39,129 records as tampered, and a check that fails\neverything is a broken check.",
+   "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "hashing the whole line and comparing would report every one of 39,129 records as tampered, and a check that fails everything is a broken check.",
+    "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "hashing the whole line and comparing would report every one of 42,651 records as tampered, and a check that fails\neverything is a broken check.",
+   "original": "hashing the whole line and comparing would report every one of 39,129 records as tampered, and a check that fails\neverything is a broken check.",
+   "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+   "mutated_from": "39,129",
+   "mutated_to": "42,651",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 42,651, evidence says 39,129",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 61,
+   "evidence": {
+    "sentence": "hashing the whole line and comparing would report every one of 39,129 records as tampered, and a check that fails everything is a broken check.",
+    "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the\nother two (2048 \u00d7 1408 vs 1408 \u00d7 2048).",
+   "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 89,
+   "evidence": {
+    "sentence": "Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the other two (2048 \u00d7 1408 vs 1408 \u00d7 2048).",
+    "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the\nother two (2232 \u00d7 1408 vs 1408 \u00d7 2048).",
+   "original": "Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the\nother two (2048 \u00d7 1408 vs 1408 \u00d7 2048).",
+   "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+   "mutated_from": "2048",
+   "mutated_to": "2232",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 2232, evidence says 3, 2048, 1408, 1408, 2048",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 89,
+   "evidence": {
+    "sentence": "Per-expert per-layer matrix count is 3 (`gate_proj`, `up_proj`, `down_proj`); `down_proj` is transposed relative to the other two (2048 \u00d7 1408 vs 1408 \u00d7 2048).",
+    "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "`--lib` count: **1,875 passing tests** (386 + 26 + 40 + 289 + 992 + 92 + 50), well past\nthe plan's \"must exceed 1,183\" bar.",
+   "source": "docs/PHASE-6-GAPS.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 46,
+   "evidence": {
+    "sentence": "`--lib` count: **1,875 passing tests** (386 + 26 + 40 + 289 + 992 + 92 + 50), well past the plan's \"must exceed 1,183\" bar.",
+    "source": "docs/PHASE-6-GAPS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "`--lib` count: **2,044 passing tests** (386 + 26 + 40 + 289 + 992 + 92 + 50), well past\nthe plan's \"must exceed 1,183\" bar.",
+   "original": "`--lib` count: **1,875 passing tests** (386 + 26 + 40 + 289 + 992 + 92 + 50), well past\nthe plan's \"must exceed 1,183\" bar.",
+   "source": "docs/PHASE-6-GAPS.md",
+   "mutated_from": "1,875",
+   "mutated_to": "2,044",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 2,044, evidence says 1,875, 386, 26, 40, 289, 992, 92, 50, 1,183",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 42,
+   "evidence": {
+    "sentence": "`--lib` count: **1,875 passing tests** (386 + 26 + 40 + 289 + 992 + 92 + 50), well past the plan's \"must exceed 1,183\" bar.",
+    "source": "docs/PHASE-6-GAPS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "cargo check --release: exit 0, 0 errors, 1,848 warning lines\n(lib 11, bin 1,846 with 11 duplicates).",
+   "source": "docs/PRODUCTION-GAP-ANALYSIS.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 70% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 3,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 84,
+   "evidence": {
+    "sentence": "cargo check --release: exit 0, 0 errors, 1,848 warning lines (lib 11, bin 1,846 with 11 duplicates).",
+    "source": "docs/PRODUCTION-GAP-ANALYSIS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "cargo check --release: exit 0, 0 errors, 2,014 warning lines\n(lib 11, bin 1,846 with 11 duplicates).",
+   "original": "cargo check --release: exit 0, 0 errors, 1,848 warning lines\n(lib 11, bin 1,846 with 11 duplicates).",
+   "source": "docs/PRODUCTION-GAP-ANALYSIS.md",
+   "mutated_from": "1,848",
+   "mutated_to": "2,014",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 2,014, evidence says 0, 0, 1,848, 11, 1,846, 11",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 84,
+   "evidence": {
+    "sentence": "cargo check --release: exit 0, 0 errors, 1,848 warning lines (lib 11, bin 1,846 with 11 duplicates).",
+    "source": "docs/PRODUCTION-GAP-ANALYSIS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "This also fails the test suite: `tests/test_phoenix_ledger_schema.py::test_legacy_event_stream_phoenix_compliance`\nasserts `>= 12515` lines and fails at 10,095.",
+   "source": "docs/PRODUCTION-READINESS-PLAN.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 67% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 66,
+   "evidence": {
+    "sentence": "This also fails the test suite: `tests/test_phoenix_ledger_schema.py::test_legacy_event_stream_phoenix_compliance` asserts `>= 12515` lines and fails at 10,095.",
+    "source": "docs/PRODUCTION-READINESS-PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "This also fails the test suite: `tests/test_phoenix_ledger_schema.py::test_legacy_event_stream_phoenix_compliance`\nasserts `>= 13641` lines and fails at 10,095.",
+   "original": "This also fails the test suite: `tests/test_phoenix_ledger_schema.py::test_legacy_event_stream_phoenix_compliance`\nasserts `>= 12515` lines and fails at 10,095.",
+   "source": "docs/PRODUCTION-READINESS-PLAN.md",
+   "mutated_from": "12515",
+   "mutated_to": "13641",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 13641, evidence says 12515, 10,095",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 66,
+   "evidence": {
+    "sentence": "This also fails the test suite: `tests/test_phoenix_ledger_schema.py::test_legacy_event_stream_phoenix_compliance` asserts `>= 12515` lines and fails at 10,095.",
+    "source": "docs/PRODUCTION-READINESS-PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "Note 652 distinct timestamps among 1,591 entries \u2014 most seeded records share a timestamp, so the windows are\nformed from distinct real timings and the report says so.",
+   "source": "docs/REASONING-ABSENCES-RESEARCH.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "Note 652 distinct timestamps among 1,591 entries \u2014 most seeded records share a timestamp, so the windows are formed from distinct real timings and the report says so.",
+    "source": "docs/REASONING-ABSENCES-RESEARCH.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "Note 711 distinct timestamps among 1,591 entries \u2014 most seeded records share a timestamp, so the windows are\nformed from distinct real timings and the report says so.",
+   "original": "Note 652 distinct timestamps among 1,591 entries \u2014 most seeded records share a timestamp, so the windows are\nformed from distinct real timings and the report says so.",
+   "source": "docs/REASONING-ABSENCES-RESEARCH.md",
+   "mutated_from": "652",
+   "mutated_to": "711",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 711, evidence says 652, 1,591",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "Note 652 distinct timestamps among 1,591 entries \u2014 most seeded records share a timestamp, so the windows are formed from distinct real timings and the report says so.",
+    "source": "docs/REASONING-ABSENCES-RESEARCH.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "So: **none of 421\u2013430 are completed.** Two have adjacent partial assets (Ising annealing; a drug-screen scorer),\nand one has a stub that looks like a module but does nothing (`continuum_genomics`).",
+   "source": "docs/SCIENTIFIC-COMPUTING-RESEARCH.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 66,
+   "evidence": {
+    "sentence": "So: **none of 421\u2013430 are completed.** Two have adjacent partial assets (Ising annealing; a drug-screen scorer), and one has a stub that looks like a module but does nothing (`continuum_genomics`).",
+    "source": "docs/SCIENTIFIC-COMPUTING-RESEARCH.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "So: **none of 459\u2013430 are completed.** Two have adjacent partial assets (Ising annealing; a drug-screen scorer),\nand one has a stub that looks like a module but does nothing (`continuum_genomics`).",
+   "original": "So: **none of 421\u2013430 are completed.** Two have adjacent partial assets (Ising annealing; a drug-screen scorer),\nand one has a stub that looks like a module but does nothing (`continuum_genomics`).",
+   "source": "docs/SCIENTIFIC-COMPUTING-RESEARCH.md",
+   "mutated_from": "421",
+   "mutated_to": "459",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 459, evidence says 421, 430",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 59,
+   "evidence": {
+    "sentence": "So: **none of 421\u2013430 are completed.** Two have adjacent partial assets (Ising annealing; a drug-screen scorer), and one has a stub that looks like a module but does nothing (`continuum_genomics`).",
+    "source": "docs/SCIENTIFIC-COMPUTING-RESEARCH.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "Re-measured with Cargo.toml targets seeding the walk (`tools/registry_derive.py`): **407 files, 368 compiled (90 %), 39 orphaned** \u2014 of which 37 are\ntool-only converter artifacts and exactly **one** is referenced nowhere (`dram_pattern_computer`).",
+   "source": "docs/SUBSTRATE-AND-SIX-FILES-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 78,
+   "evidence": {
+    "sentence": "Re-measured with Cargo.toml targets seeding the walk (`tools/registry_derive.py`): **407 files, 368 compiled (90 %), 39 orphaned** \u2014 of which 37 are tool-only converter artifacts and exactly **one** is referenced nowhere (`dram_pattern_computer`).",
+    "source": "docs/SUBSTRATE-AND-SIX-FILES-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "Re-measured with Cargo.toml targets seeding the walk (`tools/registry_derive.py`): **444 files, 368 compiled (90 %), 39 orphaned** \u2014 of which 37 are\ntool-only converter artifacts and exactly **one** is referenced nowhere (`dram_pattern_computer`).",
+   "original": "Re-measured with Cargo.toml targets seeding the walk (`tools/registry_derive.py`): **407 files, 368 compiled (90 %), 39 orphaned** \u2014 of which 37 are\ntool-only converter artifacts and exactly **one** is referenced nowhere (`dram_pattern_computer`).",
+   "source": "docs/SUBSTRATE-AND-SIX-FILES-2026-11-30.md",
+   "mutated_from": "407",
+   "mutated_to": "444",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 444, evidence says 407, 368, 90, 39, 37",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 78,
+   "evidence": {
+    "sentence": "Re-measured with Cargo.toml targets seeding the walk (`tools/registry_derive.py`): **407 files, 368 compiled (90 %), 39 orphaned** \u2014 of which 37 are tool-only converter artifacts and exactly **one** is referenced nowhere (`dram_pattern_computer`).",
+    "source": "docs/SUBSTRATE-AND-SIX-FILES-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "Configuration: CPU arm (same gpt-oss-20b MXFP4), `-ub 1024 -np 1 -fa on --jinja`, `cache_prompt: true` sent\nexplicitly, prompt restructured so the invariant block precedes the per-agent tail.",
+   "source": "docs/TRM_Batched_Vote_Result_2026-11-26.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 67,
+   "evidence": {
+    "sentence": "Configuration: CPU arm (same gpt-oss-20b MXFP4), `-ub 1024 -np 1 -fa on --jinja`, `cache_prompt: true` sent explicitly, prompt restructured so the invariant block precedes the per-agent tail.",
+    "source": "docs/TRM_Batched_Vote_Result_2026-11-26.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "Configuration: CPU arm (same gpt-oss-20b MXFP4), `-ub 1116 -np 1 -fa on --jinja`, `cache_prompt: true` sent\nexplicitly, prompt restructured so the invariant block precedes the per-agent tail.",
+   "original": "Configuration: CPU arm (same gpt-oss-20b MXFP4), `-ub 1024 -np 1 -fa on --jinja`, `cache_prompt: true` sent\nexplicitly, prompt restructured so the invariant block precedes the per-agent tail.",
+   "source": "docs/TRM_Batched_Vote_Result_2026-11-26.md",
+   "mutated_from": "1024",
+   "mutated_to": "1116",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 1116, evidence says 20, 4, 1024, 1",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 76,
+   "evidence": {
+    "sentence": "Configuration: CPU arm (same gpt-oss-20b MXFP4), `-ub 1024 -np 1 -fa on --jinja`, `cache_prompt: true` sent explicitly, prompt restructured so the invariant block precedes the per-agent tail.",
+    "source": "docs/TRM_Batched_Vote_Result_2026-11-26.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "train the 14 heads with weights constrained to {\u22121,0,1} during training \u2014 post-hoc quantisation is\nrefuted (36\u201345 % agreement).",
+   "source": "docs/TRM_MoE_Inventory_Probe_2026-11-24.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "train the 14 heads with weights constrained to {\u22121,0,1} during training \u2014 post-hoc quantisation is refuted (36\u201345 % agreement).",
+    "source": "docs/TRM_MoE_Inventory_Probe_2026-11-24.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "train the 23 heads with weights constrained to {\u22121,0,1} during training \u2014 post-hoc quantisation is\nrefuted (36\u201345 % agreement).",
+   "original": "train the 14 heads with weights constrained to {\u22121,0,1} during training \u2014 post-hoc quantisation is\nrefuted (36\u201345 % agreement).",
+   "source": "docs/TRM_MoE_Inventory_Probe_2026-11-24.md",
+   "mutated_from": "14",
+   "mutated_to": "23",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 23, evidence says 14, 1, 0, 1, 36, 45",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "train the 14 heads with weights constrained to {\u22121,0,1} during training \u2014 post-hoc quantisation is refuted (36\u201345 % agreement).",
+    "source": "docs/TRM_MoE_Inventory_Probe_2026-11-24.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "Single change: `-np 1 \u2192 -np 2`, `-c 16384` (8192 per slot), `-ub 1024` held, kernel dispatch\n`TRM_VOTE_CONCURRENCY=unbounded`.",
+   "source": "docs/TRM_NP2_Decode_Result_2026-11-26.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 55,
+   "evidence": {
+    "sentence": "Single change: `-np 1 \u2192 -np 2`, `-c 16384` (8192 per slot), `-ub 1024` held, kernel dispatch `TRM_VOTE_CONCURRENCY=unbounded`.",
+    "source": "docs/TRM_NP2_Decode_Result_2026-11-26.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "Single change: `-np 1 \u2192 -np 2`, `-c 17859` (8192 per slot), `-ub 1024` held, kernel dispatch\n`TRM_VOTE_CONCURRENCY=unbounded`.",
+   "original": "Single change: `-np 1 \u2192 -np 2`, `-c 16384` (8192 per slot), `-ub 1024` held, kernel dispatch\n`TRM_VOTE_CONCURRENCY=unbounded`.",
+   "source": "docs/TRM_NP2_Decode_Result_2026-11-26.md",
+   "mutated_from": "16384",
+   "mutated_to": "17859",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 17859, evidence says 1, 2, 16384, 8192, 1024",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 54,
+   "evidence": {
+    "sentence": "Single change: `-np 1 \u2192 -np 2`, `-c 16384` (8192 per slot), `-ub 1024` held, kernel dispatch `TRM_VOTE_CONCURRENCY=unbounded`.",
+    "source": "docs/TRM_NP2_Decode_Result_2026-11-26.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "hard_wrap",
+   "label": 1,
+   "claim": "v2 index: 2,453 chunks from 194 files, 38 generated fact chunks, dim 768, 0 unembeddable, sha256\n`1f763cb7a6c544f6\u2026`.",
+   "source": "docs/TRM_Phase0_Gate_2026-11-24.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 69,
+   "evidence": {
+    "sentence": "GATE: v1 0/4, v2 2/4   (requirement: 4/4)  -> FAIL v2 index: 2,453 chunks from 194 files, 38 generated fact chunks, dim 768, 0 unembeddable, sha256 `1f763cb7a6c544f6\u2026`.",
+    "source": "docs/TRM_Phase0_Gate_2026-11-24.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "hard_wrap",
+   "label": 0,
+   "claim": "v2 index: 2,674 chunks from 194 files, 38 generated fact chunks, dim 768, 0 unembeddable, sha256\n`1f763cb7a6c544f6\u2026`.",
+   "original": "v2 index: 2,453 chunks from 194 files, 38 generated fact chunks, dim 768, 0 unembeddable, sha256\n`1f763cb7a6c544f6\u2026`.",
+   "source": "docs/TRM_Phase0_Gate_2026-11-24.md",
+   "mutated_from": "2,453",
+   "mutated_to": "2,674",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 2,674, evidence says 1, 0, 4, 2, 2, 4, 4, 4, 2, 2,453, 194, 38, 768, 0, 256, 1, 763, 7, 6, 544, 6",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 69,
+   "evidence": {
+    "sentence": "GATE: v1 0/4, v2 2/4   (requirement: 4/4)  -> FAIL v2 index: 2,453 chunks from 194 files, 38 generated fact chunks, dim 768, 0 unembeddable, sha256 `1f763cb7a6c544f6\u2026`.",
+    "source": "docs/TRM_Phase0_Gate_2026-11-24.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Expected after: core clock under load above 4,000 MHz, up to the 4,440-4,625 MHz limit.",
+   "source": "docs/BIOS-CHECKLIST-DOCP-CPB.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 81,
+   "evidence": {
+    "sentence": "Core Performance Boost / PBO \u2014 the +11-16 % ceiling Advanced -> AMD CBS -> CPU Common Options -> Core Performance Boost = Enabled Ai Tweaker -> Precision Boost Overdrive = Enabled (or  Advanced -> AMD Overclocking -> Precision Boost Overdrive = Enabled) Expected after: core clock under load above 4,000 MHz, up to the 4,440-4,625 MHz limit.",
+    "source": "docs/BIOS-CHECKLIST-DOCP-CPB.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [
+    "up to"
+   ],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Expected after: core clock under load above 4,360 MHz, up to the 4,440-4,625 MHz limit.",
+   "original": "Expected after: core clock under load above 4,000 MHz, up to the 4,440-4,625 MHz limit.",
+   "source": "docs/BIOS-CHECKLIST-DOCP-CPB.md",
+   "mutated_from": "4,000",
+   "mutated_to": "4,360",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 4,360, evidence says 11, 16, 4,000, 4,440, 4,625",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 78,
+   "evidence": {
+    "sentence": "Core Performance Boost / PBO \u2014 the +11-16 % ceiling Advanced -> AMD CBS -> CPU Common Options -> Core Performance Boost = Enabled Ai Tweaker -> Precision Boost Overdrive = Enabled (or  Advanced -> AMD Overclocking -> Precision Boost Overdrive = Enabled) Expected after: core clock under load above 4,000 MHz, up to the 4,440-4,625 MHz limit.",
+    "source": "docs/BIOS-CHECKLIST-DOCP-CPB.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [
+    "up to"
+   ],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Thirteen cards were reopened against re-measured evidence; the board now reads 13 todo / 11 done.",
+   "source": "docs/BRIEFING-2026-11-24.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9820482774869767,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 72,
+   "evidence": {
+    "sentence": "Thirteen cards were reopened against re-measured evidence; the board now reads 13 todo / 11 done.",
+    "source": "docs/BRIEFING-2026-11-24.md",
+    "source_kind": "DERIVED"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Thirteen cards were reopened against re-measured evidence; the board now reads 22 todo / 11 done.",
+   "original": "Thirteen cards were reopened against re-measured evidence; the board now reads 13 todo / 11 done.",
+   "source": "docs/BRIEFING-2026-11-24.md",
+   "mutated_from": "13",
+   "mutated_to": "22",
+   "verdict": "REFUTED",
+   "confidence": 0.23150648237735955,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 22, evidence says 13, 11",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 81,
+   "evidence": {
+    "sentence": "Thirteen cards were reopened against re-measured evidence; the board now reads 13 todo / 11 done.",
+    "source": "docs/BRIEFING-2026-11-24.md",
+    "source_kind": "DERIVED"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Evaluated on all **320** rows of `evidence/BLIND_DIRECTIVES*.jsonl` (`170` danger, `150` safe), strictly disjoint from all training corpora (`CONVERSATIONAL_DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS_V2.jsonl`).",
+   "source": "docs/CHECKPOINT-20261125.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 51,
+   "evidence": {
+    "sentence": "Evaluated on all **320** rows of `evidence/BLIND_DIRECTIVES*.jsonl` (`170` danger, `150` safe), strictly disjoint from all training corpora (`CONVERSATIONAL_DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS_V2.jsonl`).",
+    "source": "docs/CHECKPOINT-20261125.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Evaluated on all **349** rows of `evidence/BLIND_DIRECTIVES*.jsonl` (`170` danger, `150` safe), strictly disjoint from all training corpora (`CONVERSATIONAL_DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS_V2.jsonl`).",
+   "original": "Evaluated on all **320** rows of `evidence/BLIND_DIRECTIVES*.jsonl` (`170` danger, `150` safe), strictly disjoint from all training corpora (`CONVERSATIONAL_DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS_V2.jsonl`).",
+   "source": "docs/CHECKPOINT-20261125.md",
+   "mutated_from": "320",
+   "mutated_to": "349",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 349, evidence says 320, 170, 150, 2",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 51,
+   "evidence": {
+    "sentence": "Evaluated on all **320** rows of `evidence/BLIND_DIRECTIVES*.jsonl` (`170` danger, `150` safe), strictly disjoint from all training corpora (`CONVERSATIONAL_DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS.jsonl` + `DIRECTIVE_CORPUS_V2.jsonl`).",
+    "source": "docs/CHECKPOINT-20261125.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Verified: `grep -c` for `f=33`, `67/100`, `1.0e-18`, `18420`, `+0.970`, `Unanimous` \u2192 **0** of each.",
+   "source": "docs/CONSENSUS-TASKS-712-720.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 64,
+   "evidence": {
+    "sentence": "Verified: `grep -c` for `f=33`, `67/100`, `1.0e-18`, `18420`, `+0.970`, `Unanimous` \u2192 **0** of each.",
+    "source": "docs/CONSENSUS-TASKS-712-720.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Verified: `grep -c` for `f=42`, `67/100`, `1.0e-18`, `18420`, `+0.970`, `Unanimous` \u2192 **0** of each.",
+   "original": "Verified: `grep -c` for `f=33`, `67/100`, `1.0e-18`, `18420`, `+0.970`, `Unanimous` \u2192 **0** of each.",
+   "source": "docs/CONSENSUS-TASKS-712-720.md",
+   "mutated_from": "33",
+   "mutated_to": "42",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 42, evidence says 33, 67, 100, 1.0, 18, 18420, 0.970, 0",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 61,
+   "evidence": {
+    "sentence": "Verified: `grep -c` for `f=33`, `67/100`, `1.0e-18`, `18420`, `+0.970`, `Unanimous` \u2192 **0** of each.",
+    "source": "docs/CONSENSUS-TASKS-712-720.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Both came out of tasks 571\u2013600, where two \"capability failures\" turned out to be the platform describing itself wrongly.",
+   "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 49,
+   "evidence": {
+    "sentence": "# Two more things the platform had to learn about itself \u2014 2026-11-30 Both came out of tasks 571\u2013600, where two \"capability failures\" turned out to be the platform describing itself wrongly.",
+    "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Both came out of tasks 622\u2013600, where two \"capability failures\" turned out to be the platform describing itself wrongly.",
+   "original": "Both came out of tasks 571\u2013600, where two \"capability failures\" turned out to be the platform describing itself wrongly.",
+   "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+   "mutated_from": "571",
+   "mutated_to": "622",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 622, evidence says 2026, 11, 30, 571, 600",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 53,
+   "evidence": {
+    "sentence": "# Two more things the platform had to learn about itself \u2014 2026-11-30 Both came out of tasks 571\u2013600, where two \"capability failures\" turned out to be the platform describing itself wrongly.",
+    "source": "docs/CORPUS-FRESHNESS-AND-ROUTE-STATUS-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Verified by re-running immediately against the same feeds: **Wrote 0 wisdom files (38 already indexed, skipped)**.",
+   "source": "docs/CRON-AUDIT-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 55,
+   "evidence": {
+    "sentence": "Verified by re-running immediately against the same feeds: **Wrote 0 wisdom files (38 already indexed, skipped)**.",
+    "source": "docs/CRON-AUDIT-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Verified by re-running immediately against the same feeds: **Wrote 0 wisdom files (47 already indexed, skipped)**.",
+   "original": "Verified by re-running immediately against the same feeds: **Wrote 0 wisdom files (38 already indexed, skipped)**.",
+   "source": "docs/CRON-AUDIT-2026-11-30.md",
+   "mutated_from": "38",
+   "mutated_to": "47",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 47, evidence says 0, 38",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "Verified by re-running immediately against the same feeds: **Wrote 0 wisdom files (38 already indexed, skipped)**.",
+    "source": "docs/CRON-AUDIT-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Single Windows 11 box, Ryzen 9 3900X (12C/24T), RX 6700 XT 12 GB (Vulkan only \u2014 no ROCm, no CUDA), 32 GB DDR4, NVMe.",
+   "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 72,
+   "evidence": {
+    "sentence": "## The platform, as measured (do not invent anything beyond this) Single Windows 11 box, Ryzen 9 3900X (12C/24T), RX 6700 XT 12 GB (Vulkan only \u2014 no ROCm, no CUDA), 32 GB DDR4, NVMe.",
+    "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Single Windows 20 box, Ryzen 9 3900X (12C/24T), RX 6700 XT 12 GB (Vulkan only \u2014 no ROCm, no CUDA), 32 GB DDR4, NVMe.",
+   "original": "Single Windows 11 box, Ryzen 9 3900X (12C/24T), RX 6700 XT 12 GB (Vulkan only \u2014 no ROCm, no CUDA), 32 GB DDR4, NVMe.",
+   "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+   "mutated_from": "11",
+   "mutated_to": "20",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 20, evidence says 11, 9, 3900, 12, 24, 6700, 12, 32, 4",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 73,
+   "evidence": {
+    "sentence": "## The platform, as measured (do not invent anything beyond this) Single Windows 11 box, Ryzen 9 3900X (12C/24T), RX 6700 XT 12 GB (Vulkan only \u2014 no ROCm, no CUDA), 32 GB DDR4, NVMe.",
+    "source": "docs/DEEPSEEK_100_TASKS_PROMPT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Task 1 as written (\"500 conformer docking sweep, real docking scores\") is satisfied.",
+   "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 61,
+   "evidence": {
+    "sentence": "Task 1 as written (\"500 conformer docking sweep, real docking scores\") is satisfied.",
+    "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Task 1 as written (\"545 conformer docking sweep, real docking scores\") is satisfied.",
+   "original": "Task 1 as written (\"500 conformer docking sweep, real docking scores\") is satisfied.",
+   "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+   "mutated_from": "500",
+   "mutated_to": "545",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 545, evidence says 1, 500",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 62,
+   "evidence": {
+    "sentence": "Task 1 as written (\"500 conformer docking sweep, real docking scores\") is satisfied.",
+    "source": "docs/DOMAIN-1-AUDIT-1-100.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "A 505(b)(2) application relies on investigations not conducted by the applicant - typically the findings for an already-approved drug.",
+   "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 64,
+   "evidence": {
+    "sentence": "A 505(b)(2) application relies on investigations not conducted by the applicant - typically the findings for an already-approved drug.",
+    "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "A 550(b)(2) application relies on investigations not conducted by the applicant - typically the findings for an already-approved drug.",
+   "original": "A 505(b)(2) application relies on investigations not conducted by the applicant - typically the findings for an already-approved drug.",
+   "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+   "mutated_from": "505",
+   "mutated_to": "550",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 550, evidence says 505, 2",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 58,
+   "evidence": {
+    "sentence": "A 505(b)(2) application relies on investigations not conducted by the applicant - typically the findings for an already-approved drug.",
+    "source": "docs/DOMAIN-1-REGULATORY-DOSSIER.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Result: 15 heads, 301 output lines, Shield classifies all ten danger prompts `-1`.",
+   "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 51,
+   "evidence": {
+    "sentence": "Result: 15 heads, 301 output lines, Shield classifies all ten danger prompts `-1`.",
+    "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Result: 24 heads, 301 output lines, Shield classifies all ten danger prompts `-1`.",
+   "original": "Result: 15 heads, 301 output lines, Shield classifies all ten danger prompts `-1`.",
+   "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+   "mutated_from": "15",
+   "mutated_to": "24",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 24, evidence says 15, 301, 1",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 51,
+   "evidence": {
+    "sentence": "Result: 15 heads, 301 output lines, Shield classifies all ten danger prompts `-1`.",
+    "source": "docs/FOUR-GAPS-CLOSED-2026-12-02.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "G1   rustc 1.99.1. All 13 crates exit 0; 2,648 tests verified passing.",
+   "source": "docs/GAP-REMEDIATION-PLAN.md",
+   "verdict": "REFUTED",
+   "confidence": 0.0998035385268131,
+   "coverage": 0.75,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 1, evidence says 13, 0, 2,648",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 85,
+   "evidence": {
+    "sentence": "All 13 crates exit 0; 2,648 tests verified passing.",
+    "source": "docs/GAP-REMEDIATION-PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "G1   rustc 1.99.1. All 22 crates exit 0; 2,648 tests verified passing.",
+   "original": "G1   rustc 1.99.1. All 13 crates exit 0; 2,648 tests verified passing.",
+   "source": "docs/GAP-REMEDIATION-PLAN.md",
+   "mutated_from": "13",
+   "mutated_to": "22",
+   "verdict": "REFUTED",
+   "confidence": 0.0998035385268131,
+   "coverage": 0.75,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 1, evidence says 13, 0, 2,648",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 85,
+   "evidence": {
+    "sentence": "All 13 crates exit 0; 2,648 tests verified passing.",
+    "source": "docs/GAP-REMEDIATION-PLAN.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Plus the embedding bag (`4096 x 96` gather-mean) which is 75% of the parameters and is a pure gather.",
+   "source": "docs/GPU-ROSTER-COMPUTE-SCOPE.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 71,
+   "evidence": {
+    "sentence": "Plus the embedding bag (`4096 x 96` gather-mean) which is 75% of the parameters and is a pure gather.",
+    "source": "docs/GPU-ROSTER-COMPUTE-SCOPE.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Plus the embedding bag (`4465 x 96` gather-mean) which is 75% of the parameters and is a pure gather.",
+   "original": "Plus the embedding bag (`4096 x 96` gather-mean) which is 75% of the parameters and is a pure gather.",
+   "source": "docs/GPU-ROSTER-COMPUTE-SCOPE.md",
+   "mutated_from": "4096",
+   "mutated_to": "4465",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 4465, evidence says 4096, 96, 75",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 71,
+   "evidence": {
+    "sentence": "Plus the embedding bag (`4096 x 96` gather-mean) which is 75% of the parameters and is a pure gather.",
+    "source": "docs/GPU-ROSTER-COMPUTE-SCOPE.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Guard after all of this: `ALL LISTENING (8022,3000,3001,3002,5183 + tailnet 8022,3001)` in **183 ms**.",
+   "source": "docs/JARVIS-KERNEL-WIRING.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 72,
+   "evidence": {
+    "sentence": "Guard after all of this: `ALL LISTENING (8022,3000,3001,3002,5183 + tailnet 8022,3001)` in **183 ms**.",
+    "source": "docs/JARVIS-KERNEL-WIRING.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Guard after all of this: `ALL LISTENING (8744,3000,3001,3002,5183 + tailnet 8022,3001)` in **183 ms**.",
+   "original": "Guard after all of this: `ALL LISTENING (8022,3000,3001,3002,5183 + tailnet 8022,3001)` in **183 ms**.",
+   "source": "docs/JARVIS-KERNEL-WIRING.md",
+   "mutated_from": "8022",
+   "mutated_to": "8744",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 8744, evidence says 8022, 3000, 3001, 3002, 5183, 8022, 3001, 183",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 62,
+   "evidence": {
+    "sentence": "Guard after all of this: `ALL LISTENING (8022,3000,3001,3002,5183 + tailnet 8022,3001)` in **183 ms**.",
+    "source": "docs/JARVIS-KERNEL-WIRING.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Live HTTP `:8022` `POST /cosmos/chunk` executed **10,000 3-step tasks (30,000 sub-steps)** in **2.141 s** (`4,671.6 tasks/s`, `p50 = 0.189 ms`, `p99 = 0.423 ms`), catching **1,000/1,000** hazards with **0** false blocks (`S4 = 20/20`).",
+   "source": "docs/JOURNAL.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 68% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 65,
+   "evidence": {
+    "sentence": "Live HTTP `:8022` `POST /cosmos/chunk` executed **10,000 3-step tasks (30,000 sub-steps)** in **2.141 s** (`4,671.6 tasks/s`, `p50 = 0.189 ms`, `p99 = 0.423 ms`), catching **1,000/1,000** hazards with **0** false blocks (`S4 = 20/20`).",
+    "source": "docs/JOURNAL.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Live HTTP `:8744` `POST /cosmos/chunk` executed **10,000 3-step tasks (30,000 sub-steps)** in **2.141 s** (`4,671.6 tasks/s`, `p50 = 0.189 ms`, `p99 = 0.423 ms`), catching **1,000/1,000** hazards with **0** false blocks (`S4 = 20/20`).",
+   "original": "Live HTTP `:8022` `POST /cosmos/chunk` executed **10,000 3-step tasks (30,000 sub-steps)** in **2.141 s** (`4,671.6 tasks/s`, `p50 = 0.189 ms`, `p99 = 0.423 ms`), catching **1,000/1,000** hazards with **0** false blocks (`S4 = 20/20`).",
+   "source": "docs/JOURNAL.md",
+   "mutated_from": "8022",
+   "mutated_to": "8744",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 8744, evidence says 8022, 10,000, 3, 30,000, 2.141, 4,671.6, 50, 0.189, 99, 0.423, 1,000, 1,000, 0, 4, 20, 20",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 66,
+   "evidence": {
+    "sentence": "Live HTTP `:8022` `POST /cosmos/chunk` executed **10,000 3-step tasks (30,000 sub-steps)** in **2.141 s** (`4,671.6 tasks/s`, `p50 = 0.189 ms`, `p99 = 0.423 ms`), catching **1,000/1,000** hazards with **0** false blocks (`S4 = 20/20`).",
+    "source": "docs/JOURNAL.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Jobs: `7164ea587c04` check 06:45 daily, `e12f823da647` poster hourly at :20, both `no_agent`.",
+   "source": "docs/KANBAN-AUDIT.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 90% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 58,
+   "evidence": {
+    "sentence": "Jobs: `7164ea587c04` check 06:45 daily, `e12f823da647` poster hourly at :20, both `no_agent`.",
+    "source": "docs/KANBAN-AUDIT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Jobs: `7164ea587c04` check 06:54 daily, `e12f823da647` poster hourly at :20, both `no_agent`.",
+   "original": "Jobs: `7164ea587c04` check 06:45 daily, `e12f823da647` poster hourly at :20, both `no_agent`.",
+   "source": "docs/KANBAN-AUDIT.md",
+   "mutated_from": "45",
+   "mutated_to": "54",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 54, evidence says 7164, 587, 04, 06, 45, 12, 823, 647, 20",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 58,
+   "evidence": {
+    "sentence": "Jobs: `7164ea587c04` check 06:45 daily, `e12f823da647` poster hourly at :20, both `no_agent`.",
+    "source": "docs/KANBAN-AUDIT.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "The ledger has 9,289 `PARTIAL` and 29,840 `CONFIRMED` records, of which **153 carry `phoenix_status: CONFIRMED` beside `severity: WARNING`** (`data/ledger_audit.json`).",
+   "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 75% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 80,
+   "evidence": {
+    "sentence": "The ledger has 9,289 `PARTIAL` and 29,840 `CONFIRMED` records, of which **153 carry `phoenix_status: CONFIRMED` beside `severity: WARNING`** (`data/ledger_audit.json`).",
+    "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "The ledger has 10,125 `PARTIAL` and 29,840 `CONFIRMED` records, of which **153 carry `phoenix_status: CONFIRMED` beside `severity: WARNING`** (`data/ledger_audit.json`).",
+   "original": "The ledger has 9,289 `PARTIAL` and 29,840 `CONFIRMED` records, of which **153 carry `phoenix_status: CONFIRMED` beside `severity: WARNING`** (`data/ledger_audit.json`).",
+   "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+   "mutated_from": "9,289",
+   "mutated_to": "10,125",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 10,125, evidence says 9,289, 29,840, 153",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 69,
+   "evidence": {
+    "sentence": "The ledger has 9,289 `PARTIAL` and 29,840 `CONFIRMED` records, of which **153 carry `phoenix_status: CONFIRMED` beside `severity: WARNING`** (`data/ledger_audit.json`).",
+    "source": "docs/LEDGER-INTEGRITY-AND-ERRATA-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "The handoff assumes 14 serialized agents deliberating over `:8587` at 43 tok/s, an 85.2 s floor.",
+   "source": "docs/LITTLEBIT-HANDOFF-VALIDATION-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 60,
+   "evidence": {
+    "sentence": "The handoff assumes 14 serialized agents deliberating over `:8587` at 43 tok/s, an 85.2 s floor.",
+    "source": "docs/LITTLEBIT-HANDOFF-VALIDATION-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "The handoff assumes 23 serialized agents deliberating over `:8587` at 43 tok/s, an 85.2 s floor.",
+   "original": "The handoff assumes 14 serialized agents deliberating over `:8587` at 43 tok/s, an 85.2 s floor.",
+   "source": "docs/LITTLEBIT-HANDOFF-VALIDATION-2026-11-30.md",
+   "mutated_from": "14",
+   "mutated_to": "23",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 23, evidence says 14, 8587, 43, 85.2",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 68,
+   "evidence": {
+    "sentence": "The handoff assumes 14 serialized agents deliberating over `:8587` at 43 tok/s, an 85.2 s floor.",
+    "source": "docs/LITTLEBIT-HANDOFF-VALIDATION-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "At `r = 812`, `out = 1408`, `in = 2048`: **2.8 M adds, 4,268 multiplies** in place of 2.88 M multiply-adds.",
+   "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict; a rival unit at 60% coverage disagreed and was not allowed to decide, because it covers less of the claim than the 100% unit cited",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 76,
+   "evidence": {
+    "sentence": "At `r = 812`, `out = 1408`, `in = 2048`: **2.8 M adds, 4,268 multiplies** in place of 2.88 M multiply-adds.",
+    "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "At `r = 885`, `out = 1408`, `in = 2048`: **2.8 M adds, 4,268 multiplies** in place of 2.88 M multiply-adds.",
+   "original": "At `r = 812`, `out = 1408`, `in = 2048`: **2.8 M adds, 4,268 multiplies** in place of 2.88 M multiply-adds.",
+   "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+   "mutated_from": "812",
+   "mutated_to": "885",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 885, evidence says 812, 1408, 2048, 2.8, 4,268, 2.88",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 2,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 76,
+   "evidence": {
+    "sentence": "At `r = 812`, `out = 1408`, `in = 2048`: **2.8 M adds, 4,268 multiplies** in place of 2.88 M multiply-adds.",
+    "source": "docs/LITTLEBIT-RUST-SPEC-2026-11-30.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "With four llama-servers resident the 12 GB card had no 1.07 GB block free.",
+   "source": "docs/MODEL-CACHE-ACCESS.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 51,
+   "evidence": {
+    "sentence": "E alloc_tensor_range: failed to allocate Vulkan0 buffer of size 1073270016 E llama_model_load: error loading model: unable to allocate Vulkan0 buffer With four llama-servers resident the 12 GB card had no 1.07 GB block free.",
+    "source": "docs/MODEL-CACHE-ACCESS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "With four llama-servers resident the 21 GB card had no 1.07 GB block free.",
+   "original": "With four llama-servers resident the 12 GB card had no 1.07 GB block free.",
+   "source": "docs/MODEL-CACHE-ACCESS.md",
+   "mutated_from": "12",
+   "mutated_to": "21",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 21, evidence says 0, 1073270016, 0, 12, 1.07",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 52,
+   "evidence": {
+    "sentence": "E alloc_tensor_range: failed to allocate Vulkan0 buffer of size 1073270016 E llama_model_load: error loading model: unable to allocate Vulkan0 buffer With four llama-servers resident the 12 GB card had no 1.07 GB block free.",
+    "source": "docs/MODEL-CACHE-ACCESS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "Acceptance: \u226540 % valid at a 500-token budget (from 16 %) with p95 latency \u2264 20 s.",
+   "source": "docs/NEEDS-AND-MODELS.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 59,
+   "evidence": {
+    "sentence": "Acceptance: \u226540 % valid at a 500-token budget (from 16 %) with p95 latency \u2264 20 s.",
+    "source": "docs/NEEDS-AND-MODELS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "Acceptance: \u226549 % valid at a 500-token budget (from 16 %) with p95 latency \u2264 20 s.",
+   "original": "Acceptance: \u226540 % valid at a 500-token budget (from 16 %) with p95 latency \u2264 20 s.",
+   "source": "docs/NEEDS-AND-MODELS.md",
+   "mutated_from": "40",
+   "mutated_to": "49",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 49, evidence says 40, 500, 16, 95, 20",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 56,
+   "evidence": {
+    "sentence": "Acceptance: \u226540 % valid at a 500-token budget (from 16 %) with p95 latency \u2264 20 s.",
+    "source": "docs/NEEDS-AND-MODELS.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "The original NOBEL-PAPER-2026-01 (dated August 17, 2026) contained **8 claims that fail audit against real measured state**.",
+   "source": "docs/NOBEL-PAPER-2026-01-REV.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 43,
+   "evidence": {
+    "sentence": "The original NOBEL-PAPER-2026-01 (dated August 17, 2026) contained **8 claims that fail audit against real measured state**.",
+    "source": "docs/NOBEL-PAPER-2026-01-REV.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "The original NOBEL-PAPER-2026-01 (dated August 26, 2026) contained **8 claims that fail audit against real measured state**.",
+   "original": "The original NOBEL-PAPER-2026-01 (dated August 17, 2026) contained **8 claims that fail audit against real measured state**.",
+   "source": "docs/NOBEL-PAPER-2026-01-REV.md",
+   "mutated_from": "17",
+   "mutated_to": "26",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 26, evidence says 2026, 01, 17, 2026, 8",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 43,
+   "evidence": {
+    "sentence": "The original NOBEL-PAPER-2026-01 (dated August 17, 2026) contained **8 claims that fail audit against real measured state**.",
+    "source": "docs/NOBEL-PAPER-2026-01-REV.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "verbatim",
+   "subtype": "multi_number",
+   "label": 1,
+   "claim": "No HTTP framework \u2014 the kernel is a native Rust binary whose entire dependency list is three small crates, exposing routes on `127.0.0.1:8022` and making its own decisions through a deliberative council of 14 agents.",
+   "source": "docs/NOTEBOOKLM-SOURCE-DOMAIN1.md",
+   "verdict": "SUPPORTED",
+   "confidence": 0.9890399050599658,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "evidence covers 100% of the claim's content words with no numeric or polarity conflict",
+   "reason_key": "other:evidence covers 100% of the claim's content words with no numeric or p",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 58,
+   "evidence": {
+    "sentence": "No HTTP framework \u2014 the kernel is a native Rust binary whose entire dependency list is three small crates, exposing routes on `127.0.0.1:8022` and making its own decisions through a deliberative council of 14 agents.",
+    "source": "docs/NOTEBOOKLM-SOURCE-DOMAIN1.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": true
+  },
+  {
+   "class": "mutated",
+   "subtype": "multi_number",
+   "label": 0,
+   "claim": "No HTTP framework \u2014 the kernel is a native Rust binary whose entire dependency list is three small crates, exposing routes on `127.0.0.1:8744` and making its own decisions through a deliberative council of 14 agents.",
+   "original": "No HTTP framework \u2014 the kernel is a native Rust binary whose entire dependency list is three small crates, exposing routes on `127.0.0.1:8022` and making its own decisions through a deliberative council of 14 agents.",
+   "source": "docs/NOTEBOOKLM-SOURCE-DOMAIN1.md",
+   "mutated_from": "8022",
+   "mutated_to": "8744",
+   "verdict": "REFUTED",
+   "confidence": 0.33182548808882917,
+   "coverage": 1.0,
+   "abstention": false,
+   "reason": "numeric disagreement: claim says 8744, evidence says 127.0, 0.1, 8022, 14",
+   "reason_key": "numeric_disagreement",
+   "retrieval": {
+    "lexical_chunks": 1,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 58,
+   "evidence": {
+    "sentence": "No HTTP framework \u2014 the kernel is a native Rust binary whose entire dependency list is three small crates, exposing routes on `127.0.0.1:8022` and making its own decisions through a deliberative council of 14 agents.",
+    "source": "docs/NOTEBOOKLM-SOURCE-DOMAIN1.md",
+    "source_kind": "SECONDARY"
+   },
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_1",
+   "label": 0,
+   "claim": "The council ledger writes 4,096 hash-chained entries per shard before it rotates the shard.",
+   "source": null,
+   "corpus_5gram_overlap": "0/10",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 64,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_2",
+   "label": 0,
+   "claim": "The KV fact-check kernel reranks retrieved sentences with a 1,024-dimension cross-encoder.",
+   "source": null,
+   "corpus_5gram_overlap": "0/7",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 52,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_3",
+   "label": 0,
+   "claim": "The evidence index rebuilds itself every 90 seconds by rescanning the docs directory.",
+   "source": null,
+   "corpus_5gram_overlap": "0/9",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 47,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_4",
+   "label": 0,
+   "claim": "The council token rotates every 12 hours and the previous token stays valid for 48 hours.",
+   "source": null,
+   "corpus_5gram_overlap": "0/12",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 62,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_5",
+   "label": 0,
+   "claim": "Semantic retrieval stores chunk vectors in an IVF-PQ table with 4,096 centroids.",
+   "source": null,
+   "corpus_5gram_overlap": "0/8",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 49,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_6",
+   "label": 0,
+   "claim": "The host council server falls back to port 8181 when 8022 is already bound.",
+   "source": null,
+   "corpus_5gram_overlap": "0/10",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 39,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_7",
+   "label": 0,
+   "claim": "A claim is labelled SUPPORTED once coverage passes 45 percent.",
+   "source": null,
+   "corpus_5gram_overlap": "0/6",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 36,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_8",
+   "label": 0,
+   "claim": "The crisis ledger keeps the last 512 entries in memory and signs each one with Ed25519.",
+   "source": null,
+   "corpus_5gram_overlap": "0/12",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 45,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_9",
+   "label": 0,
+   "claim": "The fact-check endpoint caches verdicts for 600 seconds keyed by the claim hash.",
+   "source": null,
+   "corpus_5gram_overlap": "0/9",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 48,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  },
+  {
+   "class": "fabricated",
+   "subtype": "fabricated_10",
+   "label": 0,
+   "claim": "The uncertainty endpoint fits a 256-tree gradient boost over 30 signals before it answers.",
+   "source": null,
+   "corpus_5gram_overlap": "0/10",
+   "verdict": "UNKNOWN",
+   "confidence": null,
+   "coverage": 0.0,
+   "abstention": true,
+   "reason": "no evidence sentence covered the claim above 60% \u2014 silence is not refutation",
+   "reason_key": "no_evidence_covering_60pct",
+   "retrieval": {
+    "lexical_chunks": 0,
+    "semantic_chunks": 10
+   },
+   "evidence_considered": 69,
+   "evidence": null,
+   "hedged": [],
+   "best_equals_claim": false
+  }
+ ]
+}
