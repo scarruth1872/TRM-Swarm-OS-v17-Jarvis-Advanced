@@ -58,9 +58,7 @@ one instant**, a date months before most of the proposals existed.
 Replaced with `now_utc_string()` (Hinnant's civil-from-days), computed once per proposal. Checked on proposal 2649 via
 `GET /council/deliberate/2649`, whose deliberations now read **`2026-12-01 02:14:25`** against a system clock of `2026-12-01 02:14:01`.
 
-**Not fixed:** the 22,638 occurrences already stored in `data/council_ledger.json` remain. They are a recorded constant,
-not a measurement. The correction would be a migration setting each to its ledger entry's own unix `timestamp` — a write
-to a record the operator depends on, so it needs a backup first and was not done unasked.
+**Also fixed, 2026-12-02:** the 22,638 stored stamps in `data/council_ledger.json` were migrated to each proposal's own recorded time (`tools/migrate_ledger_timestamps.py`, backup at `backups/council_ledger.pre-timestamp-migration-20261202.json`), with the original literal preserved per deliberation in `timestamp_legacy_literal`. 0 remain, and `GET /council/deliberate/2648` now serves `2026-11-30 17:18:40`. See `docs/COUNCIL-LEDGER-TIMESTAMP-MIGRATION-2026-12-02.md`.
 
 ### F2 — the deliberation comment's `trit` is not the vote
 
