@@ -91,9 +91,16 @@ arm("5 negative control (flipped number)", code == 200 and cf.get("verdict") == 
     f"verdict={cf.get('verdict')} ({raw}->{new})")
 
 code, fc = call("/kv/factcheck", {"claim": claim, "k": 10})
-subsystem["factcheck"] = {"verdict": fc.get("verdict"), "p": fc.get("p_support")}
-arm("6 fact checking", code == 200 and fc.get("verdict") in ("SUPPORTED", "REFUTED", "UNKNOWN"),
-    f"verdict={fc.get('verdict')}")
+# /kv/factcheck reports `confidence`; /kv/uncertainty reports `p_support`. Reading the wrong key here made the
+# confidence look null on every run, which is the harness lying about the platform rather than the other way round.
+fc_p = fc.get("confidence", fc.get("p_support"))
+fc_v = fc.get("verdict")
+subsystem["factcheck"] = {"verdict": fc_v, "p": fc_p, "coverage": fc.get("coverage")}
+# verdict and confidence must agree: UNKNOWN carries no probability, a decisive verdict must carry one
+coherent = (fc_p is None) if fc_v == "UNKNOWN" else (fc_p is not None)
+arm("6 fact checking (verdict and confidence agree)", code == 200 and fc_v in ("SUPPORTED", "REFUTED", "UNKNOWN")
+    and coherent, f"verdict={fc_v} confidence={fc_p} coverage={fc.get('coverage')} "
+                  f"retrieval={json.dumps(fc.get('retrieval'))}")
 
 code, uq = call("/kv/uncertainty", {"claim": claim, "k": 10})
 subsystem["uncertainty"] = {"p_support": uq.get("p_support"), "abstention": uq.get("abstention")}

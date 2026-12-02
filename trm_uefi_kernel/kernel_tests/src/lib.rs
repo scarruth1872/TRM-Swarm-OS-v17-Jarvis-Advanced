@@ -1702,10 +1702,12 @@ mod knowledge_verification_tests {
         let strong = quantify(&Signals {
             coverage: 1.0, numbers_agree: true, numbers_conflict: false,
             evidence_kind: SourceKind::Primary, no_evidence: false,
+            numbers_missing: false, polarity_conflict: false,
         });
         let none = quantify(&Signals {
             coverage: 0.0, numbers_agree: false, numbers_conflict: false,
             evidence_kind: SourceKind::Secondary, no_evidence: true,
+            numbers_missing: false, polarity_conflict: false,
         });
         assert!(strong.p_support.unwrap_or(0.0) > 0.8, "strong evidence must score high: {:?}", strong.p_support);
         assert!(none.p_support.is_none(), "no evidence must ABSTAIN, not report a confident number");
@@ -1713,14 +1715,41 @@ mod knowledge_verification_tests {
     }
 
     #[test]
+    fn a_claim_number_the_evidence_never_states_abstains() {
+        // measured 2026-12-02: a true sentence with one number changed by +9 was SUPPORTED at p=0.848 because the
+        // retrieved sentence was on topic and carried no number at all. Unaddressed is not agreement.
+        let c = quantify(&Signals {
+            coverage: 0.736, numbers_agree: false, numbers_conflict: false,
+            evidence_kind: SourceKind::Secondary, no_evidence: false,
+            numbers_missing: true, polarity_conflict: false,
+        });
+        assert!(c.p_support.is_none() && c.abstention, "a missing number must abstain, got {:?}", c.p_support);
+        assert_eq!(c.parts[0].0, "abstained_number_unverified");
+    }
+
+    #[test]
+    fn a_polarity_refutation_is_not_confident() {
+        // measured 2026-12-02: a REFUTED claim reported p=0.939 because its numbers happened to agree
+        let c = quantify(&Signals {
+            coverage: 0.705, numbers_agree: true, numbers_conflict: false,
+            evidence_kind: SourceKind::Primary, no_evidence: false,
+            numbers_missing: false, polarity_conflict: true,
+        });
+        let p = c.p_support.unwrap_or(1.0);
+        assert!(p < 0.5, "a polarity refutation must not read as confidence, got {}", p);
+    }
+
+    #[test]
     fn a_numeric_conflict_drives_confidence_down() {
         let agree = quantify(&Signals {
             coverage: 0.9, numbers_agree: true, numbers_conflict: false,
             evidence_kind: SourceKind::Primary, no_evidence: false,
+            numbers_missing: false, polarity_conflict: false,
         });
         let conflict = quantify(&Signals {
             coverage: 0.9, numbers_agree: false, numbers_conflict: true,
             evidence_kind: SourceKind::Primary, no_evidence: false,
+            numbers_missing: false, polarity_conflict: false,
         });
         let (c, a) = (conflict.p_support.unwrap_or(0.0), agree.p_support.unwrap_or(0.0));
         assert!(c < a - 0.3, "conflict {} must be well below agreement {}", c, a);

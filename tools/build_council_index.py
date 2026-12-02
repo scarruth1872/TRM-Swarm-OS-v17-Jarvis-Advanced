@@ -130,6 +130,35 @@ def facts_chunks():
     return out
 
 
+def pack_sentences(para: str, budget: int) -> list:
+    """Split an oversized paragraph WITHOUT cutting through a sentence.
+
+    A sentence longer than the whole budget still has to be cut (no chunk may exceed the embedder's limit), but it is
+    cut on a word boundary and its remainder is carried forward, so no more than one sentence per oversized paragraph
+    is ever broken.
+    """
+    import re as _re
+    sents = [x for x in _re.split(r"(?<=[.!?])\s+", para.strip()) if x.strip()]
+    out, cur = [], ""
+    for s in sents:
+        if len(s) > budget:
+            if cur:
+                out.append(cur); cur = ""
+            while len(s) > budget:
+                cut = s.rfind(" ", 0, budget)
+                cut = budget if cut <= 0 else cut
+                out.append(s[:cut]); s = s[cut:].lstrip()
+            cur = s
+            continue
+        if len(cur) + len(s) + 1 <= budget:
+            cur = (cur + " " + s).strip()
+        else:
+            out.append(cur); cur = s
+    if cur:
+        out.append(cur)
+    return out
+
+
 def corpus_chunks(max_docs=None, exclude=()):
     """exclude: fnmatch globs matched against "<sub>/<name>". MEASURED 2026-11-24 (relevance gate FAIL 6/24):
     the corpus contained the evaluation questions verbatim - 22 chunk hits - because reports ABOUT the
@@ -170,12 +199,17 @@ def corpus_chunks(max_docs=None, exclude=()):
                 continue
             # MEASURED 2026-11-24: a single paragraph longer than the chunk budget (17 MB of evidence
             # JSON has multi-hundred-KB "paragraphs") was sent whole and the embedder answered HTTP 500,
-            # killing the build at chunk 1488. Hard-split anything oversized instead of trusting input.
+            # killing the build at chunk 1488. Split anything oversized instead of trusting input.
+            #
+            # MEASURED 2026-12-02: splitting at arbitrary character offsets cut SENTENCES in half, so a claim
+            # that quotes one sentence of the corpus had no single chunk containing it - 3 of 12 verbatim-true
+            # claims were then abstained on with coverage 0.0 because each half held only part of the claim's
+            # content words. Split on sentence boundaries and pack sentences up to the budget instead.
             if len(para) > CHUNK_CHARS:
                 if cur:
                     out.append((rel, idx, cur)); idx += 1; cur = ""
-                for s in range(0, len(para), CHUNK_CHARS):
-                    out.append((rel, idx, para[s:s + CHUNK_CHARS])); idx += 1
+                for piece in pack_sentences(para, CHUNK_CHARS):
+                    out.append((rel, idx, piece)); idx += 1
                 continue
             if len(cur) + len(para) + 2 <= CHUNK_CHARS:
                 cur = (cur + "\n\n" + para).strip()

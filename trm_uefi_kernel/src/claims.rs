@@ -34,7 +34,9 @@ const STOP: [&str; 30] = [
     "that", "this", "these", "those", "it", "its", "as", "at", "by", "with", "from", "than", "then", "but",
 ];
 
-fn content_tokens(text: &str) -> Vec<String> {
+/// The tokenizer `coverage` scores with. Public so retrieval can use the same notion of "content word" as the
+/// verdict: a lexical recall arm built on a different tokenizer would find sentences the scorer then scores as 0.
+pub fn content_tokens(text: &str) -> Vec<String> {
     normalise(text)
         .split(|c: char| !c.is_alphanumeric() && c != '.' && c != '%' && c != '-')
         .filter(|t| t.len() > 1 && !STOP.contains(t))

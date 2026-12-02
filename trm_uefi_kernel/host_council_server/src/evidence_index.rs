@@ -333,6 +333,48 @@ pub fn search(query: &str, k: usize) -> Vec<Hit> {
     scored
 }
 
+/// Chunks found by CONTENT-WORD OVERLAP rather than embedding similarity.
+///
+/// Measured 2026-12-02: `search` is cosine-only with MIN_SCORE, so a sentence that exists verbatim in the corpus was
+/// not retrieved for its own claim — three of twelve true claims were abstained on with 87 and 513 candidate sentences
+/// considered and **coverage 0.0**, because the chunk holding the sentence never made the top-k. An embedding is a
+/// summary of a whole chunk; a short claim that states one sentence of a long chunk can rank below 50 chunks of
+/// vaguely related prose. Overlap on the claim's own content words is the signal that finds it.
+///
+/// Uses `claims::content_tokens`, the same tokenizer `coverage` scores with, so a sentence found here cannot then
+/// score zero on a tokenisation mismatch.
+pub fn search_lexical(query: &str, k: usize) -> Vec<Hit> {
+    let qt: Vec<String> = trm_uefi_kernel::claims::content_tokens(query);
+    if qt.is_empty() {
+        return Vec::new();
+    }
+    let mut scored: Vec<Hit> = chunks()
+        .iter()
+        .filter_map(|c| {
+            let ct: Vec<String> = trm_uefi_kernel::claims::content_tokens(&c.text);
+            let hit = qt.iter().filter(|t| ct.contains(t)).count();
+            let frac = hit as f32 / qt.len() as f32;
+            (frac >= LEXICAL_MIN_COVERAGE).then(|| Hit {
+                source: c.source.clone(),
+                text: c.text.clone(),
+                score: frac,
+            })
+        })
+        .collect();
+    // Ties are the norm here (many chunks contain the same words), so keep a wide pool and let the caller score
+    // sentences: a narrower cut is what silently discarded the chunk holding the claim.
+    scored.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal));
+    scored.truncate(k.max(1).max(50));
+    scored
+}
+
+/// Minimum share of the claim's content words a chunk must contain to be returned lexically.
+///
+/// 0.80, not the 0.60 a sentence needs to count as "about the claim": the arm exists to find the chunk that STATES
+/// the claim, and at 0.60 dozens of loosely related chunks tie at the top, so an arbitrary 10 were kept and the
+/// source could still fall outside them (measured 2026-12-02: unchanged results after widening the pool).
+const LEXICAL_MIN_COVERAGE: f32 = 0.80;
+
 /// Maximal Marginal Relevance selection over the retrieved candidates.
 ///
 /// Greedy: each step takes the chunk maximising `lambda * sim(query, c) - (1 - lambda) * max sim(c, chosen)`.

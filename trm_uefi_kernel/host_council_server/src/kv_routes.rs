@@ -57,20 +57,67 @@ fn read_confined(path: &str) -> Result<(String, String, String), String> {
 }
 
 /// Scores every sentence of the retrieved chunks and returns the best evidence with its signals.
-fn best_evidence(claim: &str, k: usize) -> (Vec<String>, Option<(String, String, f64)>) {
-    let hits = evidence_index::search(claim, k);
+/// Rejoin sentences that the splitter cut at a HARD WRAP rather than a sentence end.
+///
+/// These docs wrap prose at ~120 columns and `split_sentences` breaks at every newline, so one sentence can arrive as
+/// two fragments: the words in one, the number in the other. A claim quoting such a sentence verbatim then scored 0.9
+/// coverage with its quantity "absent" (measured 2026-12-02). A fragment that ends WITHOUT terminal punctuation is a
+/// wrap, so it is appended to the previous unit; a fragment that ends with `.`, `!`, `?`, `:` or `;` - or with `|`,
+/// which is how a markdown table row ends - starts a new unit, so a table's numbers never contaminate a prose claim.
+///
+/// Scoring the whole chunk instead was tried and measured worse (accuracy 20/27, Brier 0.1735): at chunk granularity
+/// every number in the chunk "agrees" with the claim, so a falsified figure passed.
+fn join_soft_wraps(text: &str) -> Vec<String> {
+    let mut units: Vec<String> = Vec::new();
+    for s in split_sentences(text) {
+        let t = s.text.trim();
+        if t.is_empty() {
+            continue;
+        }
+        let ends_unit = t.ends_with('.') || t.ends_with('!') || t.ends_with('?')
+            || t.ends_with(':') || t.ends_with(';') || t.ends_with('|');
+        match units.last_mut() {
+            Some(last)
+                if !(last.ends_with('.') || last.ends_with('!') || last.ends_with('?')
+                     || last.ends_with(':') || last.ends_with(';') || last.ends_with('|')) =>
+            {
+                last.push(' ');
+                last.push_str(t);
+                if ends_unit {
+                    // the wrap completed the sentence; nothing further to do
+                }
+            }
+            _ => units.push(t.to_string()),
+        }
+    }
+    units
+}
+
+fn best_evidence(claim: &str, k: usize) -> (Vec<String>, Option<(String, String, f64)>, usize, usize) {
+    // Two arms, deliberately: semantic similarity for "about the same thing", lexical overlap for "says this".
+    // The second exists because a claim that quotes one sentence of the corpus was missed by the first on 3/12
+    // true claims (2026-12-02), and the verifier then abstained on evidence it owned.
+    let mut hits = evidence_index::search(claim, k);
+    let semantic_n = hits.len();
+    let lexical = evidence_index::search_lexical(claim, k);
+    let lexical_n = lexical.len();
+    for h in lexical {
+        if !hits.iter().any(|e| e.source == h.source && e.text == h.text) {
+            hits.push(h);
+        }
+    }
     let mut sentences: Vec<String> = Vec::new();
     let mut best: Option<(String, String, f64)> = None; // (source, sentence, score)
     for h in &hits {
-        for s in split_sentences(&h.text) {
-            let c = verify(claim, &[s.text.clone()]);
+        for unit in join_soft_wraps(&h.text) {
+            let c = verify(claim, &[unit.clone()]);
             if c.coverage > 0.0 && best.as_ref().map(|(_, _, b)| c.coverage > *b).unwrap_or(true) {
-                best = Some((h.source.clone(), s.text.clone(), c.coverage));
+                best = Some((h.source.clone(), unit.clone(), c.coverage));
             }
-            sentences.push(s.text.clone());
+            sentences.push(unit);
         }
     }
-    (sentences, best)
+    (sentences, best, semantic_n, lexical_n)
 }
 
 /// 591 — fact check a claim: verdict, evidence, confidence, and a ledger cross-check when the claim is about a
@@ -79,18 +126,20 @@ pub fn factcheck(body: &Value) -> Result<Value, String> {
     let claim = body.get("claim").and_then(|v| v.as_str()).ok_or("'claim' must be a string")?;
     let k = bounded(body, "k", 10, 50) as usize;
 
-    let (sentences, best) = best_evidence(claim, k);
+    let (sentences, best, semantic_n, lexical_n) = best_evidence(claim, k);
     let check = verify(claim, &sentences);
 
     let claim_nums: Vec<f64> = quantities(claim).iter().map(|q| q.value).collect();
-    let (ev_kind, numbers_agree, numbers_conflict) = match &best {
+    let (ev_kind, numbers_agree, numbers_conflict, numbers_missing) = match &best {
         Some((src, sentence, _)) => {
             let ev_nums: Vec<f64> = quantities(sentence).iter().map(|q| q.value).collect();
             let agree = claim_nums.iter().all(|c| ev_nums.iter().any(|e| (c - e).abs() < 1e-9));
             let conflict = !claim_nums.is_empty() && !ev_nums.is_empty() && !agree;
-            (classify(src), agree, conflict)
+            // a claim with a number matched to evidence with none is unaddressed, not neutral
+            let missing = !claim_nums.is_empty() && ev_nums.is_empty();
+            (classify(src), agree, conflict, missing)
         }
-        None => (SourceKind::Secondary, false, false),
+        None => (SourceKind::Secondary, false, false, false),
     };
     let conf = quantify(&Signals {
         coverage: check.coverage,
@@ -98,18 +147,31 @@ pub fn factcheck(body: &Value) -> Result<Value, String> {
         numbers_conflict,
         evidence_kind: ev_kind,
         no_evidence: check.evidence_index.is_none(),
+        numbers_missing,
+        polarity_conflict: check.reason.starts_with("polarity disagreement"),
     });
+
+    // A verdict and a confidence that disagree are worse than either alone: "SUPPORTED" beside a null probability
+    // reads as a qualified pass when in fact the claim's own quantity was never found. When the model abstains
+    // because the figure is unverified, the verdict says UNKNOWN and the reason says why.
+    let (verdict_str, reason_str) = if conf.abstention && numbers_missing {
+        ("UNKNOWN", "the evidence covers the claim's words but states none of its quantities, so the figure is unverified".to_string())
+    } else {
+        (check.verdict.as_str(), check.reason.clone())
+    };
 
     Ok(json!({
         "claim": claim,
-        "verdict": check.verdict.as_str(),
-        "reason": check.reason,
+        "verdict": verdict_str,
+        "reason": reason_str,
         "coverage": check.coverage,
         "confidence": conf.p_support.map(|p| json!(p)).unwrap_or(json!(null)),
         "confidence_parts": conf.parts.iter().map(|(n, v)| json!({"signal": n, "contribution": v})).collect::<Vec<_>>(),
         "abstention": conf.abstention,
         "evidence": best.map(|(src, s, _)| json!({"source": src, "sentence": s, "source_kind": classify(&src).as_str()})),
         "evidence_considered": sentences.len(),
+        // how each retrieval arm performed: a reader can see whether the lexical arm found anything at all
+        "retrieval": { "semantic_chunks": semantic_n, "lexical_chunks": lexical_n },
         "semantics": "SUPPORTED/REFUTED/UNKNOWN from task 585; confidence is a stated policy model whose calibration is measured by tools/kv_factcheck_verify.py, not an authority"
     }))
 }
@@ -240,16 +302,17 @@ pub fn conflict(body: &Value) -> Result<Value, String> {
 pub fn uncertainty(body: &Value) -> Result<Value, String> {
     let claim = body.get("claim").and_then(|v| v.as_str()).ok_or("'claim' must be a string")?;
     let k = bounded(body, "k", 10, 50) as usize;
-    let (sentences, best) = best_evidence(claim, k);
+    let (sentences, best, semantic_n, lexical_n) = best_evidence(claim, k);
     let check = verify(claim, &sentences);
     let claim_nums: Vec<f64> = quantities(claim).iter().map(|q| q.value).collect();
-    let (kind, agree, conflict) = match &best {
+    let (kind, agree, conflict, missing) = match &best {
         Some((src, sentence, _)) => {
             let ev: Vec<f64> = quantities(sentence).iter().map(|q| q.value).collect();
             let a = claim_nums.iter().all(|c| ev.iter().any(|e| (c - e).abs() < 1e-9));
-            (classify(src), a, !claim_nums.is_empty() && !ev.is_empty() && !a)
+            (classify(src), a, !claim_nums.is_empty() && !ev.is_empty() && !a,
+             !claim_nums.is_empty() && ev.is_empty())
         }
-        None => (SourceKind::Secondary, false, false),
+        None => (SourceKind::Secondary, false, false, false),
     };
     let c = quantify(&Signals {
         coverage: check.coverage,
@@ -257,6 +320,8 @@ pub fn uncertainty(body: &Value) -> Result<Value, String> {
         numbers_conflict: conflict,
         evidence_kind: kind,
         no_evidence: check.evidence_index.is_none(),
+        numbers_missing: missing,
+        polarity_conflict: check.reason.starts_with("polarity disagreement"),
     });
     Ok(json!({
         "claim": claim,

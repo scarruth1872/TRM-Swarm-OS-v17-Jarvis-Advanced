@@ -226,6 +226,14 @@ pub struct Signals {
     pub evidence_kind: SourceKind,
     /// True when nothing covered the claim at all.
     pub no_evidence: bool,
+    /// The claim states a quantity and the best evidence states none. That is not agreement, and it is not
+    /// conflict: nothing was found that addresses the claim's most specific part. Measured 2026-12-02: two
+    /// false claims (true sentence, one number changed by +9) were SUPPORTED at p=0.85 and 0.94 for exactly this
+    /// reason — the retrieved sentence was on topic and carried no number at all.
+    pub numbers_missing: bool,
+    /// The verdict is a polarity refutation. A REFUTED claim must not carry a confidence above 0.5; before this
+    /// flag existed, a refuted claim reported p=0.939 because its numbers happened to agree.
+    pub polarity_conflict: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -276,16 +284,31 @@ pub fn quantify(s: &Signals) -> Confidence {
     // Abstention is a first-class outcome, exactly as in the gate: absence of evidence is not evidence of absence.
     // On this corpus an un-retrieved claim is 35% likely to be true and merely unindexed, so reporting 0.02 there
     // was not caution — it was a confident error. No probability is published without evidence.
-    if s.no_evidence || s.coverage < 0.30 {
+    if !s.no_evidence && s.numbers_missing && !s.polarity_conflict {
+        // Text about the topic but silent on the quantity: the claim's specific part is unaddressed.
         return Confidence {
             p_support: None,
-            parts: alloc::vec![("abstained_no_evidence", 0.0)],
+            parts: alloc::vec![("abstained_number_unverified", s.coverage)],
+            abstention: true,
+        };
+    }
+    if s.no_evidence || s.coverage < 0.30 {
+        // Two different failures used to report one label, so a reader could not tell "nothing was retrieved" from
+        // "something was retrieved and it barely mentions the claim". They call for different responses: the first is
+        // a retrieval problem, the second a corpus one. The coverage value travels with the second.
+        let label = if s.no_evidence { "abstained_no_evidence" } else { "abstained_low_coverage" };
+        return Confidence {
+            p_support: None,
+            parts: alloc::vec![(label, s.coverage)],
             abstention: true,
         };
     }
     let mut parts: Vec<(&'static str, f64)> = Vec::new();
     if s.numbers_conflict {
         parts.push(("numeric_conflict", -4.0));
+    } else if s.polarity_conflict {
+        // same weight as a numeric conflict: the evidence says the opposite, which is as decisive as a wrong number
+        parts.push(("polarity_conflict", -4.0));
     } else if s.numbers_agree {
         parts.push(("numbers_agree", 1.2));
     }

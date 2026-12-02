@@ -12,7 +12,7 @@ hash-chain tamper-evidence) each return a **top-1 chunk containing the key strin
   every listed route must appear verbatim in `main.rs` (`every_listed_route_exists_in_the_dispatch`),
   the council port must appear in `main.rs`, and the facts must carry six axioms and three ports.
 - `GET /platform/facts` in `main.rs`.
-- `tools/build_council_index.py` — builds `data/council_evidence_index_v2.json` from the facts endpoint
+- `tools/build_council_index.py` — builds `data/council_evidence_index_v2_meta.json` from the facts endpoint
   plus prose docs; fail-closed if the embedder is unreachable, never overwrites v1, writes a manifest
   with sha256/counts/timings, and records any chunk it could not embed.
 

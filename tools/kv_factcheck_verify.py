@@ -24,21 +24,49 @@ Brier score is the headline number, not an afterthought.
 import re
 NUM = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b")
 
-def sentences(n):
-    out = []
+def load_chunks():
+    """The indexed chunk text, so a claim can be checked for being VERBATIM in the corpus.
+
+    MEASURED 2026-12-02: three claims labelled TRUE were abstained on, and the cause was not the verifier. The sentence
+    splitter joins markdown table rows and emphasised text into sentences that exist nowhere in the corpus - the words
+    are there, the sentence is not. Scoring a model against them measures the harness. A claim is only usable here if
+    some indexed chunk literally contains it.
+    """
+    for p in sorted(ROOT.glob("data/council_evidence_index_v*.json"), reverse=True):
+        try:
+            import json as _json
+            d = _json.loads(p.read_text(encoding="utf-8"))
+            chunks = d if isinstance(d, list) else d.get("chunks") or []
+            if chunks:
+                return [c.get("text") or "" for c in chunks], p.name
+        except Exception:
+            continue
+    return [], None
+
+
+def sentences(n, chunks):
+    out, skipped = [], 0
     for f in sorted(ROOT.glob("docs/*.md")):
         text = f.read_text(errors="replace").replace("\n", " ")
         for chunk in re.split(r"(?<=[.!?])\s+", text):
             s = chunk.strip()
             if 60 <= len(s) <= 160 and len(NUM.findall(s)) == 1 and s[:1].isupper() \
                and not any(c in s for c in ("`", "|", "{", "}", "<", ">", "#")):
+                flat = " ".join(s.split())
+                if not any(flat in " ".join(c.split()) for c in chunks):
+                    skipped += 1        # not verbatim in any chunk: unverifiable by construction, not a model error
+                    continue
                 out.append(s)
-                if len(out) >= n: return out
-    return out
+                if len(out) >= n:
+                    return out, skipped
+    return out, skipped
 
 def main():
     items = []  # (claim, label)
-    for s in sentences(12):
+    chunks, index_name = load_chunks()
+    sents, unverifiable = sentences(12, chunks)
+    print(f"index {index_name} | verbatim claims used {len(sents)} | skipped (not in any chunk) {unverifiable}")
+    for s in sents:
         items.append((s, 1))
         m = NUM.search(s)
         raw = m.group(0).replace(",", "")

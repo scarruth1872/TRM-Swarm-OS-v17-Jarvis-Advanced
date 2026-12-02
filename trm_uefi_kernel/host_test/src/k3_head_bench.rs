@@ -88,9 +88,23 @@ fn main() {
     );
 
     // Every head must be structurally identical in shape, or the blob is mixed.
+    //
+    // The core shape is the invariant: 128,811 params. An embedding-equipped head adds exactly a 4096x96 table
+    // (393,216), giving 522,027. This bench used to assert the TOTAL against 128,811, so it panicked on every
+    // embedding-equipped blob - the assertion was stale, not the blob. Asserting the core plus the exact size of
+    // any extra keeps the check meaningful instead of relaxing it to "whatever the file says".
     for h in &heads {
         assert_eq!(h.dim, 96, "{} dim", h.name);
-        assert_eq!(h.params(), 128_811, "{} params {}", h.name, h.params());
+        assert_eq!(h.params_core(), 128_811, "{} core params {}", h.name, h.params_core());
+        if h.params() != h.params_core() {
+            assert_eq!(
+                h.params() - h.params_core(),
+                4096 * 96,
+                "{} carries {} extra params, which is not exactly one 4096x96 embedding table",
+                h.name,
+                h.params() - h.params_core()
+            );
+        }
     }
 
     for h in &heads {

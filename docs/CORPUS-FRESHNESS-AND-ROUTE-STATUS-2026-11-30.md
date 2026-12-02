@@ -8,20 +8,20 @@ Sources: `trm_uefi_kernel/host_council_server/src/evidence_index.rs` (freshness)
 
 `/system` had nothing to say about the evidence index. So when 585 (claim verification) and 591 (fact checking) failed,
 the visible symptom was a run of UNKNOWN verdicts — which reads as a cautious checker and was really an index built
-before the documents being asked about. `data/council_evidence_index_v4.json` held 2,403 chunks from 191 files and not
+before the documents being asked about. `data/council_evidence_index_v4_meta.json` held 2,403 chunks from 191 files and not
 one of this session's documents.
 
 `GET /system` now carries an `evidence_index` block, computed at request time in `trm_uefi_kernel/host_council_server/src/evidence_index.rs`:
 
 ```json
-{"index_file":"council_evidence_index_v5.json","chunks":2994,"files":228,
+{"index_file":"council_evidence_index_v5_meta.json","chunks":2994,"files":228,
  "index_age_s":1972,"docs_on_disk":111,"docs_newer_than_index":1,
  "newest_doc":"TASKS-571-600-RUN-2026-11-30.md","stale":true,   // v5, captured before the rebuild
  "rebuild":"python tools/build_council_index.py --out v<N+1>; evidence_index.rs discovers the highest vN"}
 ```
 
 That sample is v5, captured before the rebuild. After `--out v6` the same block reads
-`index_file: council_evidence_index_v6.json`, `chunks: 3005`, `files: 229`, `docs_on_disk: 112`,
+`index_file: council_evidence_index_v6_meta.json`, `chunks: 3005`, `files: 229`, `docs_on_disk: 112`,
 `docs_newer_than_index: 0`, `stale: false`.
 
 The first time it ran it reported `docs_newer_than_index: 1` — the report written minutes earlier — so the check works on

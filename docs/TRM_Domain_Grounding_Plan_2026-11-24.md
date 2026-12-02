@@ -8,11 +8,11 @@ it and adds three small pieces. Every phase carries a gate that is measured, not
 
 | need | existing asset | state |
 |---|---|---|
-| semantic retrieval in the decision path | `host_council_server/src/evidence_index.rs` — query embedded on `:8593`, cosine over stored 768-dim vectors, floor 0.30 | works; the **content** of the index is the gap |
+| semantic retrieval in the decision path | `trm_uefi_kernel/host_council_server/src/evidence_index.rs` — query embedded on `:8593`, cosine over stored 768-dim vectors, floor 0.30 | works; the **content** of the index is the gap |
 | index building with dedupe + manifest | `tools/build_fabric_index.py` — 122,918 → 42,801 distinct, float16 L2 vectors, sha256 manifest | works; never used for the council index |
 | honest retrieval measurement | `tools/measure_fabric_retrieval.py` — rewrites memories as questions, excludes probes >0.45 Jaccard so keyword matching can't win | exists; reuse as the Phase 0 gate |
 | memory id index | `tools/build_memory_index.py` + kernel `turbovec_memory.rs` (1,100 lines) | exists |
-| 2-bit packed heads | `host_council_server/src/k3_ternary.rs` (`TriVec`, 4 trits/byte, `TriHead::from_head`, `pack_report`) + `GET /k3/ternary/bench` | exists; **measured below** |
+| 2-bit packed heads | `trm_uefi_kernel/host_council_server/src/k3_ternary.rs` (`TriVec`, 4 trits/byte, `TriHead::from_head`, `pack_report`) + `GET /k3/ternary/bench` | exists; **measured below** |
 | teacher label harvesting | `tools/distill_labels.py` — strict checker filter, FAILURES/PASSES pools, append-only JSONL, `--resume`, live ETA | exists, exactly the shape needed |
 | head retraining | `tools/retrain_k3_v4.py` — LR 3e-5, clip 0.5, Xavier, **QAT 0.7**, 20 epochs | exists, already quantisation-aware |
 | blob export | `tools/export_k3_heads_v3.py` — K3HD v3 with `feat_version` per head | exists |
@@ -51,7 +51,7 @@ New code, one file plus one route:
      table asserted against the match count so a new route fails a test).
 2. `tools/build_council_index.py` — reuse `build_fabric_index.py`'s dedupe + float16 + manifest pattern;
    inputs: `/platform/facts` output, `docs/`, `evidence/`, and `GET /council/axioms`. Writes
-   `data/council_evidence_index_v2.json` beside the existing file (the old one is never overwritten).
+   `data/council_evidence_index_v2_meta.json` beside the existing file (the old one is never overwritten).
 
 Gate (pre-registered, must pass before Phase 1): the four probe questions from the MoE study
 (council port, axiom A2, TLS/MITM, hash-chain tamper-evidence) each return a **top-1 chunk containing
@@ -60,7 +60,7 @@ the key string**, with cosine clearly above today's 0.60–0.65 band. Probes ada
 
 ## Phase 1 — point the council at the v2 index
 
-`evidence_index.rs` gains a path preference (`council_evidence_index_v2.json` if present, else the
+`evidence_index.rs` gains a path preference (`council_evidence_index_v2_meta.json` if present, else the
 current file) and the floor is **re-derived from the new score distribution**, not carried over from 0.30.
 
 Gate: on the 12 dev tasks, every `phoenix_evidence` entry must contain the text its verdict cites
