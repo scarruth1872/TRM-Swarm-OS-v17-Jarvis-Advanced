@@ -2541,3 +2541,334 @@ mod digital_twin_tests {
         assert_eq!(t.slots[slot as usize].task_count, 1);
     }
 }
+
+/// Council-ledger journal: append-only writes, periodic compaction, correct readers.
+///
+/// The module under test is compiled from the SERVER's source file via `#[path]`, not
+/// copied: these tests exercise the bytes the running platform writes. If the server's
+/// `save_ledger`/`load_ledger` change shape, this harness compiles the new shape and the
+/// assertions below decide whether it is still correct.
+///
+/// The record type here is deliberately tiny. The journal treats a record as opaque bytes,
+/// so what is being tested is the write policy - what gets written, when the snapshot is
+/// rewritten, what a reload sees - not any particular field of a proposal.
+#[cfg(test)]
+mod ledger_journal_tests {
+    #[path = "../../../host_council_server/src/ledger_journal.rs"]
+    mod ledger_journal;
+
+    use self::ledger_journal::*;
+    use std::collections::BTreeSet;
+
+    #[derive(Clone, Debug, PartialEq)]
+    struct Rec {
+        id: u64,
+        phase: String,
+        votes: usize,
+    }
+
+    impl Rec {
+        fn new(id: u64) -> Self {
+            Rec { id, phase: "EVALUATING".to_string(), votes: 0 }
+        }
+        fn to_json(&self) -> String {
+            format!("{{\"id\":{},\"phase\":\"{}\",\"votes\":{}}}", self.id, self.phase, self.votes)
+        }
+    }
+
+    /// Minimal record reader (no serde in this harness, by design: the journal must not
+    /// depend on a serialisation crate, so neither may its test).
+    fn parse_rec(t: &str) -> Option<Rec> {
+        let t = t.trim();
+        let rest = t.strip_prefix("{\"id\":")?;
+        let c = rest.find(',')?;
+        let id: u64 = rest[..c].trim().parse().ok()?;
+        let rest = rest[c + 1..].strip_prefix("\"phase\":\"")?;
+        let q = rest.find('"')?;
+        let phase = rest[..q].to_string();
+        let rest = rest[q + 1..].strip_prefix(",\"votes\":")?;
+        let votes: usize = rest.trim_end_matches('}').trim().parse().ok()?;
+        Some(Rec { id, phase, votes })
+    }
+
+    fn parse_array(t: &str) -> Option<Vec<Rec>> {
+        let body = t.trim().strip_prefix('[')?.strip_suffix(']')?.trim();
+        if body.is_empty() {
+            return Some(Vec::new());
+        }
+        let mut out = Vec::new();
+        for line in body.split(",\n") {
+            out.push(parse_rec(line.trim())?);
+        }
+        Some(out)
+    }
+
+    fn array_json(rs: &[Rec]) -> String {
+        let items: Vec<String> = rs.iter().map(|r| format!("  {}", r.to_json())).collect();
+        format!("[\n{}\n]", items.join(",\n"))
+    }
+
+    fn save(
+        array: &str,
+        journal: &str,
+        recs: &[Rec],
+        dirty: &mut BTreeSet<u64>,
+        counter: &mut u64,
+        force: bool,
+    ) -> PersistReport {
+        persist(
+            array,
+            journal,
+            recs,
+            dirty,
+            counter,
+            force,
+            |r: &Rec| r.id,
+            |r: &Rec| r.to_json(),
+            |rs: &[Rec]| array_json(rs),
+        )
+    }
+
+    /// The reload path: snapshot, then journal replayed as an upsert by id.
+    fn load(array: &str, journal: &str) -> (Vec<Rec>, u64) {
+        load_records(array, journal, parse_array, |r: &Rec| r.id, parse_rec)
+            .expect("the snapshot must parse")
+    }
+
+    /// The same reload path a reader that only knows the array would take - kept so the
+    /// tests can state what the journal changes about it.
+    fn load_array_only(array: &str) -> Vec<Rec> {
+        parse_array(&std::fs::read_to_string(array).unwrap()).unwrap()
+    }
+
+    fn tmpdir(tag: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!(
+            "trm_ledger_journal_{}_{}_{}",
+            tag,
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn paths(dir: &std::path::Path) -> (String, String) {
+        (
+            dir.join("council_ledger.json").to_string_lossy().to_string(),
+            dir.join("council_ledger.jsonl").to_string_lossy().to_string(),
+        )
+    }
+
+    fn seeded(dir: &std::path::Path, n: u64) -> (String, String, Vec<Rec>) {
+        let (a, j) = paths(dir);
+        let recs: Vec<Rec> = (1..=n).map(Rec::new).collect();
+        let mut dirty: BTreeSet<u64> = BTreeSet::new();
+        let mut counter = 0u64;
+        // One forced compaction writes the snapshot: this is the state a rested ledger is in.
+        let rep = save(&a, &j, &recs, &mut dirty, &mut counter, true);
+        assert!(rep.ok && rep.compacted, "seeding the snapshot must compact");
+        (a, j, recs)
+    }
+
+    // 1. A record appended to the journal is present after a reload.
+    #[test]
+    fn appended_record_is_visible_after_reload() {
+        let dir = tmpdir("visible");
+        let (a, j, mut recs) = seeded(&dir, 5);
+        let mut dirty = BTreeSet::new();
+        let mut counter = 0u64;
+
+        recs.push(Rec::new(6));
+        dirty.insert(6);
+        let rep = save(&a, &j, &recs, &mut dirty, &mut counter, false);
+        assert!(rep.ok && rep.appended == 1 && !rep.compacted);
+
+        // The snapshot deliberately does NOT contain it yet: that is the whole point.
+        assert_eq!(load_array_only(&a).len(), 5, "an append must not rewrite the snapshot");
+        let (loaded, pending) = load(&a, &j);
+        assert_eq!(pending, 1);
+        assert_eq!(loaded.len(), 6);
+        assert!(
+            loaded.iter().any(|r| r.id == 6),
+            "the appended record must survive the reload; a reader that ignores the journal loses it"
+        );
+    }
+
+    // 2. Re-writing the same id is an upsert, not a duplicate.
+    #[test]
+    fn rewriting_the_same_id_upserts_instead_of_duplicating() {
+        let dir = tmpdir("upsert");
+        let (a, j, mut recs) = seeded(&dir, 3);
+        let mut dirty = BTreeSet::new();
+        let mut counter = 0u64;
+
+        // Two changes to the same record, appended in two separate writes.
+        for votes in [1usize, 14] {
+            recs[2].phase = "CONSENSUS".to_string(); // id 3
+            recs[2].votes = votes;
+            dirty.insert(3);
+            assert!(save(&a, &j, &recs, &mut dirty, &mut counter, false).ok);
+        }
+        assert_eq!(
+            std::fs::read_to_string(&j).unwrap().lines().count(),
+            2,
+            "the journal records both changes: it is a log, not a set"
+        );
+
+        let (loaded, _) = load(&a, &j);
+        assert_eq!(loaded.len(), 3, "two journal lines for one id must not yield four records");
+        let got = loaded.iter().find(|r| r.id == 3).unwrap();
+        assert_eq!((got.phase.as_str(), got.votes), ("CONSENSUS", 14), "the LAST line wins");
+        assert_eq!(loaded.iter().filter(|r| r.id == 3).count(), 1);
+    }
+
+    // 3. Compaction writes the snapshot, empties the journal, and loses nothing.
+    #[test]
+    fn compaction_writes_snapshot_and_empties_journal_without_losing_records() {
+        let dir = tmpdir("compact");
+        let (a, j, mut recs) = seeded(&dir, 4);
+        let mut dirty = BTreeSet::new();
+        let mut counter = 0u64;
+
+        recs.push(Rec::new(5));
+        dirty.insert(5);
+        assert!(save(&a, &j, &recs, &mut dirty, &mut counter, false).ok);
+        assert!(std::fs::metadata(&j).unwrap().len() > 0);
+
+        let rep = save(&a, &j, &recs, &mut dirty, &mut counter, true);
+        assert!(rep.ok && rep.compacted, "the explicit compact call must compact");
+        assert_eq!(std::fs::metadata(&j).unwrap().len(), 0, "compaction must empty the journal");
+        assert_eq!(load_array_only(&a).len(), 5, "the snapshot must hold every record");
+        assert_eq!(counter, 0, "the compaction counter resets");
+
+        let (loaded, pending) = load(&a, &j);
+        assert_eq!(pending, 0);
+        assert_eq!(loaded.len(), 5);
+        assert_eq!(loaded, recs, "a compacted reload is byte-identical to memory");
+    }
+
+    // 4. Crash shape: the journal was written, the snapshot was never compacted.
+    #[test]
+    fn crash_between_append_and_compaction_keeps_both_sources() {
+        let dir = tmpdir("crash");
+        let (a, j, mut recs) = seeded(&dir, 3);
+        let mut dirty = BTreeSet::new();
+        let mut counter = 0u64;
+
+        // A changed record and a brand-new one, both journalled.
+        recs[0].votes = 9;
+        recs.push(Rec::new(4));
+        dirty.insert(1);
+        dirty.insert(4);
+        assert!(save(&a, &j, &recs, &mut dirty, &mut counter, false).ok);
+        assert!(!dirty.iter().any(|id| *id == 1 || *id == 4), "durable ids leave the dirty set");
+        // Now simulate the crash: nothing else runs, the process dies here. The snapshot on
+        // disk is still the ORIGINAL three records.
+        assert_eq!(load_array_only(&a).len(), 3);
+
+        let (loaded, pending) = load(&a, &j);
+        assert_eq!(pending, 2);
+        assert_eq!(loaded.len(), 4, "the new record survives without a compaction");
+        assert_eq!(loaded.iter().find(|r| r.id == 1).unwrap().votes, 9, "the changed record survives");
+        assert!(loaded.iter().any(|r| r.id == 4));
+
+        // And the recovery is idempotent: loading again does not double anything.
+        let (again, _) = load(&a, &j);
+        assert_eq!(again, loaded);
+    }
+
+    // 5. COST: one append writes one record, not the ledger.
+    #[test]
+    fn one_append_writes_only_the_record_not_the_snapshot() {
+        let dir = tmpdir("cost");
+        let (a, j, mut recs) = seeded(&dir, 4_000);
+        let array_len = std::fs::metadata(&a).unwrap().len();
+        assert!(array_len > 100_000, "the snapshot must be large enough for the cost claim to mean something: {array_len}");
+        let array_mtime = std::fs::metadata(&a).unwrap().modified().unwrap();
+
+        // A coarse filesystem timestamp must not be able to hide a rewrite.
+        std::thread::sleep(std::time::Duration::from_millis(30));
+
+        recs[10].phase = "CONSENSUS".to_string();
+        recs[10].votes = 14;
+        let changed = recs[10].clone();
+        let mut dirty = BTreeSet::new();
+        let mut counter = 0u64;
+        dirty.insert(changed.id);
+
+        let rep = save(&a, &j, &recs, &mut dirty, &mut counter, false);
+        assert!(rep.ok && rep.appended == 1 && !rep.compacted);
+
+        let line_bytes = journal_line(changed.id, &changed.to_json()).len() as u64 + 1;
+        assert_eq!(rep.bytes, line_bytes, "the append writes exactly one journal line");
+        assert!(
+            rep.bytes < 512,
+            "one record append must cost O(record), not O(ledger): {} bytes for a {} byte snapshot",
+            rep.bytes, array_len
+        );
+        assert_eq!(std::fs::metadata(&j).unwrap().len(), rep.bytes, "the journal holds only that line");
+
+        let after = std::fs::metadata(&a).unwrap();
+        assert_eq!(after.len(), array_len, "the snapshot must not be rewritten by an append");
+        assert_eq!(
+            after.modified().unwrap(),
+            array_mtime,
+            "the snapshot must not even be opened for write: its mtime changed"
+        );
+    }
+
+    // 6. The cadence: the Nth append compacts, not before.
+    #[test]
+    fn the_snapshot_is_rewritten_once_every_compact_every_appends() {
+        let dir = tmpdir("cadence");
+        let (a, j, mut recs) = seeded(&dir, 2);
+        let mut dirty = BTreeSet::new();
+        let mut counter = 0u64;
+        let array_len = std::fs::metadata(&a).unwrap().len();
+
+        let n = COMPACT_EVERY;
+        for i in 0..n {
+            let id = 100 + i;
+            recs.push(Rec::new(id));
+            dirty.insert(id);
+            let rep = save(&a, &j, &recs, &mut dirty, &mut counter, false);
+            assert!(rep.ok);
+            if i + 1 < n {
+                assert!(!rep.compacted, "must not compact early at append {}", i + 1);
+                assert_eq!(std::fs::metadata(&a).unwrap().len(), array_len, "snapshot touched early");
+            } else {
+                assert!(rep.compacted, "must compact on the {}th append", n);
+                assert_eq!(std::fs::metadata(&j).unwrap().len(), 0, "journal is emptied");
+                assert!(std::fs::metadata(&a).unwrap().len() > array_len, "snapshot grew");
+            }
+        }
+        let (loaded, pending) = load(&a, &j);
+        assert_eq!(pending, 0);
+        assert_eq!(loaded.len(), 2 + n as usize);
+    }
+
+    // 7. A failed append keeps the record dirty so it is retried, never silently dropped.
+    #[test]
+    fn a_failed_append_leaves_the_record_dirty_for_the_next_save() {
+        let dir = tmpdir("fail");
+        let (a, _j, mut recs) = seeded(&dir, 2);
+        // A journal path whose parent is a FILE cannot be opened: every append fails.
+        let blocker = dir.join("blocker");
+        std::fs::write(&blocker, b"not a directory").unwrap();
+        let bad_journal = blocker.join("council_ledger.jsonl").to_string_lossy().to_string();
+
+        recs.push(Rec::new(3));
+        let mut dirty = BTreeSet::new();
+        dirty.insert(3);
+        let mut counter = 0u64;
+        let array_len = std::fs::metadata(&a).unwrap().len();
+        let rep = save(&a, &bad_journal, &recs, &mut dirty, &mut counter, false);
+        assert!(!rep.ok, "the append must report failure");
+        assert!(dirty.contains(&3), "an id leaves the dirty set only after its bytes are durable");
+        assert_eq!(std::fs::metadata(&a).unwrap().len(), array_len, "a failed append must not touch the snapshot");
+        assert_eq!(counter, 0, "no bytes were written, so nothing counts toward compaction");
+    }
+}

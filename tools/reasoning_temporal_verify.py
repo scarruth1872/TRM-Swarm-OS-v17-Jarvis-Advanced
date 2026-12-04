@@ -13,6 +13,12 @@ Two independent checks:
 import json, random, sys, urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+# The ledger is read through ledger_read.py, which folds the append-only journal
+# (data/council_ledger.jsonl) over the compacted snapshot. Reading the array directly would
+# miss up to the last 64 proposals written.
+from ledger_read import load_proposals
+
 TOK = Path("C:/ProgramData/trm/council_token.txt").read_text().strip()
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -36,7 +42,9 @@ def relation_py(a, b):
     return "OVERLAPS" if s1<s2 else "OVERLAPPED_BY"
 
 def main():
-    led = json.loads((ROOT/"data"/"council_ledger.json").read_text())
+    # Snapshot + journal: the journal holds the records written since the last compaction,
+    # so this check must see them too, or it measures a ledger that is minutes-to-hours stale.
+    led = load_proposals(ROOT/"data"/"council_ledger.json")
     ts = sorted({r["timestamp"] for r in led if isinstance(r.get("timestamp"), int) and r["timestamp"] > 0})
     windows = [[ts[i], ts[i+1]] for i in range(len(ts)-1) if ts[i+1] > ts[i]]
     print(f"ledger entries {len(led)} | distinct timestamps {len(ts)} | windows {len(windows)}")

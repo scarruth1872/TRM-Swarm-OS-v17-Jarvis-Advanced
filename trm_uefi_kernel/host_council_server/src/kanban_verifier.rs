@@ -138,14 +138,43 @@ fn verify_one(card_id: &str, ctx: &LiveVerifyContext) -> (bool, Value) {
         }
         "TASK-USR-0018" => {
             if let Some(v) = read_json("data/council_ledger.json") {
-                let count = v.as_array().map(|a| a.len()).unwrap_or_else(|| {
-                    v.get("proposals").and_then(|p| p.as_array()).map(|a| a.len()).unwrap_or(0)
-                });
+                // MERGE THE JOURNAL. The snapshot alone is up to COMPACT_EVERY records stale:
+                // records written since the last compaction exist only in
+                // data/council_ledger.jsonl (one {"id":..,"record":{..}} per line). Counting
+                // the array alone would report a proposal written minutes ago as absent, and
+                // this card would flip to unverified for a ledger that is in fact current.
+                let mut ids: std::collections::BTreeSet<u64> = std::collections::BTreeSet::new();
+                if let Some(arr) = v.as_array() {
+                    for r in arr {
+                        if let Some(id) = r.get("id").and_then(|x| x.as_u64()) {
+                            ids.insert(id);
+                        }
+                    }
+                } else if let Some(arr) = v.get("proposals").and_then(|p| p.as_array()) {
+                    for r in arr {
+                        if let Some(id) = r.get("id").and_then(|x| x.as_u64()) {
+                            ids.insert(id);
+                        }
+                    }
+                }
+                let array_count = ids.len();
+                if let Some(p) = repo_file("data/council_ledger.jsonl") {
+                    if let Ok(text) = std::fs::read_to_string(p) {
+                        for line in text.lines() {
+                            if let Some((id, _)) = crate::ledger_journal::parse_line(line) {
+                                ids.insert(id);
+                            }
+                        }
+                    }
+                }
+                let count = ids.len();
                 return (
                     count > 0,
                     json!({
-                        "artifact": "data/council_ledger.json",
+                        "artifact": "data/council_ledger.json + data/council_ledger.jsonl",
                         "proposals_recorded": count,
+                        "snapshot_records": array_count,
+                        "journal_only_records": count.saturating_sub(array_count),
                     }),
                 );
             }

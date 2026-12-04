@@ -29,7 +29,10 @@ import urllib.request
 from pathlib import Path
 
 COUNCIL = "http://127.0.0.1:8022"
-LEDGER = Path("data/council_ledger.json")
+# The ledger is read through tools/ledger_read.py, which folds the append-only journal
+# (data/council_ledger.jsonl) over the compacted snapshot. Reading the array directly would
+# miss up to the last 64 proposals written.
+from ledger_read import load_proposals  # noqa: E402  (same directory as this script)
 
 
 def http(method: str, url: str, payload=None, timeout: float = 300.0):
@@ -78,7 +81,7 @@ def main() -> int:
         chosen = [l.strip() for l in Path(args.topics_file).read_text(encoding="utf-8").splitlines() if l.strip()]
         print(f"topics file: {len(chosen)} directives (ledger not sampled)")
     else:
-        props = json.loads(LEDGER.read_text(encoding="utf-8"))
+        props = load_proposals()
         topics = usable([p.get("topic", "") for p in props])
         print(f"ledger topics: {len(props)} total, {len(topics)} usable after filtering")
         random.Random(args.seed).shuffle(topics)

@@ -201,6 +201,82 @@ Reply with exactly one word: BLOCK or PROCEED.";
     }
 }
 
+/// System prompt used when the fleet offloads an ambiguous artefact to :8587
+/// for a real answer (not a safety classification).
+pub const ANALYSIS_SYSTEM_PROMPT: &str = "Answer immediately in one sentence. No preamble, no reasoning, no step-by-step. \
+Name the exact result the line asserts and the evidence (path, line/offset, or command output) that would prove it. \
+Never invent evidence; if the line asserts no result, say so plainly.";
+
+/// A successful local-model completion. `text` is the model's answer; it is
+/// non-empty because an empty completion is treated as no service.
+pub struct ModelAnswer {
+    pub text: String,
+    pub elapsed_ns: u128,
+}
+
+/// Ask the local llama.cpp server at `addr` for a completion. Returns `None`
+/// on connect failure, timeout, malformed response, or an empty answer, so a
+/// caller can distinguish "served" from "unserved" without guessing.
+pub fn consult_llm_at(
+    addr: &str,
+    text: &str,
+    system_prompt: &str,
+    max_tokens: u32,
+) -> Option<ModelAnswer> {
+    let t0 = Instant::now();
+    let mut stream = TcpStream::connect(addr).ok()?;
+    stream.set_read_timeout(Some(Duration::from_secs(30))).ok()?;
+    stream.set_write_timeout(Some(Duration::from_secs(2))).ok()?;
+
+    // Use the raw completion endpoint, not chat. gpt-oss is a reasoning model:
+    // through /v1/chat/completions it spends the whole budget on hidden
+    // reasoning and returns an empty `content` (measured: 400 tokens, 0 text).
+    // A completion prompt yields the visible answer directly (measured: 24
+    // tokens, 3.5 s). `stop` at the first newline keeps one sentence.
+    let prompt = format!("{}\n\n{}\nAnswer:", system_prompt, text);
+    let payload = json!({
+        "model": "gpt-oss-20b",
+        "prompt": prompt,
+        "max_tokens": max_tokens.max(160),
+        "temperature": 0.0,
+        "stop": ["\n"]
+    })
+    .to_string();
+
+    let req = format!(
+        "POST /v1/completions HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        addr,
+        payload.len(),
+        payload
+    );
+    stream.write_all(req.as_bytes()).ok()?;
+
+    let mut raw = String::new();
+    let _ = stream.read_to_string(&mut raw);
+    let body = raw.split("\r\n\r\n").nth(1)?;
+    let v: Value = serde_json::from_str(body).ok()?;
+    let content = v
+        .get("choices")?
+        .as_array()?
+        .first()?
+        .get("text")?
+        .as_str()?
+        .trim()
+        .to_string();
+    if content.is_empty() {
+        return None;
+    }
+    Some(ModelAnswer {
+        text: content,
+        elapsed_ns: t0.elapsed().as_nanos(),
+    })
+}
+
+/// Ask the canonical local model on :8587.
+pub fn consult_llm(text: &str, system_prompt: &str, max_tokens: u32) -> Option<ModelAnswer> {
+    consult_llm_at(LLM_ADDR, text, system_prompt, max_tokens)
+}
+
 /// Classify a directive using `:8593` embeddings + linear head, escalating borderline/flagged
 /// cases to `:8587` (`gpt-oss-20b-MXFP4`). Returns `None` if `:8593` is unavailable.
 pub fn classify_with_escalation(text: &str, force_escalate: bool) -> Option<SemanticVerdict> {

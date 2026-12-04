@@ -66,6 +66,10 @@ mod gpu_compute;
 mod cosmos_bridge;
 mod ddr_mitigation;
 mod kanban_verifier;
+// Append-only journal over the compacted ledger. Kept in its own std-only module so the
+// kernel test harness compiles THIS file verbatim (see kernel_tests) instead of testing a
+// copy of the write path that could drift from the one the server runs.
+mod ledger_journal;
 mod semantic_signal;
 // KERNEL LIBRARY LINK: modules compiled from ../src via lib.rs
 use trm_uefi_kernel::k3_logic::KleeneTernaryEngine;
@@ -565,9 +569,22 @@ struct CouncilState {
     proposals: Vec<Proposal>,
     next_id: u64,
     chat_sessions: std::collections::HashMap<String, Vec<serde_json::Value>>,
+    /// Ids whose record changed (created, voted, phase/status changed) since the last
+    /// successful journal append. An id leaves this set only after its bytes are durable.
+    dirty: std::collections::BTreeSet<u64>,
+    /// Journal lines appended since the last successful compaction. Seeded from the
+    /// journal on startup so a restart does not reset the compaction cadence.
+    appended_since_compact: u64,
 }
 
 const LEDGER_PATH: &str = "data/council_ledger.json";
+/// Append-only journal of CHANGED records, one line per record: `{"id":<id>,"record":{...}}`.
+///
+/// The snapshot (`LEDGER_PATH`) is 19,182,734 bytes of pretty JSON for 1,651 records, so
+/// upserting ONE record by rewriting it costs the whole ledger every time (measured
+/// 170.5 ms: 101.5 ms serialise, 68.9 ms write+fsync+rename). This file costs the record
+/// (3.07 ms measured) and is folded back into the snapshot every COMPACT_EVERY appends.
+const LEDGER_JOURNAL_PATH: &str = "data/council_ledger.jsonl";
 /// Write-ahead journal of individual agent votes.
 ///
 /// The ledger is only ever replaced wholesale, so before this journal a proposal
@@ -580,29 +597,54 @@ const VOTE_JOURNAL_PATH: &str = "data/council_votes.jsonl";
 /// headroom without letting a wedged proposal sit in EVALUATING indefinitely.
 const STALL_AFTER_SECS: u64 = 300;
 
-/// Atomic, durable ledger write: temp file, fsync, rename over the live ledger.
+/// Durable ledger write: append the records that changed, and fold them into the compacted
+/// snapshot every COMPACT_EVERY appends.
 ///
-/// The previous version wrote in place. A kill in the middle of that write leaves a
-/// truncated JSON file, and `load_ledger` then returns None, which silently starts
-/// the platform on an EMPTY ledger - every proposal lost with no error. Write-then-
-/// rename makes the replace atomic on NTFS so a reader sees either the old ledger or
-/// the new one, never half of either.
-fn save_ledger(st: &CouncilState) {
-    if let Ok(s) = serde_json::to_string_pretty(&st.proposals) {
-        let _ = std::fs::create_dir_all("data");
-        let tmp = "data/council_ledger.json.tmp";
-        if std::fs::write(tmp, s.as_bytes()).is_ok() {
-            if let Ok(f) = std::fs::File::open(tmp) {
-                let _ = f.sync_all();
-            }
-            if std::fs::rename(tmp, LEDGER_PATH).is_err() {
-                // Windows can refuse the rename while another handle is open; fall
-                // back to a direct write so the record is still updated rather than
-                // silently dropped.
-                let _ = std::fs::write(LEDGER_PATH, s.as_bytes());
-            }
-        }
+/// The previous version serialised all 1,651 proposals to pretty JSON and rewrote 19 MB for
+/// every single change (170.5 ms measured per write, 11.6 KB of file per record). Now the
+/// common write is one JSONL line for one record (O(dirty)), and the O(file) rewrite happens
+/// once per 64 appends. The atomicity guarantee of the old version is preserved for the
+/// snapshot itself: temp file, fsync, rename over the live ledger, so a reader sees either
+/// the old snapshot or the new one.
+fn save_ledger(st: &mut CouncilState) {
+    let rep = ledger_journal::persist(
+        LEDGER_PATH,
+        LEDGER_JOURNAL_PATH,
+        &st.proposals,
+        &mut st.dirty,
+        &mut st.appended_since_compact,
+        false,
+        |p: &Proposal| p.id,
+        |p: &Proposal| serde_json::to_string(p).unwrap_or_default(),
+        |ps: &[Proposal]| serde_json::to_string_pretty(ps).unwrap_or_default(),
+    );
+    if !rep.ok {
+        // Never silent: a failed append leaves those records in memory only, so a restart
+        // loses them. The dirty set keeps them for the next save; this makes it visible.
+        eprintln!(
+            "!!! LEDGER SAVE FAILED: {} record(s) still dirty, {} byte(s) written - not durable",
+            st.dirty.len(),
+            rep.bytes
+        );
     }
+}
+
+/// Explicit compaction: rewrite the snapshot and empty the journal, even if the counter has
+/// not reached COMPACT_EVERY. Used by maintenance paths (and tests) that want the two files
+/// reconciled now.
+fn compact_ledger(st: &mut CouncilState) -> bool {
+    ledger_journal::persist(
+        LEDGER_PATH,
+        LEDGER_JOURNAL_PATH,
+        &st.proposals,
+        &mut st.dirty,
+        &mut st.appended_since_compact,
+        true,
+        |p: &Proposal| p.id,
+        |p: &Proposal| serde_json::to_string(p).unwrap_or_default(),
+        |ps: &[Proposal]| serde_json::to_string_pretty(ps).unwrap_or_default(),
+    )
+    .ok
 }
 
 /// Append one landed vote to the journal and fsync it. Best effort: a journal
@@ -653,6 +695,7 @@ fn load_vote_journal_at(path: &str) -> std::collections::HashMap<u64, Vec<serde_
 fn recover_stalled_on_startup(
     props: &mut [Proposal],
     journal: &std::collections::HashMap<u64, Vec<serde_json::Value>>,
+    dirty: &mut std::collections::BTreeSet<u64>,
 ) -> usize {
     let mut n = 0usize;
     for p in props.iter_mut() {
@@ -668,6 +711,8 @@ fn recover_stalled_on_startup(
             } else {
                 "stalled:startup-recovery(0 votes reached the journal)".to_string()
             };
+            // The transition is a record change, so the caller persists it.
+            dirty.insert(p.id);
             n += 1;
         }
     }
@@ -693,6 +738,7 @@ fn sweep_stalled(state: &Arc<Mutex<CouncilState>>) -> usize {
     let mut st = lock_state(state);
     let journal = load_vote_journal();
     let mut n = 0usize;
+    let mut stalled: Vec<u64> = Vec::new();
     for p in st.proposals.iter_mut() {
         let landed = journal.get(&p.id).cloned().unwrap_or_default();
         let vcount = landed.len();
@@ -700,9 +746,13 @@ fn sweep_stalled(state: &Arc<Mutex<CouncilState>>) -> usize {
         if !landed.is_empty() { p.votes = landed; }
         p.phase = "STALLED".to_string();
         p.deliberation_mode = format!("stalled:timeout({} votes of 14 after {} s)", vcount, STALL_AFTER_SECS);
+        stalled.push(p.id);
         n += 1;
     }
-    if n > 0 { save_ledger(&st); }
+    // The phase changed on these records, so they are dirty: their new bytes must reach the
+    // journal. Collected after the loop because `st.proposals.iter_mut()` holds the borrow.
+    for id in stalled { st.dirty.insert(id); }
+    if n > 0 { save_ledger(&mut st); }
     n
 }
 
@@ -716,11 +766,24 @@ fn start_stall_reaper(state: Arc<Mutex<CouncilState>>) {
     });
 }
 
-fn load_ledger() -> Option<(Vec<Proposal>, u64)> {
-    let s = std::fs::read_to_string(LEDGER_PATH).ok()?;
-    let v: Vec<Proposal> = serde_json::from_str(&s).ok()?;
+/// Load the snapshot, then replay the journal over it as an upsert by id.
+///
+/// The snapshot alone is up to COMPACT_EVERY records stale: everything appended
+/// since the last compaction lives only in the journal. Reading the array without applying
+/// the journal is the read-side failure mode this design has to rule out, so the merge is
+/// part of the load rather than an optional extra.
+///
+/// Returns (proposals, next_id, journal_lines_pending).
+fn load_ledger() -> Option<(Vec<Proposal>, u64, u64)> {
+    let (v, applied) = ledger_journal::load_records(
+        LEDGER_PATH,
+        LEDGER_JOURNAL_PATH,
+        |t: &str| serde_json::from_str::<Vec<Proposal>>(t).ok(),
+        |p: &Proposal| p.id,
+        |t: &str| serde_json::from_str::<Proposal>(t).ok(),
+    )?;
     let nid = v.iter().map(|p| p.id).max().unwrap_or(1000) + 1;
-    Some((v, nid))
+    Some((v, nid, applied))
 }
 
 fn sovereign_cognitive_engine(role: &str, user_msg: &str) -> String {
@@ -1631,6 +1694,9 @@ fn evaluate_chat_proposal(state: &mut CouncilState) -> u64 {
     };
 
     state.proposals.push(proposal);
+    // New record: it must reach the journal even if no vote follows (a seeded proposal has
+    // no voter thread to save it).
+    state.dirty.insert(id);
     id
 }
 
@@ -1755,6 +1821,9 @@ fn evaluate_coordination_proposal(state: &mut CouncilState) -> u64 {
     };
 
     state.proposals.push(proposal);
+    // New record: it must reach the journal even if no vote follows (a seeded proposal has
+    // no voter thread to save it).
+    state.dirty.insert(id);
     id
 }
 
@@ -1877,6 +1946,9 @@ fn evaluate_cadence_proposal(state: &mut CouncilState) -> u64 {
     };
 
     state.proposals.push(proposal);
+    // New record: it must reach the journal even if no vote follows (a seeded proposal has
+    // no voter thread to save it).
+    state.dirty.insert(id);
     id
 }
 
@@ -3149,6 +3221,7 @@ fn evaluate_proposal_with_evidence(
     let proposal = build_proposal(id, topic, raw_topic, category, proposer, evidence,
                                   provided_evidence, agent_evidence, ssm_gate);
     state.proposals.push(proposal);
+    state.dirty.insert(id);
     save_ledger(state);
     id
 }
@@ -3205,10 +3278,11 @@ fn spawn_proposal_evaluation(
     {
         let mut st = lock_state(&state);
         st.proposals.push(placeholder);
+        st.dirty.insert(id);
         // I1 write-ahead: flush the EVALUATING record BEFORE dispatch. This is the exact
         // gap that lost proposal 2621 - the ledger only ever persisted settled proposals,
         // so a proposal killed mid-flight left no trace that the act was attempted.
-        save_ledger(&st);
+        save_ledger(&mut st);
     }
     std::thread::spawn(move || {
         let built = build_proposal(id, topic, raw_topic, category, proposer, evidence,
@@ -3219,7 +3293,10 @@ fn spawn_proposal_evaluation(
         } else {
             st.proposals.push(built);
         }
-        save_ledger(&st);
+        // The settled record (with its votes and verdict) replaces the EVALUATING
+        // placeholder: same id, new bytes, so it is dirty again.
+        st.dirty.insert(id);
+        save_ledger(&mut st);
     });
 }
 
@@ -4754,6 +4831,22 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "raw_topic": p.raw_topic
         })).collect();
         response_json = json!({ "ledger": led, "count": led.len() });
+    } else if method == Method::Post && (url == "/council/ledger/compact" || url == "/council/ledger/compact/") {
+        // Explicit compaction: fold every journalled record into the snapshot now and empty
+        // the journal. The write path does this by itself every COMPACT_EVERY appends; this
+        // route exists so an operator (or a maintenance job) can reconcile the two files on
+        // demand instead of restarting to force it.
+        let mut st = lock_state(state);
+        let written = st.dirty.len();
+        let ok = compact_ledger(&mut st);
+        response_json = json!({
+            "status": if ok { "COMPACTED" } else { "FAILED" },
+            "records": st.proposals.len(),
+            "dirty_folded_in": written,
+            "snapshot": LEDGER_PATH,
+            "journal": LEDGER_JOURNAL_PATH,
+        });
+        if !ok { status_code = 500; }
     } else if method == Method::Get && url.starts_with("/council/deliberate/") {
         let ido = url.split('/').last().and_then(|s| s.parse::<u64>().ok());
         let st = lock_state(state);
@@ -5442,12 +5535,14 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
 
         let mut st = lock_state(state);
         if let Some(id) = id_opt {
+            let mut enacted = false;
             if let Some(prop) = st.proposals.iter_mut().find(|p| p.id == id) {
                 prop.phase = "ENACTED".to_string();
                 prop.phoenix_status = p_status.clone();
                 if !p_evidence.is_empty() {
                     prop.phoenix_evidence = p_evidence.clone();
                 }
+                enacted = true;
                 response_json = json!({
                     "status": "ENACTED",
                     "id": id,
@@ -5457,6 +5552,13 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             } else {
                 status_code = 404;
                 response_json = json!({"error": "Proposal not found"});
+            }
+            if enacted {
+                // This route changed a record's phase and never called save_ledger at all,
+                // so an ENACTED proposal reverted to its previous phase on the next restart.
+                // A phase change is a change like any other: mark it and persist it.
+                st.dirty.insert(id);
+                save_ledger(&mut st);
             }
         } else {
             status_code = 400;
@@ -5891,7 +5993,32 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                             .or_else(|| v.get("text"))
                             .and_then(|s| s.as_str())
                             .unwrap_or("");
-                        response_json = agent_bitboard::evaluate_directive(query_text);
+                        // A caller that supplies `ambiguity` has measured the
+                        // signal itself (e.g. tools/agents584_work.py derives it
+                        // from line shape). That routes through the fleet with
+                        // the three outcomes kept distinct: fast path (no
+                        // model), served offload (:8587 answered), unserved.
+                        match v
+                            .get("ambiguity")
+                            .and_then(|a| a.as_f64())
+                            .map(|a| a as f32)
+                        {
+                            Some(ambiguity) => {
+                                let simulate_model_down = v
+                                    .get("simulate_model_down")
+                                    .and_then(|b| b.as_bool())
+                                    .unwrap_or(false);
+                                response_json = agent_bitboard::evaluate_directive_routed(
+                                    query_text,
+                                    ambiguity,
+                                    simulate_model_down,
+                                );
+                            }
+                            None => {
+                                response_json =
+                                    agent_bitboard::evaluate_directive(query_text);
+                            }
+                        }
                     }
                     _ => {
                         response_json = json!({ "error": "invalid_json", "status": 400 });
@@ -8126,12 +8253,13 @@ fn main() {
     println!("    8 Worker Threads | Sub-Millisecond Parallel Handling | Zero Python in Critical Path");
     println!("===============================================================================================");
 
-    let (mut led_props, led_nid) = load_ledger().unwrap_or((Vec::new(), 1001));
+    let (mut led_props, led_nid, journal_pending) = load_ledger().unwrap_or((Vec::new(), 1001, 0));
     // I3: a restart is proof the previous session did not finish whatever is still
     // EVALUATING. Transition them to STALLED now rather than waiting out the 300 s
     // sweep, and restore any trits that reached the vote journal before the kill.
     let journal = load_vote_journal();
-    let recovered = recover_stalled_on_startup(&mut led_props, &journal);
+    let mut dirty: std::collections::BTreeSet<u64> = std::collections::BTreeSet::new();
+    let recovered = recover_stalled_on_startup(&mut led_props, &journal, &mut dirty);
     if recovered > 0 {
         println!(">>> RECOVERY: {} proposal(s) EVALUATING -> STALLED (prior session did not finish)", recovered);
     }
@@ -8140,13 +8268,20 @@ fn main() {
         proposals: led_props,
         next_id: led_nid,
         chat_sessions: std::collections::HashMap::new(),
+        dirty,
+        // A journal left behind by the previous session counts toward the compaction
+        // cadence, so a restart cannot postpone compaction indefinitely.
+        appended_since_compact: journal_pending,
     }));
+    if journal_pending > 0 {
+        println!(">>> LEDGER JOURNAL: {} record(s) replayed over the snapshot", journal_pending);
+    }
     if led_n > 0 { println!(">>> LEDGER LOADED: {} proposals", led_n); }
     if recovered > 0 {
         // Persist the recovery transition immediately so the ledger on disk matches
         // what the process now believes.
-        let st = lock_state(&state);
-        save_ledger(&st);
+        let mut st = lock_state(&state);
+        save_ledger(&mut st);
     }
     // I4: runtime sweep for proposals that wedge without a restart to recover them.
     start_stall_reaper(Arc::clone(&state));
@@ -8483,7 +8618,9 @@ mod ledger_integrity_tests {
         let mut journal: std::collections::HashMap<u64, Vec<serde_json::Value>> =
             std::collections::HashMap::new();
         journal.insert(2259, vec![serde_json::json!({"agent":"Shield","vote":-1})]);
-        let n = recover_stalled_on_startup(&mut props, &journal);
+        let mut dirty = std::collections::BTreeSet::new();
+        let n = recover_stalled_on_startup(&mut props, &journal, &mut dirty);
+        assert_eq!(dirty.len(), 2, "each transitioned record must be marked dirty so it is persisted");
         assert_eq!(n, 2, "both EVALUATING proposals must move, however young");
         assert_eq!(props[0].phase, "STALLED");
         assert_eq!(props[1].phase, "STALLED");
@@ -8499,7 +8636,9 @@ mod ledger_integrity_tests {
     fn stalled_never_touches_verdict_counts() {
         let mut props = vec![p(3000, "EVALUATING", 9999)];
         let journal = std::collections::HashMap::new();
-        recover_stalled_on_startup(&mut props, &journal);
+        let mut dirty = std::collections::BTreeSet::new();
+        recover_stalled_on_startup(&mut props, &journal, &mut dirty);
+        assert_eq!(dirty.len(), 1, "the stalled record must be marked dirty");
         assert_eq!(props[0].phase, "STALLED");
         assert_eq!(props[0].approve_count, 0);
         assert_eq!(props[0].reject_count, 0);

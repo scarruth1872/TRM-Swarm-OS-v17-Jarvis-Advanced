@@ -13,9 +13,15 @@ literal, and NOT invented — it comes from the record itself.
 
 Usage: python tools/migrate_ledger_timestamps.py [--apply]
 """
-import json, sys
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Read through the journal-aware loader and write through the compactor: this tool rewrites
+# the whole snapshot, so it MUST fold the append-only journal in first and empty it after,
+# or the records written since the last compaction are dropped on the floor.
+from ledger_read import load_proposals, compact_ledger
 
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "data/council_ledger.json"
@@ -28,7 +34,7 @@ def fmt(secs: int) -> str:
 
 def main() -> int:
     apply = "--apply" in sys.argv
-    recs = json.loads(LEDGER.read_text(encoding="utf-8"))
+    recs = load_proposals(LEDGER)
     touched = 0
     proposals = 0
     skipped_no_ts = 0
@@ -68,10 +74,12 @@ def main() -> int:
         print("\ndry run; re-run with --apply to write")
         return 0
 
-    tmp = LEDGER.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(recs, indent=2), encoding="utf-8")
-    tmp.replace(LEDGER)
-    print(f"wrote {LEDGER} ({LEDGER.stat().st_size} bytes)")
+    # The array now holds every record the journal carried, so the journal can be emptied.
+    # compact_ledger() writes the array (temp+fsync+atomic replace) and only THEN truncates
+    # the journal - never the reverse, which would delete the newest records if it crashed
+    # in between.
+    size = compact_ledger(recs, LEDGER)
+    print(f"wrote {LEDGER} ({size} bytes); journal emptied")
     return 0 if touched > 0 else 1
 
 
