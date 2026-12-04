@@ -152,3 +152,42 @@ the same path via `C:/Users/shawn/AppData/Local/hermes/cache/scratch/measure_pat
 - Verified `data/council_evidence_index_v16.json` against its sidecar: sha256 `05bbcb68f5b8d9656996658a8b6cbc5be4f0bca26cb59a67c2041bf8107a5c32` matches `data/council_evidence_index_v16_meta.json`.
 - Repaired the one caller the move broke, `tools/kv_factcheck_wide.py:42`, to resolve v14 from the archive when it is absent from `data/`.
 - Touched no `.rs` file, restarted nothing, deleted nothing, and left `swarm_v2_global_memory/` untouched.
+
+---
+
+## Outcome (2026-12-04): both ceilings closed, and two numbers in this document corrected
+
+**Ledger: O(file) -> O(record), applied.** `data/council_ledger.json` stays the compacted snapshot; a new
+`data/council_ledger.jsonl` journals only CHANGED records, upserted by id, with compaction every 64 appends and
+the ordering that makes a crash safe (write+fsync the array that already contains the journalled records, then
+truncate the journal - a gap duplicates an id, which the upsert absorbs, rather than deleting records). Measured on
+a copy of the real 19,182,734 B / 1,651-record file, release build, 100 iterations, median of 3:
+
+| | before | after |
+|---|---|---|
+| per write | 139.21 ms mean / 138.76 ms p50 | **4.57 ms** mean / 4.30 ms p50 |
+| bytes written | 19,182,734 | 5,406 (median record) / 23,056 (largest) |
+| amortised (with compaction ~181 ms every 64) | - | 6.34 ms |
+
+Live proof on the rebuilt service: creating a proposal left the snapshot at 19,182,734 bytes with an UNCHANGED
+mtime and added one 937-byte journal line; `/council/ledger` served 1,652 before and after a restart, with the new
+proposal present both times.
+
+**Correction 1 - the "833x" in the bottleneck section was loosely stated.** 11,618.9 B is the average *file* bytes
+per record, not an amplification. Amplification is bytes written / bytes actually changed: 833x only for the largest
+record, 1,651x for the average pretty record, 2,695x median pretty, 3,562x median compact. Honest phrasing: "each
+write rewrites all 19.18 MB to change one 5.4-23 KB record".
+
+**Correction 2 - the old code never flushed at all.** It opened the temp file READ-ONLY (`File::open`) and then
+`let _ = sync_all()`, which on Windows returns Access denied for a read-only handle and was discarded. Proved with
+a probe (read-only handle: Err(5); read+write and append: Ok). The previous ledger therefore had no durability
+guarantee, and part of the new path's cost is a real fsync the old path never paid.
+
+**Index read path: the Python retriever was the stale one.** `swarm_v2/core/evidence_retriever.py` pinned
+`council_evidence_index.json` (the legacy 4 MB v1 artifact) and re-parsed it on every `retrieve()`. It now resolves
+the newest `council_evidence_index_vN.json` and caches the parsed dict on (path, mtime, size): resolved v17,
+3,401 chunks, first load 1,397.0 ms, **1.405 ms** on the second and every later call. The Rust path was already
+correct (OnceLock) and needed nothing.
+
+**Also found:** `POST /council/enact/:id` never called `save_ledger`, so an enacted proposal reverted to its old
+phase on restart. It now marks the record dirty and persists it.
