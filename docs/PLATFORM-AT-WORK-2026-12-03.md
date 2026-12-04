@@ -50,8 +50,9 @@ Two further corrections the tool needed before its output meant anything: it fir
 which compared the gap number ("### G195.") against evidence numbers and produced 20 contradictions that were all
 artefacts; and it accepted WARNING findings, which only mean "a number appears on this line".
 
-Of the 3 contradictions, at least 2 are lead-in fragments (**"Measured on the live kernel (`:8022`):**") that the
-polarity rule refutes; they are a checker artefact, not a document defect, and are listed rather than acted on.
+Of the 3 contradictions, at least 2 are lead-in fragments ("**Measured on the live kernel (`:8022`):**") that the
+polarity rule refutes; they are a checker artefact, not a document defect, and are listed rather than acted on
+(`data/doc_triage_phase6.json`, items 118-120).
 
 ## What this says about the remaining 120
 
