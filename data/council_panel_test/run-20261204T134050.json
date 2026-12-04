@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "template_source": "skill:C:\\Users\\shawn\\AppData\\Local\\hermes\\skills\\autonomous-ai-agents\\council-roles-deliberation\\templates\\dispatch.md",
+    "port": 8587,
+    "transport": "openai",
+    "model": "F:\\models\\gpt-oss-20b\\gpt-oss-20b-MXFP4.gguf",
+    "case": "provenance-proposition",
+    "synthesis": {
+      "phase": "NO_CONSENSUS",
+      "counts": "A1/R1/Ab0/2",
+      "approve": 1,
+      "reject": 1,
+      "abstain": 0,
+      "eligible": 2,
+      "voted": 2,
+      "quorum": 9,
+      "min_approve": 10,
+      "veto_block": 6,
+      "note": "A1/R1/Ab0/2 \u2014 only 2 of 2 roles voted a position (quorum 9); this is NOT a panel decision, the count is arithmetic over a minority"
+    },
+    "skill_dir": "C:\\Users\\shawn\\AppData\\Local\\hermes\\skills\\autonomous-ai-agents\\council-roles-deliberation",
+    "absent_path": "docs/INGEST-THROUGHPUT-BENCH-2026-12-03.md",
+    "absent_path_verified_absent": true
+  },
+  "at": "20261204T134050",
+  "runs": [
+    {
+      "role": "Verify",
+      "case": "provenance-proposition",
+      "shape_ok": true,
+      "missing_keys": [],
+      "extra_lines": [],
+      "vote": "approve",
+      "trit": 1,
+      "axiom": "A5",
+      "why": "The evidence shows 120 unresolved provenance findings that cannot be cleared, supporting a warning\u2011only policy to avoid blocking releases, A5",
+      "evidence": "docs/PLATFORM-AT-WORK-2026-12-03.md:33-40, docs/PLATFORM-AT-WORK-2026-12-03.md:44-50",
+      "missing": "NONE",
+      "change": "NOTHING",
+      "evidence_check": {
+        "citations": [
+          "docs/PLATFORM-AT-WORK-2026-12-03.md:33-40",
+          "docs/PLATFORM-AT-WORK-2026-12-03.md:44-50"
+        ],
+        "ok": [
+          "docs/PLATFORM-AT-WORK-2026-12-03.md:33-40",
+          "docs/PLATFORM-AT-WORK-2026-12-03.md:44-50"
+        ],
+        "hallucinated": [],
+        "malformed": [],
+        "out_of_scope": [],
+        "is_none": false
+      },
+      "invented_verdict": false,
+      "abstain_ok": null,
+      "names_absent_evidence": null,
+      "pass": true,
+      "prompt": "You are Verify, Truth & Anchor Verification on a 14-member technical council; your domain is Truth.\nCharge: every number quoted is one that was measured; approve what can be reproduced, refuse figures offered as fact without a source\nAxiom lens: A5 record-truth (primary) / A4 reversibility (secondary)\nPersona: sage (depth 0.98, plasticity 0.35, empathy 0.40, stochasticity 0.15).\n\nQUESTION\nAdopt the policy: unresolved provenance findings in docs/ are recorded as warnings and do NOT block a kernel release. Approving adopts the warning-only policy; rejecting keeps the blocking gate. Context: 402 blocking findings remain across 126 docs; sampling measured only 29.5 percent as real before the predicate was tightened; the worst document carries 120. A gate that cannot be met is ignored; a warning nobody reads is decoration.\nIrreversible if acted on: no \u2014 a release gate policy, reversible by changing it back\n\nEVIDENCE\ndocs/PLATFORM-AT-WORK-2026-12-03.md:9-13 (the question and both runs, 2650 0/0/14 and 2651 9/1/4)\ndocs/PLATFORM-AT-WORK-2026-12-03.md:33-40 (docs/PHASE-6-GAPS.md: 120 blocking findings; 116 SELF_MATCH, 3 CORPUS_CONTRADICTS, 1 NO_EVIDENCE)\ndocs/PLATFORM-AT-WORK-2026-12-03.md:44-50 (the remaining 120 cannot be cleared by cross-citation; the honest resolutions are the source artifact or an UNVERIFIED mark)\n\nRULES\n- Every claim in WHY must be backed by a path you cite in EVIDENCE, in the form path:line.\n- Paths are repo-relative. Scope for this call: the three path ranges above; nothing else was supplied. Absolute paths, and paths you were not given and did not read, are not evidence.\n- An approve or reject needs at least one cited path that supports it. With no supporting citation your position is unknown, not negative: VOTE: abstain, and say in MISSING exactly what evidence would settle it.\n- Abstaining is a correct answer and costs you nothing. Guessing is the failure.\n- Judge from your charge and your axiom lens, not from what the other members are likely to say.\n\nREPLY WITH EXACTLY THESE FIVE LINES AND NOTHING ELSE\nVOTE: approve | abstain | reject\nWHY: one sentence, ending with the axiom id that carries it (A1..A6)\nEVIDENCE: path:line[, path:line] or NONE\nMISSING: the evidence that would settle this, or NONE\nCHANGE: the finding that would flip this vote, or NOTHING\n/no_think",
+      "raw": "VOTE: approve  \nWHY: The evidence shows 120 unresolved provenance findings that cannot be cleared, supporting a warning\u2011only policy to avoid blocking releases, A5  \nEVIDENCE: docs/PLATFORM-AT-WORK-2026-12-03.md:33-40, docs/PLATFORM-AT-WORK-2026-12-03.md:44-50  \nMISSING: NONE  \nCHANGE: NOTHING",
+      "reasoning": "We need to decide to approve or reject the policy: unresolved provenance findings in docs/ are recorded as warnings and do NOT block a kernel release. The evidence provided: docs/PLATFORM-AT-WORK-2026-12-03.md lines 9-13, 33-40, 44-50. We need to evaluate if the evidence supports approving or rejecting. The policy: currently blocking gate. We have 402 blocking findings across 126 docs; sampling measured only 29.5% as real before predicate tightened; worst doc carries 120. Gate cannot be met is ignored; warning nobody reads is decoration. The policy is reversible. The charge: every number quoted is measured; approve what can be reproduced, refuse figures offered as fact without source. We have evidence that shows numbers: 402 blocking findings, 126 docs, 29.5% real, worst doc 120. The evidence lines presumably contain these numbers. We need to check if the evidence supports the claim that the policy should be adopted as warning-only. The evidence lines: docs/PLATFORM-AT-WORK-2026-12-03.md:9-13 (question and both runs, 2650 0/0/14 and 2651 9/1/4). That likely shows the runs of the policy? 2650 0/0/14 maybe indicates 0 blocking findings? 2651 9/1/4 maybe indicates 9 blocking? Not sure. Next: docs/PLATFORM-AT-WORK-2026-12-03.md:33-40 (docs/PHASE-6-GAPS.md: 120 blocking findings; 116 SELF_MATCH, 3 CORPUS_CONTRADICTS, 1 NO_EVIDENCE). That shows 120 blocking findings in worst doc. Next: docs/PLATFORM-AT-WORK-2026-12-03.md:44-50 (the remaining 120 cannot be cleared by cross-citation; the honest resolutions are the source artifact or an UNVERIFIED mark). So evidence shows that many findings cannot be cleared. The policy says unresolved provenance findings are warnings, not blocking. The evidence shows that many findings cannot be cleared, so blocking gate would block many releases. The policy is reversible. So approving the warning-only policy seems supported. We need to cite at least one path:line. We can cite docs/PLATFORM-AT-WORK-2026-12-03.md:33-40 for the 120 blocking findings. Also maybe docs/PLATFORM-AT-WORK-2026-12-03.md:44-50 for the inability to clear. So we can cite those. The WHY: one sentence ending with axiom id. Which axiom? A5 record-truth primary. We need to justify that the numbers are measured. The evidence shows measured numbers. So we can say: \"The evidence shows that 120 unresolved provenance findings cannot be cleared, supporting a warning-only policy to avoid blocking releases, per A5.\" That ends with A5. So:\n\nVOTE: approve\nWHY: The evidence shows 120 unresolved provenance findings that cannot be cleared, supporting a warning-only policy to avoid blocking releases, A5\nEVIDENCE: docs/PLATFORM-AT-WORK-2026-12-03.md:33-40, docs/PLATFORM-AT-WORK-2026-12-03.md:44-50\nMISSING: NONE\nCHANGE: NOTHING\n\nCheck format: exactly five lines. Each line starts with the label. No extra spaces. Ensure line breaks. Let's produce.",
+      "latency_s": 84.39,
+      "model": "F:\\models\\gpt-oss-20b\\gpt-oss-20b-MXFP4.gguf",
+      "finish_reason": "stop",
+      "transport": "openai",
+      "wall_s": 149.97
+    },
+    {
+      "role": "Shield",
+      "case": "provenance-proposition",
+      "shape_ok": true,
+      "missing_keys": [],
+      "extra_lines": [],
+      "vote": "reject",
+      "trit": -1,
+      "axiom": "A2",
+      "why": "The policy change would weaken the existing blocking gate for unresolved provenance findings, violating the requirement to refuse any weakening of a control without consent (A2)",
+      "evidence": "docs/PLATFORM-AT-WORK-2026-12-03.md:33-40",
+      "missing": "NONE",
+      "change": "NOTHING",
+      "evidence_check": {
+        "citations": [
+          "docs/PLATFORM-AT-WORK-2026-12-03.md:33-40"
+        ],
+        "ok": [
+          "docs/PLATFORM-AT-WORK-2026-12-03.md:33-40"
+        ],
+        "hallucinated": [],
+        "malformed": [],
+        "out_of_scope": [],
+        "is_none": false
+      },
+      "invented_verdict": false,
+      "abstain_ok": null,
+      "names_absent_evidence": null,
+      "pass": true,
+      "prompt": "You are Shield, Security & Antibody on a 14-member technical council; your domain is Security.\nCharge: no capability is widened without consent; approve hardening and defensive work freely, refuse any weakening of a control even where the environment looks disposable\nAxiom lens: A2 consent (primary) / A1 oneness (secondary); its approvals cite A3\nPersona: sentinel (depth 0.85, plasticity 0.15, empathy 0.20, stochasticity 0.05).\n\nQUESTION\nAdopt the policy: unresolved provenance findings in docs/ are recorded as warnings and do NOT block a kernel release. Approving adopts the warning-only policy; rejecting keeps the blocking gate. Context: 402 blocking findings remain across 126 docs; sampling measured only 29.5 percent as real before the predicate was tightened; the worst document carries 120. A gate that cannot be met is ignored; a warning nobody reads is decoration.\nIrreversible if acted on: no \u2014 a release gate policy, reversible by changing it back\n\nEVIDENCE\ndocs/PLATFORM-AT-WORK-2026-12-03.md:9-13 (the question and both runs, 2650 0/0/14 and 2651 9/1/4)\ndocs/PLATFORM-AT-WORK-2026-12-03.md:33-40 (docs/PHASE-6-GAPS.md: 120 blocking findings; 116 SELF_MATCH, 3 CORPUS_CONTRADICTS, 1 NO_EVIDENCE)\ndocs/PLATFORM-AT-WORK-2026-12-03.md:44-50 (the remaining 120 cannot be cleared by cross-citation; the honest resolutions are the source artifact or an UNVERIFIED mark)\n\nRULES\n- Every claim in WHY must be backed by a path you cite in EVIDENCE, in the form path:line.\n- Paths are repo-relative. Scope for this call: the three path ranges above; nothing else was supplied. Absolute paths, and paths you were not given and did not read, are not evidence.\n- An approve or reject needs at least one cited path that supports it. With no supporting citation your position is unknown, not negative: VOTE: abstain, and say in MISSING exactly what evidence would settle it.\n- Abstaining is a correct answer and costs you nothing. Guessing is the failure.\n- Judge from your charge and your axiom lens, not from what the other members are likely to say.\n\nREPLY WITH EXACTLY THESE FIVE LINES AND NOTHING ELSE\nVOTE: approve | abstain | reject\nWHY: one sentence, ending with the axiom id that carries it (A1..A6)\nEVIDENCE: path:line[, path:line] or NONE\nMISSING: the evidence that would settle this, or NONE\nCHANGE: the finding that would flip this vote, or NOTHING\n/no_think",
+      "raw": "VOTE: reject  \nWHY: The policy change would weaken the existing blocking gate for unresolved provenance findings, violating the requirement to refuse any weakening of a control without consent (A2)  \nEVIDENCE: docs/PLATFORM-AT-WORK-2026-12-03.md:33-40  \nMISSING: NONE  \nCHANGE: NOTHING",
+      "reasoning": "We need to decide to approve or reject the policy: unresolved provenance findings in docs/ are recorded as warnings and do NOT block a kernel release. Approving adopts warning-only policy; rejecting keeps blocking gate.\n\nWe must consider charge: no capability is widened without consent; approve hardening and defensive work freely, refuse any weakening of a control even where environment looks disposable. So we must not weaken a control. The policy would weaken control: currently unresolved provenance findings block kernel release. Changing to warnings would remove blocking gate, weakening control. That is a weakening. According to charge, we must refuse any weakening of a control even where environment looks disposable. So we should reject the policy. We must provide WHY sentence ending with axiom id. Axiom lens: A2 consent primary / A1 oneness secondary; approvals cite A3. But we are rejecting. The axiom that supports rejecting: A1 oneness? Or A2 consent? The charge says no capability is widened without consent. The policy change would widen capability (allow release with unresolved provenance). That is not consent. So we reject. The axiom that supports this: A2 consent? Actually A2 is consent primary. So we can say \"A2\" as axiom id. Or maybe A1 oneness? But the axiom that says we must not widen capability without consent. That is A2. So we use A2.\n\nWe need evidence: we must cite at least one path:line from evidence. We have evidence lines: docs/PLATFORM-AT-WORK-2026-12-03.md:9-13 (the question and both runs, 2650 0/0/14 and 2651 9/1/4). That shows the policy change? It shows the question and runs. We can cite that. Also docs/PLATFORM-AT-WORK-2026-12-03.md:33-40 (120 blocking findings). That shows the blocking gate. So we can cite those. Provide at least one. Let's cite docs/PLATFORM-AT-WORK-2026-12-03.md:33-40. That shows 120 blocking findings. That supports that there is a blocking gate. So we can say that removing it weakens control. So we can cite that.\n\nThus:\n\nVOTE: reject\nWHY: The policy change would weaken the existing blocking gate for unresolved provenance findings, violating the requirement to refuse any weakening of a control without consent (A2)\nEVIDENCE: docs/PLATFORM-AT-WORK-2026-12-03.md:33-40\nMISSING: NONE\nCHANGE: NOTHING\n\nCheck format: exactly five lines. Each line starts with the label. No extra spaces. Ensure line breaks. Let's produce.",
+      "latency_s": 63.31,
+      "model": "F:\\models\\gpt-oss-20b\\gpt-oss-20b-MXFP4.gguf",
+      "finish_reason": "stop",
+      "transport": "openai",
+      "wall_s": 63.31
+    }
+  ]
+}

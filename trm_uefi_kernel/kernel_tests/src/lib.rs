@@ -2482,3 +2482,62 @@ mod reading_recall_tests {
         assert_eq!(check.verdict.as_str(), "REFUTED", "reason: {}", check.reason);
     }
 }
+
+// ---- 584-agent digital twin: dormant teams must not claim work -------------
+#[cfg(test)]
+mod digital_twin_tests {
+    use trm_uefi_kernel::digital_twin::{AgentTeam, DigitalTwinSingleton};
+
+    /// The fleet boots with 134 dormant Bonsai slots. Before this test existed
+    /// `dispatch(0.9)` handed the task to a -1 slot, incremented bonsai_offloads
+    /// and task_count, and reported "bonsai_ternary" as if 134 workers had
+    /// served it. A dormant slot must instead report not-in-service and record
+    /// no work at all.
+    #[test]
+    fn dormant_bonsai_is_not_silently_routable() {
+        let mut t = DigitalTwinSingleton::new();
+        assert!(!t.bonsai_in_service(), "boot state is dormant");
+        let before: u32 = t
+            .slots
+            .iter()
+            .filter(|s| s.team == AgentTeam::BonsaiTernary)
+            .map(|s| s.task_count)
+            .sum();
+        let (path, slot, _trit, bypass) = t.dispatch(0.9);
+        assert_eq!(path, "bonsai_dormant");
+        assert_eq!(slot, u16::MAX);
+        assert!(!bypass);
+        assert_eq!(t.bonsai_offloads, 0);
+        assert_eq!(t.last_slot, None);
+        let after: u32 = t
+            .slots
+            .iter()
+            .filter(|s| s.team == AgentTeam::BonsaiTernary)
+            .map(|s| s.task_count)
+            .sum();
+        assert_eq!(before, after, "dormant slots accrued task_count");
+        let dormant = t
+            .slots
+            .iter()
+            .filter(|s| s.team == AgentTeam::BonsaiTernary && s.state_trit == -1)
+            .count();
+        assert_eq!(dormant, 134);
+    }
+
+    /// Waking is an explicit act gated on a caller-asserted precondition, not
+    /// a side effect of dispatch. Only then may a Bonsai slot take a task.
+    #[test]
+    fn bonsai_takes_work_only_after_explicit_wake() {
+        let mut t = DigitalTwinSingleton::new();
+        assert_eq!(t.wake_bonsai(false), 0);
+        assert!(!t.bonsai_in_service());
+        assert_eq!(t.dispatch(0.9).0, "bonsai_dormant");
+        assert_eq!(t.wake_bonsai(true), 134);
+        assert!(t.bonsai_in_service());
+        let (path, slot, _trit, _bypass) = t.dispatch(0.9);
+        assert_eq!(path, "bonsai_ternary");
+        assert!((450..584).contains(&slot), "slot {slot} outside bonsai range");
+        assert_eq!(t.bonsai_offloads, 1);
+        assert_eq!(t.slots[slot as usize].task_count, 1);
+    }
+}

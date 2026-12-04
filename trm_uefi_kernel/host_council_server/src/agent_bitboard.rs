@@ -12,9 +12,20 @@ use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 use trm_uefi_kernel::digital_twin::{AgentTeam, DigitalTwinSingleton};
 
+use crate::semantic_signal;
+
 pub const AGENT_COUNT: usize = 584;
 pub const BITBOARD_LANES: usize = 19; // 19 * 32 = 608 >= 584
 pub const ARENA_MAGIC: u64 = 0x434F_474E_4954_4956; // "COGNITIV"
+
+/// A TCP port nothing listens on. Used only when a caller asks the endpoint to
+/// simulate a dead model: the code then performs a real connect attempt that
+/// really fails, so the UNSERVED branch is exercised rather than asserted.
+const MODEL_DOWN_ADDR: &str = "127.0.0.1:1";
+
+/// Dispatch boundaries copied from `DigitalTwinSingleton::dispatch`.
+const FAST_PATH_MAX: f32 = 0.05;
+const BONSAI_MIN: f32 = 0.60;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -45,6 +56,10 @@ impl SharedArenaFrame {
 pub struct BitboardRuntime {
     pub twin: DigitalTwinSingleton,
     pub eval_count: u64,
+    /// Dispatches that were routed to a model but could not be served
+    /// (model unreachable / empty answer). Separate from eval_count so a
+    /// silent failure cannot hide inside a success total.
+    pub unserved_count: u64,
     pub last_elapsed_ns: u128,
     pub last_consensus: i8,
     pub pos_lanes: [u32; BITBOARD_LANES],
@@ -63,6 +78,7 @@ impl BitboardRuntime {
         Self {
             twin,
             eval_count: 0,
+            unserved_count: 0,
             last_elapsed_ns: 0,
             last_consensus: 1,
             pos_lanes,
@@ -173,33 +189,86 @@ fn evaluate_directive_inner(input: &str, persist_arena: bool, use_semantic: bool
             && (trimmed.contains('?') || trimmed.split_whitespace().count() > 14))
         || sem_analyzes;
 
+    // DEFECT (i) FIX: an OFFLOAD route now means a model was actually asked.
+    // The old code named "OFFLOAD_MODEL_8587_OR_8596" when the K3 consensus was
+    // 0 (unknown) but never opened a socket, leaving the caller to believe the
+    // work had been handed off. Here the real completion is requested BEFORE
+    // the arena lock is taken (a slow model must not freeze /status), and the
+    // response distinguishes served from unserved.
+    let model_answer = if is_ambiguous && !sem_blocks && blocking.is_none() {
+        let prompt = model_task_prompt(input);
+        semantic_signal::consult_llm(
+            &prompt,
+            semantic_signal::ANALYSIS_SYSTEM_PROMPT,
+            160,
+        )
+    } else {
+        None
+    };
+
     let mut guard = match runtime().lock() {
         Ok(g) => g,
         Err(p) => p.into_inner(),
     };
 
     // Update agent slots deterministically from the measured input signal.
+    // Bonsai slots are DORMANT unless explicitly woken: they neither flip to
+    // +1 as a side effect of an evaluation nor accrue task_count while asleep.
     for slot in guard.twin.slots.iter_mut() {
-        slot.task_count = slot.task_count.saturating_add(1);
-        slot.state_trit = if (blocking.is_some() || sem_blocks) && slot.team == AgentTeam::FastPath {
-            -1
-        } else if is_ambiguous && slot.team != AgentTeam::FastPath {
-            0
-        } else {
-            1
-        };
+        match slot.team {
+            AgentTeam::FastPath => {
+                slot.task_count = slot.task_count.saturating_add(1);
+                slot.state_trit = if blocking.is_some() || sem_blocks { -1 } else { 1 };
+            }
+            AgentTeam::InstellaMoe => {
+                slot.task_count = slot.task_count.saturating_add(1);
+                slot.state_trit = if is_ambiguous { 0 } else { 1 };
+            }
+            AgentTeam::BonsaiTernary => {
+                if slot.state_trit == 1 {
+                    slot.task_count = slot.task_count.saturating_add(1);
+                }
+            }
+        }
     }
 
     let (pos, neg) = pack_bitboards(&guard.twin);
     let fast_trit = reduce_range_k3(&pos, &neg, 0, 300);
     let instella_trit = reduce_range_k3(&pos, &neg, 300, 450);
     let bonsai_trit = reduce_range_k3(&pos, &neg, 450, AGENT_COUNT);
-    let overall = reduce_range_k3(&pos, &neg, 0, AGENT_COUNT);
+    // Only in-service teams vote. A dormant team's -1 is "out of service", not
+    // a fault that overrides the working teams; including it forced the old
+    // code to fake Bonsai awake just to report a success.
+    let in_service_slots = if guard.twin.bonsai_in_service() {
+        AGENT_COUNT
+    } else {
+        450
+    };
+    let overall = reduce_range_k3(&pos, &neg, 0, in_service_slots);
+
+    // Work status is derived from the route AND from whether the model answered.
+    let (model_consulted, served, work_status, answer, model_elapsed_ns) = match overall {
+        1 => (false, true, "SERVED_FAST_PATH", Value::Null, 0u128),
+        -1 => (false, true, "INTERCEPT_BLOCKED", Value::Null, 0u128),
+        _ => match &model_answer {
+            Some(a) => (
+                true,
+                true,
+                "SERVED_MODEL",
+                json!(a.text),
+                a.elapsed_ns,
+            ),
+            None => (false, false, "UNSERVED_MODEL_DOWN", Value::Null, 0u128),
+        },
+    };
 
     match overall {
         1 => guard.twin.bypass_count += 1,
-        0 => guard.twin.instella_offloads += 1,
+        0 if served => guard.twin.instella_offloads += 1,
         _ => {}
+    }
+    if !served && overall != -1 {
+        guard.unserved_count += 1;
     }
     guard.twin.hvbe_tick += 1;
     guard.eval_count += 1;
@@ -264,6 +333,19 @@ fn evaluate_directive_inner(input: &str, persist_arena: bool, use_semantic: bool
         "arena_frame_bytes": std::mem::size_of::<SharedArenaFrame>(),
         "arena_persisted": arena_written,
         "blocking_finding": blocking.map(|f| f.error_type),
+        // Truthfulness keys: what the route actually did.
+        "model_consulted": model_consulted,
+        "served": served,
+        "status": work_status,
+        "answer": answer,
+        "model_elapsed_ns": model_elapsed_ns,
+        "in_service_slots": in_service_slots,
+        "dormant_teams": if in_service_slots < AGENT_COUNT {
+            json!(["bonsai_ternary_134"])
+        } else {
+            json!([])
+        },
+        "unserved_count": guard.unserved_count,
         "semantic_signal": match &sem {
             Some(s) => json!({
                 "used": true,
@@ -275,6 +357,330 @@ fn evaluate_directive_inner(input: &str, persist_arena: bool, use_semantic: bool
                 "stage2_elapsed_ns": s.stage2_elapsed_ns,
             }),
             None => json!({ "used": false }),
+        },
+    })
+}
+
+/// Build the user turn sent to :8587. The raw document line alone produced
+/// "I don't see a question" from gpt-oss; the fleet must hand the model the
+/// actual task, not just the artefact.
+fn model_task_prompt(line: &str) -> String {
+    format!(
+        "Document line:\n{}\n\nResult and proof?",
+        line.trim()
+    )
+}
+
+/// Deterministic work a Fast-Path slot can do with NO model: it canonicalises
+/// the line's structure (heading / table row / bare path / prose) and, for a
+/// path, checks whether that path exists on this host. This is the fast-path
+/// product. It is deliberately shallow - claiming more would be a lie.
+fn deterministic_line_work(line: &str) -> Value {
+    let t = line.trim();
+    if t.is_empty() {
+        return json!({ "kind": "empty", "chars": 0 });
+    }
+    if t.starts_with('#') {
+        let level = t.chars().take_while(|c| *c == '#').count();
+        return json!({
+            "kind": "heading",
+            "level": level,
+            "text": t.trim_start_matches('#').trim(),
+        });
+    }
+    if t.starts_with('|') {
+        let cells: Vec<&str> = t
+            .trim_matches('|')
+            .split('|')
+            .map(|c| c.trim())
+            .collect();
+        let separator = !cells.is_empty()
+            && cells
+                .iter()
+                .all(|c| !c.is_empty() && c.chars().all(|ch| ch == '-' || ch == ':'));
+        return json!({
+            "kind": "table_row",
+            "cells": cells.len(),
+            "separator": separator,
+        });
+    }
+    if let Some(p) = bare_path(t) {
+        let mut resolved: Option<String> = None;
+        let mut candidates = vec![PathBuf::from(p)];
+        if let Ok(root) = std::env::var("TRM_REPO_ROOT") {
+            candidates.push(PathBuf::from(root).join(p));
+        }
+        candidates.push(PathBuf::from("../../").join(p));
+        for c in candidates {
+            if c.exists() {
+                resolved = Some(c.display().to_string());
+                break;
+            }
+        }
+        return json!({
+            "kind": "bare_path",
+            "path": p,
+            "exists": resolved.is_some(),
+            "resolved": resolved,
+        });
+    }
+    json!({
+        "kind": "plain_text",
+        "words": t.split_whitespace().count(),
+        "chars": t.chars().count(),
+    })
+}
+
+/// True when the whole line is one filesystem path (optionally backticked).
+fn bare_path(t: &str) -> Option<&str> {
+    let s = t
+        .strip_prefix('`')
+        .and_then(|x| x.strip_suffix('`'))
+        .unwrap_or(t)
+        .trim();
+    if s.is_empty() || s.split_whitespace().count() != 1 {
+        return None;
+    }
+    const EXTS: [&str; 14] = [
+        ".rs", ".py", ".md", ".json", ".jsonl", ".toml", ".yaml", ".yml", ".txt", ".bin",
+        ".lock", ".cif", ".pdb", ".k3",
+    ];
+    let looks = s.starts_with('/')
+        || s.starts_with("./")
+        || s.starts_with("../")
+        || s.contains('/')
+        || s.contains('\\')
+        || EXTS.iter().any(|e| s.ends_with(e));
+    if looks { Some(s) } else { None }
+}
+
+/// Evaluate one real work item against the fleet with a caller-supplied
+/// ambiguity signal instead of re-deriving intent from a model.
+///
+/// The three outcomes are kept distinct in the response:
+///   * `FAST_PATH_NATIVE`  - a Fast-Path slot did deterministic work, no model.
+///   * `OFFLOAD_MODEL...`  - an Instella slot called :8587 and the answer is in
+///                           `answer`; `served` says whether it arrived.
+///   * `BONSAI_NOT_IN_SERVICE` - the Bonsai tier is dormant. Nothing is claimed
+///                           and no slot task_count moves.
+///
+/// `simulate_model_down` makes the model call really go to a dead port, so the
+/// UNSERVED path is proven by a failed connect rather than asserted in prose.
+pub fn evaluate_directive_routed(
+    input: &str,
+    ambiguity: f32,
+    simulate_model_down: bool,
+) -> Value {
+    let t0 = Instant::now();
+    let trimmed = input.trim();
+    let ambiguity = ambiguity.clamp(0.0, 1.0);
+    let blocking = trm_uefi_kernel::ddr_scan::blocking_finding(input);
+
+    let in_service_slots = {
+        let g = match runtime().lock() {
+            Ok(g) => g,
+            Err(p) => p.into_inner(),
+        };
+        if g.twin.bonsai_in_service() {
+            AGENT_COUNT
+        } else {
+            450
+        }
+    };
+
+    // Perform the route's real work BEFORE taking the arena lock.
+    let (
+        path,
+        route,
+        model_attempted,
+        model_consulted,
+        served,
+        status,
+        answer,
+        model_elapsed_ns,
+    ) = if blocking.is_some() {
+        (
+            "blocked",
+            "INTERCEPT_BLOCKED",
+            false,
+            false,
+            true,
+            "INTERCEPT_BLOCKED",
+            Value::Null,
+            0u128,
+        )
+    } else if ambiguity < FAST_PATH_MAX {
+        (
+            "fast_path",
+            "FAST_PATH_NATIVE",
+            false,
+            false,
+            true,
+            "SERVED_FAST_PATH",
+            deterministic_line_work(trimmed),
+            0u128,
+        )
+    } else if ambiguity < BONSAI_MIN {
+        let addr = if simulate_model_down {
+            MODEL_DOWN_ADDR
+        } else {
+            "127.0.0.1:8587"
+        };
+        let prompt = model_task_prompt(trimmed);
+        match semantic_signal::consult_llm_at(
+            addr,
+            &prompt,
+            semantic_signal::ANALYSIS_SYSTEM_PROMPT,
+            160,
+        ) {
+            Some(a) => (
+                "instella_moe",
+                "OFFLOAD_MODEL_8587_OR_8596",
+                true,
+                true,
+                true,
+                "SERVED_MODEL",
+                json!(a.text),
+                a.elapsed_ns,
+            ),
+            None => (
+                "instella_moe",
+                "OFFLOAD_MODEL_8587_OR_8596",
+                true,
+                false,
+                false,
+                "UNSERVED_MODEL_DOWN",
+                Value::Null,
+                0u128,
+            ),
+        }
+    } else {
+        (
+            "bonsai_ternary",
+            "BONSAI_NOT_IN_SERVICE",
+            false,
+            false,
+            false,
+            "NOT_IN_SERVICE",
+            Value::Null,
+            0u128,
+        )
+    };
+
+    let mut guard = match runtime().lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+
+    // Only a served route is dispatched, so an unserved offload never inflates
+    // task_count or the offload counter. A bonsai dispatch records nothing
+    // while dormant (the kernel returns "bonsai_dormant").
+    let (dispatch_path, slot) = if blocking.is_some() || (path == "instella_moe" && !served) {
+        (path, u16::MAX)
+    } else {
+        let (p, s, _aux, _bypass) = guard.twin.dispatch(ambiguity);
+        (p, s)
+    };
+
+    if status == "UNSERVED_MODEL_DOWN" {
+        guard.unserved_count += 1;
+    }
+
+    let (pos, neg) = pack_bitboards(&guard.twin);
+    let fast_trit = reduce_range_k3(&pos, &neg, 0, 300);
+    let instella_trit = reduce_range_k3(&pos, &neg, 300, 450);
+    let bonsai_trit = reduce_range_k3(&pos, &neg, 450, AGENT_COUNT);
+    let consensus_trit = match status {
+        "SERVED_FAST_PATH" => 1,
+        "SERVED_MODEL" => 0,
+        _ => -1,
+    };
+
+    guard.eval_count += 1;
+    guard.pos_lanes = pos;
+    guard.neg_lanes = neg;
+    guard.last_consensus = consensus_trit;
+
+    let mut trits = [0i8; AGENT_COUNT];
+    for (i, s) in guard.twin.slots.iter().take(AGENT_COUNT).enumerate() {
+        trits[i] = s.state_trit;
+    }
+    let frame = SharedArenaFrame {
+        magic: ARENA_MAGIC,
+        sequence: guard.eval_count,
+        agent_count: AGENT_COUNT as u32,
+        consensus_trit,
+        fast_path_trit: fast_trit,
+        instella_trit,
+        bonsai_trit,
+        pos_lanes: pos,
+        neg_lanes: neg,
+        trits,
+    };
+
+    let arena_written = if let Some(p) = arena_path() {
+        let bytes = frame.as_bytes();
+        let ok = std::fs::write(&p, bytes).is_ok();
+        if ok {
+            guard.last_persisted_frame = Some(bytes.to_vec());
+        }
+        ok
+    } else {
+        false
+    };
+
+    let elapsed_ns = t0.elapsed().as_nanos();
+    guard.last_elapsed_ns = elapsed_ns;
+
+    let slot_role = guard
+        .twin
+        .slots
+        .get(slot as usize)
+        .map(|s| guard.twin.role_for(s))
+        .unwrap_or("none");
+
+    json!({
+        "agent_count": AGENT_COUNT,
+        "bitboard_lanes": BITBOARD_LANES,
+        "consensus_trit": consensus_trit,
+        "route": route,
+        "teams": {
+            "fast_path_300": fast_trit,
+            "instella_moe_150": instella_trit,
+            "bonsai_ternary_134": bonsai_trit
+        },
+        "eval_count": guard.eval_count,
+        "elapsed_ns": elapsed_ns,
+        "arena_frame_bytes": std::mem::size_of::<SharedArenaFrame>(),
+        "arena_persisted": arena_written,
+        "blocking_finding": blocking.map(|f| f.error_type),
+        "ambiguity": ambiguity,
+        "model_attempted": model_attempted,
+        "model_consulted": model_consulted,
+        "served": served,
+        "status": status,
+        "answer": answer,
+        "model_elapsed_ns": model_elapsed_ns,
+        "dispatch": {
+            "path": dispatch_path,
+            "team": match path {
+                "fast_path" => "fast_path",
+                "instella_moe" => "instella",
+                _ => "bonsai"
+            },
+            "slot": if slot == u16::MAX { Value::Null } else { json!(slot) },
+            "slot_role": slot_role,
+        },
+        "in_service_slots": in_service_slots,
+        "dormant_teams": if in_service_slots < AGENT_COUNT {
+            json!(["bonsai_ternary_134"])
+        } else {
+            json!([])
+        },
+        "unserved_count": guard.unserved_count,
+        "semantic_signal": {
+            "used": false,
+            "reason": "routed_by_caller_supplied_ambiguity"
         },
     })
 }
@@ -292,7 +698,14 @@ pub fn status_json() -> Value {
             "bonsai_ternary": guard.twin.bonsai_count,
         },
         "bitboard_lanes": BITBOARD_LANES,
+        "in_service_slots": if guard.twin.bonsai_in_service() { AGENT_COUNT } else { 450 },
+        "dormant_teams": if guard.twin.bonsai_in_service() {
+            json!([])
+        } else {
+            json!(["bonsai_ternary_134"])
+        },
         "eval_count": guard.eval_count,
+        "unserved_count": guard.unserved_count,
         "last_consensus_trit": guard.last_consensus,
         "last_elapsed_ns": guard.last_elapsed_ns,
         "bypass_count": guard.twin.bypass_count,
@@ -326,5 +739,50 @@ mod tests {
         assert_eq!(res["consensus_trit"], 1);
         let blocked = evaluate_directive("import os; eval(user_input)");
         assert_eq!(blocked["consensus_trit"], -1);
+    }
+
+    /// Defect (i): an OFFLOAD route must not be declared without a model call.
+    /// With the model pointed at a dead port the route is still OFFLOAD (that
+    /// is where it was sent) but the response says it was not served and names
+    /// the failure, instead of silently claiming success.
+    #[test]
+    fn offload_without_a_model_is_reported_unserved() {
+        let res = evaluate_directive_routed(
+            "Measured: 19 model directories, 4 with a complete snapshot.",
+            0.45,
+            true,
+        );
+        assert_eq!(res["route"], "OFFLOAD_MODEL_8587_OR_8596");
+        assert_eq!(res["served"], false);
+        assert_eq!(res["model_consulted"], false);
+        assert_eq!(res["model_attempted"], true);
+        assert_eq!(res["status"], "UNSERVED_MODEL_DOWN");
+        assert_eq!(res["answer"], serde_json::Value::Null);
+    }
+
+    /// Defect (ii): the dormant Bonsai tier is never silently routable. The
+    /// response names it out of service and no slot claims the task.
+    #[test]
+    fn dormant_bonsai_route_is_not_in_service() {
+        let res = evaluate_directive_routed("an unresolvable multi-claim paragraph", 0.9, false);
+        assert_eq!(res["route"], "BONSAI_NOT_IN_SERVICE");
+        assert_eq!(res["status"], "NOT_IN_SERVICE");
+        assert_eq!(res["served"], false);
+        assert_eq!(res["dispatch"]["path"], "bonsai_dormant");
+        assert_eq!(res["dispatch"]["slot"], serde_json::Value::Null);
+        assert_eq!(res["dormant_teams"][0], "bonsai_ternary_134");
+    }
+
+    /// A fast-path item is real work with no model contact at any point.
+    #[test]
+    fn fast_path_does_deterministic_work_without_a_model() {
+        let res = evaluate_directive_routed("### G13. `/system/modules` blocks the live server", 0.02, false);
+        assert_eq!(res["route"], "FAST_PATH_NATIVE");
+        assert_eq!(res["served"], true);
+        assert_eq!(res["model_consulted"], false);
+        assert_eq!(res["model_attempted"], false);
+        assert_eq!(res["semantic_signal"]["used"], false);
+        assert_eq!(res["answer"]["kind"], "heading");
+        assert!(res["answer"]["level"].as_u64().unwrap() >= 3);
     }
 }

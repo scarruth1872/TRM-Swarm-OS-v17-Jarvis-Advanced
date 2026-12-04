@@ -146,8 +146,42 @@ impl DigitalTwinSingleton {
         }
     }
 
+    /// True when at least one Bonsai slot has been explicitly woken.
+    pub fn bonsai_in_service(&self) -> bool {
+        self.slots
+            .iter()
+            .any(|s| s.team == AgentTeam::BonsaiTernary && s.state_trit == 1)
+    }
+
+    /// Wake the 134 Bonsai slots, but only if the caller can assert the
+    /// precondition that the Bonsai-27B weights are actually loaded and
+    /// serving. Passing `false` is a no-op. Returns the number of slots woken.
+    ///
+    /// Rationale: the fleet ships with Bonsai dormant (state_trit -1). Routing
+    /// to a slot that has no model behind it made the fleet claim work it could
+    /// not perform. Waking is now an explicit act with a caller-supplied
+    /// precondition, never a side effect of a dispatch.
+    pub fn wake_bonsai(&mut self, precondition_met: bool) -> usize {
+        if !precondition_met {
+            return 0;
+        }
+        let mut woken = 0;
+        for s in self.slots.iter_mut() {
+            if s.team == AgentTeam::BonsaiTernary && s.state_trit != 1 {
+                s.state_trit = 1;
+                woken += 1;
+            }
+        }
+        woken
+    }
+
     /// Dispatch a task by ambiguity: <0.05 fast-path, <0.60 instella, else bonsai.
     /// Returns (path, agent_slot_id, expert_mask_or_trit, bypass).
+    ///
+    /// A bonsai dispatch only happens when a Bonsai slot is awake. With all 134
+    /// dormant (the boot state) the function returns ("bonsai_dormant",
+    /// u16::MAX, 0, false) and records NO work: no task_count, no offload count,
+    /// no last_slot. A dormant slot is not a worker.
     pub fn dispatch(&mut self, ambiguity: f32) -> (&'static str, u16, u64, bool) {
         self.hvbe_tick += 1;
 
@@ -189,14 +223,21 @@ impl DigitalTwinSingleton {
             self.last_slot = Some(slot_id);
             ("instella_moe", slot_id, mask, false)
         } else {
-            // Bonsai-27B: deep ternary synthesis
-            self.bonsai_offloads += 1;
+            // Bonsai-27B: deep ternary synthesis - only if a slot is AWAKE.
+            // Dormant slots (state_trit -1) are not silently routable and the
+            // fleet must not claim a task it cannot serve.
             let bonsai: Vec<u16> = self
                 .slots
                 .iter()
-                .filter(|s| s.team == AgentTeam::BonsaiTernary)
+                .filter(|s| s.team == AgentTeam::BonsaiTernary && s.state_trit == 1)
                 .map(|s| s.slot_id)
                 .collect();
+            if bonsai.is_empty() {
+                // No model behind the team: record nothing, name it plainly.
+                self.last_slot = None;
+                return ("bonsai_dormant", u16::MAX, 0, false);
+            }
+            self.bonsai_offloads += 1;
             let slot_id = bonsai[(self.hvbe_tick % bonsai.len() as u64) as usize];
             let trit = ((self.hvbe_tick % 3) as i8) - 1; // {-1, 0, +1}
             if let Some(s) = self.slots.iter_mut().find(|s| s.slot_id == slot_id) {
@@ -261,5 +302,44 @@ mod role_tests {
         assert_eq!(t.last_slot, Some(slot));
         let r = t.role_last().expect("role should be derivable");
         assert!(FAST_ROLES.contains(&r), "unexpected role {r}");
+    }
+
+    #[test]
+    fn dormant_bonsai_reports_not_in_service_and_claims_no_work() {
+        let mut t = DigitalTwinSingleton::new();
+        assert!(!t.bonsai_in_service());
+        let before: u32 = t
+            .slots
+            .iter()
+            .filter(|s| s.team == AgentTeam::BonsaiTernary)
+            .map(|s| s.task_count)
+            .sum();
+        let (path, slot, _trit, bypass) = t.dispatch(0.9);
+        assert_eq!(path, "bonsai_dormant");
+        assert_eq!(slot, u16::MAX);
+        assert!(!bypass);
+        assert_eq!(t.bonsai_offloads, 0);
+        assert_eq!(t.last_slot, None);
+        let after: u32 = t
+            .slots
+            .iter()
+            .filter(|s| s.team == AgentTeam::BonsaiTernary)
+            .map(|s| s.task_count)
+            .sum();
+        assert_eq!(before, after, "dormant slots must not accrue task_count");
+    }
+
+    #[test]
+    fn bonsai_routes_only_after_explicit_wake() {
+        let mut t = DigitalTwinSingleton::new();
+        assert_eq!(t.wake_bonsai(false), 0, "false precondition wakes nothing");
+        assert!(!t.bonsai_in_service());
+        assert_eq!(t.wake_bonsai(true), 134);
+        assert!(t.bonsai_in_service());
+        let (path, slot, _trit, _bypass) = t.dispatch(0.9);
+        assert_eq!(path, "bonsai_ternary");
+        assert!((450..584).contains(&slot));
+        assert_eq!(t.bonsai_offloads, 1);
+        assert_eq!(t.slots[slot as usize].task_count, 1);
     }
 }

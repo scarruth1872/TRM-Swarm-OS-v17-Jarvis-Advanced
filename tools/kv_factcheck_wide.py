@@ -36,7 +36,12 @@ sys.path.insert(0, str(HERE))
 import kv_factcheck_verify as kvv  # noqa: E402  — post/get/NUM/ROOT are reused, not re-implemented
 
 ROOT = kvv.ROOT
+# v14 is SUPERSEDED: the live discovery path only scans data/<vN>.json, so superseded
+# generations were archived to data/archive_indexes/. Resolve there too, or this harness
+# dies on a corpus file that still exists — just not where it used to.
 INDEX = ROOT / "data" / "council_evidence_index_v14.json"
+if not INDEX.exists():
+    INDEX = ROOT / "data" / "archive_indexes" / "council_evidence_index_v14.json"
 OUT = ROOT / "data" / "kv_factcheck_wide.json"
 K = 10
 PER_SUBTYPE = 22
