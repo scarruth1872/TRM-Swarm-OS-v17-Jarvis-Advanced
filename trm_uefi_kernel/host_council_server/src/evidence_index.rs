@@ -390,11 +390,15 @@ pub fn mmr(query: &str, k: usize, lambda: f32, pool: usize) -> Vec<Hit> {
         return Vec::new();
     };
     let lam = lambda.clamp(0.0, 1.0);
-    // vectors for the candidates we actually consider
-    let pool_vecs: Vec<&Vec<f32>> = chunks()
+    // Vectors for the candidates, ALIGNED TO `candidates`. The previous version filtered `chunks()` and collected
+    // in CHUNK order, then indexed the result by candidate index, so the redundancy term compared unrelated pairs and
+    // MMR degenerated toward top-k: measured 2026-12-04, MMR was "less redundant" on only 3 of 8 queries with
+    // differences of 0.002-0.022, which is noise. A diversity method that never sees the right vectors cannot
+    // diversify, and the harness was right to fail it.
+    let all = chunks();
+    let pool_vecs: Vec<Option<&Vec<f32>>> = candidates
         .iter()
-        .filter(|c| candidates.iter().any(|h| h.source == c.source && h.text == c.text))
-        .map(|c| &c.vec)
+        .map(|h| all.iter().find(|c| c.source == h.source && c.text == h.text).map(|c| &c.vec))
         .collect();
 
     let mut chosen: Vec<usize> = Vec::new();
@@ -406,7 +410,11 @@ pub fn mmr(query: &str, k: usize, lambda: f32, pool: usize) -> Vec<Hit> {
             let rel = candidates[ci].score;
             let red = chosen
                 .iter()
-                .filter_map(|&cj| pool_vecs.get(cj).map(|v| cosine(pool_vecs[ci], v)))
+                .filter_map(|&cj| {
+                    let a = pool_vecs.get(ci).copied().flatten()?;
+                    let b = pool_vecs.get(cj).copied().flatten()?;
+                    Some(cosine(a, b))
+                })
                 .fold(0.0f32, f32::max);
             let val = lam * rel - (1.0 - lam) * red;
             if val > best_val {
