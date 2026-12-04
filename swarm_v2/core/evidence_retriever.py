@@ -24,7 +24,32 @@ logger = logging.getLogger(__name__)
 
 ROOT = Path(r"F:\Development sites\TRM-Swarm-OS-v2")
 CORPUS_DIRS = [ROOT / "docs", ROOT / "evidence"]
+# The legacy, un-suffixed index is what a Python rebuild writes, but the platform's native index is versioned
+# (`council_evidence_index_vN.json`, built by tools/build_council_index.py). This module used to read ONLY the legacy
+# file, so it served a corpus that stopped at v1 while the kernel served v17 (3,401 chunks vs 4 MB of 2024 text) -
+# measured 2026-12-04. Resolution is now "newest versioned index wins, legacy is the fallback".
 INDEX_PATH = ROOT / "data" / "council_evidence_index.json"
+
+# Parsed-index cache. `retrieve()` calls `build_index()` on every call, and build_index used to json.loads the file
+# each time: one measured retrieve paid the full read+parse (372 ms for the 57 MB v16). Keyed on (path, mtime, size)
+# so a rebuild is picked up without a restart and a stale dict is never served.
+_CACHE: Dict[str, object] = {"key": None, "data": None}
+
+
+def _newest_index() -> Path:
+    """Newest `council_evidence_index_vN.json` by numeric suffix, else the legacy file."""
+    best: Optional[tuple] = None
+    best_path: Optional[Path] = None
+    for cand in (ROOT / "data").glob("council_evidence_index_v*.json"):
+        if cand.name.endswith("_meta.json"):
+            continue
+        tail = cand.stem.rsplit("_v", 1)[-1]
+        if not tail.isdigit():
+            continue
+        n = int(tail)
+        if best is None or n > best[0]:
+            best, best_path = (n,), cand
+    return best_path if best_path is not None else INDEX_PATH
 EMB_URL = "http://127.0.0.1:8593/embeddings"
 
 CHUNK_CHARS = 800
@@ -100,11 +125,17 @@ def _chunks(path: Path) -> List[str]:
 
 
 def build_index(force: bool = False) -> Dict:
-    """Build (or load) the corpus index. Cached on disk."""
-    if INDEX_PATH.exists() and not force:
+    """Load the newest corpus index, or rebuild it. The parsed dict is cached in-process."""
+    path = INDEX_PATH if force else _newest_index()
+    if path.exists() and not force:
         try:
-            data = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+            st = path.stat()
+            key = (str(path), st.st_mtime_ns, st.st_size)
+            if _CACHE["key"] == key and _CACHE["data"]:
+                return _CACHE["data"]  # type: ignore[return-value]
+            data = json.loads(path.read_text(encoding="utf-8"))
             if data.get("chunks"):
+                _CACHE["key"], _CACHE["data"] = key, data
                 return data
         except Exception as exc:
             logger.warning("evidence: index unreadable, rebuilding: %s", exc)
