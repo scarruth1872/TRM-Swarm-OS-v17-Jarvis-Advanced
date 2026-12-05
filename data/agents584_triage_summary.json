@@ -1,0 +1,590 @@
+{
+  "run_id": "20261205T030111Z",
+  "generated_at": "2026-12-05T03:02:52+00:00",
+  "doc": "docs/PHASE-6-GAPS.md",
+  "doc_sha256": "1506d78df0f36f8d332526485511df10005eae7b033848ff50d7e8838317b610",
+  "base_url": "http://127.0.0.1:8022",
+  "model_url": "http://127.0.0.1:8587",
+  "k": 6,
+  "simulate_model_down": false,
+  "kernel_decisive_rule": "abstention=false and p_support>0.5 for SUPPORTED or p_support<0.5 for REFUTED",
+  "items": 120,
+  "items_blocking": 120,
+  "before": {
+    "path": "data/agents584_summary.json",
+    "calls": 119,
+    "wall_s": 416.93,
+    "answers": 119,
+    "answers_per_s": 0.2854,
+    "items_blocking": 120,
+    "source": "data/agents584_summary.json",
+    "run_id": "20261204T183721Z"
+  },
+  "after": {
+    "model_calls": 20,
+    "wall_s": 100.477,
+    "answers": 119,
+    "answers_per_s": 1.1843,
+    "decided": 1,
+    "decided_per_s": 0.01
+  },
+  "stage_a": {
+    "in": 120,
+    "decided": 0,
+    "passed": 120,
+    "shapes": {
+      "prose": 120
+    }
+  },
+  "stage_b": {
+    "in": 120,
+    "decided": 1,
+    "self_match": 111,
+    "self_matches_that_would_have_decided": 109,
+    "duplicate_evidence": 1,
+    "duplicates_that_would_have_decided": 1,
+    "kernel_inconsistent": 2,
+    "abstained": 0,
+    "errors": 0,
+    "passed": 119,
+    "wall_s": 11.757,
+    "per_status": {
+      "KERNEL_DECIDED": 1,
+      "KERNEL_DUPLICATE_EVIDENCE": 1,
+      "KERNEL_INCONSISTENT": 2,
+      "KERNEL_SELF_MATCH": 109,
+      "KERNEL_UNKNOWN": 7
+    }
+  },
+  "stage_c": {
+    "in": 119,
+    "batches": 20,
+    "answered": 119,
+    "decided": 0,
+    "unparsed_items": 0,
+    "unmodeled_items": 0,
+    "citations_offered": 0,
+    "citations_existing": 0,
+    "citations_unrelated": 0,
+    "citations_invented": 0,
+    "invented_rate": null,
+    "wall_s": 88.72,
+    "unparsed_batches": 0,
+    "batch_meta": [
+      {
+        "batch_id": "C-001",
+        "k": 6,
+        "elapsed_ms": 4665.6,
+        "usage": {
+          "completion_tokens": 171,
+          "prompt_tokens": 674,
+          "total_tokens": 845,
+          "prompt_tokens_details": {
+            "cached_tokens": 669
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 124
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a count of model directories and snapshots, but no artifact lists or counts them.  \n2|UNKNOWN|NONE|No file or script documents functions bound to CPU and GPU cores.  \n3|UNKNOWN|NONE|There is no artifact that r"
+      },
+      {
+        "batch_id": "C-002",
+        "k": 6,
+        "elapsed_ms": 4345.0,
+        "usage": {
+          "completion_tokens": 169,
+          "prompt_tokens": 414,
+          "total_tokens": 583,
+          "prompt_tokens_details": {
+            "cached_tokens": 409
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 117
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a readiness probe clamp but no artifact shows its implementation.  \n2|UNKNOWN|NONE|The gate statistics are mentioned, but no artifact records the FP fixes or metrics.  \n3|UNKNOWN|NONE|The claim of 60 unique te"
+      },
+      {
+        "batch_id": "C-003",
+        "k": 6,
+        "elapsed_ms": 3803.3,
+        "usage": {
+          "completion_tokens": 145,
+          "prompt_tokens": 422,
+          "total_tokens": 567,
+          "prompt_tokens_details": {
+            "cached_tokens": 417
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 114
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a property about an accumulator but no artifact is cited.  \n2|UNKNOWN|NONE|The line references live components but no artifact is provided.  \n3|UNKNOWN|NONE|The line describes a host condition without a suppor"
+      },
+      {
+        "batch_id": "C-004",
+        "k": 6,
+        "elapsed_ms": 4624.4,
+        "usage": {
+          "completion_tokens": 142,
+          "prompt_tokens": 419,
+          "total_tokens": 561,
+          "prompt_tokens_details": {
+            "cached_tokens": 60
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 98
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a shutdown warning but no artifact records it.  \n2|UNKNOWN|NONE|The exit status description is not linked to any test output.  \n3|UNKNOWN|NONE|The compiler version statement lacks a corresponding build log.  \n"
+      },
+      {
+        "batch_id": "C-005",
+        "k": 6,
+        "elapsed_ms": 5406.9,
+        "usage": {
+          "completion_tokens": 178,
+          "prompt_tokens": 396,
+          "total_tokens": 574,
+          "prompt_tokens_details": {
+            "cached_tokens": 391
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 152
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a specific pidfile value but no artifact records this PID.  \n2|UNKNOWN|NONE|The throughput claim is not backed by a benchmark artifact in the repo.  \n3|UNKNOWN|NONE|No artifact documents the “smallest leads, l"
+      },
+      {
+        "batch_id": "C-006",
+        "k": 6,
+        "elapsed_ms": 4411.3,
+        "usage": {
+          "completion_tokens": 163,
+          "prompt_tokens": 445,
+          "total_tokens": 608,
+          "prompt_tokens_details": {
+            "cached_tokens": 440
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 96
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a rule about stop verification but no artifact is cited.  \n2|UNKNOWN|NONE|The line references a profile and bandwidth claim without a supporting artifact.  \n3|UNKNOWN|NONE|The line mentions a measurement of G1"
+      },
+      {
+        "batch_id": "C-007",
+        "k": 6,
+        "elapsed_ms": 4807.0,
+        "usage": {
+          "completion_tokens": 162,
+          "prompt_tokens": 400,
+          "total_tokens": 562,
+          "prompt_tokens_details": {
+            "cached_tokens": 245
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 101
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a verified live rebuild but no artifact shows such a JSON output.  \n2|UNKNOWN|NONE|The statement about three separate measured reasons is not backed by any repository artifact.  \n3|UNKNOWN|NONE|There is no art"
+      },
+      {
+        "batch_id": "C-008",
+        "k": 6,
+        "elapsed_ms": 4170.8,
+        "usage": {
+          "completion_tokens": 159,
+          "prompt_tokens": 469,
+          "total_tokens": 628,
+          "prompt_tokens_details": {
+            "cached_tokens": 464
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 116
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims token counts but no artifact lists these numbers.  \n2|UNKNOWN|NONE|The line references a fit output but no artifact shows the file or value.  \n3|UNKNOWN|NONE|The line cites recall and false-block metrics but n"
+      },
+      {
+        "batch_id": "C-009",
+        "k": 6,
+        "elapsed_ms": 4303.3,
+        "usage": {
+          "completion_tokens": 144,
+          "prompt_tokens": 444,
+          "total_tokens": 588,
+          "prompt_tokens_details": {
+            "cached_tokens": 244
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 89
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a UI verification but no artifact documents this UI state.  \n2|UNKNOWN|NONE|The statement about manifest superset lacks a referenced artifact.  \n3|UNKNOWN|NONE|No artifact records the UI service count during b"
+      },
+      {
+        "batch_id": "C-010",
+        "k": 6,
+        "elapsed_ms": 3926.7,
+        "usage": {
+          "completion_tokens": 139,
+          "prompt_tokens": 444,
+          "total_tokens": 583,
+          "prompt_tokens_details": {
+            "cached_tokens": 439
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 101
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a specific initial state but no artifact documents it.  \n2|UNKNOWN|NONE|The numeric values are asserted without a referenced artifact.  \n3|UNKNOWN|NONE|The error entry counts are stated without a source artifa"
+      },
+      {
+        "batch_id": "C-011",
+        "k": 6,
+        "elapsed_ms": 4700.0,
+        "usage": {
+          "completion_tokens": 177,
+          "prompt_tokens": 426,
+          "total_tokens": 603,
+          "prompt_tokens_details": {
+            "cached_tokens": 421
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 101
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a specific count of items but no artifact records that count.  \n2|UNKNOWN|NONE|The line states a measured result for card counts but no artifact documents that measurement.  \n3|UNKNOWN|NONE|The line asserts al"
+      },
+      {
+        "batch_id": "C-012",
+        "k": 6,
+        "elapsed_ms": 5223.1,
+        "usage": {
+          "completion_tokens": 198,
+          "prompt_tokens": 401,
+          "total_tokens": 599,
+          "prompt_tokens_details": {
+            "cached_tokens": 396
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 158
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a specific overflow rate but no artifact documents it.  \n2|UNKNOWN|NONE|The assertion of `VERIFIED` with invented counts lacks a supporting artifact.  \n3|UNKNOWN|NONE|The contradiction between the offline labe"
+      },
+      {
+        "batch_id": "C-013",
+        "k": 6,
+        "elapsed_ms": 3974.1,
+        "usage": {
+          "completion_tokens": 154,
+          "prompt_tokens": 393,
+          "total_tokens": 547,
+          "prompt_tokens_details": {
+            "cached_tokens": 388
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 115
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims hash verification but no artifact shows hash checks.  \n2|UNKNOWN|NONE|The record count claim is not linked to a data file or test.  \n3|UNKNOWN|NONE|The numeric values are not referenced in any source or data a"
+      },
+      {
+        "batch_id": "C-014",
+        "k": 6,
+        "elapsed_ms": 4019.1,
+        "usage": {
+          "completion_tokens": 151,
+          "prompt_tokens": 409,
+          "total_tokens": 560,
+          "prompt_tokens_details": {
+            "cached_tokens": 404
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 101
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a verification on a running instance but no artifact shows such a test.  \n2|UNKNOWN|NONE|The failure path is mentioned without any repository artifact documenting it.  \n3|UNKNOWN|NONE|The sensor count and read"
+      },
+      {
+        "batch_id": "C-015",
+        "k": 6,
+        "elapsed_ms": 4809.4,
+        "usage": {
+          "completion_tokens": 146,
+          "prompt_tokens": 419,
+          "total_tokens": 565,
+          "prompt_tokens_details": {
+            "cached_tokens": 60
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 134
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a DLL exists but no artifact is referenced.  \n2|UNKNOWN|NONE|The line references a build target but no artifact is cited.  \n3|UNKNOWN|NONE|The line mentions a base target but no artifact is cited.  \n4|UNKNOWN|"
+      },
+      {
+        "batch_id": "C-016",
+        "k": 6,
+        "elapsed_ms": 4509.7,
+        "usage": {
+          "completion_tokens": 176,
+          "prompt_tokens": 404,
+          "total_tokens": 580,
+          "prompt_tokens_details": {
+            "cached_tokens": 399
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 101
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a clock and 0% memory measurement but no artifact is cited.  \n2|UNKNOWN|NONE|The line asserts a clean build of target‑f but no build log or artifact is referenced.  \n3|UNKNOWN|NONE|The line references a teleme"
+      },
+      {
+        "batch_id": "C-017",
+        "k": 6,
+        "elapsed_ms": 4601.1,
+        "usage": {
+          "completion_tokens": 177,
+          "prompt_tokens": 433,
+          "total_tokens": 610,
+          "prompt_tokens_details": {
+            "cached_tokens": 428
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 122
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line references specific functions and a timing figure but no artifact is cited.  \n2|UNKNOWN|NONE|It claims 8 modules were built and 7 became supersets, but no build log or module list is provided.  \n3|UNKNOWN|NONE|The st"
+      },
+      {
+        "batch_id": "C-018",
+        "k": 6,
+        "elapsed_ms": 4764.4,
+        "usage": {
+          "completion_tokens": 179,
+          "prompt_tokens": 425,
+          "total_tokens": 604,
+          "prompt_tokens_details": {
+            "cached_tokens": 420
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 103
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a set exists but no artifact shows it was installed on that node.  \n2|UNKNOWN|NONE|The statement about skips being real passes is not backed by any test artifact.  \n3|UNKNOWN|NONE|No repository artifact docume"
+      },
+      {
+        "batch_id": "C-019",
+        "k": 6,
+        "elapsed_ms": 4186.3,
+        "usage": {
+          "completion_tokens": 162,
+          "prompt_tokens": 413,
+          "total_tokens": 575,
+          "prompt_tokens_details": {
+            "cached_tokens": 408
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 158
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a 83% match but no artifact is cited.  \n2|UNKNOWN|NONE|No repository artifact verifies the exact drop counts.  \n3|UNKNOWN|NONE|The error direction is stated without a referenced artifact.  \n4|UNKNOWN|NONE|No a"
+      },
+      {
+        "batch_id": "C-020",
+        "k": 5,
+        "elapsed_ms": 3464.7,
+        "usage": {
+          "completion_tokens": 135,
+          "prompt_tokens": 432,
+          "total_tokens": 567,
+          "prompt_tokens_details": {
+            "cached_tokens": 427
+          },
+          "finish_reason": "stop",
+          "reasoning_chars": 89
+        },
+        "status": "C_PARSED",
+        "error": null,
+        "parse_error": "",
+        "content_head": "1|UNKNOWN|NONE|The line claims a specific record count and verification status but no artifact documents this data.  \n2|UNKNOWN|NONE|The line references a directory and file sizes but no artifact lists these models.  \n3|UNKNOWN|NONE|The lin"
+      }
+    ]
+  },
+  "decided_total": 1,
+  "undecided_total": 119,
+  "undecided_lines": [
+    57,
+    394,
+    406,
+    728,
+    753,
+    864,
+    1136,
+    1406,
+    2071,
+    2170,
+    2260,
+    2492,
+    2522,
+    2554,
+    2577,
+    2789,
+    2798,
+    3492,
+    3626,
+    3741,
+    3771,
+    3903,
+    3904,
+    3956,
+    4107,
+    4221,
+    4264,
+    4356,
+    4663,
+    4700,
+    4798,
+    4886,
+    5028,
+    5063,
+    5184,
+    5321,
+    5323,
+    5375,
+    5383,
+    5392,
+    5394,
+    5494,
+    5668,
+    5779,
+    5839,
+    5868,
+    5874,
+    5967,
+    5975,
+    6224,
+    6273,
+    6275,
+    6283,
+    6293,
+    6356,
+    6417,
+    6429,
+    6458,
+    6491,
+    6496,
+    6508,
+    6524,
+    6525,
+    6558,
+    6576,
+    6633,
+    6686,
+    6718,
+    6785,
+    6805,
+    6919,
+    6965,
+    6979,
+    7014,
+    7024,
+    7033,
+    7157,
+    7198,
+    7205,
+    7249,
+    7274,
+    7295,
+    7298,
+    7321,
+    7333,
+    7355,
+    7397,
+    7416,
+    7421,
+    7447,
+    7451,
+    7466,
+    7472,
+    7490,
+    7557,
+    7640,
+    7645,
+    7689,
+    7698,
+    7825,
+    7893,
+    7919,
+    7933,
+    8065,
+    8162,
+    8302,
+    8344,
+    8362,
+    8432,
+    8446,
+    8454,
+    8455,
+    8516,
+    8574,
+    8633,
+    8710,
+    8752,
+    8758,
+    8767
+  ],
+  "decided_by_stage": {
+    "A": 0,
+    "B": 1,
+    "C": 0
+  },
+  "calls_before": 119,
+  "calls_after": 20,
+  "wall_before": 416.93,
+  "wall_after": 100.477,
+  "answers_per_s_before": 0.2854,
+  "answers_per_s_after": 1.1843
+}
