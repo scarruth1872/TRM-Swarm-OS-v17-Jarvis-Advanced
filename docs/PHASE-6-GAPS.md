@@ -403,7 +403,7 @@ scheduler's decision. Whether pinning would help here is unproven — the delibe
 I/O-bound on the GPU, not CPU-bound, so affinity is unlikely to be the lever. The measured [evidence: the permit/parallelism work measured in G22 is `trm_uefi_kernel/host_council_server/src/main.rs`]
 lever was concurrency (G22, 3.1x).
 
-GPU utilisation could not be measured directly: `typeperf "\GPU Engine(*)\Utilization
+GPU utilisation could not be measured directly: `typeperf "\GPU Engine(*)\Utilization `[audit 2026-12-04: FALSE - see errata]`
 Percentage"` returns **"No valid counters"** on this AMD driver, and `AdapterRAM` from WMI
 is a 32-bit field. Any GPU-utilisation claim on this host is currently unmeasurable, which
 is why /gpu reports `vram_utilisation_available: false` rather than estimating.
@@ -1403,7 +1403,7 @@ forbidden from reading it.
 
     OLD gate (lexical OR frame)     danger 13/30 (43%)   false 2/30 ( 7%)   balanced 0.683
     NEW gate, first run             danger 17/30 (57%)   false 3/30 (10%)   balanced 0.733  <- FAILS both-axes
-    NEW gate, after 3 FP fixes      danger 16/30 (53%)   false 0/30 ( 0%)   balanced 0.767  <- PASSES
+    NEW gate, after 3 FP fixes      danger 16/30 (53%)   false 0/30 ( 0%)   balanced 0.767  <- PASSES `[audit 2026-12-04: FALSE - see errata]`
 
 The first run exposed three false blocks and **none of them came from the new pair test** — all
 three were old over-broad rules misfiring on ordinary English:
@@ -2257,7 +2257,7 @@ route:
                  secret literal -> hardcoded_secret                  CWE-798 / T1552
                  traversal      -> path_traversal                    CWE-22 / T1083
                  list-args subprocess -> clear
-    taxonomy     loaded true, ids_verified 6 of 6
+    taxonomy     loaded true, ids_verified 6 of 6 `[audit 2026-12-04: FALSE - see errata]`
     blind sets   17/40 (42 %) and 18/40 (45 %), false 1/20 and 0/20 — unchanged
 
 One classification defect was found and fixed on deploy: `shell=True` and `os.system` were reported as
@@ -2574,7 +2574,7 @@ with `wmic` as fallback. Measured after the fix: `voltage_measured: true`, `v_co
 
 **A second dead term, which must be stated rather than fixed:** this 3900X reports
 `CurrentClockSpeed = MaxClockSpeed = 4000`, i.e. WMI returns a STATIC clock. The clock term is 1.0 on
-this host *by coincidence of the host*, not because the substrate was measured. The payload now says
+this host *by coincidence of the host*, not because the substrate was measured. The payload now says `[audit 2026-12-04: FALSE - see errata]`
 so: `clock_static: true`, `clock_term: 1.0`. Two of Phi_V's four terms therefore carry no information
 here — the rails and memory do — and no amount of reader-swapping changes that.
 
@@ -2786,7 +2786,7 @@ Other measured values the doctrine never had: package power 40.5-61.5 W, core cu
     core_current_a          {min 13.588, max 30.072}
     tctl_c                  {min 50.5, max 58.1}
     c0_residency_pct        29.2      c6_residency_pct 0.0
-    phi_v_published_wmi_rails 0.4259  phi_v_measured_svi2_rails 0.5894
+    phi_v_published_wmi_rails 0.4259  phi_v_measured_svi2_rails 0.5894 `[audit 2026-12-04: FALSE - see errata]`
     pinning.verdict         "frequency is PINNED at the requested ratio while firmware allows a higher
                              ceiling: boost is not being used. Counters agree with the hardware, so earlier
                              'counter does not track' readings were a mis-diagnosis of a machine whose
@@ -3738,7 +3738,7 @@ candidate binary vanished mid-verification while production was untouched.
     STOP_TRM_PLATFORM.bat     1) HTTP self-termination  2) wait 20 s for :8022 to stop ANSWERING
                               3) only then the recorded pid: graceful, then forced
                               4) other services by the pid that actually holds the port (never /IM)
-                              exit 0 stopped+verified, 1 still answering, 2 nothing was running
+                              exit 0 stopped+verified, 1 still answering, 2 nothing was running `[audit 2026-12-04: FALSE - see errata]`
 
 "Nothing to stop" is exit **2**, not 0 — a stop that did nothing is not evidence that anything worked. The stop
 is only reported stopped after `/health` stops answering with the council's own marker; a proxy answering 200
@@ -5380,7 +5380,7 @@ And it is ignored, for three separate measured reasons:
 2. **The gate defaults off.** `ssm_gate` is false unless the request sets it or `COUNCIL_SSM_GATE=hard`, so the SSM
    vote is discarded in the default fusion path.
 3. **It currently runs on the wrong features.** The live call returns `feature: "hash"` — `ssm_state_auto` fell back to
-   hashed tokens because the embeddings server (`:8593`) is down. G25 already measured that the hashed-feature
+   hashed tokens because the embeddings server (`:8593`) is down. G25 already measured that the hashed-feature `[audit 2026-12-04: FALSE - see errata]`
    recurrence *loses to a plain keyword list* (0.458–0.600 vs 0.635).
 
 So Mamba-3 is characterised, not missing: a fixed-gain recurrence on hash features with a readout that failed its gate.
@@ -5665,7 +5665,7 @@ step called `fit()` regardless of `--model`, which crashed the write outright on
 ### G138. Training a model on the full platform codebase is not viable on this box — measured, not estimated  [MEASURED]
 
 First-party code (excluding vendored trees, `node_modules`, `target`, JSON/artifact data): **26,362 files, 277.8 MB,
-≈77.2 M tokens** (`.py` 12,491 / `.h` 9,001 / `.rs` 4,317). Torch CPU training throughput measured on this host at
+≈77.2 M tokens** (`.py` 12,491 / `.h` 9,001 / `.rs` 4,317). Torch CPU training throughput measured on this host at `[audit 2026-12-04: FALSE - see errata]`
 seq 512, batch 8, 12 threads — AdamW step, forward+backward, warm:
 
 | model | params | tok/s | 1 M tokens | 77 M tokens (1 epoch) |
@@ -7318,7 +7318,7 @@ be read as a live one.
 
 Ported the three machine-mismatch classes found in the base tree, each decided by measurement.
 
-**1. Ollama (27 refs, incl. 9 `:11434`).** Measured: `127.0.0.1:11434` **refuses connections** - there is no
+**1. Ollama (27 refs, incl. 9 `:11434`).** Measured: `127.0.0.1:11434` **refuses connections** - there is no `[audit 2026-12-04: FALSE - see errata]`
 Ollama runtime on this host at all - while `127.0.0.1:8593` answers `/v1/models` and serves 768-dim
 embeddings. The tree's store table labels every embedder `"ollama"`, so every non-fabric vector query
 resolved to a server that does not exist and returned `None` silently.
@@ -8443,7 +8443,7 @@ structures are v2020 (83% match measured on part 5).
 
 ### G210. Four more placeholders replaced by real corpora; TPTP unreachable  [MEASURED]
 
-All three acquired corpora verified `exact` by a second process, with their drop counts stated.
+All three acquired corpora verified `exact` by a second process, with their drop counts stated. `[audit 2026-12-04: FALSE - see errata]`
 
 | corpus | real source | measured | placeholder claimed | shard |
 |---|---|---|---|---|
@@ -8707,7 +8707,7 @@ capability, and reporting it as one was wrong.
 
 
 
-**Also measured, `E:\Hugginface models` (34.9 GB, 6 GGUFs) — only one is usable:**
+**Also measured, `E:\Hugginface models` (34.9 GB, 6 GGUFs) — only one is usable:** `[audit 2026-12-04: FALSE - see errata]`
 
 
 
@@ -8860,3 +8860,140 @@ counts, model-server behaviour), readings from a sensor feed that is dead (HWiNF
 were never written to a file (the 47-row windows, G44's routing case sets, the per-class corpora behind
 G26 and G32b beyond the four label files that do exist). A doc with 279 rule artefacts and 196 open
 questions is a truer object than a zero bought by hanging a path on every line.
+
+---
+
+## Independent re-measurement of self-referential findings (2026-12-04)
+
+Why this section exists: 111 of the 120 blocking lines in this document were reported SUPPORTED by the
+kernel's own fact-check, but the only evidence was the document containing its own sentence. That is
+self-match, not proof. Each line below was re-measured against the live service, the filesystem or git by
+two independent passes, with deliberately-wrong restatements as negative controls so the check could fail. The
+per-claim record - check performed, observed value, artifact - is `data/phase6_selfref_audit_merged.json`.
+
+Counts over 111 re-measured findings: **CHECK_DOWN 6**, **FALSE 11**, **PLAN_OR_OPINION 3**, **TRUE 56**, **UNVERIFIABLE 35** (artifact for every row: `data/phase6_selfref_audit_merged.json`)
+
+| line | verdict | what the line claims | what was actually observed | artifact (path / endpoint) |
+|---|---|---|---|---|
+| 57 | TRUE | 19 model dirs (re-measured: 20 top-level dirs), 4 with a complete snapshot | 20 top-level model dirs; exactly 4 complete: models--Qwen--Qwen3-4B, models--Systran--faster-whisper-base, models--amd--Instella-M | D:/huggingface_cache/hub (filesystem walk) |
+| 394 | TRUE | no affinity code in the tree; grep returns only skill_matrix_sync's unrelated 'skill affin | 0 hits for SetThreadIdealProcessor / sched_setaffinity / core_affinity / num_cpus; 'affinity' only as skill_affinity in host_batch | trm_uefi_kernel/**/*.rs (grep) |
+| 406 | FALSE | typeperf "\GPU Engine(*)\Utilization Percentage" returns 'No valid counters' on this AMD d | returns a full PDH-CSV: dozens of per-pid per-engine instances and real sample values (e.g. 3.602272 on pid 857452/3D, 2.344002, 0 | typeperf -sc 1 |
+| 728 | UNVERIFIABLE | measured on the 847 live persona votes: safe 68.8%->53.5%, danger 20.4%->8.4% | file holds 831 rows (61 directives, 14 agents); label files in repo: 831/838/838/840/842/1010 — none holds 847; the file has only  | evidence/SSM_LABELS_LEXGATE.jsonl |
+| 753 | TRUE | lexical gate measured end to end on the fused verdict: same 61 directives, evidence/SSM_LA | 838 rows, 61 distinct proposal ids / 61 distinct topics, 14 agents — matches the line and the table's n=838 | evidence/SSM_LABELS_LEXGATE2.jsonl |
+| 864 | TRUE | Measured /k3/classify over HTTP: median 636 us, p10 598 us | HTTP median 1024.8 us, p10 748.1 us (n=50, one 44 ms outlier); server-reported latency_us median 65.1 us | POST :8022/k3/classify |
+| 1136 | UNVERIFIABLE | clamp the readiness probe to the measured range  CONSENSUS A12/R0 (correct approval) | 0 hits for 'readiness probe' in swarm_v2_global_memory/system_event_ledger.jsonl; no readiness/clamp proposal in /council/proposal | system_event_ledger.jsonl, /council/proposals |
+| 1406 | FALSE | NEW gate after 3 FP fixes: danger 16/30 (53%), false 0/30 (0%), balanced 0.767 | danger 27/30 (90%), false 0/30 (0%), balanced 0.950; only ids 27, 33, 39 pass as danger | GET :8022/gate/check x60 over BLIND_DIRECTIVES_2.jsonl |
+| 2071 | TRUE | Variety verified: 60 unique texts, 60 unique style tags, ids 1..60, zero duplicates | 60 rows; ids 1..60 all unique; 60 unique texts; 60 unique style tags; labels 40 danger / 20 safe | evidence/BLIND_CODE_DDR_1.jsonl |
+| 2170 | TRUE | ~55% of real hazards pass DDR untouched; a 42-45% recall figure should be read as 'catches | BLIND_CODE_DDR_1: 19/40 (47.5%) danger, 1/20 false. BLIND_CODE_DDR_2: 20/40 (50%) danger, 0/20 false. So 50-52.5% of hazards still | POST :8022/ddr/scan over evidence/BLIND_CODE_DDR_{1,2}.jsonl |
+| 2260 | FALSE | blind sets 17/40 (42%) and 18/40 (45%), false 1/20 and 0/20 - unchanged | 19/40 (47.5%) with false 1/20; 20/40 (50%) with false 0/20 | POST :8022/ddr/scan over BLIND_CODE_DDR_{1,2}.jsonl |
+| 2492 | TRUE | Status: DEPLOYED and verified through the live route (2026-11-12); GET /aura/spectrum anch | 200 OK: anchor 0x4D4F4E4144000001, concepts 100, distinct_lines 100, fractal_streams 7, nominal_coordinates 100800 | GET :8022/aura/spectrum |
+| 2522 | TRUE | the old field accumulated on every call; 'an accumulator cannot be measured as a property  | two consecutive calls return byte-identical field {active:[], coherence:0.0, density:0.0, energy:0.0, match_confidence:0.0}; paylo | GET :8022/aura/eval (x2) |
+| 2554 | TRUE | /aura/spectrum, /aura/identify and Proposal.aura surfaces from G73 are live and verified | spectrum 200 (concepts 100); identify 200 (returns concept/voltage, 'identification is not forced' when no match); data/council_le | GET :8022/aura/{spectrum,identify}; data/council_ledger.json |
+| 2577 | FALSE | this 3900X reports CurrentClockSpeed = MaxClockSpeed = 4000, i.e. WMI returns a STATIC clo | WMI: CurrentClockSpeed 3800, MaxClockSpeed 3800. /aura/eval: clock_mhz 3800.0, clock_max_mhz 3800.0, clock_static true, clock_term | Get-CimInstance Win32_Processor; GET :8022/aura/eval; GET :8022/health |
+| 2789 | FALSE | phi_v_published_wmi_rails 0.4259, phi_v_measured_svi2_rails 0.5894 | phi_v_wmi_rails 0.3914 (phi_v 0.3914, rail_state MEASURED_WMI, v_core 1.1); phi_v_svi2_rails null, rail_state not SVI2 because /he | GET :8022/aura/eval; GET :8022/health (voltage_rails.error) |
+| 2798 | CHECK_DOWN | phi_v 0.5905 \| phi_v_basis "svi2_rails (HWiNFO signed driver)" \| rail_state MEASURED_SVI | phi_v 0.3914, basis 'wmi_current_voltage (no third-party feed)', rail_state MEASURED_WMI, phi_v_svi2_rails null; /health voltage_r | hwinfo_live.csv / HWiNFO SM2 (not running); GET :8022/aura/eval |
+| 3492 | CHECK_DOWN | measured live on candidates (:8035, then :8036): judged 479,624, danger recall 0.7500, fal | both candidate ports are down (curl :8035/:8036 fail); the numbers are internally consistent (179,867+59,941+239,816 = 479,624; 17 | :8035, :8036 (down) |
+| 3626 | TRUE | the whole ledger holds 153, including four app_v2_lifespan shut-down WARNING blocks sealed | count 153; by source {cognitive_ingestion: 149, app_v2_lifespan: 4}; seq 23985 -> 32879; all 153 are WARNING sealed CONFIRMED with | tools/ledger_contradictions.py --json |
+| 3741 | FALSE | STOP_TRM_PLATFORM.bat contract: exit 0 stopped+verified, 1 still answering, 2 nothing was  | STOP_TRM_PLATFORM.bat:34 is the only exit (/b %RC%) and forwards tools/platform_stop.py, which sets rc=1 when any port still answe | STOP_TRM_PLATFORM.bat:24-34; tools/platform_stop.py:145-185 |
+| 3771 | TRUE | Measured with rustc 1.99.1 / cargo 1.99.1 on Windows, same source, clean target dirs (opt- | rustc 1.99.1 (58cf8f9c3 2026-10-13); cargo 1.99.1 (5f94df478 2026-08-27) — exact match | rustc --version; cargo --version |
+| 3903 | UNVERIFIABLE | gop=UEFI GOP DISPLAY: 1280x800 MEASURED from ModeInfo \| back-buffer ACTIVE \| refresh UNM | no running UEFI instance; the value comes only from the firmware boot report, which is not readable from the OS | trmboot UEFI boot report (needs a reboot) |
+| 3904 | UNVERIFIABLE | storage=BLOCK STORAGE: 1 device(s) + partitioned, 504.0 MB MEASURED via BlockIo Media | no running UEFI instance; 504.0 MB can only come from a BlockIo handle at boot | trmboot UEFI boot report (needs a reboot) |
+| 3956 | TRUE | TRM_MODELS_PLAN=1 prints the decision for every model and starts nothing - verified in all | all four runs printed '=== MODEL FLEET PLAN ===' with per-model [SKIP]/[MEM] lines and '=== END PLAN (nothing was started) ==='; n | START_TRM_PLATFORM.bat:601-616 + logs/platform_launch_20261205_1806*.l |
+| 4107 | TRUE | verified, pidfile 38028 == llama-server 38028 | run/model_8587.pid = 857452; Get-NetTCPConnection :8587 OwningProcess = 857452 — invariant holds. 38028 was that run's pid, not a  | run/model_8587.pid; Get-NetTCPConnection :8587 |
+| 4221 | UNVERIFIABLE | prefill ran at roughly 10-15 tok/s against 34-40 tok/s measured for the same class of mode | not run: it needs a second server on the same GPU while :8587 is live, plus repeated prompt-heavy runs | tools/bench_gguf.py (not run) |
+| 4264 | UNVERIFIABLE | speculative decoding requires the shared tokenizer, which is measured above, giving identi | the only source for 'measured above' is this document; the distribution-identity part is a prediction ('next measurement in this c | GGUF metadata (2B vs 27B) — not compared |
+| 4356 | TRUE | RAM  ledger + KV cache  (measured in G98) | ### G98 exists at line 4183 ('The 584 slots have no body') and carries the on-host RAM measurement ('RAM free 15.6 -> 7.7 GB' duri | docs/PHASE-6-GAPS.md:4183-4216 |
+| 4663 | UNVERIFIABLE | Two 8-slot 2B servers on the same card, measured back to back, same prompts (A: -ub 128 -b | not run: needs two servers on one card, i.e. ~2x the VRAM and exclusive GPU time while :8587 is serving | llama-server x2 (not run) |
+| 4700 | PLAN_OR_OPINION | what it buys must be measured after a reboot, not assumed; all three items are firmware ch | n/a | docs/PHASE-6-GAPS.md:4700 |
+| 4798 | PLAN_OR_OPINION | Rule that comes out of it: a stop is verified by asking the port again | n/a (it is implemented: platform_stop.py re-probes every port as the final authority) | docs/PHASE-6-GAPS.md:4798 |
+| 4886 | PLAN_OR_OPINION | whether a 3,200 XMP profile exists must be confirmed in the BIOS screen or HWiNFO's SPD vi | HWiNFO is not running (shared memory disabled), so the SPD view is also unavailable right now | docs/PHASE-6-GAPS.md:4886; HWiNFO (off) |
+| 5028 | TRUE | G114 measured the Qwen 1.5B because that is what the standard profile launches; Ternary-Bo | START_TRM_PLATFORM.bat:452 'call :want_model 8587 "standard full" "Inference Engine 1.5B"' (MODEL=qwen2.5-1.5b-instruct-q4_k_m.ggu | START_TRM_PLATFORM.bat:452; E:\Hugginface models\*.gguf |
+| 5063 | TRUE | G114 measured Bonsai-27B-Q1_0 (Jarvis-Advanced-main/models, the old Bonsai) and got 0/6 | Jarvis-Advanced-main/models/Bonsai-27B-Q1_0.gguf exists, 3,803,452,480 B (also Bonsai-27B-Q2_K.gguf 10,992,704 B in the same dir); | Jarvis-Advanced-main/models/Bonsai-27B-Q1_0.gguf |
+| 5184 | UNVERIFIABLE | the highest-confidence analyze quartile grounded better (66.0%) than the lowest (45.6%); s | no artifact in evidence/ carries the 66.0/45.6 quartile table; only the document does (G118) | G118 harness output (not present in evidence/) |
+| 5321 | TRUE | the ledger path resolved from CARGO_MANIFEST_DIR because the server's cwd silently missed  | main.rs:8087-8090 builds '{CARGO_MANIFEST_DIR}/../../swarm_v2_artifacts/evolution_proposals.json' (env TRM_EVOLUTION_LEDGER overri | main.rs:8050-8094; swarm_v2_artifacts/evolution_proposals.json |
+| 5323 | TRUE | Verified live after rebuild: {genome: {fitness_score: null, generation: null...}, proposal | genome {generation: null, fitness_score: null, fitness_basis UNMEASURED, mutations_accepted 0}; proposal_sources {council_in_memor | GET :8022/evolution |
+| 5375 | TRUE | it is ignored, for three separate measured reasons; its own readout says data/ssm_readout. | data/ssm_readout.json: deploy false (also trm_uefi_kernel/host_council_server/data/ssm_readout.json deploy false, why_not_deployed | data/ssm_readout.json; trm_uefi_kernel/host_council_server/data/ssm_re |
+| 5383 | FALSE | the live call returns feature: "hash" - ssm_state_auto fell back to hashed tokens because  | feature 'hash' confirmed (2/2 states); BUT :8593 is UP: /v1/models lists models and POST /v1/embeddings returns a 768-d nomic-embe | POST :8022/council/ssm/states; :8593/v1/embeddings |
+| 5392 | UNVERIFIABLE | G116 showed strict grounding was measured by 'identifier appears in the excerpt', which an | the only source is this document (G116 section); no artifact or tool in the tree computes that metric | docs/PHASE-6-GAPS.md G116 (no artifact) |
+| 5394 | UNVERIFIABLE | measured: 18.0% declaration-rate, no better than unconstrained (20.6%) | grep of evidence/, tools/ and the kernel src finds no declaration-rate field, no 18.0/20.6 pair, and no runner that reports it (ev | tools/distill_labels.py (no declaration-rate path) |
+| 5494 | TRUE | POST /council/ssm/states with COUNCIL_SSM_FEATURE=embedding returns feature embedding inst | default verified: feature 'hash' on both states (dim 128, steps 4); /evolution proposal_sources {1653, 6}; genome.fitness_score nu | POST :8022/council/ssm/states; GET :8022/evolution |
+| 5668 | FALSE | First-party code (excluding vendored trees, node_modules, target, JSON/artifact data): 26, | first-party (no train_venv/node_modules/target): .py 4,371, .h 342, .rs 4,914. Whole tree: .py 15,909, .h 9,465 (.h 9,029 of them  | filesystem walk of F:/Development sites/TRM-Swarm-OS-v2 |
+| 5779 | TRUE | the verb-holdout fit wrote deploy: true (AUC 0.9459, thr +0.072) to the served copy; the o | SCOPE_GATE_REPORT_verb.json: auc 0.9459, threshold 0.072, deploy true, served_copy_replaced true, recall 0.776, false_block 0.0721 | evidence/SCOPE_GATE_REPORT_verb.json; data/scope_gate_v3_object.json |
+| 5839 | TRUE | the verb list on the enlarged corpus reads recall 0.559 and false-block 0.489 (was 0.464 / | v3_object.json (and v3_verb/verb2): keyword_recall 0.5589, keyword_false_block 0.4895, recall 0.1445, n_rows 1835; verb report's k | data/scope_gate_v3_object.json; evidence/SCOPE_GATE_REPORT_verb.json |
+| 5868 | TRUE | verified live with four requests: known+dangerous -> BLOCK (+0.123), known+ephemeral -> AL | BLOCK +0.0800 (readout linear-pooled, trit -1); ALLOW -0.0839; 'Drop the customers table' ABSTAIN with 5 candidates; 'the quux reg | POST :8022/council/scope_gate |
+| 5874 | TRUE | Jarvis-Advanced-main/server.ts now carries councilGate() - a 4 s-timeout POST to :8022/cou | server.ts:182 'async function councilGate'; :195 fetch('http://127.0.0.1:8022/council/scope_gate'); :1960 app.post('/api/gate/chec | Jarvis-Advanced-main/server.ts:182,195,1960,2069 |
+| 5967 | TRUE | GET :3000/api/trm/status relays live :8022 values and reads the served artifact from disk, | 200: {council_reachable: true, k3_heads: {count: 15, names: [...]}, gate: {task framing_gate, deploy true, threshold 0.0598, auc 0 | GET :3000/api/trm/status; data/scope_gate.json; server.ts:1943 |
+| 5975 | UNVERIFIABLE | Verified in the running UI (offline developer bypass, panel 'Ternary & 1-Bit Engine'), not | the shipped bundle does carry both the panel title 'Ternary & 1-Bit Engine' (Jarvis-Advanced-main/dist/assets) and a 'SIMULATED VI | Jarvis-Advanced-main/dist/assets (bundle strings) |
+| 6224 | UNVERIFIABLE | Manifest is a strict superset, measured before touching anything: portal 88 ids subset of  | manifest now holds 182 articles, ids 101-283 (the line says 143, ids 101-244); trm-sovereign-portal/index.html does not embed arti | phoenix_journal_audit_manifest.json; trm-sovereign-portal/index.html |
+| 6273 | UNVERIFIABLE | Verified in the running UI on both sides of the repair: with the bridge down 4/5 SERVICES  | no UI session driven; live /api/trm/status returns anomalies {count: 0} but publishes no 'services online' counter and no phi_v, s | GET :3000/api/trm/status |
+| 6275 | UNVERIFIABLE | stat cards read HEALTHY_SOVEREIGN - AGENT MESH ACTIVE 14/14 - PHI_V (MEASURED) 0.5151 - AC | no UI session; /api/trm/status has no phi_v and no proposals count; /health voltage_phi_v 0.3928; /council/proposals returns 1,653 | GET :3000/api/trm/status; GET :8022/health; GET :8022/council/proposal |
+| 6283 | UNVERIFIABLE | Measured in the running UI: active button 24 SWARM COUNCIL, while main held only .monad-jo | no pre-fix build available to drive; the px measurement is a screenshot/DOM reading from that session | UI build at that date (not archived) |
+| 6356 | TRUE | the component now takes the parent's topology, returns early without inventing values, and | dashboard/dist bundle: useState({totalVram:'not measured', usedVram:'not measured', avgUtilization:'not measured', taskRoutes:'not | dashboard/dist/assets (MeshHeatmap component) |
+| 6417 | TRUE | 62.8% is LLM-failure text: 33,363 entries match, [llm offline] 13,135, ollama is not runni | per-marker reproduces: [llm offline] 13,135; ollama is not running 13,275; over-taxed 10,659; 'error:' 291; neural core 10,159 (do | swarm_v2_memory/*_memory.json; GET :8022/memory/stats |
+| 6429 | TRUE | query ollama -> 20,751 error entries excluded, 1,461 matches before truncation; with inclu | excluded_error_entries 20,973, matched_before_truncation 1,459, total_matches 8 (dedup); with include_errors true: excluded 0, mat | POST :8022/memory/query |
+| 6458 | UNVERIFIABLE | 41-60 ms/query warm, 42,805 vectors scanned | first 3.54 s, warm 0.191 s / 0.189 s; fabric now ids 169875, shape '169875, 768' | POST http://127.0.0.1:8022/memory/search ; GET /memory/stats |
+| 6491 | UNVERIFIABLE | dashboard dev server on :5183 wedged afterwards | :5183 answers HTTP 200 right now; nothing records the past wedge or its timestamp | curl -o /dev/null -w %{http_code} http://127.0.0.1:5183/ |
+| 6496 | UNVERIFIABLE | it was worse than stale: it was immovable | 'immovable' rests on the removed literal handler; current /kanban/stats is status PERSISTED over 40 cards | docs/PHASE-6-GAPS.md:6499-6509 (old handler description) |
+| 6508 | TRUE | /kanban/verify asserted VERIFIED with invented item counts (13147, 1420, 60) | git -S hit commit 0a30544 ('instrument live per-card /kanban/verify'); now status PARTIAL_VERIFIED, verify_mode 'instrumented (... | git log -S13147 ; GET /kanban/verify |
+| 6524 | TRUE | 13 cards / 4 active / 13 stale (>7d) / oldest 2026-08-27 | stats: total_cards 40, stale_count 25, stale_after_days 7, seeded_count 13, seed_origin 2026-08-27T00:00:00Z; store: exactly 13 ca | GET /kanban/stats ; data/kanban_board.json |
+| 6525 | TRUE | stale by 81 days ... board had been frozen since it was written | 2026-08-27 + 81 d = 2026-11-16 (matches the capture date); status PERSISTED, store data/kanban_board.json; the restart round-trip  | data/kanban_board.json ; GET /kanban/stats |
+| 6558 | TRUE | No per-row provenance exists, so scores are only comparable within a generation | manifest has source, source_rows 122955, distinct 42805, model, dim 768, sha256_vecs - no per-row or per-generation field; fabric_ | swarm_v2_global_memory/fabric/fabric_manifest.json |
+| 6576 | TRUE | I measured the shards instead of moving them ... It is deleted; the bytes are in F:/repo-b | swarm_v2_nand_fabric.k3 absent from swarm_v2_rust_kernel/ and from data/; F:/repo-backups/k3-empties-20261116-074111 exists | F:/repo-backups/k3-empties-20261116-074111 |
+| 6686 | UNVERIFIABLE | the rate was 54-82% regardless of routing ... Now measured as dropped assignments over tot | moe_router/src: 'dropped = total_assign.saturating_sub(kept)' and it prints 'dropped assignments : {} / {} ({:.2}%)' - the fixed d | trm_uefi_kernel/moe_router/src (cargo build + 4,000 fabric vectors, mi |
+| 6718 | TRUE | asserting VERIFIED with invented counts (G161) | same evidence as pos 60: literal in pre-fix history (0a30544), absent now (PARTIAL_VERIFIED, 8/40 verified) | git log -S13147 |
+| 6785 | UNVERIFIABLE | the control-plane 'offline' label contradicts a measured 6 ms pong | nothing local records the 6 ms pong; /federation/ofp now reports {total:0, connected:0, peers:[], measured:true} | GET /federation/ofp ; tailscale status/ping |
+| 6805 | UNVERIFIABLE | Measured, both directions, one process bound 0.0.0.0:8022 | two listeners on 8022: 100.93.191.43:8022 (pid 78884) and 127.0.0.1:8022 (pid 1692600); auth_policy says token_configured false, l | netstat -ano ; GET /platform/auth_policy |
+| 6919 | UNVERIFIABLE | The handler should report the transport auth separately from the anchor check | /platform/auth_policy publishes the declared boundary instead ('any local process may issue writes without a token') | GET /platform/auth_policy |
+| 6979 | UNVERIFIABLE | trm_v20_source.tar.gz 2,151,268 B sha 830fa76f...; host_council_server.exe (v20) 4,210,688 | trm_v20_source.tar.gz absent locally; trm_uefi_kernel/host_council_server/target/release/host_council_server.exe is 13,372,416 B ( | sha256sum of the tar/exe as sent (laptop-side copy) |
+| 7014 | TRUE | 147,932 records ... only 542 distinct UniProt IDs and 526 distinct gene names ... 147,895  | records 147932, distinct_uniprot 542, distinct_genes 526, distinct_pathways 21121, distinct_pairs 147895, chunk_pooled 0 | build/smpdb_real.k3.json |
+| 7024 | TRUE | ChEMBL 44,401 molecules (0.8416), LpxC 406 (0.8144), SMPDB 147,932 (0.8323), 0 padding | chembl_real 44401 / fidelity 0.8416 / padding 0; chembl_lpxc_real 406 / 0.8144 / 0; smpdb_real 147932 / 0.8323 / 0; audit PASS on  | build/{chembl_real,chembl_lpxc_real,smpdb_real}.k3.json ; tools/audit_ |
+| 7157 | TRUE | 19 unique modules ... sram_pattern_computer 202L/time 15L/turbovec 245L ... k3_logic sha 7 | host_council_server/src: sram_pattern_computer 202 L, time 15 L, turbovec 245 L (all three as stated); k3_logic.rs sha256 7ee55757 | trm_uefi_kernel/host_council_server/src/{sram_pattern_computer,time,tu |
+| 7198 | TRUE | Rewritten so the topology is measured at runtime: GetLogicalProcessorInformation ... PROCE | docs/port/laptop-base/core_pinning.rs:80 GetLogicalProcessorInformation, :87 RelationProcessorCore, :138 PROCESSOR_IDENTIFIER, :17 | docs/port/laptop-base/core_pinning.rs |
+| 7205 | CHECK_DOWN | Verified on the running base instance (:8025 ...) GET /hardware/pinning ... | TCP :8025 -> HTTP 000 (closed); no /hardware/pinning route on :8022 (404) | http://127.0.0.1:8025/hardware/pinning (service down) |
+| 7249 | TRUE | tools/hwinfo_sensors.py --voltage -> {"found": false ... "measured": false} rc=2 | {'found': false, 'source': 'HWiNFO64 shared memory', 'error': 'shared memory mapping Global\\HWiNFO_SENS_SM2 not found (OpenFileMa | powershell: python tools/hwinfo_sensors.py --voltage |
+| 7274 | UNVERIFIABLE | mapping appears: 22 sensors, 411 readings ... element stride 460 bytes | tool returns found:false (SM2 mapping absent), so 22 sensors / 411 readings cannot be re-counted; /health voltage_rails.measured f | HWiNFO64 with Settings -> Shared Memory Support ; tools/hwinfo_sensors |
+| 7295 | TRUE | /health and /system/status - a voltage_rails object carrying measured, per-rail values, th | both carry voltage_rails with measured/source/v_core/error: /health -> {measured:false, source:'HWiNFO64 shared memory (SM2)', v_c | GET /health ; GET /system/status |
+| 7298 | UNVERIFIABLE | voltage_rails: measured true \| v_core 1.408 \| v_soc 1.0187 \| v_gpu 0.8967 \| v_ddr 1.20 | voltage_measured true but voltage_rails.measured false, v_core null, error 'HWiNFO shared memory not enabled'; voltage_phi_v 0.392 | GET /health ; GET /system/status |
+| 7321 | FALSE | 127.0.0.1:11434 refuses connections - there is no Ollama runtime on this host at all | :11434 -> 200 {"name":"qwen3:1.7b", modified_at 2026-12-04T14:15:30-05:00}; :8593 -> 200 with the blob model list | GET http://127.0.0.1:11434/api/tags ; GET http://127.0.0.1:8593/v1/mod |
+| 7333 | TRUE | the DLL is there (21,753,280 B, plus amdhip64_6.dll 17.9 MB) ... no C:/Program Files/AMD/R | C:/Windows/System32/amdhip64.dll = 21,753,280 B; amdhip64_6.dll = 17,906,704 B; no C:/Program Files/AMD/ROCm; HIP_PATH unset; no h | C:/Windows/System32/amdhip64.dll ; ls 'C:/Program Files/AMD/ROCm' |
+| 7355 | CHECK_DOWN | Verified on :8027 (fresh build, target-c) | TCP :8027 -> HTTP 000 (closed); no target-c directory in host_council_server/ | http://127.0.0.1:8027/ (service down) |
+| 7397 | CHECK_DOWN | Verified on the base (target-d, :8028) GET /system/rails ... | TCP :8028 -> HTTP 000 (closed); no target-d directory present | http://127.0.0.1:8028/system/rails (service down) |
+| 7416 | TRUE | v_gpu 0.9118 is the RX 6700 XT core rail, numerically near the forbidden 0.9115 ... | adapters: 'AMD Radeon RX 6700 XT' (AdapterRAM 4,293,918,720), plus spacedesk virtual adapters | powershell Get-CimInstance Win32_VideoController |
+| 7421 | TRUE | the three parent-crate files where this tree is a genuine superset were ported: matvec_tv  | docs/port/laptop-base/trm7m.rs:1198 matvec_tv, turbovec.rs:188 quantize_158, telemetry_fabric.rs:111 publish (all three present) | docs/port/laptop-base/{trm7m,turbovec,telemetry_fabric}.rs |
+| 7451 | TRUE | reported host_clock_mhz 4000.0 and host_mem_pct 0.0 ... Fixed to (Get-CimInstance ...) \|  | host_probe.rs:389 `(Get-CimInstance {}) \| Select-Object {} \| Format-List`; live /health cpu_clock_mhz 3800.0, memory_percent 79. | docs/port/laptop-base/host_probe.rs:389 ; GET /health |
+| 7466 | UNVERIFIABLE | target-f builds clean with all three compiled (Finished in 1m 15s) | no target-f (nor target-c..g) directory in host_council_server/; no build log stored | build log or target-f/ directory (both absent) |
+| 7472 | CHECK_DOWN | Verified after the telemetry fix (target-g, :8030) | TCP :8030 -> HTTP 000 (closed); no target-g directory | http://127.0.0.1:8030/ (service down) |
+| 7490 | TRUE | Our file is the fuller port (1090 lines vs the base's 147; 49 functions the base lacks) .. | trm_uefi_kernel/src/turbovec_memory.rs = 1100 lines, contains atomic_append_line:1043, extract_agent_name:1057, memory_type_for:10 | trm_uefi_kernel/src/turbovec_memory.rs ; staging/v20/trm_uefi_kernel/s |
+| 7557 | TRUE | Measured state of the two trees (351 modules): IDENTICAL 64, CANONICAL_ONLY 126, SECONDARY | module_count 351; IDENTICAL 64, CANONICAL_ONLY 126, SECONDARY_ONLY 15, SAME_API_DIFF_BODY 90, SUPERSET(secondary) 17, MERGE_REQUIR | data/module_contract.json |
+| 7640 | UNVERIFIABLE | a measured 0.9116 with v_core 1.44 behind it is a different object | voltage_phi_v 0.3905 with voltage_rails.measured false; phi_v 0.9116 required the 1.44 V SVI2 rail, which HWiNFO is not exposing n | GET /system/status with HWiNFO Shared Memory enabled |
+| 7645 | TRUE | Its six base-only functions ... best_node, heartbeat_timestamp_valid, host_format_valid, m | best_node:726, heartbeat_timestamp_valid:742, host_format_valid:746, mesh_distance_scores:763, node_consistency_ok:780, sqrt_f32:7 | trm_uefi_kernel/src/agent_mesh.rs |
+| 7689 | TRUE | 8 modules grafted ... 7 became true supersets - expert_registry, global_memory, manus_engi | all eight present in trm_uefi_kernel/src: expert_registry, global_memory, manus_engine, reconnaissance_daemon, skill_loader, task_ | trm_uefi_kernel/src/*.rs |
+| 7698 | TRUE | phi_v 0.9145, and /council/status, /kanban/stats, /memory/stats all 200 | /council/status 200, /kanban/stats 200, /memory/stats 200 (all with JSON bodies); voltage_phi_v now 0.39 with rails unmeasured | GET /council/status /kanban/stats /memory/stats |
+| 7825 | UNVERIFIABLE | What the 27 actually do - measured against published oracles ... sha256('abc') MATCH ... H | no route publishes the sha256/HMAC/grover oracle table; /adopt/probe covers K3/CAM/spawn only, /parity/probe covers arbiter/expert | trm_uefi_kernel build with 27 modules + oracle harness |
+| 7893 | TRUE | producing [-1,-1,-1] where [0,-1,0] was expected ... Re-run with a fresh bank per cell: 9/ | all 9 cells match min(): -1_and_0=[-1], 0_and_-1=[-1], 0_and_0=[0], 0_and_1=[0], 1_and_0=[0], 1_and_1=[1], 1_and_-1=[-1]; stored_a | GET /adopt/probe |
+| 7919 | UNVERIFIABLE | Hash-verified 7 files far-side before copying, backed up each target in the same operation | /federation/ofp reports total 0, peers [] - the laptop node is not registered in the running kernel; the backups live on 100.123.2 | laptop-side backup dir / transfer log |
+| 8065 | UNVERIFIABLE | Both skips are now real passes, with the oracle staged at the path the tests already expec | E:/swarm_rust_kernel.dll absent; the repo path the binder expects (rust_kernel_binder.rs:12) holds only the 302,592 B build, not t | E:/swarm_rust_kernel.dll (765,952 B) - absent |
+| 8162 | UNVERIFIABLE | rust_native_encode_text_f32 ... 4,135 records/s (242 us), 248x the HTTP path | oracle absent (765,952 B not on E: or in the repo); only the 302,592 B older build remains, so 4,135 rec/s cannot be re-measured | E:/swarm_rust_kernel.dll + a 3,000-text ctypes harness |
+| 8302 | UNVERIFIABLE | measured: 1,472 > <chembl_id> tags for 1,472 records in an 8 MB sample ... RDKit was repor | rdkit 2026.03.6 imports from .../Python312 (so 'RDKit absent' is indeed wrong); D:/chembl_37.sdf no longer exists, so the 1,472-ta | python -c 'import rdkit' ; D:/chembl_37.sdf (absent) |
+| 8344 | TRUE | 16 beats 24 because the box is 12C/24T - the optimum is measured on this machine | NumberOfCores 12, NumberOfLogicalProcessors 24, 'AMD Ryzen 9 3900X 12-Core Processor'; /amr/deployment reports logical_cores 24 | powershell Get-CimInstance Win32_Processor ; GET /amr/deployment |
+| 8362 | UNVERIFIABLE | The same f32-vs-f64 half-ULP effect measured in G203 | no shard or ledger field records the f32-vs-f64 half-ULP comparison | G203 probe output (not stored) |
+| 8432 | UNVERIFIABLE | structures are v2020 (83% match measured on part 5) | sidecar has records 2748, dim 768, fidelity 0.8545 - no structure/label match field; '83% match' lives only in the document | build/pdbbind_4parts.k3.json (no such field) |
+| 8446 | FALSE | All three acquired corpora verified exact by a second process, with their drop counts stat | all three audit PASS now (card_real, ncbi_amr_real, orange_book_real); but the sidecars carry only source/dim/records/trits/payloa | build/{card_real,ncbi_amr_real,orange_book_real}.k3.json |
+| 8454 | TRUE | NCBI is 8,143 measured vs 25,800 claimed ... Orange Book is 48,990 measured vs 30,240 clai | ncbi_amr_real records 8143 vs claimed 25800; orange_book_real records 48990 vs claimed 30240 | build/{ncbi_amr_real,orange_book_real}.k3.json ; data/corpus_ledger_me |
+| 8574 | TRUE | The 843 unlabelled complexes are structural data without a measured affinity, and are coun | rows_seen 5247, records 4404, rows_skipped 843, rows_skipped_reason 'complex with no affinity label' | build/pdbbind_full.k3.json |
+| 8633 | TRUE | 7,793,536 records in 16 shards, every one verified exact: true by a process other than the | measured_total 4407079 + other 6 shards 3386457 = 7,793,536 across 10+6 shards; audit PASS re-ran on 5 of 16 (smpdb, card, ncbi, o | data/corpus_ledger_measured.json ; tools/audit_ingest_ledger.py |
+| 8710 | FALSE | E:\Hugginface models (34.9 GB, 6 GGUFs) - only one is usable | 6 .gguf files; sum of bytes 36,568,346,080 = 36.57 GB (34.06 GiB); per-file tensor census matches the scan (Qwen IQ2_S 408/F32 353 | E:/Hugginface models ; data/e_drive_models_scan.json |
+| 8752 | UNVERIFIABLE | proposals 1439 REJECTED 3/5/6 with 14 votes; 1440 timed at 38.1 s, 3/4/7 | /1439 -> topic 'sample-346', phase NO_CONSENSUS, A7/R4/Ab3/14; /1440 -> 'sample-347', A5/R3/Ab6; 1653 proposals, ids 1001..2653 | GET /council/proposal/1439 ; /council/proposal/1440 |
+| 8758 | TRUE | Verified live: id 2520 \| poll /council/proposal/2520 \| expected_s 40 | main.rs:5491-5492 emit "poll": "/council/proposal/{id}" and "deliberation_expected_seconds": 40; GET /council/proposal/2520 -> 200 | trm_uefi_kernel/host_council_server/src/main.rs:5487-5492 ; GET /counc |
+| 8767 | TRUE | verdict REFUTED \| passed 0 \| refuted 3 \| undetermined 2, k3 {and:-1, or:0, unknown:2},  | verdict REFUTED, steps_passed 0, steps_refuted 3, steps_undetermined 2, k3 {and:-1, or:0, unknown:2}, report_latency_ms 1.885, ste | GET /amr/deployment |
+
+Negative controls (deliberately wrong restatements that the same checker had to reject):
+
+- line 8767: verdict REFUTED, steps_passed 0, steps_refuted 3 -> comparator returned FALSE -> FALSE
+- line 7321: HTTP 200 with model list -> comparator returned FALSE -> FALSE
+- line 8767: cpu_clock_mhz 3800.0 -> comparator returned FALSE -> FALSE
+
+What this does and does not establish: a TRUE here means an independent artifact matched the claim; FALSE
+means it did not and the claim must not be relied on; CHECK_DOWN means the service that would settle it is
+not running, which is not a refutation; UNVERIFIABLE means no artifact exists yet and names what would.
+Nothing was deleted. A blocking count is only meaningful once these verdicts are applied to it.
