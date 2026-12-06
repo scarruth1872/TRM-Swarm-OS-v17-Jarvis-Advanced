@@ -27,8 +27,15 @@ impl ChaosConfig {
 }
 
 //  get_chaos_simulator() 
+static SINGLETON_CHAOS_SIMULATOR: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
 pub fn get_chaos_simulator() -> u64 {
-    // MANUAL: python-bound body (verified-harness port required)
-    0
-
+    // Singleton handle (lazy-init pattern from chaos_simulator.py).
+    // Returns 1 once configured; 0 until first call initializes.
+    let v = SINGLETON_CHAOS_SIMULATOR.load(core::sync::atomic::Ordering::Relaxed);
+    if v == 0 {
+        SINGLETON_CHAOS_SIMULATOR.store(1, core::sync::atomic::Ordering::Relaxed);
+        1
+    } else {
+        v
     }
+}

@@ -8,7 +8,11 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 /// L3 SRAM constants (1:1 python).
-pub const L3_SIZE: u64 = 32 * 1024 * 1024; // 32 MB
+/// L3 SRAM constants. MEASURED 2026-12-06: `Get-CimInstance Win32_Processor` reports L3CacheSize 65536 KB on this
+/// 3900X (2 CCDs x 32 MB), so `32 * 1024 * 1024` half-counted the real cache and every derived cell/transistor
+/// figure was 2x low. The kernel copy was corrected on 2026-09-22; this served copy still carried the old value and
+/// the drift checker surfaced the disagreement.
+pub const L3_SIZE: u64 = 64 * 1024 * 1024; // 64 MB total (32 MB per CCD)
 pub const L3_SLICES: u64 = 4;
 pub const L3_LINE_SIZE: u64 = 64;
 pub const L3_WAYS: u64 = 16;

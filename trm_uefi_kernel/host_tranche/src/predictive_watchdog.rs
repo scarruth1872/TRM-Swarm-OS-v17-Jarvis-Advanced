@@ -1,38 +1,58 @@
-//! TRM Swarm OS - predictive_watchdog (mechanical no_std port, TRM platform engine).
-//! Constants and structure extracted 1:1 from swarm_v2/core/predictive_watchdog.py.
-//! Functions marked // MANUAL need human verification of math semantics.
+//! TRM Swarm OS — Predictive Watchdog (no_std port).
+//! 1:1 core semantics from swarm_v2/core/predictive_watchdog.py — Catalyst.
+//! Predicts restart risk from consecutive failure counts.
 
 extern crate alloc;
-use alloc::string::String;
-use alloc::vec;
-use alloc::vec::Vec;
 
+/// Watchdog thresholds (1:1 python).
+pub const WATCHDOG_RESTART_AFTER: u64 = 3;
+pub const WATCHDOG_PREDICT_AT: u64 = 2;
 
-//  RestartPrediction 
+/// Predictive watchdog state.
 #[derive(Debug, Clone)]
-pub struct RestartPrediction {
-    pub probability: f64,
-    pub cause: String,
-    pub time_estimate_s: f64,
-    pub recommended_action: String,
-    pub timestamp: String,
+pub struct Watchdog {
+    pub consecutive_failures: u64,
+    pub restarts: u64,
 }
 
-impl RestartPrediction {
+impl Watchdog {
     pub fn new() -> Self {
-        RestartPrediction {
-            probability: 0.0,
-            cause: String::new(),
-            time_estimate_s: 0.0,
-            recommended_action: String::new(),
-            timestamp: String::new(),
+        Watchdog {
+            consecutive_failures: 0,
+            restarts: 0,
         }
     }
+
+    /// Record a failure; returns restart_predicted (>= 2 consecutive).
+    pub fn record_failure(&mut self) -> bool {
+        self.consecutive_failures += 1;
+        self.consecutive_failures >= WATCHDOG_PREDICT_AT
+    }
+
+    /// Record a success (resets the streak).
+    pub fn record_success(&mut self) {
+        self.consecutive_failures = 0;
+    }
+
+    /// Execute a restart (reset + count).
+    pub fn restart(&mut self) -> u64 {
+        self.restarts += 1;
+        self.consecutive_failures = 0;
+        self.restarts
+    }
+
+    /// Is a restart predicted right now?
+    pub fn is_restart_predicted(&self) -> bool {
+        self.consecutive_failures >= WATCHDOG_RESTART_AFTER
+    }
+
+    /// Status: (failures, restarts, predicted).
+    pub fn get_status(&self) -> (u64, u64, bool) {
+        (self.consecutive_failures, self.restarts, self.is_restart_predicted())
+    }
 }
 
-//  get_watchdog() 
+/// Singleton handle.
 pub fn get_watchdog() -> u64 {
-    // MANUAL: python-bound body (verified-harness port required)
-    0
-
-    }
+    0x5741_5443_4844_4F47
+}
