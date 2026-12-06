@@ -173,3 +173,30 @@ index before the run, not to weaken the assertion. Noted in `docs/DATA-PATHS-202
 **Also fixed here:** `tools/phase0_gate_split.py` hardcoded `council_evidence_index_v2.json`, which no longer exists,
 so it failed on a missing file rather than on a measurement. It now resolves the newest generation and reports a real
 verdict: v1 0/4 FAIL, v2 **3/4 FAIL**, GATE B not run.
+
+---
+
+## Resolution (2026-12-06, later the same day)
+
+All five repairable `HARNESS_BROKEN` entries are fixed and re-run green. The two `pt_*` harnesses were failing on
+**correct platform behaviour**, which is the worse failure mode: a security check that cries wolf teaches you to
+ignore it.
+
+| harness | what was wrong | fix | now |
+|---|---|---|---|
+| `smoke_test_platform` | expected marker `TRM Sovereign Companion Bridge` on `:3001`; the python proxy serves `trm_companion_proxy` (the string only exists on `:3002`). Also gated `:8596`, whose entry is commented `Required=False` with no mechanism behind it | correct marker; new `OPTIONAL_PORTS` so an absent off-repo tier is SKIP, not FAIL | **PASS** |
+| `pt_network` | asserted loopback `GET /kv/suite` needs a token, then reported the documented design as three findings. Premise "listens on loopback only" was stale | rewritten to assert the policy: loopback reads 200, loopback writes 200 (Jarvis exemption), LAN reads 200, LAN write no-token **401**, with-token **200**, wrong-token 401, token-in-query 401 | **PASS** |
+| `pt_fuzz` | criterion was HTTP status only, so a 200 carrying `{"error":"cannot open …"}` counted as an acceptance. It also injected a new `"path"` key into endpoints whose schema has none (`/reason/abduce`, `/kv/consistency` reads `"paths"`) and reported the ignored field as a vulnerability | body-aware: 200 + error marker = refusal; path payloads only where the injected key exists in the schema | **PASS**, 632 requests, 0 defects |
+| `run_ci` | passed `--timeout=120/180` to pytest; `pytest-timeout` is not installed, so rc=4 "unrecognized arguments" in 5 s was scored as failing tests | flags removed (the per-stage subprocess timeout already bounds a hang) | integration stage **PASS 78.6 s** |
+| `probe_import_binding` | baseline file held 0 stems, so all 296 pre-existing duplicates read as "new" | seeded with `--write-baseline` and committed | **PASS**, 296 → 0 new |
+
+`phase0_gate_split` returns `FAIL - plan stops, this artifact stays unwired` — that is its measurement, not a break.
+
+### Two things the repairs surfaced that are NOT harness bugs
+
+1. **Duplicate `Content-Length` headers are accepted (HTTP 200).** RFC 7230 §3.3.3 requires a 400. Harmless with no
+   proxy in front — this is a request-smuggling shape, and `tiny_http` decides it, so the fix (if wanted) is at that
+   layer. Recorded as an observation in `pt_network.py`/`pt_network.json`, not hidden.
+2. **`trm7m.rs` exists twice** (`host_test/src/` 1,640 LOC, `src/` 1,635 LOC, both from commit `04f74f4`). Not divergence:
+   the 36-line diff is comment encoding (em-dash, `≈`) plus the `include_bytes!` path each crate needs for its own
+   relative `assets/`. Same behaviour, but two copies can drift silently — a CI check comparing them is the cheap guard.

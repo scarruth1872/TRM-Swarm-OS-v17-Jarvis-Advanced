@@ -125,14 +125,30 @@ def main():
         code, _ = raw_post(path, json.dumps(base).encode())
         results.append({"endpoint": path, "payload": "baseline", "status": code})
         for label, body in payloads(base):
+            # Only send path-shaped payloads where the endpoint actually reads a path. MEASURED 2026-12-06:
+            # /reason/abduce takes {rulebase, observation, ...} and ignores an unknown "path" key, so a traversal
+            # string there is evaluated by nobody and the 200 is correct - the harness was inventing a field and
+            # then reporting the server for not validating it.
+            # The payloads below inject a NEW key "path" (singular). If the endpoint's schema has no "path", the value is
+            # read by nobody and a 200 is correct - /kv/consistency reads "paths" (plural), and the first version of this
+            # guard tested for either key, so it kept reporting a correct 200 as an acceptance.
+            if label in ("path-traversal", "absolute-path", "nul-in-path") and "path" not in base:
+                continue
             code, snippet = raw_post(path, body)
             results.append({"endpoint": path, "payload": label, "status": code})
             if code >= 500 or code == 0:
                 panics.append({"endpoint": path, "payload": label, "status": code,
                                "detail": snippet.decode("utf-8", "replace")[:160]})
             elif code == 200 and label in ("path-traversal", "absolute-path", "nul-in-path"):
-                panics.append({"endpoint": path, "payload": label, "status": code,
-                               "detail": "ACCEPTED a hostile path (200)"})
+                # MEASURED 2026-12-06: status alone is not acceptance. The same request returned 200 with
+                # {"error":"cannot open '../../../../Windows/win.ini': ... (os error 3)"} - the path was refused and
+                # the server said so. Any error marker means the body rejected it; only a clean 200 is an acceptance.
+                body_txt = (snippet or b"").decode("utf-8", "replace").lower()
+                refused = any(m in body_txt for m in ('"error"', "cannot open", "not found", "invalid", "rejected", "denied"))
+                if not refused:
+                    panics.append({"endpoint": path, "payload": label, "status": code,
+                                   "detail": "ACCEPTED a hostile path (200 and no error in body)",
+                                   "body": body_txt[:160]})
 
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({"requests": len(results), "results": results, "defects": panics}, indent=1),

@@ -1,13 +1,19 @@
 {
- "no_token": 200,
- "wrong_token": 200,
- "token_in_query": 200,
+ "loopback": "127.0.0.1",
+ "lan": "192.168.1.176",
+ "loopback_read_no_token": 200,
+ "loopback_write_no_token": 200,
+ "lan_read_no_token": 200,
+ "lan_write_no_token": 401,
+ "lan_write_with_token": 200,
+ "lan_write_wrong_token": 401,
+ "lan_write_token_in_query": 401,
  "garbage_request_line": "HTTP/1.1 400 Bad Request",
  "oversized_header": "HTTP/1.1 200 OK",
  "http_0_9": "HTTP/1.1 400 Bad Request",
  "nul_in_path": "HTTP/1.1 404 Not Found",
  "conflicting_content_length": "HTTP/1.1 200 OK",
- "60_requests_seconds": 0.16,
+ "60_requests_seconds": 36.96,
  "outbound_connections": [
   "none"
  ]

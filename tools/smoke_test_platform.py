@@ -47,7 +47,9 @@ SERVICES: list[tuple[str, int, str, str, bool]] = [
     # launcher was never asked to start. Still probed, reported, and never able to pass the gate silently.
     ("Council API (app_v2)",    8099, "/health", "v5_online", True),
     ("Jarvis (tsx server.ts)",  3000, "/health", "jarvis",    True),
-    ("Companion Proxy (py)",    3001, "/health", "TRM Sovereign Companion Bridge", True),
+    # MEASURED 2026-12-06: the python proxy answers {"service":"trm_companion_proxy",...}; the string
+    # "TRM Sovereign Companion Bridge" appears only on :3002. Expecting it here made a healthy proxy fail.
+    ("Companion Proxy (py)",    3001, "/health", "trm_companion_proxy", True),
     ("Companion Bridge (rust)", 3002, "/health", "TRM Sovereign Companion Bridge", True),
     # The dashboard is HTML by design, so it is the one service allowed to serve a page.
     # Measured 2026-11-09: the v20 kernel binds a SECOND listener on :5183 and serves its own
@@ -84,6 +86,12 @@ PROFILE_TIERS: dict[int, tuple[str, ...]] = {
     8595: ("full",),
 }
 # services this launcher does not manage at all (see the notes beside their entries)
+# A tier that may legitimately be absent must not fail the gate. 8596's own entry is commented
+# "Required=False" but there was no mechanism for that, so it failed every sweep (measured 2026-12-06:
+# connection refused; binary and GGUF live off-repo).
+OPTIONAL_PORTS: dict[int, str] = {
+    8596: "optional tier: binary and GGUF live off-repo",
+}
 UNMANAGED_PORTS: dict[int, str] = {
     8099: "not started by the launcher (app_v2 refuses a second instance)",
     8588: "not started by the launcher (no trm_server step)",
@@ -192,7 +200,11 @@ def main(argv=None) -> int:
         if port in UNMANAGED_PORTS:
             skipped.append({"name": name, "port": port, "why": UNMANAGED_PORTS[port]})
             continue
-        results.append(probe(name, port, path, marker, expect_json, args.host, args.timeout))
+        r = probe(name, port, path, marker, expect_json, args.host, args.timeout)
+        if not r.ok and port in OPTIONAL_PORTS and "refused" in (getattr(r, "detail", "") or "").lower():
+            skipped.append({"name": name, "port": port, "why": OPTIONAL_PORTS[port]})
+            continue
+        results.append(r)
 
     failed = [r for r in results if not r.ok]
 

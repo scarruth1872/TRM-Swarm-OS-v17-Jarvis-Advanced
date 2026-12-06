@@ -93,12 +93,14 @@ def main() -> int:
         "unit": ([PY, "-m", "pytest", "-q", "-m",
                   "not integration and not asgi and not integration_live"],
                  args.unit_timeout),
-        "integration": ([PY, "-m", "pytest", "-q", "-m", "integration", "--timeout=120"],
+        # --timeout is only valid when pytest-timeout is installed. MEASURED 2026-12-06: it is not, so pytest exited
+        # rc=4 "unrecognized arguments" in 5 s and the stage was scored as a test failure. The per-stage subprocess
+        # timeout below already bounds a hang, so the flag buys nothing here.
+        "integration": ([PY, "-m", "pytest", "-q", "-m", "integration"],
                         args.integration_timeout),
         # Real HTTP against the nine live ports. --timeout is per-test; the Rust
         # council deliberation alone measured ~16s, so allow 180s.
-        "integration_live": ([PY, "-m", "pytest", "-q", "-m", "integration_live",
-                              "--timeout=180"],
+        "integration_live": ([PY, "-m", "pytest", "-q", "-m", "integration_live"],
                              args.integration_live_timeout),
         "ledger": ([PY, os.path.join("tools", "test_ledger_concurrency.py"), "8", "125"],
                    args.ledger_timeout),
