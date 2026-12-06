@@ -4324,6 +4324,45 @@ fn days_from_civil(y: i64, m: i32, d: i32) -> i64 {
 
 /// Read a JSON body and hand it to a reasoning handler. A malformed body becomes a 400 with the parse error,
 /// never a defaulted `{}` — an empty request answers UNKNOWN to everything and looks like caution.
+/// `POST /sram/bind` — the real holographic bind, callable and self-measuring.
+///
+/// `sram_fourier` was declared at `main.rs:60` and never called, so the plate-HRR convolution existed, was tested,
+/// and was unreachable, while the only "holographic" function in the served crate was `a/2 + b/2`. This returns the
+/// round-trip it claims: bind b into c, unbind c with a, and report the cosine between the recovered vector and b.
+fn sram_bind_handler(body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let n = body.get("n").and_then(|v| v.as_u64()).unwrap_or(256).max(8) as usize;
+    let seed_a = body.get("seed_a").and_then(|v| v.as_u64()).unwrap_or(11);
+    let seed_b = body.get("seed_b").and_then(|v| v.as_u64()).unwrap_or(22);
+    let arr = |k: &str| {
+        body.get(k).and_then(|v| v.as_array()).map(|a| {
+            a.iter().filter_map(|x| x.as_f64()).collect::<Vec<f64>>()
+        })
+    };
+    let (a, b, source) = match (arr("a"), arr("b")) {
+        (Some(x), Some(y)) if x.len() >= 8 && x.len() == y.len() => (x, y, "caller-supplied"),
+        _ => (
+            sram_fourier::gaussian_vec(n, seed_a),
+            sram_fourier::gaussian_vec(n, seed_b),
+            "gaussian(seed_a, seed_b)",
+        ),
+    };
+    let bound = sram_fourier::circular_bind(&a, &b);
+    // Report BOTH unbinds, because they are not equivalent and the difference is the point: dividing the spectra is
+    // exact, correlating is the practical HRR approximation (measured 0.67-0.74 on Gaussian vectors, not 1.0).
+    let exact_cos = sram_fourier::cosine(&sram_fourier::fourier_unbind_exact(&bound, &a), &b);
+    let corr_cos = sram_fourier::cosine(&sram_fourier::circular_unbind(&bound, &a), &b);
+    Ok(json!({
+        "implementation": "circular convolution (Plate HRR); multiplication in frequency domain is convolution in time domain",
+        "vector_source": source,
+        "n": a.len(),
+        "roundtrip_cosine_exact": exact_cos,
+        "roundtrip_cosine_correlation": corr_cos,
+        "roundtrip_ok": exact_cos > 0.999,
+        "bound_sample": bound.iter().take(4).cloned().collect::<Vec<f64>>(),
+        "note": "exact = spectrum division; correlation = practical HRR and only approximate; a midpoint (a/2 + b/2) cannot be unbound at all"
+    }))
+}
+
 fn route_reason<F>(
     request: &mut tiny_http::Request,
     status: &mut u16,
@@ -6698,6 +6737,8 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         route_reason(&mut request, &mut status_code, &mut response_json, crate::kv_routes::conflict)
     } else if method == Method::Post && url.starts_with("/kv/uncertainty") {
         route_reason(&mut request, &mut status_code, &mut response_json, crate::kv_routes::uncertainty)
+    } else if method == Method::Post && url.starts_with("/sram/bind") {
+        route_reason(&mut request, &mut status_code, &mut response_json, sram_bind_handler)
     } else if method == Method::Post && url.starts_with("/kv/peerreview") {
         route_reason(&mut request, &mut status_code, &mut response_json, crate::kv_routes::peerreview)
     } else if method == Method::Post && url.starts_with("/kv/reproducibility") {

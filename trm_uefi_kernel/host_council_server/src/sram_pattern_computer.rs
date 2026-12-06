@@ -176,7 +176,13 @@ pub fn pattern_hdc_bind(hv_a: &[u8], hv_b: &[u8]) -> Vec<u8> {
 }
 
 /// 14. Holographic Associative Memory: phase interference pattern.
-pub fn pattern_holographic_interference(a: &[i16], b: &[i16]) -> Vec<i16> {
+/// Midpoint mix of two patterns — **not** a holographic bind.
+///
+/// Renamed from `pattern_holographic_interference` on 2026-12-06. `a/2 + b/2` is an average: it is not invertible,
+/// has no unbind, and cannot superpose, so nothing can be recalled from it. The name invited exactly the claim the
+/// platform is not entitled to make. The real circular-convolution bind (Plate HRR) lives in `sram_fourier` and is
+/// reachable at `POST /sram/bind`; this function remains because `bench.rs` times it.
+pub fn pattern_midpoint_mix(a: &[i16], b: &[i16]) -> Vec<i16> {
     let n = a.len().min(b.len());
     (0..n).map(|i| (a[i] / 2).saturating_add(b[i] / 2)).collect()
 }
@@ -199,4 +205,37 @@ pub fn pattern_onn_sync(phases: &[i32], coupling_k: i32) -> Vec<i32> {
 /// L3 capacity: slices * ways * line_size * transistors.
 pub fn l3_capacity_bits() -> u64 {
     L3_SLICES * L3_WAYS * L3_LINE_SIZE * 8
+}
+
+#[cfg(test)]
+mod midpoint_vs_bind_tests {
+    use super::*;
+    use crate::sram_fourier::{circular_bind, circular_unbind, cosine, gaussian_vec};
+
+    /// Three claims, measured on the same data (n=256, Gaussian keys):
+    ///   1. the exact inverse (`fourier_unbind_exact`) recovers b                    -> cosine ≈ 1.0
+    ///   2. the practical correlation unbind (`circular_unbind`) does NOT             -> cosine well below 1
+    ///   3. a midpoint (`a/2 + b/2`) cannot be unbound at all                         -> cosine well below 1
+    #[test]
+    fn only_the_exact_inverse_round_trips() {
+        use crate::sram_fourier::{circular_bind, circular_unbind, fourier_unbind_exact};
+
+        let n = 256usize;
+        let a = gaussian_vec(n, 7);
+        let b = gaussian_vec(n, 9);
+        let c = circular_bind(&a, &b);
+
+        let exact = cosine(&fourier_unbind_exact(&c, &a), &b);
+        assert!(exact > 0.999, "the exact inverse must round-trip, got cosine {exact}");
+
+        let corr = cosine(&circular_unbind(&c, &a), &b);
+        assert!(corr < 0.99, "correlation must not pass as exact, got cosine {corr}");
+
+        let a_i: Vec<i16> = a.iter().map(|x| (x * 1000.0) as i16).collect();
+        let b_i: Vec<i16> = b.iter().map(|x| (x * 1000.0) as i16).collect();
+        let mixed: Vec<f64> = pattern_midpoint_mix(&a_i, &b_i).iter().map(|x| *x as f64).collect();
+        let b_f: Vec<f64> = b_i.iter().map(|x| *x as f64).collect();
+        let mid = cosine(&mixed, &b_f);
+        assert!(mid < 0.99, "a midpoint must not look like a bind, got cosine {mid}");
+    }
 }

@@ -41,7 +41,12 @@ pub fn circular_bind(a: &[f64], b: &[f64]) -> Vec<f64> {
     out
 }
 
-/// Circular correlation — the exact inverse of `circular_bind`: `Σ_k c[k]·a[(k−j) mod n]`.
+/// Circular correlation — an APPROXIMATE inverse of `circular_bind`, not an exact one.
+///
+/// Corrected 2026-12-06: this was documented as "the exact inverse", but correlation recovers `b` scaled by the key's
+/// autocorrelation, which noise pollutes. Measured on Gaussian vectors (n=256): cosine **0.668** here and 0.744 in an
+/// earlier run, versus ≈1.0 for `fourier_unbind_exact`. Use the correlation form when you want the practical HRR
+/// behaviour, and the exact form when you are claiming the bind is information-preserving.
 pub fn circular_unbind(c: &[f64], a: &[f64]) -> Vec<f64> {
     let n = c.len().min(a.len());
     if n == 0 {

@@ -386,7 +386,7 @@ pub fn article118_stress(n: usize) -> serde_json::Value {
         let r11 = sp::pattern_systolic_matmul(&ma, &mb, dim);
         let r12 = sp::pattern_sparse_attention(&scores, 4);
         let r13 = sp::pattern_hdc_bind(&hv_a, &hv_b);
-        let r14 = sp::pattern_holographic_interference(&hg_a, &hg_b);
+        let r14 = sp::pattern_midpoint_mix(&hg_a, &hg_b);
         let r15 = sp::pattern_onn_sync(&phases, 3);
         let ok = !r1.is_empty()
             && !r2.is_empty()
@@ -483,7 +483,7 @@ pub fn sram_pattern_breakdown(n: usize) -> serde_json::Value {
     out.insert("pattern_systolic_matmul".into(), json!(time_ns(n, || { let _ = sp::pattern_systolic_matmul(&ma, &mb, dim); })));
     out.insert("pattern_sparse_attention".into(), json!(time_ns(n, || { let _ = sp::pattern_sparse_attention(&scores, 4); })));
     out.insert("pattern_hdc_bind".into(), json!(time_ns(n, || { let _ = sp::pattern_hdc_bind(&hv_a, &hv_b); })));
-    out.insert("pattern_holographic_interference".into(), json!(time_ns(n, || { let _ = sp::pattern_holographic_interference(&hg_a, &hg_b); })));
+    out.insert("pattern_midpoint_mix".into(), json!(time_ns(n, || { let _ = sp::pattern_midpoint_mix(&hg_a, &hg_b); })));
     out.insert("pattern_onn_sync".into(), json!(time_ns(n, || { let _ = sp::pattern_onn_sync(&phases, 3); })));
     let total: f64 = out.values().filter_map(|v| v.as_f64()).sum();
     json!({

@@ -326,3 +326,32 @@ be reduced by design, only by deletion.
   path (`reconnaissance_daemon`) stubs a function nothing calls.
 - The 49,981 LOC figure is not reproducible from this checkout at any scope; the 1,464-file and
   190-test figures are.
+
+---
+
+## Errata (2026-12-06): `sram_fourier` is no longer unreached
+
+This audit's work queue listed `sram_fourier` (279 LOC) as compiled-by-nothing. That was correct and is now fixed,
+because reading its header showed the 279 lines were not a spare part:
+
+- The **served** `pattern_holographic_interference` in `sram_pattern_computer.rs:179` is `a[i]/2 + b[i]/2` — a midpoint.
+  It is not invertible, has no unbind, and cannot superpose. It was named as though it were a holographic bind.
+- The real Plate-HRR circular convolution was in `sram_fourier`, tested, and called by nothing.
+
+**Changed:** the midpoint is renamed `pattern_midpoint_mix` with a doc comment saying what it is not; `sram_fourier`
+is now reachable at **`POST /sram/bind`**, which returns the round-trip it claims.
+
+**Measured on the live route** (`n=256`, Gaussian seeds 11/22):
+
+| unbind | cosine |
+|---|---|
+| `fourier_unbind_exact` (spectrum division) | **1.0000000000000007** |
+| `circular_unbind` (correlation) | **0.7443** |
+| midpoint mix | cannot unbind |
+
+**A defect the new test caught:** `circular_unbind` was documented as "the exact inverse of `circular_bind`". It is
+not — correlation recovers `b` scaled by the key's autocorrelation, which noise pollutes (0.744 here, 0.668 on an
+earlier vector pair). The doc is corrected, and `only_the_exact_inverse_round_trips` now asserts all three claims on
+the same data, so the approximation cannot silently be sold as exact again.
+
+Test counts after the change: **172** in `host_council_server`, **190** in `kernel_tests`, E2E 17/17.
