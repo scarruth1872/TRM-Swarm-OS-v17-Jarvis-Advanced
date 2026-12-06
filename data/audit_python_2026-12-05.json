@@ -1,0 +1,135 @@
+{
+  "audit": "python_and_web_layer",
+  "date": "2026-12-05",
+  "measured_at": "2026-12-06",
+  "head_at_issue": "9d71afa",
+  "head_at_finish": "fe94a0f",
+  "method": "netstat -ano LISTEN -> PID; Get-CimInstance Win32_Process -> command line; curl of / and /health; AST classification of tools; filename/header-date classification of docs. No service was restarted, rebuilt or stopped.",
+  "services": [
+    {
+      "port": 3000,
+      "pid": 744392,
+      "process": "node.exe (tsx loader)",
+      "entry": "Jarvis-Advanced-main/server.ts",
+      "evidence_cmdline": "node --require Jarvis-Advanced-main/node_modules/tsx/dist/preflight.cjs --import .../loader.mjs server.ts",
+      "root_response": "200 text/html with @react-refresh HMR hook, X-Powered-By: Express",
+      "health": "{\"service\":\"jarvis\",\"pid\":744392,\"port\":3000,\"node\":\"v23.1.0\"}",
+      "platform_member": true,
+      "note": "Started by START_TRM_PLATFORM.bat [4/9]; proxies /api to kernel :8022 and enforces :8022/council/scope_gate"
+    },
+    {
+      "port": 3001,
+      "pid": 132168,
+      "process": "python.exe 3.11.9 (BaseHTTP/0.6)",
+      "entry": "trm_uefi_kernel/trm_companion_proxy.py",
+      "root_response": "200 JSON {service: trm_companion_proxy, status: ok, port: 3001, monad_anchor: 0x4D4F4E4144000001, upstreams.council_8022.reachable: true}",
+      "platform_member": true,
+      "note": "Second listener on 100.93.191.43:3001 is tools/tailnet_bridge.py PID 661476, a tailnet forwarder onto 127.0.0.1:3001"
+    },
+    {
+      "port": 3002,
+      "pid": 93972,
+      "process": "trm_companion_bridge.exe (Rust, tiny-http)",
+      "entry": "trm_uefi_kernel/trm_companion_bridge/target/release/trm_companion_bridge.exe",
+      "root_response": "200 JSON {service: TRM Sovereign Companion Bridge, version: v19.001, endpoints: 7 /companion/* routes}",
+      "platform_member": true
+    },
+    {
+      "port": 5183,
+      "pid": 553540,
+      "process": "node.exe (vite)",
+      "entry": "dashboard/ (vite.js --port 5183 --host 127.0.0.1)",
+      "root_response": "200 text/html, title 'TRM SWARM OS | LCARS INTERFACE', vite HMR hook",
+      "platform_member": true,
+      "note": "dashboard/public is the static asset dir served through this vite host"
+    }
+  ],
+  "not_serving": {
+    "8099": "nothing listening; retired Python council",
+    "8593": "llama-server.exe embeddings (200 /health {\"status\":\"ok\"}), not part of the four",
+    "11434": "ollama.exe serve, 200, flagged contradiction, untouched",
+    "trm-sovereign-portal": "static site, own git history (179 articles), no listener",
+    "openfang": "vendored third-party Rust agent framework v0.6.9, own git, never started",
+    "swarm_v2": "retired FastAPI app, no listener"
+  },
+  "python_layer": {
+    "modules": 334,
+    "modules_cmd": "find swarm_v2 -name '*.py' -not -path '*/__pycache__/*' | wc -l",
+    "routers": 22,
+    "router_endpoints": 269,
+    "app_level_endpoints": 9,
+    "verdict": "retired",
+    "evidence": [
+      "START_TRM_PLATFORM.bat step 8: ':: [8/9] RETIRED - the Python Council API (8099) is no longer part of the boot' with measured G48 A12/R1 result with 8099 stopped",
+      "tools/smoke_test_platform.py UNMANAGED_PORTS[8099] = 'not started by the launcher (app_v2 refuses a second instance)'",
+      "docs/HANDOFF-TO-ANTIGRAVITY-2026-12-05.md: '8099 | down | retired Python council. Nothing started by the launchers; do not revive it'",
+      "GET :8022/health -> \"python_active\": false",
+      "logs/app_v2_8099.err last write 2026-11-11 11:14:53",
+      "netstat -ano: no LISTENING row for 8099"
+    ],
+    "intended_to_return": false,
+    "re_enable_path": "manual only: SWARM_PORT=8099 PYTHONPATH=. python -m swarm_v2.app_v2",
+    "leftover_starters": ["launcher.py:56-58 (not called by START_TRM_PLATFORM.bat)", "run_v2.ps1:30 -> uvicorn :8021", "ecosystem.config.js:6 -> uvicorn :8021"]
+  },
+  "tools": {
+    "total_py": 264,
+    "total_cmd": "ls tools/*.py | wc -l",
+    "handoff_baseline": 263,
+    "delta_reason": "tools/platform_probe.py added 2026-12-06",
+    "harness": 60,
+    "oneshot": 194,
+    "helper": 10,
+    "harness_in_suite": 27,
+    "harness_not_in_suite": 33,
+    "suite": "tools/run_571_600.sh (reasoning 7 + reading 10 + kv 10)",
+    "unrun_examples": ["ie_*_verify (9)", "pt_* (8)", "smoke_test_platform", "e2e_platform_test", "run_ci", "ledger_writer_proof", "sci_verify", "domain1_phase2"]
+  },
+  "docs": {
+    "total_md": 131,
+    "total_cmd": "find docs -maxdepth 1 -name '*.md' | wc -l",
+    "tracked": 130,
+    "handoff_baseline": 129,
+    "current_status_audit": 43,
+    "historical_checkpoints": 33,
+    "research_notes": 22,
+    "residual_pre_2026_11_25": 33,
+    "must_read": [
+      "docs/HANDOFF-TO-ANTIGRAVITY-2026-12-05.md",
+      "docs/PLATFORM-EXECUTIVE-SUMMARY.md",
+      "docs/DATA-PATHS-2026-12-03.md",
+      "docs/PLATFORM-AT-WORK-2026-12-03.md",
+      "docs/PHASE-6-GAPS.md"
+    ],
+    "stale": [
+      "docs/V20-MIGRATION-STATUS.md",
+      "docs/GAP-REMEDIATION-PLAN.md",
+      "docs/PORT-BOUNDARY.md",
+      "docs/COUNCIL-API-ASYMMETRY.md",
+      "docs/CODEBASE-COMPONENT-TRACE.md",
+      "docs/PRODUCTION-READINESS-PLAN.md",
+      "docs/PRODUCTION-GAP-ANALYSIS.md",
+      "docs/PHASE-6-GAPS.md (:8099 items only)"
+    ]
+  },
+  "ollama": {
+    "listening": true,
+    "pid": 779784,
+    "models": ["qwen3:1.7b (2026-12-04T14:15)", "bonsai2-9b:latest (2026-12-06T14:38)"],
+    "live_callers": 0,
+    "dead_callers": ["swarm_v2/core/llm_router.py:546", "swarm_v2/core/llm_brain.py:9-38", "swarm_v2/core/neural_wall.py:152,306", "swarm_v2/core/mpu.py:14", "swarm_v2/skills/embedding_skill.py:23"],
+    "explicit_removals": ["Jarvis-Advanced-main/server.ts:3134", "Jarvis-Advanced-main/server.ts:6510"],
+    "standalone": ["Jarvis-Advanced-main/vibe_consensus.py:26", "ollama_offline_test.py:20", "initialize_all_modules.py:277", "CHECK_TRM_STATUS.bat:8", "launcher.py:99"],
+    "note": "8593 is llama-server loading a GGUF blob from ~/.ollama/models/blobs - a file path, not the Ollama API"
+  },
+  "honest_gap": [
+    "swarm_v2/app_v2.py - complete FastAPI app, 22 routers, nothing binds it, log stopped 2026-11-11",
+    "launcher.py - spawns app_v2, off the boot path",
+    "run_v2.ps1 / ecosystem.config.js - uvicorn on the dead :8021",
+    "tests/test_integration_live.py:179-181 - asserts :8099/health status v5_online; fails by design",
+    "tools/master_complex_task_8099.py - claims pid 29368 v5_online, writes evidence/MASTER_COMPLEX_TASK_8099.json",
+    "tools/bench_platform.py, bench_complex_tasks.py, test_agent_chat*.py, test_agent_battery.py, probe_empty_body.py - default to :8099",
+    "docs/PORT-BOUNDARY.md - names app_v2.py ':8099 (PID 18816)' as a live entrypoint",
+    "docs/GAP-REMEDIATION-PLAN.md - G3 asks to add /system/modules to the dead app_v2",
+    "evidence/ROUTE_PARITY_8022_VS_8099.txt and evidence/COUNCIL_8099_* - measurements against a retired service"
+  ]
+}

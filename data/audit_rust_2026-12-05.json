@@ -1,0 +1,1951 @@
+{
+ "report": "TRM Rust kernel inventory",
+ "generated": "2026-12-06",
+ "head": "9d71afa",
+ "live": {
+  "process": "host_council_server.exe",
+  "pid": 921328,
+  "addr": "127.0.0.1:8022",
+  "build_commit": "60132f5",
+  "note": "live binary commit != HEAD 9d71afa; binary predates the snapshot"
+ },
+ "ground_truth_check": {
+  "tracked_rs_files": {
+   "claimed": 1464,
+   "measured": 1464,
+   "note": "1,462 present on disk, 2 tracked-but-deleted; 349 under trm_uefi_kernel/"
+  },
+  "loc": {
+   "claimed": 49981,
+   "measured_tracked_repo_wide": 532895,
+   "measured_tracked_trm_uefi_kernel": 92702,
+   "verdict": "NOT REPRODUCED - no scope tested yields 49,981"
+  },
+  "kernel_tests": {
+   "claimed": 190,
+   "measured": 190,
+   "run": "cargo test --release --offline -> 190 passed; 0 failed (0.30s)"
+  },
+  "modules": {
+   "claim": "44 of 44",
+   "system_reports": "45 of 45 declared, 45 files on disk, 0 orphaned",
+   "wiring_measured": "44 of 45 reached from a route"
+  }
+ },
+ "crates": {
+  "directories": 52,
+  "cargo_packages": 44,
+  "manifests_total_incl_tools": 49,
+  "invalid_manifest": [
+   "host_batchA (virtual manifest with [bin] section, 0 .rs files)"
+  ],
+  "non_crate_dirs": [
+   "__pycache__",
+   "archive",
+   "assets",
+   "ec_smbus_driver",
+   "host_test_batch1",
+   "src (kernel root crate sources)",
+   "target",
+   "tools (contains 5 separate crates)"
+  ],
+  "table": [
+   {
+    "dir": "__pycache__",
+    "package": null,
+    "cargo_toml": false,
+    "targets": [],
+    "loc": 0,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "archive",
+    "package": null,
+    "cargo_toml": false,
+    "targets": [],
+    "loc": 784,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "assets",
+    "package": null,
+    "cargo_toml": false,
+    "targets": [],
+    "loc": 0,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "ec_smbus_driver",
+    "package": null,
+    "cargo_toml": false,
+    "targets": [],
+    "loc": 0,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_answer",
+    "package": "host_answer",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 788,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 1,
+    "orphan_files": [
+     "src/time.rs"
+    ]
+   },
+   {
+    "dir": "host_batch2",
+    "package": "host_batch2",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 421,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_batch3",
+    "package": "host_batch3",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 633,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_batchA",
+    "package": null,
+    "cargo_toml": true,
+    "targets": [],
+    "loc": 0,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_batchB",
+    "package": "host_batchB",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 3536,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_catalyst",
+    "package": "host_catalyst",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 220,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_continuous_ops",
+    "package": "host_continuous_ops",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 137,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_council_deliberation",
+    "package": "host_council_deliberation",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 179,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_council_server",
+    "package": "host_council_server",
+    "cargo_toml": true,
+    "targets": [
+     "bin",
+     "custom-build",
+     "test"
+    ],
+    "loc": 29397,
+    "tests": 183,
+    "launched": true,
+    "launcher_reference": "START_TRM_PLATFORM.bat :start_council / :428",
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_ddr",
+    "package": "host_ddr",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 225,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_defense",
+    "package": "host_defense",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 786,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_direct_memory_runner",
+    "package": "host_direct_memory_runner",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 89,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_drugscreen",
+    "package": "host_drugscreen",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 161,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_epi",
+    "package": "host_epi",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 131,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_fanout",
+    "package": "host_fanout",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 2442,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 10,
+    "orphan_files": [
+     "src/attempt_sampler.rs",
+     "src/dram_pattern_computer.rs",
+     "src/gpu_infinity_computer.rs",
+     "src/llm_brain.rs",
+     "src/persona_matrix.rs",
+     "src/self_healing_infra.rs",
+     "src/sub_atomic_kernel.rs",
+     "src/symbology_etymology_monad.rs",
+     "src/trm_brain.rs",
+     "src/worktree_manager.rs"
+    ]
+   },
+   {
+    "dir": "host_fractal",
+    "package": "host_fractal",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 140,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_gaps",
+    "package": "host_gaps",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 1876,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_global_ops",
+    "package": "host_global_ops",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 190,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_holo",
+    "package": "host_holo",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 206,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_intel",
+    "package": "host_intel",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 582,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_invariant_stress",
+    "package": "host_invariant_stress",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 124,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_jarvis",
+    "package": "host_jarvis",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 533,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 3,
+    "orphan_files": [
+     "src/jarvis_quantum.rs",
+     "src/jarvis_substrate.rs",
+     "src/jarvis_vibe.rs"
+    ]
+   },
+   {
+    "dir": "host_manus_runner",
+    "package": "host_manus_runner",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 52,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_mcts",
+    "package": "host_mcts",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 355,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_monad",
+    "package": "host_monad",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 152,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_operate",
+    "package": "host_operate",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 720,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_pipeline1",
+    "package": "host_pipeline1",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 813,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_pipeline23",
+    "package": "host_pipeline23",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 606,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_probe",
+    "package": "host_probe",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 998,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_registry",
+    "package": "host_registry",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 101,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_small1",
+    "package": "host_small1",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 1294,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_small2",
+    "package": "host_small2",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 2366,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_small3",
+    "package": "host_small3",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 2652,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_sramsim",
+    "package": "host_sramsim",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 334,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_test",
+    "package": "trm7m_host_test",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 3935,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_test_batch0",
+    "package": "host_test_batch0",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 547,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 1,
+    "orphan_files": [
+     "src/digital_twin.rs"
+    ]
+   },
+   {
+    "dir": "host_test_batch1",
+    "package": null,
+    "cargo_toml": false,
+    "targets": [],
+    "loc": 0,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_totality",
+    "package": "host_totality",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 134,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "host_tranche",
+    "package": "host_tranche",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 893,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 24,
+    "orphan_files": [
+     "src/chaos_engine.rs",
+     "src/chaos_simulator.rs",
+     "src/cognitive_load_balancer.rs",
+     "src/coherence_thresholds.rs",
+     "src/comm_protocol.rs",
+     "src/coordination_protocol.rs",
+     "src/daily_evolution_engine.rs",
+     "src/ddr_antibody.rs",
+     "src/expert_registry.rs",
+     "src/feedback_loops.rs",
+     "src/gpu_infinity_computer.rs",
+     "src/heuristic_consensus.rs",
+     "src/persona_matrix.rs",
+     "src/predictive_watchdog.rs",
+     "src/resonance_engine.rs",
+     "src/security_scanner.rs",
+     "src/self_fuzzing_engine.rs",
+     "src/semantic_knowledge_graph.rs",
+     "src/skill_matrix_sync.rs",
+     "src/sram_pattern_computer.rs",
+     "src/star_matrix_lattice.rs",
+     "src/sub_atomic_kernel.rs",
+     "src/thz_wave_gateway.rs",
+     "src/turbovec_memory.rs"
+    ]
+   },
+   {
+    "dir": "host_vep",
+    "package": "host_vep",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 200,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "kernel_tests",
+    "package": "trm_kernel_tests",
+    "cargo_toml": true,
+    "targets": [
+     "lib"
+    ],
+    "loc": 2874,
+    "tests": 190,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "moe_router",
+    "package": "moe_router",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 326,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "sovereign_fusion_scanner",
+    "package": "sovereign_fusion_scanner",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 309,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "sovereign_installer",
+    "package": "sovereign_installer",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 245,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "src",
+    "package": "trm_uefi_kernel",
+    "cargo_toml": false,
+    "targets": [
+     "bin",
+     "lib"
+    ],
+    "loc": 45566,
+    "tests": 3,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": 0,
+    "orphan_files": []
+   },
+   {
+    "dir": "target",
+    "package": null,
+    "cargo_toml": false,
+    "targets": [],
+    "loc": 2871,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "tools",
+    "package": null,
+    "cargo_toml": false,
+    "targets": [],
+    "loc": 3126,
+    "tests": 0,
+    "launched": false,
+    "launcher_reference": null,
+    "orphans": null,
+    "orphan_files": []
+   },
+   {
+    "dir": "trm_companion_bridge",
+    "package": "trm_companion_bridge",
+    "cargo_toml": true,
+    "targets": [
+     "bin"
+    ],
+    "loc": 743,
+    "tests": 0,
+    "launched": true,
+    "launcher_reference": "START_TRM_PLATFORM.bat :428",
+    "orphans": 0,
+    "orphan_files": []
+   }
+  ]
+ },
+ "launch": {
+  "launchers_inspected": [
+   "START_TRM_PLATFORM.bat",
+   "START_TRM_PLATFORM.new.bat",
+   "start_platform.bat",
+   "startup.bat",
+   "run_backend.bat",
+   "CHECK_TRM_STATUS.bat",
+   "usb_resident.bat",
+   "tools/*.bat"
+  ],
+  "task_scheduler": {
+   "TRM-Swarm-OS-Microkernel": "Disabled -> START_TRM_PLATFORM.bat",
+   "TRM-VoteModel-8587": "tools/start_vote_model_8587.bat (llama-server)",
+   "TRM-Embedder-8593": "llama-server --embeddings"
+  },
+  "launched_rust": [
+   "host_council_server",
+   "trm_companion_bridge"
+  ],
+  "launched_non_rust": [
+   "trm_companion_proxy.py",
+   "Jarvis (node)",
+   "llama-server x5 (:8587,:8591,:8595,:8596,:8593)",
+   "vite dashboard"
+  ],
+  "ratio": "44 crates, 2 launched (4.5%). 52 directories, 2 launched."
+ },
+ "routes": {
+  "total_prefix_literals_unique": 218,
+  "equality_routes_unique": 37,
+  "unique_route_strings": 255,
+  "unique_prefixes": 52,
+  "prefix_breakdown": {
+   "domain1": 19,
+   "council": 13,
+   "k3": 11,
+   "sci": 10,
+   "ie": 10,
+   "kv": 10,
+   "reading": 10,
+   "reason": 9,
+   "ddr": 8,
+   "swarm": 7,
+   "gpu": 7,
+   "federation": 7,
+   "secrets": 7,
+   "platform": 6,
+   "infra": 5,
+   "kanban": 5,
+   "system": 4,
+   "artifacts": 4,
+   "memory": 4,
+   "continuum": 4,
+   "aura": 3,
+   "journal": 3,
+   "agents": 3,
+   "turbovec": 3,
+   "learning": 3,
+   "security": 3,
+   "mailbox": 3,
+   "testing": 3,
+   "evolution": 3,
+   "research": 3,
+   "verification": 3,
+   "voltage": 2,
+   "cosmos": 2,
+   "mesh": 2,
+   "ultrawork": 2,
+   "cadence": 1,
+   "geometry": 1,
+   "resonance": 1,
+   "ledger": 1,
+   "gate": 1,
+   "monad": 1,
+   "arc": 1,
+   "kernel": 1,
+   "experts": 1,
+   "spectral": 1,
+   "orchestrator": 1,
+   "skills": 1,
+   "amr": 1,
+   "comms": 1,
+   "infrastructure": 1,
+   "generative-architect": 1,
+   "brain": 1
+  },
+  "convention": "url.starts_with(\"/...\"): 235 occurrences on 198 lines -> 218 unique. build.rs's TRM_ROUTE_COUNT scan takes only the first literal per line and would report 188, undercounting by 30.",
+  "occurrences": 235,
+  "lines": 198
+ },
+ "council_modules": {
+  "declared": 45,
+  "files_on_disk": 45,
+  "wired_direct": 39,
+  "wired_indirect": 5,
+  "unreached": 1,
+  "table": [
+   {
+    "module": "adopt_probe",
+    "loc": 82,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "agent_bitboard",
+    "loc": 788,
+    "routes_hitting_directly": 4,
+    "external_call_sites": 9,
+    "status": "wired-direct"
+   },
+   {
+    "module": "amr_surveillance",
+    "loc": 303,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "arc_routes",
+    "loc": 392,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "bench",
+    "loc": 511,
+    "routes_hitting_directly": 11,
+    "external_call_sites": 11,
+    "status": "wired-direct"
+   },
+   {
+    "module": "cadence",
+    "loc": 940,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 5,
+    "status": "wired-direct"
+   },
+   {
+    "module": "continuum",
+    "loc": 564,
+    "routes_hitting_directly": 3,
+    "external_call_sites": 5,
+    "status": "wired-direct"
+   },
+   {
+    "module": "cosmos_bridge",
+    "loc": 207,
+    "routes_hitting_directly": 2,
+    "external_call_sites": 2,
+    "status": "wired-direct"
+   },
+   {
+    "module": "council_ssm_pipeline",
+    "loc": 648,
+    "routes_hitting_directly": 3,
+    "external_call_sites": 17,
+    "status": "wired-direct"
+   },
+   {
+    "module": "ddr_mitigation",
+    "loc": 193,
+    "routes_hitting_directly": 3,
+    "external_call_sites": 5,
+    "status": "wired-direct"
+   },
+   {
+    "module": "domain1_routes",
+    "loc": 515,
+    "routes_hitting_directly": 19,
+    "external_call_sites": 19,
+    "status": "wired-direct"
+   },
+   {
+    "module": "evidence_index",
+    "loc": 552,
+    "routes_hitting_directly": 3,
+    "external_call_sites": 21,
+    "status": "wired-direct"
+   },
+   {
+    "module": "federation_probe",
+    "loc": 112,
+    "routes_hitting_directly": 4,
+    "external_call_sites": 8,
+    "status": "wired-direct"
+   },
+   {
+    "module": "gpu_compute",
+    "loc": 1251,
+    "routes_hitting_directly": 6,
+    "external_call_sites": 6,
+    "status": "wired-direct"
+   },
+   {
+    "module": "hands",
+    "loc": 330,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 3,
+    "status": "wired-direct"
+   },
+   {
+    "module": "ie_routes",
+    "loc": 347,
+    "routes_hitting_directly": 10,
+    "external_call_sites": 10,
+    "status": "wired-direct"
+   },
+   {
+    "module": "k3_logic",
+    "loc": 427,
+    "routes_hitting_directly": 4,
+    "external_call_sites": 45,
+    "status": "wired-direct"
+   },
+   {
+    "module": "k3_ternary",
+    "loc": 533,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 3,
+    "status": "wired-direct"
+   },
+   {
+    "module": "k3_ternary_sram",
+    "loc": 641,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 6,
+    "status": "wired-direct"
+   },
+   {
+    "module": "kanban_verifier",
+    "loc": 257,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 2,
+    "status": "wired-direct"
+   },
+   {
+    "module": "kv_routes",
+    "loc": 497,
+    "routes_hitting_directly": 11,
+    "external_call_sites": 12,
+    "status": "wired-direct"
+   },
+   {
+    "module": "ledger_journal",
+    "loc": 315,
+    "routes_hitting_directly": 0,
+    "external_call_sites": 4,
+    "status": "wired-indirect"
+   },
+   {
+    "module": "lexical_gate",
+    "loc": 1204,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 19,
+    "status": "wired-direct"
+   },
+   {
+    "module": "local_inference",
+    "loc": 450,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 21,
+    "status": "wired-direct"
+   },
+   {
+    "module": "ofp_wire",
+    "loc": 709,
+    "routes_hitting_directly": 2,
+    "external_call_sites": 20,
+    "status": "wired-direct"
+   },
+   {
+    "module": "orphan_probe",
+    "loc": 87,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "parity_probe",
+    "loc": 95,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "platform_facts",
+    "loc": 132,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "platonic_wavelengths",
+    "loc": 337,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 4,
+    "status": "wired-direct"
+   },
+   {
+    "module": "reading_routes",
+    "loc": 675,
+    "routes_hitting_directly": 10,
+    "external_call_sites": 10,
+    "status": "wired-direct"
+   },
+   {
+    "module": "reason_routes",
+    "loc": 570,
+    "routes_hitting_directly": 9,
+    "external_call_sites": 9,
+    "status": "wired-direct"
+   },
+   {
+    "module": "resonance",
+    "loc": 425,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "sci_routes",
+    "loc": 287,
+    "routes_hitting_directly": 10,
+    "external_call_sites": 10,
+    "status": "wired-direct"
+   },
+   {
+    "module": "semantic_signal",
+    "loc": 345,
+    "routes_hitting_directly": 0,
+    "external_call_sites": 5,
+    "status": "wired-indirect"
+   },
+   {
+    "module": "served",
+    "loc": 34,
+    "routes_hitting_directly": 0,
+    "external_call_sites": 9,
+    "status": "wired-indirect"
+   },
+   {
+    "module": "shield_rules",
+    "loc": 295,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 8,
+    "status": "wired-direct"
+   },
+   {
+    "module": "skills",
+    "loc": 263,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "sovereign_axioms",
+    "loc": 1179,
+    "routes_hitting_directly": 4,
+    "external_call_sites": 19,
+    "status": "wired-direct"
+   },
+   {
+    "module": "spectral_acousto_k3",
+    "loc": 178,
+    "routes_hitting_directly": 1,
+    "external_call_sites": 1,
+    "status": "wired-direct"
+   },
+   {
+    "module": "sram_fourier",
+    "loc": 279,
+    "routes_hitting_directly": 0,
+    "external_call_sites": 0,
+    "status": "unreached"
+   },
+   {
+    "module": "sram_pattern_computer",
+    "loc": 202,
+    "routes_hitting_directly": 0,
+    "external_call_sites": 7,
+    "status": "wired-indirect"
+   },
+   {
+    "module": "time",
+    "loc": 15,
+    "routes_hitting_directly": 11,
+    "external_call_sites": 135,
+    "status": "wired-direct"
+   },
+   {
+    "module": "topic_norm",
+    "loc": 175,
+    "routes_hitting_directly": 2,
+    "external_call_sites": 2,
+    "status": "wired-direct"
+   },
+   {
+    "module": "turbovec",
+    "loc": 245,
+    "routes_hitting_directly": 0,
+    "external_call_sites": 17,
+    "status": "wired-indirect"
+   },
+   {
+    "module": "voltage",
+    "loc": 941,
+    "routes_hitting_directly": 20,
+    "external_call_sites": 60,
+    "status": "wired-direct"
+   }
+  ]
+ },
+ "kernel_modules": {
+  "compiled_files": 223,
+  "referenced_by_council_directly": 38,
+  "reachable_transitively": 43,
+  "unreached": 180,
+  "unreached_loc": 24695,
+  "direct_list": [
+   "abduction",
+   "analogical_reasoning",
+   "aura_spectrum",
+   "case_base",
+   "claims",
+   "council",
+   "ddr_scan",
+   "digital_twin",
+   "expert_registry",
+   "faceted_torus_ternary",
+   "float_math",
+   "global_memory",
+   "hmac_sha256",
+   "information_extraction",
+   "k3_head",
+   "k3_logic",
+   "k3_ternary_sram",
+   "knowledge_verification",
+   "mamba3_turbovec_ssm",
+   "mcts_plan",
+   "memory_mapped_ipc",
+   "module_registry_generated",
+   "quantum_drug_screen",
+   "quorum_consensus",
+   "rare_disease",
+   "reasoning_engine",
+   "reconnaissance_daemon",
+   "scientific_computing",
+   "spatial_reasoning",
+   "spawn_subagent",
+   "star_matrix",
+   "task_arbiter",
+   "temporal_reasoning",
+   "text_extract",
+   "text_reading",
+   "trm_integration",
+   "unified_transistor_fabric",
+   "vote_qualification"
+  ],
+  "unreached_top": [
+   [
+    1635,
+    "trm7m"
+   ],
+   [
+    1100,
+    "turbovec_memory"
+   ],
+   [
+    805,
+    "agent_mesh"
+   ],
+   [
+    656,
+    "self_healing"
+   ],
+   [
+    606,
+    "artifact_pipeline"
+   ],
+   [
+    560,
+    "self_fuzzing_engine"
+   ],
+   [
+    486,
+    "radix_trie_matcher"
+   ],
+   [
+    450,
+    "kernel_instructions"
+   ],
+   [
+    448,
+    "zero_human_test_gen"
+   ],
+   [
+    427,
+    "continuum_pbft"
+   ],
+   [
+    370,
+    "autonomous_cadence"
+   ],
+   [
+    354,
+    "memory"
+   ],
+   [
+    348,
+    "self_healing_infra"
+   ],
+   [
+    336,
+    "apic_core_binding"
+   ],
+   [
+    333,
+    "modmap_all"
+   ],
+   [
+    303,
+    "skill_loader"
+   ],
+   [
+    301,
+    "coordination_protocol"
+   ],
+   [
+    294,
+    "semantic_knowledge_graph"
+   ],
+   [
+    294,
+    "kanban_board"
+   ],
+   [
+    282,
+    "skill_matrix_sync"
+   ]
+  ],
+  "unreached_after_top5": 19893
+ },
+ "orphans": {
+  "scope": "44 Cargo crates (43 sub-crates + root kernel crate), each crate dir excl. target/, following #[path] and dir-mod resolution transitively from every cargo metadata target root (bin/lib/test/bench/example/custom-build)",
+  "total": 39,
+  "per_crate": {
+   "host_answer": 1,
+   "host_fanout": 10,
+   "host_jarvis": 3,
+   "host_test_batch0": 1,
+   "host_tranche": 24
+  },
+  "files": [
+   {
+    "crate": "host_answer",
+    "file": "src/time.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/attempt_sampler.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/dram_pattern_computer.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/gpu_infinity_computer.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/llm_brain.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/persona_matrix.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/self_healing_infra.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/sub_atomic_kernel.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/symbology_etymology_monad.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/trm_brain.rs"
+   },
+   {
+    "crate": "host_fanout",
+    "file": "src/worktree_manager.rs"
+   },
+   {
+    "crate": "host_jarvis",
+    "file": "src/jarvis_quantum.rs"
+   },
+   {
+    "crate": "host_jarvis",
+    "file": "src/jarvis_substrate.rs"
+   },
+   {
+    "crate": "host_jarvis",
+    "file": "src/jarvis_vibe.rs"
+   },
+   {
+    "crate": "host_test_batch0",
+    "file": "src/digital_twin.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/chaos_engine.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/chaos_simulator.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/cognitive_load_balancer.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/coherence_thresholds.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/comm_protocol.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/coordination_protocol.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/daily_evolution_engine.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/ddr_antibody.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/expert_registry.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/feedback_loops.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/gpu_infinity_computer.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/heuristic_consensus.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/persona_matrix.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/predictive_watchdog.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/resonance_engine.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/security_scanner.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/self_fuzzing_engine.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/semantic_knowledge_graph.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/skill_matrix_sync.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/sram_pattern_computer.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/star_matrix_lattice.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/sub_atomic_kernel.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/thz_wave_gateway.rs"
+   },
+   {
+    "crate": "host_tranche",
+    "file": "src/turbovec_memory.rs"
+   }
+  ],
+  "total_loc": 2971,
+  "crates_affected": 5
+ },
+ "stubs": {
+  "todo_lines": 75,
+  "files_with_todo": 24,
+  "todo_macro": 0,
+  "unimplemented_macro": 0,
+  "panic_not_implemented": 0,
+  "constant_return_placeholders": 50,
+  "placeholder_files": 18,
+  "note": "council main.rs 13 TODO hits are kanban column strings (\"TODO\"/\"IN_PROGRESS\"), not stubs; the 50 placeholders are `0 // TODO: complete 1:1 math` bodies",
+  "table": [
+   {
+    "file": "host_fanout/src/dram_pattern_computer.rs",
+    "todo_lines": 7,
+    "math_placeholder": 7,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/dram_pattern_computer.rs",
+    "todo_lines": 7,
+    "math_placeholder": 7,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_fanout/src/gpu_infinity_computer.rs",
+    "todo_lines": 5,
+    "math_placeholder": 5,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_tranche/src/gpu_infinity_computer.rs",
+    "todo_lines": 5,
+    "math_placeholder": 5,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_tranche/src/sram_pattern_computer.rs",
+    "todo_lines": 5,
+    "math_placeholder": 5,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/gpu_infinity_computer.rs",
+    "todo_lines": 5,
+    "math_placeholder": 5,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/neuro_continuum.rs",
+    "todo_lines": 3,
+    "math_placeholder": 3,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/hf_brain.rs",
+    "todo_lines": 2,
+    "math_placeholder": 2,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_fanout/src/persona_matrix.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_tranche/src/chaos_engine.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_tranche/src/expert_registry.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_tranche/src/persona_matrix.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/cognitive_stack.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/lobster_shell.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/meta_orchestrator.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/microkernel_chat_bridge.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/persona_matrix.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/reconnaissance_daemon.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/resource_arbiter.rs",
+    "todo_lines": 1,
+    "math_placeholder": 1,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "host_council_server/src/main.rs",
+    "todo_lines": 13,
+    "math_placeholder": 0,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/kanban_board.rs",
+    "todo_lines": 8,
+    "math_placeholder": 0,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "kernel_tests/src/lib.rs",
+    "todo_lines": 2,
+    "math_placeholder": 0,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/knowledge_verification.rs",
+    "todo_lines": 1,
+    "math_placeholder": 0,
+    "todo_macro": 0,
+    "unimplemented": 0
+   },
+   {
+    "file": "src/main.rs",
+    "todo_lines": 1,
+    "math_placeholder": 0,
+    "todo_macro": 0,
+    "unimplemented": 0
+   }
+  ],
+  "linkage": {
+   "unreached_kernel_modules_linked": 24,
+   "never_compiled_crates": 25,
+   "module_reached_but_function_not": 1,
+   "detail": "reconnaissance_daemon is reached via GET /parity/probe (fnv1a_fold, word_hashes, topic_relevance) but the stubbed fn start_reconnaissance has 0 call sites tree-wide",
+   "on_behaviour_path_at_function_granularity": 0,
+   "verification_depth": "reconnaissance_daemon checked at function level; the other 49 classified at module level",
+   "non_stub_todo_hits": 25
+  }
+ },
+ "tests": {
+  "kernel_tests": 190,
+  "host_council_server": 183,
+  "kernel_src": 3,
+  "tree_total": 376,
+  "run_verified": "190 passed / 0 failed"
+ },
+ "top5_gaps": [
+  {
+   "module": "src/trm7m.rs",
+   "loc": 1635,
+   "what_it_would_take": "expose trm7m forward pass behind a route (weights load from assets/trm7m_weights.bin already present); needs a council-side call + JSON envelope"
+  },
+  {
+   "module": "src/turbovec_memory.rs",
+   "loc": 1100,
+   "what_it_would_take": "turbovec compression is reachable only through k3_ternary/bench; a /turbovec/memory route would need get_or_compute + reporting"
+  },
+  {
+   "module": "src/agent_mesh.rs",
+   "loc": 805,
+   "what_it_would_take": "mesh registration needs a process supervisor the council does not run; wire as an in-process registry or drop"
+  },
+  {
+   "module": "src/self_healing.rs",
+   "loc": 656,
+   "what_it_would_take": "needs a health-probe loop; cadence workers already exist as the host - attach and report"
+  },
+  {
+   "module": "src/artifact_pipeline.rs",
+   "loc": 606,
+   "what_it_would_take": "artifact promotion needs /artifacts/* handlers; evidence_index already stores chunks - reuse"
+  }
+ ],
+ "headline": {
+  "crates": 52,
+  "cargo_packages": 44,
+  "launched": 2,
+  "routes_total": 218,
+  "unique_route_strings": 255,
+  "unique_prefixes": 52,
+  "wired_modules_council": 44,
+  "council_modules_declared": 45,
+  "wired_modules_kernel": 43,
+  "kernel_modules_compiled": 223,
+  "orphans": 39,
+  "stubs": 50,
+  "tests_total": 376
+ },
+ "unreached_modules": [
+  "sram_fourier",
+  "trm7m",
+  "turbovec_memory",
+  "agent_mesh",
+  "self_healing",
+  "artifact_pipeline",
+  "self_fuzzing_engine",
+  "radix_trie_matcher",
+  "kernel_instructions",
+  "zero_human_test_gen",
+  "continuum_pbft",
+  "autonomous_cadence",
+  "memory",
+  "self_healing_infra",
+  "apic_core_binding",
+  "modmap_all",
+  "skill_loader",
+  "coordination_protocol",
+  "semantic_knowledge_graph",
+  "kanban_board",
+  "skill_matrix_sync",
+  "module_registry",
+  "interrupt_stubs",
+  "small_diffusion_engine",
+  "cognitive_load_balancer",
+  "hw_truth",
+  "agent_mailbox_bus",
+  "turbovec",
+  "voltage_node_engine",
+  "symbology_etymology_monad",
+  "thz_bonsai_gateway",
+  "trm_7m_optimized",
+  "phoenix_protocol_engine",
+  "agent_mailbox",
+  "ddr_antibody",
+  "sub_atomic_kernel",
+  "star_matrix_lattice",
+  "tool_forge",
+  "epistemology_core",
+  "expert_team_harnesses",
+  "skill_validator",
+  "holographic_fabric",
+  "manus_engine",
+  "trm_brain",
+  "bridge",
+  "telemetry_fabric",
+  "fractal_pattern_engine",
+  "federation_task_coordinator",
+  "ses",
+  "jarvis_vibe",
+  "full_64_agent_orchestrator",
+  "autonomous_scenario_setup",
+  "nand_fs",
+  "p2p_direct_route",
+  "monad",
+  "formal_verification_engine",
+  "fractal_telemetry",
+  "federation_manager",
+  "instella_sparse_agent_teams",
+  "chaos_engine",
+  "instella_router",
+  "dram_pattern_computer",
+  "smp_trampoline",
+  "heartbeat_scheduler",
+  "benchmark_epistemology",
+  "totality",
+  "advanced_scene_fusion",
+  "intent_buffer",
+  "hwprobe",
+  "human_swarm_interaction",
+  "swarm_performance_insights",
+  "quic_protocol",
+  "gpu_unlock_architecture",
+  "generative_architect",
+  "jarvis_cognitive",
+  "font",
+  "gpu_infinity_computer",
+  "semantic_cache",
+  "chain_of_verification",
+  "jarvis_vibethinker",
+  "federation_sync_upgrade",
+  "worktree_manager",
+  "pbft_consensus",
+  "jarvis_quantum",
+  "gan_design_synthesizer",
+  "multimodal_ingestion",
+  "security_scanner",
+  "hardware_voltage_microkernel_binder",
+  "attempt_sampler",
+  "resonance_engine",
+  "fb_console",
+  "persona_matrix",
+  "ultrawork_loop",
+  "sentinel",
+  "mcp_tool_evolver",
+  "ipc",
+  "qisa_optimizer",
+  "semantic_index",
+  "llm_brain",
+  "feedback_loops",
+  "thz_wave_gateway",
+  "multimodal_predictive_analytics",
+  "mcp_bus",
+  "jarvis_symbiosis",
+  "digital_dna_loop",
+  "auto_changelog",
+  "baremetal_transition",
+  "jarvis_substrate",
+  "kernel_lora_adapter",
+  "heuristic_consensus",
+  "gpu_cuda_microkernel_binder",
+  "base_agent",
+  "architectural_rl_agent",
+  "serial",
+  "higher_mind",
+  "native_mailbox_bridge",
+  "simd_accelerator",
+  "predictive_watchdog",
+  "openclaw_gateway",
+  "lobster_shell",
+  "federation",
+  "self_modification_api",
+  "neural_wall",
+  "proactive_loop",
+  "mutation_engine",
+  "multimodal_fusion",
+  "daily_evolution_engine",
+  "microkernel_chat_bridge",
+  "moltbook",
+  "telemetry",
+  "swarm_engine",
+  "cosmos3_edge_bridge",
+  "allocator",
+  "trm_7m_full",
+  "quantum_debugger",
+  "chaos_simulator",
+  "persistent_mmap_allocator",
+  "comm_protocol",
+  "cold_start_recovery",
+  "cognitive_ingestion_engine",
+  "neuro_continuum",
+  "lora_response_modulator",
+  "secrets_vault",
+  "platform",
+  "llm_router",
+  "cosmos_moe_instella_shunter",
+  "brain_ai_microkernel_bridge",
+  "port_manager",
+  "external_socket_bridge",
+  "coherence_thresholds",
+  "rust_kernel_binder",
+  "cosmos_sparse_moe_teams",
+  "cosmos_microkernel_entanglement",
+  "hf_brain",
+  "web_fetch_utility",
+  "swarm_orchestrator",
+  "self_healing_orchestrator",
+  "prism_fqm",
+  "optimization_engine",
+  "mpu",
+  "memory_synchronizer",
+  "llm_orchestrator",
+  "evolutionary_sandbox",
+  "dge",
+  "deterministic_forge",
+  "ddr_self_training",
+  "cqs",
+  "cosmos_bridge",
+  "coordination_responder",
+  "continuum_genomics",
+  "collaborative_reasoning",
+  "cognitive_stack",
+  "resource_arbiter",
+  "meta_orchestrator",
+  "native_ops_bridge",
+  "local_lora_trainer",
+  "remediation_engine",
+  "redis_mock",
+  "monitor_daemon",
+  "daemon_discovery",
+  "background_tasks"
+ ]
+}

@@ -29,7 +29,7 @@ rebuild what exists.
 | council | 14 agents, **1,653 proposals**, quorum 10 | `GET /council/status`, `/council/ledger` |
 | 584 fleet | 300 fast-path / 150 Instella / **134 Bonsai dormant** | `GET /agents/584/status` |
 | live surface | **16/16 endpoints answered 200 with the expected body marker** | `python tools/platform_probe.py` |
-| code size | 52 crates · 1,464 `.rs` / 49,981 LOC · 2,353 `.py` · 263 tools · 129 docs | `git ls-files` |
+| code size | 52 dirs = **44 Cargo packages** + 5 tools crates · 1,464 `.rs` / **532,859 LOC repo-wide, 92,688 under `trm_uefi_kernel/`** · 264 tools · 132 docs | `git ls-files` + every per-file `wc` total summed |
 
 > The binary reports `60132f5` while HEAD is `9d71afa`. The three commits between them are **docs and data
 > only** (`G316a`, `G317`, `G318`), so behaviour matches source; the string is stale, not the artifact.
@@ -238,3 +238,66 @@ anything else here, including the numbers in your own plan.
 - `docs/DATA-PATHS-2026-12-03.md` — which store is truth, which is cache, and what it costs
 - `data/platform_probe_2026-12-05.json` — raw probe results
 - `data/phase6_selfref_audit_merged.json` — per-claim verdicts with evidence and artifact
+
+---
+
+## 11. Corrections after the full inventory landed — read this before trusting §1
+
+The two inventory passes measured more than the first sweep, and **three numbers in §1 were wrong**. They are
+corrected above and recorded here rather than quietly replaced, because a handoff that hides its own errata is
+worth less than one that has none.
+
+| what §1 said | measured truth | why it was wrong |
+|---|---|---|
+| 49,981 `.rs` LOC | **532,859 repo-wide; 92,688 under `trm_uefi_kernel/`** | `xargs` ran `wc` in batches and I read the **last batch's total**, not the sum of totals |
+| 263 tools | **264** | `tools/platform_probe.py` was added by this audit |
+| 129 docs | **132** | the two audit docs and this handoff were added after the count |
+
+### What the inventory added that changes the picture
+
+1. **Launch ratio: 44 Cargo packages, 2 launched (4.5%).** Only `host_council_server.exe` (:8022) and
+   `trm_companion_bridge.exe` (:3002) are started by the launcher. The Task Scheduler's Rust entry
+   (`TRM-Swarm-OS-Microkernel`) is **Disabled**; `VoteModel-8587` and `Embedder-8593` are llama-server, not Rust.
+2. **The kernel library is mostly unreferenced.** Of 223 module files compiled into the live binary, **180 are
+   never referenced (24,695 LOC)**; 38 are named from the council and 43 are reachable transitively.
+3. **`/system`'s `real_modules_count 44 of 44` is a mod-line count, not reachability.** Of the 45 council modules,
+   39 are hit directly by a route branch, 5 only indirectly, and **`sram_fourier` (279 LOC) by nothing** — no call
+   site and no test. "44/44" is true only for the set that predates it.
+4. **Routes: 218 unique `url.starts_with` prefixes + 37 exact-match = 255 route strings.** `build.rs`'s
+   `TRM_ROUTE_COUNT` scan reads only the first literal per line and would publish **188** — undercounting by 30.
+5. **Orphans: 39 `.rs` files (2,971 LOC)** across 5 crates (`host_tranche` 24, `host_fanout` 10, `host_jarvis` 3,
+   `host_answer` 1, `host_test_batch0` 1). `host_council_server` and the root kernel crate have **0**.
+6. **Stubs: none on the served path** — 0 `todo!()`, 0 `unimplemented!()`. But there are **50 `0 // TODO: complete
+   1:1 math` constant-return bodies in 18 files**, of which 24 sit in 11 modules linked into the live binary and
+   never called, and 25 sit in files their own crate never declares.
+7. **Tests: 376 `#[test]` tree-wide** — kernel_tests 190, host_council_server 183, kernel src 3, and **0 in the
+   other 41 crates**.
+8. **33 asserting harnesses are not in the routine suite.** `run_571_600.sh` executes 27 of 60 harnesses; the
+   unrun set includes `e2e_platform_test`, `smoke_test_platform`, all 8 `pt_*` security harnesses, all 9
+   `ie_*_verify`, `ledger_writer_proof`, `test_ledger_concurrency` and `domain1_*`.
+
+### Python/web layer, settled
+
+Four services are **platform members**, each identified from its process command line, not its port:
+
+| port | process | entry |
+|---|---|---|
+| 3000 | node (Express + vite) | `Jarvis-Advanced-main/server.ts`, proxies `/api` → :8022, enforces `/council/scope_gate` |
+| 3001 | python 3.11.9 | `trm_uefi_kernel/trm_companion_proxy.py` (+ a `tailnet_bridge.py` forwarder) |
+| 3002 | Rust `trm_companion_bridge.exe` | `trm_uefi_kernel/trm_companion_bridge/` |
+| 5183 | node vite | `dashboard/` — LCARS interface |
+
+**The Python council is retired, with six independent proofs**: launcher step 8 is a `RETIRED` comment;
+`smoke_test_platform.py` lists 8099 as unmanaged; `python_active: false` from the live kernel; its log stopped
+2026-11-11; no LISTENING socket; and this handoff says do not revive it. **No live platform code reaches Ollama**
+either — every `:11434` call site is inside the retired app — although `qwen3:1.7b` was pulled 2026-12-04 and
+`bonsai2-9b:latest` was touched **2026-12-06T14:38**, so something is using it outside the platform. That decision
+is still yours (§7.1).
+
+### Stale docs that will mislead a fresh agent
+
+`V20-MIGRATION-STATUS.md`, `GAP-REMEDIATION-PLAN.md`, `PORT-BOUNDARY.md`, `COUNCIL-API-ASYMMETRY.md`,
+`CODEBASE-COMPONENT-TRACE.md`, `PRODUCTION-READINESS-PLAN.md`, `PRODUCTION-GAP-ANALYSIS.md` — and
+`PHASE-6-GAPS.md` **only** in its `:8099` items. The trap: `swarm_v2/app_v2.py` still has 334 modules, 22 routers and
+269 endpoints, and `launcher.py`, `run_v2.ps1`, `ecosystem.config.js`, `tests/test_integration_live.py:179-181` and
+`evidence/ROUTE_PARITY_8022_VS_8099.txt` all still point at it. It is a plausible-looking API that nothing serves.
