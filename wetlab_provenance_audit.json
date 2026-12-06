@@ -2,7 +2,8 @@
  "protocol": "WETLAB_PRE_DISPATCH_PROVENANCE_AUDIT",
  "canonical_structure_locks": {
   "TRM-ABX-219": "b558c3470c2b56eed0804578fcda19356d6f00a843a8069ee017e89e2709a5da",
-  "TRM-ABX-082": "4a038fad7847b9ffcec93ba8d39ea2d452977bbdb1e5f6f6f9ce7745387cd501"
+  "TRM-ABX-082": "4a038fad7847b9ffcec93ba8d39ea2d452977bbdb1e5f6f6f9ce7745387cd501",
+  "TRM-ABX-220": "5b5a523a2b44f9b3357cac5da056d6d4da8fbd503d2bda036d359ea417245bd5"
  },
  "calibration_of_record": {
   "pearson_r": 0.9248,
@@ -12,9 +13,21 @@
  },
  "generator_hardcoded_locks": {
   "TRM-ABX-219": "b558c3470c2b56eed0804578fcda19356d6f00a843a8069ee017e89e2709a5da",
-  "TRM-ABX-082": "4a038fad7847b9ffcec93ba8d39ea2d452977bbdb1e5f6f6f9ce7745387cd501"
+  "TRM-ABX-082": "4a038fad7847b9ffcec93ba8d39ea2d452977bbdb1e5f6f6f9ce7745387cd501",
+  "TRM-ABX-220": "5b5a523a2b44f9b3357cac5da056d6d4da8fbd503d2bda036d359ea417245bd5"
  },
  "findings": [
+  {
+   "check": "bridge_lead_record_completeness",
+   "compound": "TRM-ABX-220",
+   "missing_fields": [
+    "predicted_affinity_kd_nm",
+    "docking_vina_score",
+    "target_organism"
+   ],
+   "fields_present": 5,
+   "verdict": "INCOMPLETE_RECORD"
+  },
   {
    "check": "bridge_lock_is_sha256_of_smiles",
    "compound": "TRM-ABX-219",
@@ -27,6 +40,13 @@
    "compound": "TRM-ABX-082",
    "stated": "4a038fad7847b9ffcec93ba8d39ea2d452977bbdb1e5f6f6f9ce7745387cd501",
    "recomputed": "4a038fad7847b9ffcec93ba8d39ea2d452977bbdb1e5f6f6f9ce7745387cd501",
+   "verdict": "MATCH"
+  },
+  {
+   "check": "bridge_lock_is_sha256_of_smiles",
+   "compound": "TRM-ABX-220",
+   "stated": "5b5a523a2b44f9b3357cac5da056d6d4da8fbd503d2bda036d359ea417245bd5",
+   "recomputed": "5b5a523a2b44f9b3357cac5da056d6d4da8fbd503d2bda036d359ea417245bd5",
    "verdict": "MATCH"
   },
   {
@@ -44,6 +64,16 @@
    "compound": "TRM-ABX-219",
    "generator_lock": "b558c3470c2b56eed0804578fcda19356d6f00a843a8069ee017e89e2709a5da",
    "canonical_lock": "b558c3470c2b56eed0804578fcda19356d6f00a843a8069ee017e89e2709a5da",
+   "origin_of_generator_lock": [
+    "UNTRACEABLE"
+   ],
+   "verdict": "MATCH"
+  },
+  {
+   "check": "generator_lock_vs_canonical",
+   "compound": "TRM-ABX-220",
+   "generator_lock": "5b5a523a2b44f9b3357cac5da056d6d4da8fbd503d2bda036d359ea417245bd5",
+   "canonical_lock": "5b5a523a2b44f9b3357cac5da056d6d4da8fbd503d2bda036d359ea417245bd5",
    "origin_of_generator_lock": [
     "UNTRACEABLE"
    ],
@@ -161,11 +191,22 @@
   {
    "check": "has_molecular_structure",
    "compound": "TRM-ABX-220",
-   "smiles_present": false,
-   "verdict": "MISSING - no SMILES anywhere in repo"
+   "smiles_present": true,
+   "verdict": "OK"
   }
  ],
  "defects": [
+  {
+   "check": "bridge_lead_record_completeness",
+   "compound": "TRM-ABX-220",
+   "missing_fields": [
+    "predicted_affinity_kd_nm",
+    "docking_vina_score",
+    "target_organism"
+   ],
+   "fields_present": 5,
+   "verdict": "INCOMPLETE_RECORD"
+  },
   {
    "check": "abx220_verdict_vs_numbers",
    "verdict_string": "UNRESOLVED_IN_SILICO_HYPOTHESIS - no experimental confirmation, no structure, potency scale contested",
@@ -209,12 +250,6 @@
    "actual_min": 3.6,
    "actual_max": 310.0,
    "verdict": "UNDERSTATED/INCONSISTENT"
-  },
-  {
-   "check": "has_molecular_structure",
-   "compound": "TRM-ABX-220",
-   "smiles_present": false,
-   "verdict": "MISSING - no SMILES anywhere in repo"
   }
  ],
  "defect_count": 5

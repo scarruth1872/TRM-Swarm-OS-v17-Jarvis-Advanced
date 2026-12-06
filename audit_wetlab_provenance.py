@@ -9,7 +9,7 @@ Canonical sources of record:
   eskape_spectrum_full.json            (2026-08-27  ESKAPE spectrum)
   trm_abx_220_recalibration.json       (2026-08-27)
 """
-import hashlib, json, glob, os, re, importlib.util
+import hashlib, json, glob, os, re, sys, importlib.util
 
 REPO = os.path.dirname(os.path.abspath(__file__))
 def load(n):
@@ -23,21 +23,39 @@ def canon_sha(obj, drop=("sha256", "self_hash", "registry_sha256", "sha256_struc
     body = {k: v for k, v in obj.items() if k not in drop}
     return raw_sha(json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8"))
 
+# Findings are collected from the first line that can produce one, because the structural check below must be able to
+# REPORT an incomplete record rather than die on it. A provenance audit that crashes is worse than one that fails: the
+# crash looks like a broken script, so the defect it died on is never read. Measured 2026-12-06: TRM-ABX-220 carries no
+# predicted_affinity_kd_nm, no target_organism and no docking_vina_score, and the KeyError hid that entirely.
+findings = []
+
+
+def F(**kw):
+    findings.append(kw)
+
 bridge = load("wet_lab_bridge_package.json")
 calib  = load("docking_calibration_benchmark.json")["calibration_metrics"]
 eskape = load("eskape_spectrum_full.json")["eskape_spectrum"]
 recal  = load("trm_abx_220_recalibration.json")
 
 # --- canonical structure locks -------------------------------------------------
+REQUIRED_LEAD_FIELDS = ("smiles", "sha256_structure_lock", "predicted_affinity_kd_nm",
+                        "docking_vina_score", "target_organism")
 canon = {}
 for ld in bridge["lead_compounds"]:
-    canon[ld["compound_id"]] = {
-        "smiles": ld["smiles"],
-        "lock_from_smiles": raw_sha(ld["smiles"].encode("utf-8")),
-        "lock_stated_in_bridge": ld["sha256_structure_lock"],
-        "bridge_kd_nm": ld["predicted_affinity_kd_nm"],
-        "bridge_vina": ld["docking_vina_score"],
-        "bridge_target": ld["target_organism"],
+    missing = [f for f in REQUIRED_LEAD_FIELDS if ld.get(f) in (None, "")]
+    if missing:
+        # An incomplete pre-registration is a finding in its own right: a dispatch that cannot state the affinity,
+        # the target or the docking score for a lead is sending a lab a compound it cannot evaluate.
+        F(check="bridge_lead_record_completeness", compound=ld.get("compound_id"),
+          missing_fields=missing, fields_present=len(ld), verdict="INCOMPLETE_RECORD")
+    canon[ld.get("compound_id")] = {
+        "smiles": ld.get("smiles"),
+        "lock_from_smiles": raw_sha(ld["smiles"].encode("utf-8")) if ld.get("smiles") else None,
+        "lock_stated_in_bridge": ld.get("sha256_structure_lock"),
+        "bridge_kd_nm": ld.get("predicted_affinity_kd_nm"),
+        "bridge_vina": ld.get("docking_vina_score"),
+        "bridge_target": ld.get("target_organism"),
     }
 
 # --- generator's hardcoded locks ----------------------------------------------
@@ -65,9 +83,7 @@ for path in glob.glob(os.path.join(REPO, "**", "*.json"), recursive=True):
         if isinstance(obj.get("sha256_structure_lock"), str):
             hash_index.setdefault(obj["sha256_structure_lock"], []).append(f"DECLARED-lock {rel}")
 
-findings = []
-def F(**kw):
-    findings.append(kw)
+# findings/F are defined near the top, so the structural check can report before the rest of the audit runs.
 
 # 1. bridge manifest self-consistency
 for cid, c in canon.items():
@@ -160,3 +176,12 @@ for k, v in gen_locks.items():
     print(f"  {k} = {v}")
 print("\nCALIBRATION OF RECORD:", report["calibration_of_record"])
 print("\nwritten: wetlab_provenance_audit.json")
+
+# Exit contract: defects are a FAILURE, not a note. This script used to end on a print and always return 0, so a
+# dispatch package with five provenance defects was indistinguishable from a clean one to anything that ran it -
+# which is the same trap the audit exists to catch. `--report-only` keeps the old behaviour for a human read.
+if report["defect_count"] and "--report-only" not in sys.argv:
+    print(f"\nRESULT: FAIL - {report['defect_count']} provenance defect(s) block dispatch")
+    sys.exit(1)
+print("\nRESULT: PASS - no provenance defects")
+sys.exit(0)

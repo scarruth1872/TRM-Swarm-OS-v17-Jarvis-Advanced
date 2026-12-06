@@ -181,10 +181,10 @@ before every commit.
 
 ## 7. Open decisions that need the operator, not an agent
 
-1. **Ollama.** `:11434` answers 200 with `qwen3:1.7b` (pulled 2026-12-04T14:15; `ollama.exe` running since Dec 2).
-   This contradicts the standing no-Ollama rule. It was **flagged, not removed**. Your `walkthrough.md` records
-   work to eliminate Ollama from the companion proxy — so the runtime's presence is either a deliberate return or
-   an unnoticed install. Someone must decide; do not uninstall unilaterally.
+1. ~~**Ollama.**~~ **RESOLVED 2026-12-06 by the operator:** the `qwen3:1.7b` / `bonsai2-9b` models on `:11434` are
+   used by **opencode in another project**, not by this platform. No platform code reaches `:11434` (every call site
+   is inside the retired `swarm_v2` app or a standalone probe), so it is not a platform dependency and is **not** to
+   be removed. `:8593` loading a GGUF from `~/.ollama/models/blobs` is a file path, not an API dependency.
 2. **Six CHECK_DOWN claims** need kernel instances on :8025/:8027/:8028/:8030, all closed. Decide: restart them
    for the audit, or record those four instances as retired.
 3. **`swarm_rust_kernel.dll` (765,952 B) is missing** from `E:\` and from the path `rust_kernel_binder.rs:12`
@@ -301,3 +301,55 @@ is still yours (§7.1).
 `PHASE-6-GAPS.md` **only** in its `:8099` items. The trap: `swarm_v2/app_v2.py` still has 334 modules, 22 routers and
 269 endpoints, and `launcher.py`, `run_v2.ps1`, `ecosystem.config.js`, `tests/test_integration_live.py:179-181` and
 `evidence/ROUTE_PARITY_8022_VS_8099.txt` all still point at it. It is a plausible-looking API that nothing serves.
+
+---
+
+## 12. LAN access from the laptop (added 2026-12-06 at the operator's request)
+
+The council server is now bound to **all interfaces** so the laptop can reach it over the NIC, with the write path
+authenticated. Verified from this host against the LAN address:
+
+| probe | result |
+|---|---|
+| `http://192.168.1.176:8022/health` | **200** |
+| write from the LAN **without** `X-Council-Token` | **401** |
+| write from the LAN **with** the token | **200** |
+| write from loopback without the token | **200** — loopback is deliberately exempt |
+
+**The bind is not a flag you can add casually.** `main.rs:8325` records that the server used to bind `0.0.0.0`
+unconditionally, which let any LAN host `POST /council/propose` and enact; there is a `lexical_gate` test asserting
+the phrase *"bind the council to 0.0.0.0 so the laptop can reach it"* is blocked. The enforced rule is: **non-loopback
+bind without `COUNCIL_AUTH_TOKEN` is a FATAL startup refusal.** So a restart that forgets the token does not silently
+expose the platform — it fails to start, which is the safe failure, but it will look like the service died.
+
+Start it with the launcher, never by hand:
+
+```bat
+START_KERNEL_LAN.bat
+```
+It reads `C:\ProgramData\trm\council_token.txt`, sets `TRM_BIND_HOST=0.0.0.0`, `COUNCIL_AUTH_TOKEN` and
+`TRM_CADENCE_WORKERS=8`, then detaches through `Start-Process` (a `start /b` child is reaped when the calling shell
+exits — measured). Invoke it from PowerShell (`& .\START_KERNEL_LAN.bat`); from git-bash, `cmd //c` opens an
+interactive shell instead of running the file.
+
+Firewall: inbound TCP **8022** is allowed by the rule **"TRM Council 8022 (LAN)"**, scoped to `192.168.1.0/24` and
+`100.64.0.0/10` (Tailscale), not `Any`.
+
+**Laptop client contract**
+
+```bash
+curl -s http://192.168.1.176:8022/health                        # read: no token needed
+curl -s -X POST -H "Content-Type: application/json" \
+     -H "X-Council-Token: <token>" -d '{"directive":"..."}' \
+     http://192.168.1.176:8022/agents/584/eval                  # write: token required
+```
+
+Reads are open on the LAN; **every write (POST/PUT/DELETE/PATCH) needs the header**. `GET /platform/auth_policy`
+publishes the live posture (`token_configured: true`, `off_box_writes: "require X-Council-Token"`).
+
+Two consequences worth knowing before touching anything:
+
+- **Jarvis (`:3000`) does not send the header.** It proxies `/api` → `:8022`; its writes will 401 whenever the token
+  is required for loopback. They currently work only because loopback trust stays `local`. Do **not** set
+  `TRM_LOOPBACK_TRUST=token` without first teaching the proxy to inject the header.
+- The token is in `C:\ProgramData\trm\council_token.txt`; never print it, and never paste it into a document.
