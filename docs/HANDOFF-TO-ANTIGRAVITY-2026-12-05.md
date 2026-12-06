@@ -353,3 +353,27 @@ Two consequences worth knowing before touching anything:
   is required for loopback. They currently work only because loopback trust stays `local`. Do **not** set
   `TRM_LOOPBACK_TRUST=token` without first teaching the proxy to inject the header.
 - The token is in `C:\ProgramData\trm\council_token.txt`; never print it, and never paste it into a document.
+
+---
+
+## 13. Three traps found the hard way on 2026-12-06 (all now guarded)
+
+**1. Two instances can share port 8022, and both write the ledger.** Windows allows one process on `0.0.0.0:8022`
+and another on `127.0.0.1:8022` at the same time; loopback traffic then goes to the **more specific** binding.
+Measured: two servers ran for minutes, loopback probes answered the older process while LAN probes answered the newer
+one, and both were appending to `data/council_ledger.jsonl`. Any client would see a different platform depending on
+which address it used. `START_KERNEL_LAN.bat` now refuses to start when anything is already listening on 8022
+(verified: it prints `REFUSING...` and exits 1). Always confirm with
+`netstat -ano | findstr ":8022"` — you want **one** `0.0.0.0:8022` row, plus the `tailnet_bridge.py` row on the
+Tailscale address, which is a forwarder and is expected.
+
+**2. Startup exceeds 60 seconds with a 60 MB index.** A 60-second health poll timed out while the server was still
+loading, so a suite ran against a warming process and reported 12 failing E2E arms that were all false. Poll
+`/health` for **up to 120 s** before running anything, and treat "connection refused" from the first arm as
+"not ready yet", not as a defect.
+
+**3. A unit test was writing into the council of record.** `tests/test_phoenix_ledger_schema.py` called
+`run_full_cycle()`, which delegates to the live Rust council, and created proposals **2658-2660** with 12 approvals
+each. It was rewritten as an in-process invariant check (1 passed in 0.5 s, ledger count unchanged before and after).
+The three proposals remain in the ledger as documented test artifacts — do not delete them. **Before wiring any new
+test, check whether it reaches `:8022`; a test that writes to the platform is not a test.**
