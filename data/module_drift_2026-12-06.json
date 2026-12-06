@@ -1,0 +1,4011 @@
+{
+  "root": "F:\\Development sites\\TRM-Swarm-OS-v2\\trm_uefi_kernel",
+  "counts": {
+    "IDENTICAL": 47,
+    "SUBSET": 7,
+    "DIVERGENT": 34,
+    "COSMETIC_ONLY": 2
+  },
+  "modules": [
+    {
+      "module": "agent_mailbox",
+      "class": "IDENTICAL",
+      "canonical": "src/agent_mailbox.rs",
+      "copies": [
+        {
+          "file": "src/agent_mailbox.rs",
+          "loc": 205,
+          "tokens": 1034,
+          "public_items": 19,
+          "sha": "f890608ce3e816f2",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/agent_mailbox.rs",
+          "loc": 205,
+          "tokens": 1034,
+          "public_items": 19,
+          "sha": "f890608ce3e816f2",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "agent_mesh",
+      "class": "SUBSET",
+      "canonical": "src/agent_mesh.rs",
+      "copies": [
+        {
+          "file": "src/agent_mesh.rs",
+          "loc": 805,
+          "tokens": 4400,
+          "public_items": 57,
+          "sha": "5c2025970dfacd6e",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small2/src/agent_mesh.rs",
+          "loc": 719,
+          "tokens": 3802,
+          "public_items": 51,
+          "sha": "629abb6d7d432624",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "every other copy is a subsequence of the canonical copy",
+        "subset_copies": [
+          "host_small2/src/agent_mesh.rs"
+        ],
+        "items_absent_from_subsets": [
+          "best_node",
+          "heartbeat_timestamp_valid",
+          "host_format_valid",
+          "mesh_distance_scores",
+          "node_consistency_ok",
+          "sqrt_f32"
+        ]
+      }
+    },
+    {
+      "module": "agent_runtime",
+      "class": "IDENTICAL",
+      "canonical": "src/agent_runtime.rs",
+      "copies": [
+        {
+          "file": "src/agent_runtime.rs",
+          "loc": 160,
+          "tokens": 924,
+          "public_items": 11,
+          "sha": "c02eced77189fc8d",
+          "role": "canonical"
+        },
+        {
+          "file": "host_answer/src/agent_runtime.rs",
+          "loc": 160,
+          "tokens": 924,
+          "public_items": 11,
+          "sha": "c02eced77189fc8d",
+          "role": "identical"
+        },
+        {
+          "file": "host_operate/src/agent_runtime.rs",
+          "loc": 160,
+          "tokens": 924,
+          "public_items": 11,
+          "sha": "c02eced77189fc8d",
+          "role": "identical"
+        },
+        {
+          "file": "host_pipeline1/src/agent_runtime.rs",
+          "loc": 160,
+          "tokens": 924,
+          "public_items": 11,
+          "sha": "c02eced77189fc8d",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "artifact_pipeline",
+      "class": "IDENTICAL",
+      "canonical": "src/artifact_pipeline.rs",
+      "copies": [
+        {
+          "file": "src/artifact_pipeline.rs",
+          "loc": 606,
+          "tokens": 3105,
+          "public_items": 54,
+          "sha": "e7bdda97b39a6cce",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small3/src/artifact_pipeline.rs",
+          "loc": 606,
+          "tokens": 3105,
+          "public_items": 54,
+          "sha": "e7bdda97b39a6cce",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "attempt_sampler",
+      "class": "IDENTICAL",
+      "canonical": "src/attempt_sampler.rs",
+      "copies": [
+        {
+          "file": "src/attempt_sampler.rs",
+          "loc": 89,
+          "tokens": 314,
+          "public_items": 9,
+          "sha": "23c57bb3fb3f447c",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/attempt_sampler.rs",
+          "loc": 89,
+          "tokens": 314,
+          "public_items": 9,
+          "sha": "23c57bb3fb3f447c",
+          "role": "identical"
+        },
+        {
+          "file": "host_pipeline23/src/attempt_sampler.rs",
+          "loc": 89,
+          "tokens": 314,
+          "public_items": 9,
+          "sha": "23c57bb3fb3f447c",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "aura_spectrum",
+      "class": "DIVERGENT",
+      "canonical": "src/aura_spectrum.rs",
+      "copies": [
+        {
+          "file": "src/aura_spectrum.rs",
+          "loc": 669,
+          "tokens": 6511,
+          "public_items": 26,
+          "sha": "3f9f0b44195bf524",
+          "role": "canonical"
+        },
+        {
+          "file": "host_council_server/tests/aura_spectrum.rs",
+          "loc": 291,
+          "tokens": 2104,
+          "public_items": 0,
+          "sha": "01daa34b99457f11",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_council_server/tests/aura_spectrum.rs",
+            "loc": 291,
+            "tokens": 2104,
+            "missing_public": [
+              "CONCEPTS",
+              "Cat",
+              "Concept",
+              "Eval",
+              "FRACTAL_DH",
+              "Field",
+              "Ident",
+              "Line",
+              "MIN_SCORE",
+              "MONAD_TRUTH_ANCHOR",
+              "Op",
+              "QUARTER_TONES_PER_BAND"
+            ],
+            "missing_public_count": 26,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "autonomous_cadence",
+      "class": "IDENTICAL",
+      "canonical": "src/autonomous_cadence.rs",
+      "copies": [
+        {
+          "file": "src/autonomous_cadence.rs",
+          "loc": 370,
+          "tokens": 1384,
+          "public_items": 10,
+          "sha": "8a80f4690d77fb89",
+          "role": "canonical"
+        },
+        {
+          "file": "host_operate/src/autonomous_cadence.rs",
+          "loc": 370,
+          "tokens": 1384,
+          "public_items": 10,
+          "sha": "8a80f4690d77fb89",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "benchmark_epistemology",
+      "class": "IDENTICAL",
+      "canonical": "src/benchmark_epistemology.rs",
+      "copies": [
+        {
+          "file": "src/benchmark_epistemology.rs",
+          "loc": 117,
+          "tokens": 498,
+          "public_items": 8,
+          "sha": "fc542abd50d1b48d",
+          "role": "canonical"
+        },
+        {
+          "file": "host_epi/src/benchmark_epistemology.rs",
+          "loc": 117,
+          "tokens": 498,
+          "public_items": 8,
+          "sha": "fc542abd50d1b48d",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "chaos_engine",
+      "class": "DIVERGENT",
+      "canonical": "src/chaos_engine.rs",
+      "copies": [
+        {
+          "file": "src/chaos_engine.rs",
+          "loc": 122,
+          "tokens": 475,
+          "public_items": 11,
+          "sha": "0377730b1e843d0e",
+          "role": "canonical"
+        },
+        {
+          "file": "host_probe/src/chaos_engine.rs",
+          "loc": 97,
+          "tokens": 351,
+          "public_items": 11,
+          "sha": "7c0dd9c90953ee16",
+          "role": "divergent"
+        },
+        {
+          "file": "host_tranche/src/chaos_engine.rs",
+          "loc": 15,
+          "tokens": 33,
+          "public_items": 1,
+          "sha": "1cf715426a4530a7",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_probe/src/chaos_engine.rs",
+            "loc": 97,
+            "tokens": 351,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/chaos_engine.rs",
+            "loc": 15,
+            "tokens": 33,
+            "missing_public": [
+              "ChaosEngine",
+              "apply_network_delay",
+              "disable",
+              "enable",
+              "get_profile",
+              "new",
+              "set_dropout_rate",
+              "set_latency",
+              "should_drop_connection",
+              "should_drop_connection_with"
+            ],
+            "missing_public_count": 10,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "chaos_simulator",
+      "class": "DIVERGENT",
+      "canonical": "src/chaos_simulator.rs",
+      "copies": [
+        {
+          "file": "src/chaos_simulator.rs",
+          "loc": 41,
+          "tokens": 166,
+          "public_items": 3,
+          "sha": "fb8f1d249ba64a2d",
+          "role": "canonical"
+        },
+        {
+          "file": "host_tranche/src/chaos_simulator.rs",
+          "loc": 34,
+          "tokens": 96,
+          "public_items": 3,
+          "sha": "24f39e44ee416ce3",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_tranche/src/chaos_simulator.rs",
+            "loc": 34,
+            "tokens": 96,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "module": "cognitive_load_balancer",
+      "class": "DIVERGENT",
+      "canonical": "src/cognitive_load_balancer.rs",
+      "copies": [
+        {
+          "file": "src/cognitive_load_balancer.rs",
+          "loc": 262,
+          "tokens": 1431,
+          "public_items": 14,
+          "sha": "5971519ec9faddfe",
+          "role": "canonical"
+        },
+        {
+          "file": "host_probe/src/cognitive_load_balancer.rs",
+          "loc": 262,
+          "tokens": 1431,
+          "public_items": 14,
+          "sha": "5971519ec9faddfe",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/cognitive_load_balancer.rs",
+          "loc": 16,
+          "tokens": 33,
+          "public_items": 1,
+          "sha": "26f9cfc1426c6911",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_probe/src/cognitive_load_balancer.rs",
+            "loc": 262,
+            "tokens": 1431,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/cognitive_load_balancer.rs",
+            "loc": 16,
+            "tokens": 33,
+            "missing_public": [
+              "CAPABILITY_TABLE",
+              "CognitiveLoadBalancer",
+              "LoadMetrics",
+              "MAX_HISTORY",
+              "ROLE_ORDER",
+              "SwarmSummary",
+              "get_agent_load",
+              "get_capable_roles",
+              "get_swarm_load_summary",
+              "new",
+              "record_task_end",
+              "record_task_start"
+            ],
+            "missing_public_count": 13,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "coherence_thresholds",
+      "class": "DIVERGENT",
+      "canonical": "src/coherence_thresholds.rs",
+      "copies": [
+        {
+          "file": "src/coherence_thresholds.rs",
+          "loc": 27,
+          "tokens": 104,
+          "public_items": 5,
+          "sha": "f680dde932dbc8e6",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch2/src/coherence_thresholds.rs",
+          "loc": 27,
+          "tokens": 104,
+          "public_items": 5,
+          "sha": "f680dde932dbc8e6",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/coherence_thresholds.rs",
+          "loc": 9,
+          "tokens": 23,
+          "public_items": 0,
+          "sha": "ca9648a80e8296da",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batch2/src/coherence_thresholds.rs",
+            "loc": 27,
+            "tokens": 104,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/coherence_thresholds.rs",
+            "loc": 9,
+            "tokens": 23,
+            "missing_public": [
+              "COHERENCE_MAX",
+              "COHERENCE_MIN",
+              "STABILITY_WINDOW",
+              "check_stability",
+              "get_thresholds"
+            ],
+            "missing_public_count": 5,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "comm_protocol",
+      "class": "DIVERGENT",
+      "canonical": "host_tranche/src/comm_protocol.rs",
+      "copies": [
+        {
+          "file": "host_tranche/src/comm_protocol.rs",
+          "loc": 45,
+          "tokens": 189,
+          "public_items": 2,
+          "sha": "784c58ceaa6c9f11",
+          "role": "canonical"
+        },
+        {
+          "file": "src/comm_protocol.rs",
+          "loc": 38,
+          "tokens": 117,
+          "public_items": 2,
+          "sha": "16619f40ad052463",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "src/comm_protocol.rs",
+            "loc": 38,
+            "tokens": 117,
+            "missing_public": [
+              "secret_key"
+            ],
+            "missing_public_count": 1,
+            "extra_public": [
+              "SECRET_KEY"
+            ],
+            "extra_public_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "module": "coordination_protocol",
+      "class": "DIVERGENT",
+      "canonical": "src/coordination_protocol.rs",
+      "copies": [
+        {
+          "file": "src/coordination_protocol.rs",
+          "loc": 301,
+          "tokens": 1449,
+          "public_items": 14,
+          "sha": "e22811fde8037cbc",
+          "role": "canonical"
+        },
+        {
+          "file": "host_pipeline23/src/coordination_protocol.rs",
+          "loc": 301,
+          "tokens": 1449,
+          "public_items": 14,
+          "sha": "e22811fde8037cbc",
+          "role": "identical"
+        },
+        {
+          "file": "host_probe/src/coordination_protocol.rs",
+          "loc": 301,
+          "tokens": 1449,
+          "public_items": 14,
+          "sha": "e22811fde8037cbc",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/coordination_protocol.rs",
+          "loc": 16,
+          "tokens": 33,
+          "public_items": 1,
+          "sha": "5222ee440e412c4d",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_pipeline23/src/coordination_protocol.rs",
+            "loc": 301,
+            "tokens": 1449,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_probe/src/coordination_protocol.rs",
+            "loc": 301,
+            "tokens": 1449,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/coordination_protocol.rs",
+            "loc": 16,
+            "tokens": 33,
+            "missing_public": [
+              "AggregateResult",
+              "BroadcastResult",
+              "ConsensusValue",
+              "CoordinationProtocol",
+              "ResponseEntry",
+              "RoundRecord",
+              "RoundSummary",
+              "broadcast_task_with",
+              "collect_summary",
+              "consensus_aggregate",
+              "new",
+              "record_response"
+            ],
+            "missing_public_count": 13,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "cosmos_bridge",
+      "class": "DIVERGENT",
+      "canonical": "host_council_server/src/cosmos_bridge.rs",
+      "copies": [
+        {
+          "file": "host_council_server/src/cosmos_bridge.rs",
+          "loc": 207,
+          "tokens": 1255,
+          "public_items": 3,
+          "sha": "9e01c042cdbb2ff3",
+          "role": "canonical"
+        },
+        {
+          "file": "src/cosmos_bridge.rs",
+          "loc": 23,
+          "tokens": 103,
+          "public_items": 1,
+          "sha": "327d9cade3887ff7",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "src/cosmos_bridge.rs",
+            "loc": 23,
+            "tokens": 103,
+            "missing_public": [
+              "ingest_chunk",
+              "status_json",
+              "verify_action_k3"
+            ],
+            "missing_public_count": 3,
+            "extra_public": [
+              "get_cosmos3_bridge"
+            ],
+            "extra_public_count": 1,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "council",
+      "class": "DIVERGENT",
+      "canonical": "src/council.rs",
+      "copies": [
+        {
+          "file": "src/council.rs",
+          "loc": 319,
+          "tokens": 1785,
+          "public_items": 14,
+          "sha": "5a714ffe005f32f0",
+          "role": "canonical"
+        },
+        {
+          "file": "host_answer/src/council.rs",
+          "loc": 232,
+          "tokens": 1374,
+          "public_items": 11,
+          "sha": "97287562fe10d9da",
+          "role": "divergent"
+        },
+        {
+          "file": "host_pipeline1/src/council.rs",
+          "loc": 231,
+          "tokens": 1371,
+          "public_items": 10,
+          "sha": "be87b66fe9c72f8e",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_answer/src/council.rs",
+            "loc": 232,
+            "tokens": 1374,
+            "missing_public": [
+              "StallCensus",
+              "phase_is_terminal",
+              "stall_census",
+              "tally_from_votes"
+            ],
+            "missing_public_count": 4,
+            "extra_public": [
+              "MONAD_TRUTH_ANCHOR"
+            ],
+            "extra_public_count": 1
+          },
+          {
+            "file": "host_pipeline1/src/council.rs",
+            "loc": 231,
+            "tokens": 1371,
+            "missing_public": [
+              "StallCensus",
+              "phase_is_terminal",
+              "stall_census",
+              "tally_from_votes"
+            ],
+            "missing_public_count": 4,
+            "extra_public": [],
+            "extra_public_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "module": "daily_evolution_engine",
+      "class": "DIVERGENT",
+      "canonical": "src/daily_evolution_engine.rs",
+      "copies": [
+        {
+          "file": "src/daily_evolution_engine.rs",
+          "loc": 53,
+          "tokens": 438,
+          "public_items": 4,
+          "sha": "43c62128b2f76b9f",
+          "role": "canonical"
+        },
+        {
+          "file": "host_operate/src/daily_evolution_engine.rs",
+          "loc": 53,
+          "tokens": 438,
+          "public_items": 4,
+          "sha": "43c62128b2f76b9f",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/daily_evolution_engine.rs",
+          "loc": 26,
+          "tokens": 88,
+          "public_items": 5,
+          "sha": "b3c71ab85011b020",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_operate/src/daily_evolution_engine.rs",
+            "loc": 53,
+            "tokens": 438,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/daily_evolution_engine.rs",
+            "loc": 26,
+            "tokens": 88,
+            "missing_public": [
+              "CURRICULUM"
+            ],
+            "missing_public_count": 1,
+            "extra_public": [
+              "AGENTS",
+              "DOMAINS"
+            ],
+            "extra_public_count": 2
+          }
+        ]
+      }
+    },
+    {
+      "module": "ddr_antibody",
+      "class": "DIVERGENT",
+      "canonical": "src/ddr_antibody.rs",
+      "copies": [
+        {
+          "file": "src/ddr_antibody.rs",
+          "loc": 197,
+          "tokens": 1141,
+          "public_items": 14,
+          "sha": "c6875d6cd7b9a9b4",
+          "role": "canonical"
+        },
+        {
+          "file": "host_pipeline1/src/ddr_antibody.rs",
+          "loc": 197,
+          "tokens": 1141,
+          "public_items": 14,
+          "sha": "c6875d6cd7b9a9b4",
+          "role": "identical"
+        },
+        {
+          "file": "host_ddr/src/ddr_antibody.rs",
+          "loc": 196,
+          "tokens": 1134,
+          "public_items": 14,
+          "sha": "9cea39601bdb0207",
+          "role": "subset"
+        },
+        {
+          "file": "host_tranche/src/ddr_antibody.rs",
+          "loc": 19,
+          "tokens": 41,
+          "public_items": 2,
+          "sha": "65eb506a12f25ce4",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_pipeline1/src/ddr_antibody.rs",
+            "loc": 197,
+            "tokens": 1141,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_ddr/src/ddr_antibody.rs",
+            "loc": 196,
+            "tokens": 1134,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/ddr_antibody.rs",
+            "loc": 19,
+            "tokens": 41,
+            "missing_public": [
+              "Antibody",
+              "DigitalDnaRepository",
+              "SEV_CRITICAL",
+              "SEV_HIGH",
+              "SEV_LOW",
+              "SEV_MEDIUM",
+              "check_antibodies",
+              "get_prevention_stats",
+              "install_default_antibodies",
+              "match_patterns",
+              "new",
+              "record_antibody"
+            ],
+            "missing_public_count": 14,
+            "extra_public": [
+              "DDR_PATH",
+              "get_ddr"
+            ],
+            "extra_public_count": 2,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "digital_twin",
+      "class": "DIVERGENT",
+      "canonical": "src/digital_twin.rs",
+      "copies": [
+        {
+          "file": "src/digital_twin.rs",
+          "loc": 345,
+          "tokens": 2097,
+          "public_items": 13,
+          "sha": "b9513bd45888484e",
+          "role": "canonical"
+        },
+        {
+          "file": "host_answer/src/digital_twin.rs",
+          "loc": 238,
+          "tokens": 1428,
+          "public_items": 10,
+          "sha": "15718a7c8f84b0bf",
+          "role": "divergent"
+        },
+        {
+          "file": "host_test_batch0/src/digital_twin.rs",
+          "loc": 237,
+          "tokens": 1428,
+          "public_items": 10,
+          "sha": "c559df0ccfe061c1",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_answer/src/digital_twin.rs",
+            "loc": 238,
+            "tokens": 1428,
+            "missing_public": [
+              "bonsai_in_service",
+              "role_last",
+              "wake_bonsai"
+            ],
+            "missing_public_count": 3,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_test_batch0/src/digital_twin.rs",
+            "loc": 237,
+            "tokens": 1428,
+            "missing_public": [
+              "bonsai_in_service",
+              "role_last",
+              "wake_bonsai"
+            ],
+            "missing_public_count": 3,
+            "extra_public": [],
+            "extra_public_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "module": "dram_pattern_computer",
+      "class": "IDENTICAL",
+      "canonical": "src/dram_pattern_computer.rs",
+      "copies": [
+        {
+          "file": "src/dram_pattern_computer.rs",
+          "loc": 128,
+          "tokens": 429,
+          "public_items": 20,
+          "sha": "adcaa17c5c4eaa95",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/dram_pattern_computer.rs",
+          "loc": 128,
+          "tokens": 429,
+          "public_items": 20,
+          "sha": "adcaa17c5c4eaa95",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "epistemology_core",
+      "class": "IDENTICAL",
+      "canonical": "src/epistemology_core.rs",
+      "copies": [
+        {
+          "file": "src/epistemology_core.rs",
+          "loc": 187,
+          "tokens": 935,
+          "public_items": 11,
+          "sha": "aa8bfff843fffc11",
+          "role": "canonical"
+        },
+        {
+          "file": "host_vep/src/epistemology_core.rs",
+          "loc": 187,
+          "tokens": 935,
+          "public_items": 11,
+          "sha": "aa8bfff843fffc11",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "expert_registry",
+      "class": "DIVERGENT",
+      "canonical": "src/expert_registry.rs",
+      "copies": [
+        {
+          "file": "src/expert_registry.rs",
+          "loc": 182,
+          "tokens": 894,
+          "public_items": 10,
+          "sha": "34602cb0c880af15",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small1/src/expert_registry.rs",
+          "loc": 134,
+          "tokens": 566,
+          "public_items": 8,
+          "sha": "bfae577fc93ab6b2",
+          "role": "subset"
+        },
+        {
+          "file": "host_tranche/src/expert_registry.rs",
+          "loc": 29,
+          "tokens": 82,
+          "public_items": 3,
+          "sha": "d5e40dffab1016c5",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_small1/src/expert_registry.rs",
+            "loc": 134,
+            "tokens": 566,
+            "missing_public": [
+              "resolve_identifier",
+              "sanitize_identifier"
+            ],
+            "missing_public_count": 2,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/expert_registry.rs",
+            "loc": 29,
+            "tokens": 82,
+            "missing_public": [
+              "ExpertAgent",
+              "Persona",
+              "get_agent",
+              "get_all_agents",
+              "register_team",
+              "resolve_identifier",
+              "sanitize_identifier"
+            ],
+            "missing_public_count": 7,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "feedback_loops",
+      "class": "DIVERGENT",
+      "canonical": "src/feedback_loops.rs",
+      "copies": [
+        {
+          "file": "src/feedback_loops.rs",
+          "loc": 72,
+          "tokens": 393,
+          "public_items": 9,
+          "sha": "0a73eee178b5e692",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch2/src/feedback_loops.rs",
+          "loc": 72,
+          "tokens": 393,
+          "public_items": 9,
+          "sha": "0a73eee178b5e692",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/feedback_loops.rs",
+          "loc": 16,
+          "tokens": 33,
+          "public_items": 1,
+          "sha": "3f51a1eb6000e9b6",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batch2/src/feedback_loops.rs",
+            "loc": 72,
+            "tokens": 393,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/feedback_loops.rs",
+            "loc": 16,
+            "tokens": 33,
+            "missing_public": [
+              "FEEDBACK_DECAY",
+              "FEEDBACK_MAX",
+              "FEEDBACK_MIN",
+              "FeedChannel",
+              "FeedbackEngine",
+              "get_status",
+              "new",
+              "update_feed"
+            ],
+            "missing_public_count": 8,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "float_math",
+      "class": "DIVERGENT",
+      "canonical": "src/float_math.rs",
+      "copies": [
+        {
+          "file": "src/float_math.rs",
+          "loc": 158,
+          "tokens": 984,
+          "public_items": 13,
+          "sha": "bed415f468948ce4",
+          "role": "canonical"
+        },
+        {
+          "file": "host_test/src/float_math.rs",
+          "loc": 14,
+          "tokens": 34,
+          "public_items": 2,
+          "sha": "082cce54ceff0eb9",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_test/src/float_math.rs",
+            "loc": 14,
+            "tokens": 34,
+            "missing_public": [
+              "Rng",
+              "dot",
+              "exp_f64",
+              "new",
+              "next_f64",
+              "next_normal",
+              "next_u64",
+              "pow2i",
+              "round_f64",
+              "softmax",
+              "top2_indices"
+            ],
+            "missing_public_count": 11,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "fractal_telemetry",
+      "class": "IDENTICAL",
+      "canonical": "src/fractal_telemetry.rs",
+      "copies": [
+        {
+          "file": "src/fractal_telemetry.rs",
+          "loc": 124,
+          "tokens": 548,
+          "public_items": 8,
+          "sha": "77ea58b906147bc2",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fractal/src/fractal_telemetry.rs",
+          "loc": 124,
+          "tokens": 548,
+          "public_items": 8,
+          "sha": "77ea58b906147bc2",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "gpu_infinity_computer",
+      "class": "IDENTICAL",
+      "canonical": "src/gpu_infinity_computer.rs",
+      "copies": [
+        {
+          "file": "src/gpu_infinity_computer.rs",
+          "loc": 100,
+          "tokens": 98,
+          "public_items": 7,
+          "sha": "847fb877e8a66224",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/gpu_infinity_computer.rs",
+          "loc": 100,
+          "tokens": 98,
+          "public_items": 7,
+          "sha": "847fb877e8a66224",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/gpu_infinity_computer.rs",
+          "loc": 100,
+          "tokens": 98,
+          "public_items": 7,
+          "sha": "847fb877e8a66224",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "heuristic_consensus",
+      "class": "DIVERGENT",
+      "canonical": "src/heuristic_consensus.rs",
+      "copies": [
+        {
+          "file": "src/heuristic_consensus.rs",
+          "loc": 65,
+          "tokens": 280,
+          "public_items": 10,
+          "sha": "09ce468f25bf7b3b",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch2/src/heuristic_consensus.rs",
+          "loc": 65,
+          "tokens": 280,
+          "public_items": 10,
+          "sha": "09ce468f25bf7b3b",
+          "role": "identical"
+        },
+        {
+          "file": "host_pipeline23/src/heuristic_consensus.rs",
+          "loc": 65,
+          "tokens": 280,
+          "public_items": 10,
+          "sha": "09ce468f25bf7b3b",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/heuristic_consensus.rs",
+          "loc": 16,
+          "tokens": 33,
+          "public_items": 1,
+          "sha": "5d0c5f2b102d6d80",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batch2/src/heuristic_consensus.rs",
+            "loc": 65,
+            "tokens": 280,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_pipeline23/src/heuristic_consensus.rs",
+            "loc": 65,
+            "tokens": 280,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/heuristic_consensus.rs",
+            "loc": 16,
+            "tokens": 33,
+            "missing_public": [
+              "HeuristicConsensus",
+              "RouteEntry",
+              "W_AGREEMENT",
+              "W_EVIDENCE",
+              "W_RELIABILITY",
+              "evaluate",
+              "get_stats",
+              "new",
+              "score_agent"
+            ],
+            "missing_public_count": 9,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "holographic_fabric",
+      "class": "IDENTICAL",
+      "canonical": "src/holographic_fabric.rs",
+      "copies": [
+        {
+          "file": "src/holographic_fabric.rs",
+          "loc": 180,
+          "tokens": 960,
+          "public_items": 17,
+          "sha": "ffe9239cab961275",
+          "role": "canonical"
+        },
+        {
+          "file": "host_holo/src/holographic_fabric.rs",
+          "loc": 180,
+          "tokens": 960,
+          "public_items": 17,
+          "sha": "ffe9239cab961275",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "instella_router",
+      "class": "COSMETIC_ONLY",
+      "canonical": "src/instella_router.rs",
+      "copies": [
+        {
+          "file": "src/instella_router.rs",
+          "loc": 118,
+          "tokens": 880,
+          "public_items": 7,
+          "sha": "72c09047fce8d921",
+          "role": "canonical"
+        },
+        {
+          "file": "host_test/src/instella_router.rs",
+          "loc": 118,
+          "tokens": 880,
+          "public_items": 7,
+          "sha": "6cc92de07fcc5911",
+          "role": "cosmetic"
+        }
+      ],
+      "evidence": {
+        "reason": "identical token stream; only comments, whitespace, encoding or resolved include paths differ"
+      }
+    },
+    {
+      "module": "jarvis_cognitive",
+      "class": "IDENTICAL",
+      "canonical": "src/jarvis_cognitive.rs",
+      "copies": [
+        {
+          "file": "src/jarvis_cognitive.rs",
+          "loc": 103,
+          "tokens": 564,
+          "public_items": 6,
+          "sha": "37a56deb4dc22dd7",
+          "role": "canonical"
+        },
+        {
+          "file": "host_jarvis/src/jarvis_cognitive.rs",
+          "loc": 103,
+          "tokens": 564,
+          "public_items": 6,
+          "sha": "37a56deb4dc22dd7",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "jarvis_quantum",
+      "class": "IDENTICAL",
+      "canonical": "src/jarvis_quantum.rs",
+      "copies": [
+        {
+          "file": "src/jarvis_quantum.rs",
+          "loc": 96,
+          "tokens": 486,
+          "public_items": 6,
+          "sha": "00432bd294bdef4e",
+          "role": "canonical"
+        },
+        {
+          "file": "host_jarvis/src/jarvis_quantum.rs",
+          "loc": 96,
+          "tokens": 486,
+          "public_items": 6,
+          "sha": "00432bd294bdef4e",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "jarvis_substrate",
+      "class": "IDENTICAL",
+      "canonical": "src/jarvis_substrate.rs",
+      "copies": [
+        {
+          "file": "src/jarvis_substrate.rs",
+          "loc": 67,
+          "tokens": 458,
+          "public_items": 3,
+          "sha": "6593aed035276bae",
+          "role": "canonical"
+        },
+        {
+          "file": "host_jarvis/src/jarvis_substrate.rs",
+          "loc": 67,
+          "tokens": 458,
+          "public_items": 3,
+          "sha": "6593aed035276bae",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "jarvis_symbiosis",
+      "class": "IDENTICAL",
+      "canonical": "src/jarvis_symbiosis.rs",
+      "copies": [
+        {
+          "file": "src/jarvis_symbiosis.rs",
+          "loc": 69,
+          "tokens": 359,
+          "public_items": 11,
+          "sha": "5d9488fa09758d77",
+          "role": "canonical"
+        },
+        {
+          "file": "host_answer/src/jarvis_symbiosis.rs",
+          "loc": 69,
+          "tokens": 359,
+          "public_items": 11,
+          "sha": "5d9488fa09758d77",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "jarvis_vibe",
+      "class": "IDENTICAL",
+      "canonical": "src/jarvis_vibe.rs",
+      "copies": [
+        {
+          "file": "src/jarvis_vibe.rs",
+          "loc": 146,
+          "tokens": 940,
+          "public_items": 6,
+          "sha": "e2a0c51f7e12e593",
+          "role": "canonical"
+        },
+        {
+          "file": "host_jarvis/src/jarvis_vibe.rs",
+          "loc": 146,
+          "tokens": 940,
+          "public_items": 6,
+          "sha": "e2a0c51f7e12e593",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "jarvis_vibethinker",
+      "class": "IDENTICAL",
+      "canonical": "src/jarvis_vibethinker.rs",
+      "copies": [
+        {
+          "file": "src/jarvis_vibethinker.rs",
+          "loc": 97,
+          "tokens": 601,
+          "public_items": 4,
+          "sha": "7baa5d7788efe867",
+          "role": "canonical"
+        },
+        {
+          "file": "host_jarvis/src/jarvis_vibethinker.rs",
+          "loc": 97,
+          "tokens": 601,
+          "public_items": 4,
+          "sha": "7baa5d7788efe867",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "k3_logic",
+      "class": "SUBSET",
+      "canonical": "host_council_server/src/k3_logic.rs",
+      "copies": [
+        {
+          "file": "host_council_server/src/k3_logic.rs",
+          "loc": 427,
+          "tokens": 2723,
+          "public_items": 32,
+          "sha": "60d7fa0abd6ba5fb",
+          "role": "canonical"
+        },
+        {
+          "file": "src/k3_logic.rs",
+          "loc": 339,
+          "tokens": 2426,
+          "public_items": 29,
+          "sha": "7ee55757f74705ab",
+          "role": "subset"
+        },
+        {
+          "file": "host_gaps/src/k3_logic.rs",
+          "loc": 339,
+          "tokens": 2426,
+          "public_items": 29,
+          "sha": "7ee55757f74705ab",
+          "role": "subset"
+        },
+        {
+          "file": "host_test/src/k3_logic.rs",
+          "loc": 339,
+          "tokens": 2426,
+          "public_items": 29,
+          "sha": "9a797d4b4c18a0d3",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "every other copy is a subsequence of the canonical copy",
+        "subset_copies": [
+          "src/k3_logic.rs",
+          "host_gaps/src/k3_logic.rs",
+          "host_test/src/k3_logic.rs"
+        ],
+        "items_absent_from_subsets": [
+          "K3Consensus",
+          "k3_consensus",
+          "k3_from_counts"
+        ]
+      }
+    },
+    {
+      "module": "k3_ternary_sram",
+      "class": "DIVERGENT",
+      "canonical": "host_council_server/src/k3_ternary_sram.rs",
+      "copies": [
+        {
+          "file": "host_council_server/src/k3_ternary_sram.rs",
+          "loc": 641,
+          "tokens": 4032,
+          "public_items": 33,
+          "sha": "392ef82117ad1a30",
+          "role": "canonical"
+        },
+        {
+          "file": "src/k3_ternary_sram.rs",
+          "loc": 269,
+          "tokens": 1668,
+          "public_items": 18,
+          "sha": "a9eefe1094db7bdd",
+          "role": "reduced"
+        },
+        {
+          "file": "host_gaps/src/k3_ternary_sram.rs",
+          "loc": 163,
+          "tokens": 887,
+          "public_items": 14,
+          "sha": "61123018334846de",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "src/k3_ternary_sram.rs",
+            "loc": 269,
+            "tokens": 1668,
+            "missing_public": [
+              "CAM_WORDS",
+              "PATTERN_STRIDE",
+              "TAG_BUCKETS",
+              "cam_match_bits",
+              "cam_utilization",
+              "idx_find",
+              "idx_len",
+              "pad_key",
+              "patterns_resident",
+              "rebuild_bits",
+              "store_pattern_multi",
+              "tcam_match_all"
+            ],
+            "missing_public_count": 15,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          },
+          {
+            "file": "host_gaps/src/k3_ternary_sram.rs",
+            "loc": 163,
+            "tokens": 887,
+            "missing_public": [
+              "CAM_WORDS",
+              "CamEntry",
+              "PATTERN_STRIDE",
+              "TAG_BUCKETS",
+              "cam_match_bits",
+              "cam_utilization",
+              "empty",
+              "idx_find",
+              "idx_len",
+              "lookup_entry",
+              "pad_key",
+              "patterns_resident"
+            ],
+            "missing_public_count": 19,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "kernel_instructions",
+      "class": "DIVERGENT",
+      "canonical": "src/kernel_instructions.rs",
+      "copies": [
+        {
+          "file": "src/kernel_instructions.rs",
+          "loc": 450,
+          "tokens": 2534,
+          "public_items": 18,
+          "sha": "7f23ef5c58b2b234",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small1/src/kernel_instructions.rs",
+          "loc": 351,
+          "tokens": 1418,
+          "public_items": 16,
+          "sha": "dfc2d62545d6f734",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_small1/src/kernel_instructions.rs",
+            "loc": 351,
+            "tokens": 1418,
+            "missing_public": [
+              "scores",
+              "with_dim"
+            ],
+            "missing_public_count": 2,
+            "extra_public": [],
+            "extra_public_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "module": "llm_brain",
+      "class": "IDENTICAL",
+      "canonical": "src/llm_brain.rs",
+      "copies": [
+        {
+          "file": "src/llm_brain.rs",
+          "loc": 72,
+          "tokens": 633,
+          "public_items": 5,
+          "sha": "6446922c495c4334",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/llm_brain.rs",
+          "loc": 72,
+          "tokens": 633,
+          "public_items": 5,
+          "sha": "6446922c495c4334",
+          "role": "identical"
+        },
+        {
+          "file": "host_intel/src/llm_brain.rs",
+          "loc": 72,
+          "tokens": 633,
+          "public_items": 5,
+          "sha": "6446922c495c4334",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "mamba3_turbovec_ssm",
+      "class": "SUBSET",
+      "canonical": "src/mamba3_turbovec_ssm.rs",
+      "copies": [
+        {
+          "file": "src/mamba3_turbovec_ssm.rs",
+          "loc": 141,
+          "tokens": 726,
+          "public_items": 10,
+          "sha": "7b1e6dc2a02beb06",
+          "role": "canonical"
+        },
+        {
+          "file": "host_intel/src/mamba3_turbovec_ssm.rs",
+          "loc": 100,
+          "tokens": 534,
+          "public_items": 9,
+          "sha": "d629795ee7020ee4",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "every other copy is a subsequence of the canonical copy",
+        "subset_copies": [
+          "host_intel/src/mamba3_turbovec_ssm.rs"
+        ],
+        "items_absent_from_subsets": [
+          "step_with_gains"
+        ]
+      }
+    },
+    {
+      "module": "mcts_plan",
+      "class": "IDENTICAL",
+      "canonical": "src/mcts_plan.rs",
+      "copies": [
+        {
+          "file": "src/mcts_plan.rs",
+          "loc": 340,
+          "tokens": 1726,
+          "public_items": 4,
+          "sha": "33b0655c6e433440",
+          "role": "canonical"
+        },
+        {
+          "file": "host_mcts/src/mcts_plan.rs",
+          "loc": 340,
+          "tokens": 1726,
+          "public_items": 4,
+          "sha": "33b0655c6e433440",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "memory_mapped_ipc",
+      "class": "IDENTICAL",
+      "canonical": "src/memory_mapped_ipc.rs",
+      "copies": [
+        {
+          "file": "src/memory_mapped_ipc.rs",
+          "loc": 274,
+          "tokens": 1399,
+          "public_items": 15,
+          "sha": "d432ef2617b4e7c7",
+          "role": "canonical"
+        },
+        {
+          "file": "host_gaps/src/memory_mapped_ipc.rs",
+          "loc": 274,
+          "tokens": 1399,
+          "public_items": 15,
+          "sha": "d432ef2617b4e7c7",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "microkernel_spawner",
+      "class": "IDENTICAL",
+      "canonical": "src/microkernel_spawner.rs",
+      "copies": [
+        {
+          "file": "src/microkernel_spawner.rs",
+          "loc": 468,
+          "tokens": 919,
+          "public_items": 29,
+          "sha": "664cd37b8440ab37",
+          "role": "canonical"
+        },
+        {
+          "file": "host_gaps/src/microkernel_spawner.rs",
+          "loc": 468,
+          "tokens": 919,
+          "public_items": 29,
+          "sha": "664cd37b8440ab37",
+          "role": "identical"
+        },
+        {
+          "file": "host_small2/src/microkernel_spawner.rs",
+          "loc": 468,
+          "tokens": 919,
+          "public_items": 29,
+          "sha": "664cd37b8440ab37",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "module_registry",
+      "class": "DIVERGENT",
+      "canonical": "src/module_registry.rs",
+      "copies": [
+        {
+          "file": "src/module_registry.rs",
+          "loc": 275,
+          "tokens": 827,
+          "public_items": 7,
+          "sha": "703cd41c02d174e3",
+          "role": "canonical"
+        },
+        {
+          "file": "host_registry/src/module_registry.rs",
+          "loc": 80,
+          "tokens": 439,
+          "public_items": 6,
+          "sha": "708583bb1dd129dc",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_registry/src/module_registry.rs",
+            "loc": 80,
+            "tokens": 439,
+            "missing_public": [
+              "DATA_MODULES"
+            ],
+            "missing_public_count": 1,
+            "extra_public": [],
+            "extra_public_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "module": "monad",
+      "class": "IDENTICAL",
+      "canonical": "src/monad.rs",
+      "copies": [
+        {
+          "file": "src/monad.rs",
+          "loc": 132,
+          "tokens": 877,
+          "public_items": 7,
+          "sha": "de75958d09263f86",
+          "role": "canonical"
+        },
+        {
+          "file": "host_monad/src/monad.rs",
+          "loc": 132,
+          "tokens": 877,
+          "public_items": 7,
+          "sha": "de75958d09263f86",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "p2p_direct_route",
+      "class": "IDENTICAL",
+      "canonical": "src/p2p_direct_route.rs",
+      "copies": [
+        {
+          "file": "src/p2p_direct_route.rs",
+          "loc": 132,
+          "tokens": 685,
+          "public_items": 12,
+          "sha": "3cd57d2239c34fc8",
+          "role": "canonical"
+        },
+        {
+          "file": "host_gaps/src/p2p_direct_route.rs",
+          "loc": 132,
+          "tokens": 685,
+          "public_items": 12,
+          "sha": "3cd57d2239c34fc8",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "persona_matrix",
+      "class": "IDENTICAL",
+      "canonical": "src/persona_matrix.rs",
+      "copies": [
+        {
+          "file": "src/persona_matrix.rs",
+          "loc": 83,
+          "tokens": 232,
+          "public_items": 5,
+          "sha": "25d30006a39c1117",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/persona_matrix.rs",
+          "loc": 83,
+          "tokens": 232,
+          "public_items": 5,
+          "sha": "25d30006a39c1117",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/persona_matrix.rs",
+          "loc": 83,
+          "tokens": 232,
+          "public_items": 5,
+          "sha": "25d30006a39c1117",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "predictive_watchdog",
+      "class": "DIVERGENT",
+      "canonical": "src/predictive_watchdog.rs",
+      "copies": [
+        {
+          "file": "src/predictive_watchdog.rs",
+          "loc": 58,
+          "tokens": 196,
+          "public_items": 10,
+          "sha": "fbf97efd3558e409",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch3/src/predictive_watchdog.rs",
+          "loc": 58,
+          "tokens": 196,
+          "public_items": 10,
+          "sha": "fbf97efd3558e409",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/predictive_watchdog.rs",
+          "loc": 38,
+          "tokens": 120,
+          "public_items": 3,
+          "sha": "f8f085b8887f2f05",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batch3/src/predictive_watchdog.rs",
+            "loc": 58,
+            "tokens": 196,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/predictive_watchdog.rs",
+            "loc": 38,
+            "tokens": 120,
+            "missing_public": [
+              "WATCHDOG_PREDICT_AT",
+              "WATCHDOG_RESTART_AFTER",
+              "Watchdog",
+              "get_status",
+              "is_restart_predicted",
+              "record_failure",
+              "record_success",
+              "restart"
+            ],
+            "missing_public_count": 8,
+            "extra_public": [
+              "RestartPrediction"
+            ],
+            "extra_public_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "module": "quantum_drug_screen",
+      "class": "IDENTICAL",
+      "canonical": "src/quantum_drug_screen.rs",
+      "copies": [
+        {
+          "file": "src/quantum_drug_screen.rs",
+          "loc": 134,
+          "tokens": 716,
+          "public_items": 6,
+          "sha": "77445ff6b148fd57",
+          "role": "canonical"
+        },
+        {
+          "file": "host_drugscreen/src/quantum_drug_screen.rs",
+          "loc": 134,
+          "tokens": 716,
+          "public_items": 6,
+          "sha": "77445ff6b148fd57",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "radix_trie_matcher",
+      "class": "DIVERGENT",
+      "canonical": "src/radix_trie_matcher.rs",
+      "copies": [
+        {
+          "file": "src/radix_trie_matcher.rs",
+          "loc": 486,
+          "tokens": 2366,
+          "public_items": 68,
+          "sha": "662194d3cd1342ed",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small1/src/radix_trie_matcher.rs",
+          "loc": 429,
+          "tokens": 2053,
+          "public_items": 61,
+          "sha": "8cf3d7f2f5b3c3ec",
+          "role": "subset"
+        },
+        {
+          "file": "host_tranche/src/radix_trie_matcher.rs",
+          "loc": 19,
+          "tokens": 41,
+          "public_items": 2,
+          "sha": "1f5d3f3dc0b2a913",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_small1/src/radix_trie_matcher.rs",
+            "loc": 429,
+            "tokens": 2053,
+            "missing_public": [
+              "TrieMatch",
+              "child_or_insert",
+              "find_child",
+              "find_child_mut",
+              "match_batch",
+              "match_text",
+              "walk_char_bytes"
+            ],
+            "missing_public_count": 7,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/radix_trie_matcher.rs",
+            "loc": 19,
+            "tokens": 41,
+            "missing_public": [
+              "DETERMINISTIC_HANDLER_COUNT",
+              "Handler",
+              "RadixTrieMatcher",
+              "TrieMatch",
+              "TrieNode",
+              "_handle_agent_spawn",
+              "_handle_audit",
+              "_handle_blueprint",
+              "_handle_code_compile",
+              "_handle_connect",
+              "_handle_cosmos_bridge",
+              "_handle_fetch"
+            ],
+            "missing_public_count": 66,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "rare_disease",
+      "class": "IDENTICAL",
+      "canonical": "src/rare_disease.rs",
+      "copies": [
+        {
+          "file": "src/rare_disease.rs",
+          "loc": 121,
+          "tokens": 558,
+          "public_items": 8,
+          "sha": "c1fe1a88c8fbd9f6",
+          "role": "canonical"
+        },
+        {
+          "file": "host_gaps/src/rare_disease.rs",
+          "loc": 121,
+          "tokens": 558,
+          "public_items": 8,
+          "sha": "c1fe1a88c8fbd9f6",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "resonance_engine",
+      "class": "DIVERGENT",
+      "canonical": "src/resonance_engine.rs",
+      "copies": [
+        {
+          "file": "src/resonance_engine.rs",
+          "loc": 86,
+          "tokens": 444,
+          "public_items": 11,
+          "sha": "8815ddf25113efc0",
+          "role": "canonical"
+        },
+        {
+          "file": "host_catalyst/src/resonance_engine.rs",
+          "loc": 86,
+          "tokens": 444,
+          "public_items": 11,
+          "sha": "8815ddf25113efc0",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/resonance_engine.rs",
+          "loc": 20,
+          "tokens": 49,
+          "public_items": 3,
+          "sha": "24955010e54f68a3",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_catalyst/src/resonance_engine.rs",
+            "loc": 86,
+            "tokens": 444,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/resonance_engine.rs",
+            "loc": 20,
+            "tokens": 49,
+            "missing_public": [
+              "COHERENCE_THRESHOLD",
+              "DREAM_WEIGHT",
+              "DreamRecord",
+              "RESONANCE_BASE",
+              "ResonanceEngine",
+              "broadcast_dream",
+              "get_emotional_resonance_index",
+              "get_proactive_context",
+              "new",
+              "recursive_self_awareness_check"
+            ],
+            "missing_public_count": 10,
+            "extra_public": [
+              "_NEGATIVE",
+              "_POSITIVE"
+            ],
+            "extra_public_count": 2,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "security_scanner",
+      "class": "DIVERGENT",
+      "canonical": "src/security_scanner.rs",
+      "copies": [
+        {
+          "file": "src/security_scanner.rs",
+          "loc": 94,
+          "tokens": 507,
+          "public_items": 13,
+          "sha": "38b0e937e28cd060",
+          "role": "canonical"
+        },
+        {
+          "file": "host_defense/src/security_scanner.rs",
+          "loc": 94,
+          "tokens": 507,
+          "public_items": 13,
+          "sha": "38b0e937e28cd060",
+          "role": "identical"
+        },
+        {
+          "file": "host_operate/src/security_scanner.rs",
+          "loc": 94,
+          "tokens": 507,
+          "public_items": 13,
+          "sha": "38b0e937e28cd060",
+          "role": "identical"
+        },
+        {
+          "file": "host_pipeline1/src/security_scanner.rs",
+          "loc": 94,
+          "tokens": 507,
+          "public_items": 13,
+          "sha": "38b0e937e28cd060",
+          "role": "identical"
+        },
+        {
+          "file": "host_catalyst/src/security_scanner.rs",
+          "loc": 93,
+          "tokens": 500,
+          "public_items": 13,
+          "sha": "201c9b561a4ae753",
+          "role": "subset"
+        },
+        {
+          "file": "host_tranche/src/security_scanner.rs",
+          "loc": 16,
+          "tokens": 33,
+          "public_items": 1,
+          "sha": "4576b72533f99878",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_defense/src/security_scanner.rs",
+            "loc": 94,
+            "tokens": 507,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_operate/src/security_scanner.rs",
+            "loc": 94,
+            "tokens": 507,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_pipeline1/src/security_scanner.rs",
+            "loc": 94,
+            "tokens": 507,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_catalyst/src/security_scanner.rs",
+            "loc": 93,
+            "tokens": 500,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/security_scanner.rs",
+            "loc": 16,
+            "tokens": 33,
+            "missing_public": [
+              "SEV_CRITICAL",
+              "SEV_HIGH",
+              "SEV_INFO",
+              "SEV_LOW",
+              "SEV_MEDIUM",
+              "ScanResult",
+              "SecurityScanner",
+              "THREAT_PATTERNS",
+              "get_scan_history",
+              "new",
+              "scan",
+              "summary"
+            ],
+            "missing_public_count": 12,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "self_fuzzing_engine",
+      "class": "DIVERGENT",
+      "canonical": "src/self_fuzzing_engine.rs",
+      "copies": [
+        {
+          "file": "src/self_fuzzing_engine.rs",
+          "loc": 560,
+          "tokens": 2738,
+          "public_items": 17,
+          "sha": "0bbef0168c1e5b6f",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small2/src/self_fuzzing_engine.rs",
+          "loc": 560,
+          "tokens": 2738,
+          "public_items": 17,
+          "sha": "0bbef0168c1e5b6f",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/self_fuzzing_engine.rs",
+          "loc": 40,
+          "tokens": 161,
+          "public_items": 3,
+          "sha": "2662d04ccfb8cf77",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_small2/src/self_fuzzing_engine.rs",
+            "loc": 560,
+            "tokens": 2738,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/self_fuzzing_engine.rs",
+            "loc": 40,
+            "tokens": 161,
+            "missing_public": [
+              "Antibody",
+              "FuzzSummary",
+              "SEVERITIES",
+              "SelfFuzzingEngine",
+              "VulnPattern",
+              "base_name",
+              "fnv1a16",
+              "generate_antibody",
+              "pattern_by_name",
+              "scan_content",
+              "scan_file_content",
+              "scan_line"
+            ],
+            "missing_public_count": 14,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "self_healing",
+      "class": "IDENTICAL",
+      "canonical": "src/self_healing.rs",
+      "copies": [
+        {
+          "file": "src/self_healing.rs",
+          "loc": 656,
+          "tokens": 2608,
+          "public_items": 24,
+          "sha": "1f409b03bbd8104e",
+          "role": "canonical"
+        },
+        {
+          "file": "host_defense/src/self_healing.rs",
+          "loc": 656,
+          "tokens": 2608,
+          "public_items": 24,
+          "sha": "1f409b03bbd8104e",
+          "role": "identical"
+        },
+        {
+          "file": "host_small2/src/self_healing.rs",
+          "loc": 656,
+          "tokens": 2608,
+          "public_items": 24,
+          "sha": "1f409b03bbd8104e",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "self_healing_infra",
+      "class": "IDENTICAL",
+      "canonical": "src/self_healing_infra.rs",
+      "copies": [
+        {
+          "file": "src/self_healing_infra.rs",
+          "loc": 348,
+          "tokens": 1508,
+          "public_items": 18,
+          "sha": "126e02821c8af0c1",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/self_healing_infra.rs",
+          "loc": 348,
+          "tokens": 1508,
+          "public_items": 18,
+          "sha": "126e02821c8af0c1",
+          "role": "identical"
+        },
+        {
+          "file": "host_fanout/src/self_healing_infra.rs",
+          "loc": 348,
+          "tokens": 1508,
+          "public_items": 18,
+          "sha": "126e02821c8af0c1",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "semantic_cache",
+      "class": "IDENTICAL",
+      "canonical": "src/semantic_cache.rs",
+      "copies": [
+        {
+          "file": "src/semantic_cache.rs",
+          "loc": 99,
+          "tokens": 506,
+          "public_items": 9,
+          "sha": "2d2b2a43cdba7b99",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch3/src/semantic_cache.rs",
+          "loc": 99,
+          "tokens": 506,
+          "public_items": 9,
+          "sha": "2d2b2a43cdba7b99",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "semantic_index",
+      "class": "IDENTICAL",
+      "canonical": "src/semantic_index.rs",
+      "copies": [
+        {
+          "file": "src/semantic_index.rs",
+          "loc": 72,
+          "tokens": 348,
+          "public_items": 6,
+          "sha": "9c07623a3095ffd0",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch2/src/semantic_index.rs",
+          "loc": 72,
+          "tokens": 348,
+          "public_items": 6,
+          "sha": "9c07623a3095ffd0",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "semantic_knowledge_graph",
+      "class": "DIVERGENT",
+      "canonical": "src/semantic_knowledge_graph.rs",
+      "copies": [
+        {
+          "file": "src/semantic_knowledge_graph.rs",
+          "loc": 294,
+          "tokens": 1687,
+          "public_items": 23,
+          "sha": "be49826c5ae1ab27",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/semantic_knowledge_graph.rs",
+          "loc": 259,
+          "tokens": 1563,
+          "public_items": 20,
+          "sha": "56e84100e324c40b",
+          "role": "subset"
+        },
+        {
+          "file": "host_fanout/src/semantic_knowledge_graph.rs",
+          "loc": 259,
+          "tokens": 1563,
+          "public_items": 20,
+          "sha": "56e84100e324c40b",
+          "role": "subset"
+        },
+        {
+          "file": "host_tranche/src/semantic_knowledge_graph.rs",
+          "loc": 66,
+          "tokens": 258,
+          "public_items": 4,
+          "sha": "6a1d51ce89cc164f",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batchB/src/semantic_knowledge_graph.rs",
+            "loc": 259,
+            "tokens": 1563,
+            "missing_public": [
+              "GraphAnomaly",
+              "PropertyValue",
+              "TopologySnapshot"
+            ],
+            "missing_public_count": 3,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_fanout/src/semantic_knowledge_graph.rs",
+            "loc": 259,
+            "tokens": 1563,
+            "missing_public": [
+              "GraphAnomaly",
+              "PropertyValue",
+              "TopologySnapshot"
+            ],
+            "missing_public_count": 3,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/semantic_knowledge_graph.rs",
+            "loc": 66,
+            "tokens": 258,
+            "missing_public": [
+              "AnomalyRecord",
+              "BOOTSTRAP_EDGE_COUNT",
+              "BOOTSTRAP_NODE_COUNT",
+              "GraphAnomaly",
+              "PropertyValue",
+              "SemanticKnowledgeGraph",
+              "TopologySnapshot",
+              "add_edge",
+              "add_node",
+              "anomaly_count",
+              "anomaly_log_len",
+              "edge_count"
+            ],
+            "missing_public_count": 19,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "sentinel",
+      "class": "SUBSET",
+      "canonical": "src/sentinel.rs",
+      "copies": [
+        {
+          "file": "src/sentinel.rs",
+          "loc": 82,
+          "tokens": 426,
+          "public_items": 9,
+          "sha": "00935c6aae9b1832",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch2/src/sentinel.rs",
+          "loc": 69,
+          "tokens": 376,
+          "public_items": 9,
+          "sha": "22eefe74a18db750",
+          "role": "subset"
+        },
+        {
+          "file": "host_defense/src/sentinel.rs",
+          "loc": 69,
+          "tokens": 376,
+          "public_items": 9,
+          "sha": "22eefe74a18db750",
+          "role": "subset"
+        },
+        {
+          "file": "host_pipeline1/src/sentinel.rs",
+          "loc": 69,
+          "tokens": 376,
+          "public_items": 9,
+          "sha": "22eefe74a18db750",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "every other copy is a subsequence of the canonical copy",
+        "subset_copies": [
+          "host_batch2/src/sentinel.rs",
+          "host_defense/src/sentinel.rs",
+          "host_pipeline1/src/sentinel.rs"
+        ],
+        "items_absent_from_subsets": []
+      }
+    },
+    {
+      "module": "simd_accelerator",
+      "class": "IDENTICAL",
+      "canonical": "src/simd_accelerator.rs",
+      "copies": [
+        {
+          "file": "src/simd_accelerator.rs",
+          "loc": 59,
+          "tokens": 356,
+          "public_items": 4,
+          "sha": "999dba55edc1510a",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch2/src/simd_accelerator.rs",
+          "loc": 59,
+          "tokens": 356,
+          "public_items": 4,
+          "sha": "999dba55edc1510a",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "skill_loader",
+      "class": "SUBSET",
+      "canonical": "src/skill_loader.rs",
+      "copies": [
+        {
+          "file": "src/skill_loader.rs",
+          "loc": 303,
+          "tokens": 1517,
+          "public_items": 16,
+          "sha": "92bf75a624222414",
+          "role": "canonical"
+        },
+        {
+          "file": "host_probe/src/skill_loader.rs",
+          "loc": 279,
+          "tokens": 1381,
+          "public_items": 16,
+          "sha": "838485c695236df4",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "every other copy is a subsequence of the canonical copy",
+        "subset_copies": [
+          "host_probe/src/skill_loader.rs"
+        ],
+        "items_absent_from_subsets": []
+      }
+    },
+    {
+      "module": "skill_matrix_sync",
+      "class": "DIVERGENT",
+      "canonical": "src/skill_matrix_sync.rs",
+      "copies": [
+        {
+          "file": "src/skill_matrix_sync.rs",
+          "loc": 282,
+          "tokens": 1739,
+          "public_items": 12,
+          "sha": "375f0219401a024f",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/skill_matrix_sync.rs",
+          "loc": 282,
+          "tokens": 1739,
+          "public_items": 12,
+          "sha": "375f0219401a024f",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/skill_matrix_sync.rs",
+          "loc": 16,
+          "tokens": 33,
+          "public_items": 1,
+          "sha": "f80ddc42da8039d6",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batchB/src/skill_matrix_sync.rs",
+            "loc": 282,
+            "tokens": 1739,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/skill_matrix_sync.rs",
+            "loc": 16,
+            "tokens": 33,
+            "missing_public": [
+              "SkillMatrixSync",
+              "UsageStats",
+              "get_matrix",
+              "new",
+              "on_skill_event",
+              "on_skill_forgotten",
+              "proficiency",
+              "record_skill_usage",
+              "role_overlay",
+              "skill_affinity",
+              "usage"
+            ],
+            "missing_public_count": 11,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "skill_validator",
+      "class": "IDENTICAL",
+      "canonical": "src/skill_validator.rs",
+      "copies": [
+        {
+          "file": "src/skill_validator.rs",
+          "loc": 183,
+          "tokens": 789,
+          "public_items": 13,
+          "sha": "d57dee3d1f2889fc",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/skill_validator.rs",
+          "loc": 183,
+          "tokens": 789,
+          "public_items": 13,
+          "sha": "d57dee3d1f2889fc",
+          "role": "identical"
+        },
+        {
+          "file": "host_fanout/src/skill_validator.rs",
+          "loc": 183,
+          "tokens": 789,
+          "public_items": 13,
+          "sha": "d57dee3d1f2889fc",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "small_diffusion_engine",
+      "class": "IDENTICAL",
+      "canonical": "src/small_diffusion_engine.rs",
+      "copies": [
+        {
+          "file": "src/small_diffusion_engine.rs",
+          "loc": 263,
+          "tokens": 1079,
+          "public_items": 21,
+          "sha": "691592a931743cbe",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/small_diffusion_engine.rs",
+          "loc": 263,
+          "tokens": 1079,
+          "public_items": 21,
+          "sha": "691592a931743cbe",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "spawn_subagent",
+      "class": "IDENTICAL",
+      "canonical": "src/spawn_subagent.rs",
+      "copies": [
+        {
+          "file": "src/spawn_subagent.rs",
+          "loc": 131,
+          "tokens": 542,
+          "public_items": 10,
+          "sha": "28131ee1ba32b59c",
+          "role": "canonical"
+        },
+        {
+          "file": "host_gaps/src/spawn_subagent.rs",
+          "loc": 131,
+          "tokens": 542,
+          "public_items": 10,
+          "sha": "28131ee1ba32b59c",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "sram_pattern_computer",
+      "class": "DIVERGENT",
+      "canonical": "host_council_server/src/sram_pattern_computer.rs",
+      "copies": [
+        {
+          "file": "host_council_server/src/sram_pattern_computer.rs",
+          "loc": 241,
+          "tokens": 1996,
+          "public_items": 23,
+          "sha": "831a0acdcced31ab",
+          "role": "canonical"
+        },
+        {
+          "file": "src/sram_pattern_computer.rs",
+          "loc": 198,
+          "tokens": 1630,
+          "public_items": 23,
+          "sha": "3d301633cf6a9690",
+          "role": "divergent"
+        },
+        {
+          "file": "host_gaps/src/sram_pattern_computer.rs",
+          "loc": 195,
+          "tokens": 1630,
+          "public_items": 23,
+          "sha": "4c02ecc69e42305a",
+          "role": "divergent"
+        },
+        {
+          "file": "host_batch3/src/sram_pattern_computer.rs",
+          "loc": 65,
+          "tokens": 484,
+          "public_items": 9,
+          "sha": "d55c14037465c9f3",
+          "role": "subset"
+        },
+        {
+          "file": "host_tranche/src/sram_pattern_computer.rs",
+          "loc": 90,
+          "tokens": 160,
+          "public_items": 14,
+          "sha": "df108c4d0cf15c63",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "src/sram_pattern_computer.rs",
+            "loc": 198,
+            "tokens": 1630,
+            "missing_public": [
+              "pattern_midpoint_mix"
+            ],
+            "missing_public_count": 1,
+            "extra_public": [
+              "pattern_holographic_interference"
+            ],
+            "extra_public_count": 1
+          },
+          {
+            "file": "host_gaps/src/sram_pattern_computer.rs",
+            "loc": 195,
+            "tokens": 1630,
+            "missing_public": [
+              "pattern_midpoint_mix"
+            ],
+            "missing_public_count": 1,
+            "extra_public": [
+              "pattern_holographic_interference"
+            ],
+            "extra_public_count": 1
+          },
+          {
+            "file": "host_batch3/src/sram_pattern_computer.rs",
+            "loc": 65,
+            "tokens": 484,
+            "missing_public": [
+              "L3_SIZE",
+              "L3_TOTAL_CELLS",
+              "L3_TOTAL_TRANSISTORS",
+              "pattern_boltzmann_energy",
+              "pattern_gnn_aggregate",
+              "pattern_hdc_bind",
+              "pattern_hopfield_recall",
+              "pattern_ising_spin_glass",
+              "pattern_midpoint_mix",
+              "pattern_neural_network",
+              "pattern_onn_sync",
+              "pattern_sparse_attention"
+            ],
+            "missing_public_count": 14,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          },
+          {
+            "file": "host_tranche/src/sram_pattern_computer.rs",
+            "loc": 90,
+            "tokens": 160,
+            "missing_public": [
+              "L3_TOTAL_CELLS",
+              "l3_capacity_bits",
+              "pattern_boltzmann_energy",
+              "pattern_gnn_aggregate",
+              "pattern_hdc_bind",
+              "pattern_hopfield_recall",
+              "pattern_ising_spin_glass",
+              "pattern_midpoint_mix",
+              "pattern_onn_sync",
+              "pattern_sparse_attention",
+              "pattern_systolic_matmul",
+              "pattern_tcam_match"
+            ],
+            "missing_public_count": 12,
+            "extra_public": [
+              "ARCHITECTURES",
+              "L3_CELLS",
+              "L3_SETS"
+            ],
+            "extra_public_count": 3
+          }
+        ]
+      }
+    },
+    {
+      "module": "star_matrix",
+      "class": "DIVERGENT",
+      "canonical": "src/star_matrix.rs",
+      "copies": [
+        {
+          "file": "host_test_batch0/src/star_matrix.rs",
+          "loc": 283,
+          "tokens": 1643,
+          "public_items": 16,
+          "sha": "f2181f6b17fb34e9",
+          "role": "divergent"
+        },
+        {
+          "file": "src/star_matrix.rs",
+          "loc": 283,
+          "tokens": 1641,
+          "public_items": 16,
+          "sha": "3cf95aaaf16e4ec1",
+          "role": "canonical"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_test_batch0/src/star_matrix.rs",
+            "loc": 283,
+            "tokens": 1643,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "module": "star_matrix_lattice",
+      "class": "DIVERGENT",
+      "canonical": "src/star_matrix_lattice.rs",
+      "copies": [
+        {
+          "file": "src/star_matrix_lattice.rs",
+          "loc": 196,
+          "tokens": 1333,
+          "public_items": 10,
+          "sha": "658749d0bd29950b",
+          "role": "canonical"
+        },
+        {
+          "file": "host_tranche/src/star_matrix_lattice.rs",
+          "loc": 48,
+          "tokens": 271,
+          "public_items": 2,
+          "sha": "51519a127af6a880",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_tranche/src/star_matrix_lattice.rs",
+            "loc": 48,
+            "tokens": 271,
+            "missing_public": [
+              "LatticeNode",
+              "Resonance",
+              "StarMatrixLatticeEngine",
+              "compute_resonance",
+              "connect_edge",
+              "get_full_lattice",
+              "new",
+              "register_node",
+              "round_dp"
+            ],
+            "missing_public_count": 9,
+            "extra_public": [
+              "get_star_matrix_lattice"
+            ],
+            "extra_public_count": 1,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "sub_atomic_kernel",
+      "class": "DIVERGENT",
+      "canonical": "src/sub_atomic_kernel.rs",
+      "copies": [
+        {
+          "file": "src/sub_atomic_kernel.rs",
+          "loc": 196,
+          "tokens": 823,
+          "public_items": 13,
+          "sha": "81103a095979554d",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/sub_atomic_kernel.rs",
+          "loc": 196,
+          "tokens": 823,
+          "public_items": 13,
+          "sha": "81103a095979554d",
+          "role": "identical"
+        },
+        {
+          "file": "host_fanout/src/sub_atomic_kernel.rs",
+          "loc": 196,
+          "tokens": 823,
+          "public_items": 13,
+          "sha": "81103a095979554d",
+          "role": "identical"
+        },
+        {
+          "file": "host_intel/src/sub_atomic_kernel.rs",
+          "loc": 196,
+          "tokens": 823,
+          "public_items": 13,
+          "sha": "81103a095979554d",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/sub_atomic_kernel.rs",
+          "loc": 37,
+          "tokens": 125,
+          "public_items": 2,
+          "sha": "de1e913ac4687e7d",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batchB/src/sub_atomic_kernel.rs",
+            "loc": 196,
+            "tokens": 823,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_fanout/src/sub_atomic_kernel.rs",
+            "loc": 196,
+            "tokens": 823,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_intel/src/sub_atomic_kernel.rs",
+            "loc": 196,
+            "tokens": 823,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/sub_atomic_kernel.rs",
+            "loc": 37,
+            "tokens": 125,
+            "missing_public": [
+              "CollapseCounts",
+              "DEFAULT_EPSILON",
+              "K3TernaryGate",
+              "SubAtomicMamba3Engine",
+              "collapse",
+              "dominant",
+              "energy_discharge",
+              "post_init",
+              "recalibrate",
+              "step",
+              "ternary_map_name"
+            ],
+            "missing_public_count": 11,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "swarm_engine",
+      "class": "IDENTICAL",
+      "canonical": "src/swarm_engine.rs",
+      "copies": [
+        {
+          "file": "src/swarm_engine.rs",
+          "loc": 49,
+          "tokens": 208,
+          "public_items": 10,
+          "sha": "6f2c67cc5d3571d8",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch3/src/swarm_engine.rs",
+          "loc": 49,
+          "tokens": 208,
+          "public_items": 10,
+          "sha": "6f2c67cc5d3571d8",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "symbology_etymology_monad",
+      "class": "IDENTICAL",
+      "canonical": "src/symbology_etymology_monad.rs",
+      "copies": [
+        {
+          "file": "src/symbology_etymology_monad.rs",
+          "loc": 236,
+          "tokens": 1000,
+          "public_items": 13,
+          "sha": "7fb7b0cc0760ab2b",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/symbology_etymology_monad.rs",
+          "loc": 236,
+          "tokens": 1000,
+          "public_items": 13,
+          "sha": "7fb7b0cc0760ab2b",
+          "role": "identical"
+        },
+        {
+          "file": "host_fanout/src/symbology_etymology_monad.rs",
+          "loc": 236,
+          "tokens": 1000,
+          "public_items": 13,
+          "sha": "7fb7b0cc0760ab2b",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "task_arbiter",
+      "class": "SUBSET",
+      "canonical": "src/task_arbiter.rs",
+      "copies": [
+        {
+          "file": "src/task_arbiter.rs",
+          "loc": 393,
+          "tokens": 2404,
+          "public_items": 28,
+          "sha": "dee1bda70d932a8f",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch3/src/task_arbiter.rs",
+          "loc": 92,
+          "tokens": 462,
+          "public_items": 11,
+          "sha": "2a015294402226a1",
+          "role": "subset"
+        },
+        {
+          "file": "host_pipeline23/src/task_arbiter.rs",
+          "loc": 92,
+          "tokens": 462,
+          "public_items": 11,
+          "sha": "2a015294402226a1",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "every other copy is a subsequence of the canonical copy",
+        "subset_copies": [
+          "host_batch3/src/task_arbiter.rs",
+          "host_pipeline23/src/task_arbiter.rs"
+        ],
+        "items_absent_from_subsets": [
+          "DecentralizedCandidate",
+          "DecentralizedOutcome",
+          "affinity_for_role",
+          "autonomous_priority",
+          "base_priority",
+          "classify_task",
+          "decentralized_assign",
+          "decentralized_consensus",
+          "decentralized_vote_score",
+          "dynamic_priority",
+          "optimal_compute_target",
+          "score_allocation",
+          "setup_cpu_affinity",
+          "should_run",
+          "task_priority_lt",
+          "usage_window",
+          "window_adjustment"
+        ]
+      }
+    },
+    {
+      "module": "telemetry",
+      "class": "IDENTICAL",
+      "canonical": "src/telemetry.rs",
+      "copies": [
+        {
+          "file": "src/telemetry.rs",
+          "loc": 49,
+          "tokens": 183,
+          "public_items": 6,
+          "sha": "3c01299e246145e5",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch3/src/telemetry.rs",
+          "loc": 49,
+          "tokens": 183,
+          "public_items": 6,
+          "sha": "3c01299e246145e5",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "telemetry_fabric",
+      "class": "IDENTICAL",
+      "canonical": "src/telemetry_fabric.rs",
+      "copies": [
+        {
+          "file": "src/telemetry_fabric.rs",
+          "loc": 172,
+          "tokens": 694,
+          "public_items": 11,
+          "sha": "912eb85d171278d1",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/telemetry_fabric.rs",
+          "loc": 172,
+          "tokens": 694,
+          "public_items": 11,
+          "sha": "912eb85d171278d1",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "thz_bonsai_gateway",
+      "class": "IDENTICAL",
+      "canonical": "src/thz_bonsai_gateway.rs",
+      "copies": [
+        {
+          "file": "src/thz_bonsai_gateway.rs",
+          "loc": 222,
+          "tokens": 862,
+          "public_items": 18,
+          "sha": "be787065e2789873",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/thz_bonsai_gateway.rs",
+          "loc": 222,
+          "tokens": 862,
+          "public_items": 18,
+          "sha": "be787065e2789873",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "thz_wave_gateway",
+      "class": "DIVERGENT",
+      "canonical": "src/thz_wave_gateway.rs",
+      "copies": [
+        {
+          "file": "src/thz_wave_gateway.rs",
+          "loc": 71,
+          "tokens": 291,
+          "public_items": 10,
+          "sha": "c457258e5b26fc4d",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch3/src/thz_wave_gateway.rs",
+          "loc": 71,
+          "tokens": 291,
+          "public_items": 10,
+          "sha": "c457258e5b26fc4d",
+          "role": "identical"
+        },
+        {
+          "file": "host_tranche/src/thz_wave_gateway.rs",
+          "loc": 53,
+          "tokens": 202,
+          "public_items": 12,
+          "sha": "d7e4439df22b11e7",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batch3/src/thz_wave_gateway.rs",
+            "loc": 71,
+            "tokens": 291,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_tranche/src/thz_wave_gateway.rs",
+            "loc": 53,
+            "tokens": 202,
+            "missing_public": [
+              "decode",
+              "encode",
+              "process",
+              "step"
+            ],
+            "missing_public_count": 4,
+            "extra_public": [
+              "E_CHARGE",
+              "M_ELECTRON",
+              "OMEGA_OPTICAL",
+              "PONDEROMOTIVE_COEFF",
+              "THzWavePacket",
+              "new"
+            ],
+            "extra_public_count": 6
+          }
+        ]
+      }
+    },
+    {
+      "module": "time",
+      "class": "DIVERGENT",
+      "canonical": "src/time.rs",
+      "copies": [
+        {
+          "file": "src/time.rs",
+          "loc": 45,
+          "tokens": 202,
+          "public_items": 2,
+          "sha": "7341c916ded9327f",
+          "role": "canonical"
+        },
+        {
+          "file": "host_answer/src/time.rs",
+          "loc": 45,
+          "tokens": 202,
+          "public_items": 2,
+          "sha": "7341c916ded9327f",
+          "role": "identical"
+        },
+        {
+          "file": "host_council_server/src/time.rs",
+          "loc": 15,
+          "tokens": 55,
+          "public_items": 1,
+          "sha": "5365bfa902670108",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_answer/src/time.rs",
+            "loc": 45,
+            "tokens": 202,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_council_server/src/time.rs",
+            "loc": 15,
+            "tokens": 55,
+            "missing_public": [
+              "calibrate_tsc"
+            ],
+            "missing_public_count": 1,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "tool_forge",
+      "class": "IDENTICAL",
+      "canonical": "src/tool_forge.rs",
+      "copies": [
+        {
+          "file": "src/tool_forge.rs",
+          "loc": 190,
+          "tokens": 815,
+          "public_items": 10,
+          "sha": "20fe0b223d0c31e3",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/tool_forge.rs",
+          "loc": 190,
+          "tokens": 815,
+          "public_items": 10,
+          "sha": "20fe0b223d0c31e3",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "totality",
+      "class": "IDENTICAL",
+      "canonical": "src/totality.rs",
+      "copies": [
+        {
+          "file": "src/totality.rs",
+          "loc": 115,
+          "tokens": 849,
+          "public_items": 9,
+          "sha": "904e343172b034a9",
+          "role": "canonical"
+        },
+        {
+          "file": "host_totality/src/totality.rs",
+          "loc": 115,
+          "tokens": 849,
+          "public_items": 9,
+          "sha": "904e343172b034a9",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "trm7m",
+      "class": "COSMETIC_ONLY",
+      "canonical": "src/trm7m.rs",
+      "copies": [
+        {
+          "file": "src/trm7m.rs",
+          "loc": 1635,
+          "tokens": 13502,
+          "public_items": 16,
+          "sha": "dd933bf28e22a6b8",
+          "role": "canonical"
+        },
+        {
+          "file": "host_test/src/trm7m.rs",
+          "loc": 1640,
+          "tokens": 13502,
+          "public_items": 16,
+          "sha": "be34b8e4d1d2a5e7",
+          "role": "cosmetic"
+        }
+      ],
+      "evidence": {
+        "reason": "identical token stream; only comments, whitespace, encoding or resolved include paths differ"
+      }
+    },
+    {
+      "module": "trm_7m_optimized",
+      "class": "IDENTICAL",
+      "canonical": "src/trm_7m_optimized.rs",
+      "copies": [
+        {
+          "file": "src/trm_7m_optimized.rs",
+          "loc": 218,
+          "tokens": 959,
+          "public_items": 19,
+          "sha": "576d31f69daf0fdb",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batchB/src/trm_7m_optimized.rs",
+          "loc": 218,
+          "tokens": 959,
+          "public_items": 19,
+          "sha": "576d31f69daf0fdb",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "trm_brain",
+      "class": "IDENTICAL",
+      "canonical": "src/trm_brain.rs",
+      "copies": [
+        {
+          "file": "src/trm_brain.rs",
+          "loc": 174,
+          "tokens": 827,
+          "public_items": 27,
+          "sha": "0f321f38d65cd96b",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/trm_brain.rs",
+          "loc": 174,
+          "tokens": 827,
+          "public_items": 27,
+          "sha": "0f321f38d65cd96b",
+          "role": "identical"
+        },
+        {
+          "file": "host_intel/src/trm_brain.rs",
+          "loc": 174,
+          "tokens": 827,
+          "public_items": 27,
+          "sha": "0f321f38d65cd96b",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "trm_integration",
+      "class": "SUBSET",
+      "canonical": "src/trm_integration.rs",
+      "copies": [
+        {
+          "file": "src/trm_integration.rs",
+          "loc": 393,
+          "tokens": 1883,
+          "public_items": 31,
+          "sha": "1ce582f89b8f72ce",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small3/src/trm_integration.rs",
+          "loc": 314,
+          "tokens": 1276,
+          "public_items": 30,
+          "sha": "18603275cee51e17",
+          "role": "subset"
+        }
+      ],
+      "evidence": {
+        "reason": "every other copy is a subsequence of the canonical copy",
+        "subset_copies": [
+          "host_small3/src/trm_integration.rs"
+        ],
+        "items_absent_from_subsets": [
+          "process_symbolic_partitions"
+        ]
+      }
+    },
+    {
+      "module": "trm_orchestrator",
+      "class": "IDENTICAL",
+      "canonical": "src/trm_orchestrator.rs",
+      "copies": [
+        {
+          "file": "src/trm_orchestrator.rs",
+          "loc": 603,
+          "tokens": 2791,
+          "public_items": 36,
+          "sha": "a8e21185575b3b5f",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small3/src/trm_orchestrator.rs",
+          "loc": 603,
+          "tokens": 2791,
+          "public_items": 36,
+          "sha": "a8e21185575b3b5f",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "turbovec",
+      "class": "DIVERGENT",
+      "canonical": "src/turbovec.rs",
+      "copies": [
+        {
+          "file": "src/turbovec.rs",
+          "loc": 246,
+          "tokens": 1536,
+          "public_items": 17,
+          "sha": "a2eb36988e199bde",
+          "role": "canonical"
+        },
+        {
+          "file": "host_council_server/src/turbovec.rs",
+          "loc": 245,
+          "tokens": 1536,
+          "public_items": 17,
+          "sha": "6c593c38d99d702e",
+          "role": "cosmetic"
+        },
+        {
+          "file": "host_test/src/turbovec.rs",
+          "loc": 242,
+          "tokens": 1511,
+          "public_items": 17,
+          "sha": "2ce9ec313a9f1a81",
+          "role": "divergent"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_council_server/src/turbovec.rs",
+            "loc": 245,
+            "tokens": 1536,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          },
+          {
+            "file": "host_test/src/turbovec.rs",
+            "loc": 242,
+            "tokens": 1511,
+            "missing_public": [],
+            "missing_public_count": 0,
+            "extra_public": [],
+            "extra_public_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "module": "turbovec_memory",
+      "class": "DIVERGENT",
+      "canonical": "src/turbovec_memory.rs",
+      "copies": [
+        {
+          "file": "src/turbovec_memory.rs",
+          "loc": 1100,
+          "tokens": 6249,
+          "public_items": 58,
+          "sha": "ae56844117153454",
+          "role": "canonical"
+        },
+        {
+          "file": "host_batch3/src/turbovec_memory.rs",
+          "loc": 76,
+          "tokens": 345,
+          "public_items": 12,
+          "sha": "1ae7a74e2c31deee",
+          "role": "reduced"
+        },
+        {
+          "file": "host_tranche/src/turbovec_memory.rs",
+          "loc": 20,
+          "tokens": 52,
+          "public_items": 3,
+          "sha": "d555a81c8c154c26",
+          "role": "reduced"
+        }
+      ],
+      "evidence": {
+        "reason": "real content difference",
+        "versus_canonical": [
+          {
+            "file": "host_batch3/src/turbovec_memory.rs",
+            "loc": 76,
+            "tokens": 345,
+            "missing_public": [
+              "BACKEND_NAME",
+              "DEFAULT_AGENT",
+              "DEFAULT_EVENT_AGENT",
+              "EVENT_ID_PREFIX_CHARS",
+              "ID_PREFIX_CHARS",
+              "JsonValue",
+              "MAX_CONTENT_CHARS",
+              "MemoryEntry",
+              "MemoryStats",
+              "NS_PER_HOUR",
+              "RECENCY_WEIGHT",
+              "RECENCY_WINDOW_HOURS"
+            ],
+            "missing_public_count": 46,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          },
+          {
+            "file": "host_tranche/src/turbovec_memory.rs",
+            "loc": 20,
+            "tokens": 52,
+            "missing_public": [
+              "BACKEND_NAME",
+              "DEFAULT_AGENT",
+              "DEFAULT_EVENT_AGENT",
+              "EVENT_ID_PREFIX_CHARS",
+              "ID_PREFIX_CHARS",
+              "JsonValue",
+              "MAX_CONTENT_CHARS",
+              "MEMORY_TTL_TICKS",
+              "MemoryEntry",
+              "MemoryEvent",
+              "MemoryStats",
+              "NS_PER_HOUR"
+            ],
+            "missing_public_count": 55,
+            "extra_public": [],
+            "extra_public_count": 0,
+            "reduced": true
+          }
+        ]
+      }
+    },
+    {
+      "module": "voltage_node_engine",
+      "class": "IDENTICAL",
+      "canonical": "src/voltage_node_engine.rs",
+      "copies": [
+        {
+          "file": "src/voltage_node_engine.rs",
+          "loc": 238,
+          "tokens": 1042,
+          "public_items": 14,
+          "sha": "e65ae98d06a17527",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/voltage_node_engine.rs",
+          "loc": 238,
+          "tokens": 1042,
+          "public_items": 14,
+          "sha": "e65ae98d06a17527",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "worktree_manager",
+      "class": "IDENTICAL",
+      "canonical": "src/worktree_manager.rs",
+      "copies": [
+        {
+          "file": "src/worktree_manager.rs",
+          "loc": 96,
+          "tokens": 445,
+          "public_items": 10,
+          "sha": "7e3b3d4f4069d15a",
+          "role": "canonical"
+        },
+        {
+          "file": "host_fanout/src/worktree_manager.rs",
+          "loc": 96,
+          "tokens": 445,
+          "public_items": 10,
+          "sha": "7e3b3d4f4069d15a",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    },
+    {
+      "module": "zero_human_test_gen",
+      "class": "IDENTICAL",
+      "canonical": "src/zero_human_test_gen.rs",
+      "copies": [
+        {
+          "file": "src/zero_human_test_gen.rs",
+          "loc": 448,
+          "tokens": 2083,
+          "public_items": 39,
+          "sha": "8954eb703d4b33ee",
+          "role": "canonical"
+        },
+        {
+          "file": "host_small3/src/zero_human_test_gen.rs",
+          "loc": 448,
+          "tokens": 2083,
+          "public_items": 39,
+          "sha": "8954eb703d4b33ee",
+          "role": "identical"
+        }
+      ],
+      "evidence": {
+        "reason": "byte-identical"
+      }
+    }
+  ],
+  "reduced": [
+    "aura_spectrum",
+    "chaos_engine",
+    "cognitive_load_balancer",
+    "coherence_thresholds",
+    "coordination_protocol",
+    "cosmos_bridge",
+    "ddr_antibody",
+    "expert_registry",
+    "feedback_loops",
+    "float_math",
+    "heuristic_consensus",
+    "k3_ternary_sram",
+    "radix_trie_matcher",
+    "resonance_engine",
+    "security_scanner",
+    "self_fuzzing_engine",
+    "semantic_knowledge_graph",
+    "skill_matrix_sync",
+    "star_matrix_lattice",
+    "sub_atomic_kernel",
+    "time",
+    "turbovec_memory"
+  ],
+  "failing": [
+    "aura_spectrum",
+    "chaos_engine",
+    "chaos_simulator",
+    "cognitive_load_balancer",
+    "coherence_thresholds",
+    "comm_protocol",
+    "coordination_protocol",
+    "cosmos_bridge",
+    "council",
+    "daily_evolution_engine",
+    "ddr_antibody",
+    "digital_twin",
+    "expert_registry",
+    "feedback_loops",
+    "float_math",
+    "heuristic_consensus",
+    "k3_ternary_sram",
+    "kernel_instructions",
+    "module_registry",
+    "predictive_watchdog",
+    "radix_trie_matcher",
+    "resonance_engine",
+    "security_scanner",
+    "self_fuzzing_engine",
+    "semantic_knowledge_graph",
+    "skill_matrix_sync",
+    "sram_pattern_computer",
+    "star_matrix",
+    "star_matrix_lattice",
+    "sub_atomic_kernel",
+    "thz_wave_gateway",
+    "time",
+    "turbovec",
+    "turbovec_memory"
+  ]
+}

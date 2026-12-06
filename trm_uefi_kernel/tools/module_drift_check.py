@@ -43,6 +43,7 @@ import json
 import os
 import posixpath
 import re
+import subprocess
 import sys
 import unicodedata
 from collections import Counter, defaultdict
@@ -371,20 +372,50 @@ def describe_copies(copies: list[Copy], canon: Copy) -> list[dict]:
 # --------------------------------------------------------------------------
 # discovery / driver
 # --------------------------------------------------------------------------
-def discover(root: str) -> dict[str, list[str]]:
+def _ignored_roots(root: str) -> list[str]:
+    """Directories git ignores. MEASURED 2026-12-06: host_defense, host_small2, host_answer, host_probe and host_gaps
+    are gitignored local scaffolds, so most "duplicate copies" were files that are not in the repository at all and a
+    divergence between them cannot be committed, reviewed or shipped."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", root, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory"],
+            capture_output=True, text=True, timeout=120,
+        ).stdout
+        return [ln.strip().rstrip("/").replace(os.sep, "/").lower() for ln in out.splitlines() if ln.strip()]
+    except Exception:
+        return []
+
+
+def discover(root: str, respect_gitignore: bool = True) -> dict[str, list[str]]:
+    ignored = _ignored_roots(root) if respect_gitignore else []
     found: dict[str, list[str]] = defaultdict(list)
+    skipped = 0
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for fn in sorted(filenames):
             if fn.endswith(".rs"):
                 rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
+                low = rel.lower()
+                if any(low == i or low.startswith(i + "/") for i in ignored):
+                    skipped += 1
+                    continue
                 found[fn[:-3]].append(rel)
+    if skipped:
+        print(f"(skipped {skipped} .rs file(s) under gitignored directories)")
     return {k: v for k, v in found.items() if len(v) > 1}
+
+
+# Crate roots. Every binary in the tree has a main.rs, so grouping them by stem reported 48 "duplicates" of one
+# canonical main.rs and ranked a 9,051-line service entry against 13-line stubs. They are entry points, not copies:
+# the same distinction that made "180 unreferenced modules" wrong in the audit.
+ENTRYPOINT_STEMS = {"main", "lib", "build"}
 
 
 def analyse(root: str, only: set[str] | None = None) -> list[dict]:
     results = []
     for module, rels in sorted(discover(root).items()):
+        if module in ENTRYPOINT_STEMS:
+            continue
         if only and module not in only:
             continue
         copies = [Copy(module, root, r) for r in rels]

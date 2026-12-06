@@ -1,0 +1,7 @@
+{
+ "cosmos_bridge": "legitimate duality: the served copy needs serde_json + std::Mutex and routes through agent_bitboard; the kernel copy is a no_std stub. Two different programs under one name - converging would drag std into the UEFI tree.",
+ "k3_ternary_sram": "three CAM designs, not three revisions: hash-indexed (service, 33 items), linear (kernel, 18), CAM_LINES=64 (host_gaps, 14). A design decision is required, not a copy - recorded so the gate stops flagging it while that decision is open.",
+ "sram_pattern_computer": "numeric divergence: L3_SIZE is 32 MB in the served copy and 64 MB in the kernel copy, and pattern_midpoint_mix was renamed there. 32 MB is what the hardware reports; the kernel constant needs a decision with the hardware owner.",
+ "time": "environmental split, both required: std::Instant in the served crate, rdtsc + calibrate_tsc in the no_std kernel. Not drift.",
+ "council": "kernel copy adds StallCensus / tally_from_votes / phase_is_terminal (14 vs 11 pub items); the host copies are older revisions. Converge when those hosts are next rebuilt - copying now would change code that is not currently compiled into anything served."
+}

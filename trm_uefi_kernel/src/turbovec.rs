@@ -86,7 +86,12 @@ impl FemtosecondGenomicSSMScanner {
 
         let alpha = self.alpha;
         let mut norm_sq = 0.0f32;
-        for i in 0..DIM {
+        // Bound the state update by the ACTUAL input length. Hardcoding DIM here indexed v_rec[i] past its end
+        // whenever a caller passed a shorter vector, which panicked ("len is 64 but the index is 64") and killed the
+        // request. The served copy at host_council_server/src/turbovec.rs already carried this fix; the kernel copy
+        // did not, which is what the drift check surfaced on 2026-12-06.
+        let n = DIM.min(v_rec.len()).min(self.h_state.len());
+        for i in 0..n {
             let next = alpha * self.h_state[i] + (1.0 - alpha) * v_rec[i];
             self.h_state[i] = next;
             norm_sq += next * next;
