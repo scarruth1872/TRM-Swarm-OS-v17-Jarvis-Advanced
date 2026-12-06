@@ -21,6 +21,7 @@ Statuses
 
 Exit codes: 0 ok, 1 check failed, 2 usage/IO error.
 """
+from pathlib import Path
 import argparse
 import hashlib
 import json
@@ -231,6 +232,10 @@ def main():
     i.add_argument("--strict", action="store_true")
     i.set_defaults(func=cmd_invariants)
 
+    # No arguments: run the invariants scan over this checkout. MEASURED 2026-12-06: it was scored PRECONDITION for
+    # requiring a subcommand, while `invariants --tree .` is exactly what a sweep wants from it.
+    if len(sys.argv) == 1:
+        sys.argv = [sys.argv[0], "invariants", "--tree", str(Path(__file__).resolve().parent.parent)]
     args = ap.parse_args()
     if not os.path.isdir(getattr(args, "canonical", getattr(args, "tree", ""))):
         print("error: tree not found", file=sys.stderr)

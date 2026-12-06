@@ -4402,7 +4402,11 @@ fn kernel_modules_handler(_body: &serde_json::Value) -> Result<serde_json::Value
                     continue;
                 }
                 walk(&p, out);
-            } else if p.extension().and_then(|s| s.to_str()) == Some("rs") {
+            } else if p.extension().and_then(|s| s.to_str()) == Some("rs")
+                || p.file_name().and_then(|s| s.to_str()) == Some("Cargo.toml")
+            {
+                // Cargo.toml too: [[bin]] / [[test]] / [[example]] targets name source files that nothing `use`s,
+                // and without the manifests they look like dead code.
                 out.push(p);
             }
         }
@@ -4415,6 +4419,9 @@ fn kernel_modules_handler(_body: &serde_json::Value) -> Result<serde_json::Value
         }
     }
     for (path, txt) in &sources {
+        if path.extension().and_then(|s| s.to_str()) != Some("rs") {
+            continue;
+        }
         let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
         for line in txt.lines() {
             if let Some(rest) = line.trim_start().strip_prefix("//!") {
@@ -4426,9 +4433,37 @@ fn kernel_modules_handler(_body: &serde_json::Value) -> Result<serde_json::Value
         }
     }
 
+    // Entry points have no callers by definition: crate roots, files under tests/, and anything a Cargo.toml names as
+    // a target ([[bin]] path = ..., [[test]] path = ..., [[example]] path = ...). MEASURED 2026-12-06: without this,
+    // `host_test/src/k3_head_bench.rs` (a [[bin]]) and `host_council_server/tests/ddr_gate.rs` (a test target) were
+    // reported as zero-caller orphans - the classifier was calling entry points dead code.
+    let mut target_paths: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for (path, txt) in &sources {
+        if path.file_name().and_then(|s| s.to_str()) != Some("Cargo.toml") {
+            continue;
+        }
+        let dir = path.parent().unwrap_or(path);
+        for line in txt.lines() {
+            let t = line.trim();
+            if let Some(rest) = t.strip_prefix("path") {
+                if let Some(q1) = rest.find('"') {
+                    if let Some(q2) = rest[q1 + 1..].find('"') {
+                        let rel = &rest[q1 + 1..q1 + 1 + q2];
+                        let full = dir.join(rel);
+                        if let Ok(c) = full.canonicalize() {
+                            target_paths.insert(c.to_string_lossy().replace('\\', "/"));
+                        }
+                    }
+                }
+            }
+        }
+    }
     let served_crate = "host_council_server";
     let mut modules: Vec<serde_json::Value> = Vec::new();
     for (path, txt) in &sources {
+        if path.extension().and_then(|s| s.to_str()) != Some("rs") {
+            continue;
+        }
         let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
         if stem.is_empty() {
             continue;
@@ -4452,13 +4487,18 @@ fn kernel_modules_handler(_body: &serde_json::Value) -> Result<serde_json::Value
                 used_from.push(orel);
             }
         }
-        if uses == 0 {
-            continue; // only report modules with no callers - the decision set
-        }
+        // Report orphans too. The first version skipped zero-caller modules, which is precisely the retirement
+        // set - the endpoint was answering "what is unused" while hiding the unused ones.
         let reachable = used_from.iter().any(|u| u.contains(served_crate));
+        let canon = path.canonicalize().map(|c| c.to_string_lossy().replace('\\', "/")).unwrap_or_default();
+        let is_entry = matches!(stem.as_str(), "main" | "lib" | "build")
+            || rel.contains("/tests/")
+            || rel.contains("/src/bin/")
+            || target_paths.contains(&canon);
         modules.push(json!({
             "module": stem,
             "file": rel,
+            "entrypoint": is_entry,
             "purpose": if purpose.is_empty() { "no //! header - intent not stated in source".to_string() } else { purpose },
             "loc": txt.lines().count(),
             "test_fns": txt.matches("#[test]").count(),
@@ -4474,14 +4514,40 @@ fn kernel_modules_handler(_body: &serde_json::Value) -> Result<serde_json::Value
         .filter(|m| !m.get("reachable_from_service").and_then(|v| v.as_bool()).unwrap_or(false))
         .cloned()
         .collect();
+    // A file with no callers is only an orphan if it is not an entry point. Crate roots, tests/ and Cargo.toml targets
+    // have no callers by definition, so counting them as orphans is how the audit arrived at "180 dead modules".
+    let zero_caller = modules
+        .iter()
+        .filter(|m| m.get("call_sites").and_then(|v| v.as_i64()).unwrap_or(0) == 0)
+        .count();
+    let orphans = modules
+        .iter()
+        .filter(|m| {
+            m.get("call_sites").and_then(|v| v.as_i64()).unwrap_or(0) == 0
+                && !m.get("entrypoint").and_then(|v| v.as_bool()).unwrap_or(false)
+        })
+        .count();
+    let entrypoints = modules
+        .iter()
+        .filter(|m| m.get("entrypoint").and_then(|v| v.as_bool()).unwrap_or(false))
+        .count();
+    let rs_files = sources
+        .iter()
+        .filter(|(p, _)| p.extension().and_then(|s| s.to_str()) == Some("rs"))
+        .count();
 
     let out = json!({
         "kind": "kernel-module-reachability",
         "measured_at": format!("{:?}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs()),
         "files_scanned": sources.len(),
+        "rs_files": rs_files,
+        "manifests_read": sources.len() - rs_files,
+        "entrypoints": entrypoints,
         "modules_with_callers": modules.len(),
         "reachable_from_service": modules.len() - unreached.len(),
         "not_reachable_from_service": unreached.len(),
+        "zero_caller_modules_incl_entrypoints": zero_caller,
+        "orphans_not_entrypoints": orphans,
         "cache_ttl_s": 60,
         "interpretation": "not_reachable_from_service means no caller inside host_council_server - NOT dead code; check 'callers' before retiring anything",
         "modules": modules,

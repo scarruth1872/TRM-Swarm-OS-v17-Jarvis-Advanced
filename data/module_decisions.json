@@ -1,1351 +1,4202 @@
 {
- "note": "Mechanical decisions only. MERGE_REQUIRED and SAME_API_DIFF_BODY are deliberately left open: a body diff can carry the honesty fixes this campaign added, so 'canonical by default' would silently discard them.",
- "decisions": {
-  "actions_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "advanced_scene_fusion": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "agent_models_generated": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "agent_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "agent_runtime": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "agentq_bridge": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "agents64_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "ambient": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "antibody_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "apic_core_binding": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "arbiter_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "arc_routes": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "architect_actions": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "arena_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "artifact_actions": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "artifact_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "aura_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "aura_metaconcepts": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "aura_spectrum": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "aura_transform": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "autonomous_cadence": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "autonomous_scenario_setup": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "autonomy": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "baremetal_transition": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "bench": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "benchmark_epistemology": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "benchmark_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "binder_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "boot_payload": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "brain_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "bridge": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "build_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "cache_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "cadence": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "chaos_engine": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "chat_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "coldstart_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "continuum_refract": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "continuum_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "coord_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "core_pinning": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "cosmos3_edge_bridge": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "council": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "council_outcomes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "council_personas": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "council_ssm_pipeline": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "crate_ops_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "digital_twin": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "disk_explorer": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "docking_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "dram_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "drug_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "engine_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "epistemology_core": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "evidence_index": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "evolution_actions": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "fabric_corpus": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "faceted_torus_ternary": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "fb_console": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "federation_probe": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "federation_sync_upgrade": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "federation_task_coordinator": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "feedback_loops": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "file_cache": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "fit_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "float_math": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "font": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "formal_verification_engine": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "fractal_pattern_engine": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "fractal_telemetry": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "frame": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "full_64_agent_orchestrator": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "gan_design_synthesizer": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "generative_architect": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "goal_runner": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "gpu_compute": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "gpu_cuda_microkernel_binder": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "gpu_dispatch": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "gpu_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "hardware_binder": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "heal_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "heartbeat_scheduler": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "higher_mind": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "hmac_sha256": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "holographic_fabric": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "host_probe": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "host_sensors": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "human_swarm_interaction": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "humanistic_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "humanistic_teach": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "hw_rails": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "hw_truth": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "hwprobe": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "infra_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "infra_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "ingest_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "instella_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "instella_router": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "instella_sparse_agent_teams": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "intel_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "intel_reservoir": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "intelligence_router": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "interrupt_stubs": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "ipc": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "jarvis_answers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "jarvis_cognitive": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "jarvis_quantum": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "jarvis_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "jarvis_substrate": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "jarvis_symbiosis": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "jarvis_vibe": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "jarvis_vibethinker": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "k3_head": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "k3_logic": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "k3_retrieval": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "k3_ternary": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "k3_ternary_sram": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "kanban_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "kern_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "kernel_skills_tools": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "knowledge_stores": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "knowledge_surface": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "lexical_gate": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "lib": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "load_fuzz_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "local_inference": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "local_lora_trainer": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "logic_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "mailbox_ring": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "mailbox_write": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "mamba_forward": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "mamba_tier": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "mcts_plan": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "mem_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "memory_mapped_ipc": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "mesh_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "mesh_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "meta_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "microkernel_chat_bridge": {
-   "decision": "port_secondary",
-   "why": "pure superset: canonical loses no function"
-  },
-  "model_registry": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "model_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "module_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "module_registry_generated": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "multimodal_ingestion": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "multimodal_predictive_analytics": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "nand_append": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "native_encoder": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "native_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "native_parsers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "native_ternary": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "optimize_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "p2p_direct_route": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "packed_ternary": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "paper_production": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "parity_tests": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "phonic": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "platonic_wavelengths": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "ports_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "quantum_debugger": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "quantum_drug_screen": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "query": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "quic_protocol": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "rare_disease": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "recall_router": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "redis_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "remediate_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "research_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "resonance": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "runtime_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "sched_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "screen_library": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "sec_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "self_modification_api": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "selfheal_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "semantic_index": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "semantic_recall": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "serial": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "services_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "shadow_bios": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "smiles_canon": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "smp_trampoline": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "spawn_subagent": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "sram_fourier": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "sram_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "sram_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "state_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "studio_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "subatomic_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "symbology_etymology_monad": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "task_executor": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "telemetry_fabric": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "telemetry_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "telemetry_probe": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "ternary_engine": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "test_support": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "testgen_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "tests_surface": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "text_extract": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "topic_norm": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "totality": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "trm7m": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "trm_datagram": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "turbovec": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "turbovec_memory": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "ui_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "ui_render": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "unified_transistor_fabric": {
-   "decision": "canonical",
-   "why": "nothing to merge: identical"
-  },
-  "university_client": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "variant_annotation": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "vault_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "verification_handlers": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "voltage": {
-   "decision": "port_secondary",
-   "why": "exists only on this tree - port candidate"
-  },
-  "worktree_routes": {
-   "decision": "canonical",
-   "why": "nothing to merge: canonical only"
-  },
-  "agent_mailbox_bus": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (247L ours vs 314L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "allocator": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (48L ours vs 88L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "architectural_rl_agent": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (64L ours vs 289L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "auto_changelog": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (70L ours vs 151L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "background_tasks": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (10L ours vs 162L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "base_agent": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (64L ours vs 494L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "brain_ai_microkernel_bridge": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (29L ours vs 105L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "chain_of_verification": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (99L ours vs 1613L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "chaos_simulator": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (42L ours vs 61L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cognitive_ingestion_engine": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (33L ours vs 1062L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cognitive_stack": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (24L ours vs 226L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "coherence_thresholds": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (28L ours vs 128L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cold_start_recovery": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (38L ours vs 346L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "collaborative_reasoning": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 197L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "comm_protocol": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (39L ours vs 159L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "continuum_genomics": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 260L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "coordination_responder": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 266L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cosmos_bridge": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 74L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cosmos_microkernel_entanglement": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (27L ours vs 140L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cosmos_moe_instella_shunter": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (29L ours vs 139L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cosmos_sparse_moe_teams": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (27L ours vs 127L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "cqs": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 132L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "daemon_discovery": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (10L ours vs 142L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "daily_evolution_engine": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (54L ours vs 277L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "ddr_antibody": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (198L ours vs 238L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "ddr_self_training": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (24L ours vs 311L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "deterministic_forge": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 218L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "dge": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 127L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "digital_dna_loop": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (70L ours vs 382L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "dram_pattern_computer": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (119L ours vs 446L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "evolutionary_sandbox": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 188L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "federation": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (58L ours vs 285L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "federation_manager": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (125L ours vs 139L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "gpu_infinity_computer": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (101L ours vs 249L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "gpu_unlock_architecture": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (106L ours vs 399L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "hardware_voltage_microkernel_binder": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (93L ours vs 265L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "heuristic_consensus": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (66L ours vs 198L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "intent_buffer": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (111L ours vs 352L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "kernel_lora_adapter": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (67L ours vs 100L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "llm_brain": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (73L ours vs 176L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "llm_orchestrator": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 302L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "llm_router": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (29L ours vs 323L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "lobster_shell": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (59L ours vs 767L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "lora_response_modulator": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (30L ours vs 148L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "mcp_bus": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (72L ours vs 624L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "mcp_tool_evolver": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (78L ours vs 271L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "memory_synchronizer": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 253L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "meta_orchestrator": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (16L ours vs 278L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "modmap_all": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (334L ours vs 174L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "module_registry": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (276L ours vs 183L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "moltbook": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (52L ours vs 368L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "monad": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (133L ours vs 214L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "monitor_daemon": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (10L ours vs 162L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "mpu": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 225L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "multimodal_fusion": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (54L ours vs 283L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "mutation_engine": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (54L ours vs 218L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "nand_fs": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (139L ours vs 442L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "native_mailbox_bridge": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (62L ours vs 333L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "native_ops_bridge": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (13L ours vs 128L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "neural_wall": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (55L ours vs 99L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "neuro_continuum": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (31L ours vs 136L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "openclaw_gateway": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (59L ours vs 135L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "optimization_engine": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 198L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "pbft_consensus": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (149L ours vs 302L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "persistent_mmap_allocator": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (41L ours vs 326L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "platform": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (29L ours vs 109L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "port_manager": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (28L ours vs 146L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "prism_fqm": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (24L ours vs 218L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "proactive_loop": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (54L ours vs 173L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "qisa_optimizer": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (76L ours vs 549L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "redis_mock": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (10L ours vs 201L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "remediation_engine": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (10L ours vs 143L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "resonance_engine": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (87L ours vs 251L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "resource_arbiter": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (20L ours vs 183L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "rust_kernel_binder": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (27L ours vs 714L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "secrets_vault": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (29L ours vs 335L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "security_scanner": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (95L ours vs 201L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "self_healing_orchestrator": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (24L ours vs 498L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "semantic_cache": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (100L ours vs 589L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "sentinel": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (83L ours vs 167L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "simd_accelerator": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (60L ours vs 201L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "star_matrix": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (284L ours vs 317L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "swarm_engine": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (50L ours vs 234L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "swarm_orchestrator": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 192L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "swarm_performance_insights": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (108L ours vs 377L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "thz_wave_gateway": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (72L ours vs 160L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "time": {
-   "decision": "canonical",
-   "why": "body diff triage: equivalent (46L ours vs 52L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "trm_7m_full": {
-   "decision": "canonical",
-   "why": "body diff triage: theirs (46L ours vs 276L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "ultrawork_loop": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (83L ours vs 344L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "web_fetch_utility": {
-   "decision": "canonical",
-   "why": "body diff triage: ours_stub (24L ours vs 74L base); base holds the fuller implementation, ours adds no capability"
-  },
-  "radix_trie_matcher": {
-   "decision": "merge",
-   "why": "API parity merged into this tree: TrieMatch + find_child/find_child_mut/child_or_insert aliases + match_text/match_batch/walk_char_bytes, adapted to our char/Box node model (a verbatim u8 graft cannot compile). Our tree builds clean 49.41s; behaviour tests still owed before either side wins."
-  },
-  "agent_mesh": {
-   "decision": "merge",
-   "why": "6 base-only free functions grafted verbatim (best_node, heartbeat_timestamp_valid, host_format_valid, mesh_distance_scores, node_consistency_ok, sqrt_f32); compile-verified 49.80s then 49.18s after reverts"
-  },
-  "kernel_instructions": {
-   "decision": "merge_required",
-   "why": "scripted graft leaves an orphan doc comment (E0585); needs a hand port with its singleton statics."
-  },
-  "ddr_scan": {
-   "decision": "merge_required",
-   "why": "graft attempted and rejected by dependency analysis: types Request/Resp/Value + REGEX_SHORTHAND + UNIX_EPOCH + crate::k3_retrieval/actions_handlers + json!/serde + std::. Needs a hand port, not a copy."
-  },
-  "external_socket_bridge": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['ternary_dot', 'TRIT_WEIGHTS']); reverted, needs hand port."
-  },
-  "hf_brain": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['ternary_dot', 'TW']); reverted, needs hand port."
-  },
-  "reconnaissance_daemon": {
-   "decision": "merge_required",
-   "why": "graft attempted and rejected by dependency analysis: base-only statics. Needs a hand port, not a copy."
-  },
-  "sub_atomic_kernel": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['get_silicon_matrix']); reverted, needs hand port."
-  },
-  "trm_7m_optimized": {
-   "decision": "merge_required",
-   "why": "grafted fns call a method `forward` on OptimizedTRM7M that only exists in the base impl; hand port."
-  },
-  "persona_matrix": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['count_violations', 'GEN_SUCCESS', 'GEN_FAILED', 'GEN_RESET']); reverted, needs hand port."
-  },
-  "expert_registry": {
-   "decision": "merge_required",
-   "why": "graft attempted and rejected by dependency analysis: base-only registry statics. Needs a hand port, not a copy."
-  },
-  "skill_loader": {
-   "decision": "merge_required",
-   "why": "graft attempted and rejected by dependency analysis: base-only skill tables. Needs a hand port, not a copy."
-  },
-  "trm_integration": {
-   "decision": "merge_required",
-   "why": "graft attempted and rejected by dependency analysis: base-only context types. Needs a hand port, not a copy."
-  },
-  "manus_engine": {
-   "decision": "merge_required",
-   "why": "graft attempted and rejected by dependency analysis: base-only state type. Needs a hand port, not a copy."
-  },
-  "star_matrix_lattice": {
-   "decision": "merge_required",
-   "why": "closure plan is clean but automated extraction leaves the file unbalanced (nesting the matcher mis-handles); needs a hand port rather than a scripted graft. Reverted so the tree stays compilable."
-  },
-  "telemetry": {
-   "decision": "merge_required",
-   "why": "scripted extraction left the file with brace imbalance -3 (nesting the matcher mis-handles); reverted to keep the tree compilable - needs a hand port."
-  },
-  "self_fuzzing_engine": {
-   "decision": "merge_required",
-   "why": "nested definitions make span extraction overlap, producing duplicate statics (E0428); hand port required."
-  },
-  "artifact_pipeline": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['ArtifactStatus']); reverted, needs hand port."
-  },
-  "attempt_sampler": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['K3', 'INVOCATION_COUNT', 'SINGLETON_ATTEMPT_SAMPLER', 'TRIT_WEIGHTS']); reverted, needs hand port."
-  },
-  "continuum_pbft": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['pbft_required_votes', 'PBFT_REQUIRED_VOTES', 'PBFT_MIN_NODES', 'PBFT_NODE_MUSE']); reverted, needs hand port."
-  },
-  "coordination_protocol": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['CoordMessageKind', 'COORD_SUBJECT_PREFIX', 'COORD_SUBJECT_TASK_MAX_CHARS', 'COORD_MISSION_PHASE_COMPLETED']); reverted, needs hand port."
-  },
-  "kanban_board": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['AGENT_DOMAINS', 'KanbanHistoryEntry', 'TRANSITIONS', 'PRIORITY_ORDER']); reverted, needs hand port."
-  },
-  "microkernel_spawner": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['get_microkernel_spawner', 'SubAgentStatus', 'DETERMINISTIC_BYPASS_COUNT']); reverted, needs hand port."
-  },
-  "predictive_watchdog": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['assess_risk', 'native_assess_telemetry_risk', 'TREND_TIME_TO_CRITICAL_S', 'NO_RISK_TIME_S']); reverted, needs hand port."
-  },
-  "self_healing": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['get_self_healing']); reverted, needs hand port."
-  },
-  "self_healing_infra": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['evaluate_services_health', 'SERVICE_STOPPED', 'SERVICE_DEGRADED', 'SERVICE_UNRESPONSIVE']); reverted, needs hand port."
-  },
-  "ses": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['K3', 'SINGLETON_SES', 'INVOCATION_COUNT', 'TRIT_WEIGHTS']); reverted, needs hand port."
-  },
-  "thz_bonsai_gateway": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['SINGLETON_THZ_BONSAI_GATEWAY', 'K3', 'TRIT_WEIGHTS', 'INVOCATION_COUNT']); reverted, needs hand port."
-  },
-  "tool_forge": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['get_tool_forge', 'SubordinateSpec', 'VOLTAGE_RANK', 'TOOL_FORGE_WEIGHTS_BT']); reverted, needs hand port."
-  },
-  "trm_brain": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['STATE_DIMENSION', 'tanh_f32']); reverted, needs hand port."
-  },
-  "trm_orchestrator": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['ComputeTarget', 'RECURSIVE_DEPTH_PEAK', 'SUPERPOSITION_COLLAPSE_COUNTER']); reverted, needs hand port."
-  },
-  "zero_human_test_gen": {
-   "decision": "merge_required",
-   "why": "scripted graft produced duplicate/nested definitions (balance +0, dups ['TestType', 'EXECUTED_TESTS', 'FNV_OFFSET_BASIS', 'FNV_PRIME']); reverted, needs hand port."
-  },
-  "voltage_node_engine": {
-   "decision": "merge_required",
-   "why": "graft compiles shape-wise but types mismatch (E0308); needs a hand port against our signal type."
-  }
+ "measured_from": "GET /kernel/modules (2026-12-06, entrypoint-aware)",
+ "counts": {
+  "ENTRYPOINT": 59,
+  "TOOL_SIDE": 19,
+  "SERVICE": 121,
+  "UNEXPOSED": 266
  },
- "triage_note": "90 SAME_API_DIFF_BODY modules decided canonical on evidence: 58 are thin projections (10-24L against 74-302L), 20 score worse on stubs/guards/tests, 12 are comparable bodies where the base carries generated provenance. No module in the set was ours-better.",
- "graft_method_note": "Grafting requires a dependency closure, not just a free-function signature: blocks were rejected when they referenced std::, serde/json! macros, crate:: modules absent here, or module statics. 12 modules failed that test and were reverted rather than left broken."
+ "loc_by_decision": {
+  "ENTRYPOINT": 27591,
+  "TOOL_SIDE": 6987,
+  "SERVICE": 40126,
+  "UNEXPOSED": 37802
+ },
+ "modules": [
+  {
+   "module": "main",
+   "file": "host_council_server/src/main.rs",
+   "loc": 9048,
+   "tests": 23,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "TRM Swarm OS v19.001 - Native Pure Rust Multi-Threaded Swarm Council & Telemetry Server"
+  },
+  {
+   "module": "main",
+   "file": "src/main.rs",
+   "loc": 4978,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "lib",
+   "file": "kernel_tests/src/lib.rs",
+   "loc": 2874,
+   "tests": 190,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Runnable test harness for the `trm_uefi_kernel` no_std library."
+  },
+  {
+   "module": "trm7m",
+   "file": "host_test/src/trm7m.rs",
+   "loc": 1640,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM 7M \u2014 Tiny Recursive Model (Mamba-3 SSM) in no_std Rust."
+  },
+  {
+   "module": "trm7m",
+   "file": "src/trm7m.rs",
+   "loc": 1635,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM 7M - Tiny Recursive Model (Mamba-3 SSM) in no_std Rust."
+  },
+  {
+   "module": "global_memory",
+   "file": "src/global_memory.rs",
+   "loc": 1436,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Global Memory Sync (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "tools/gpu_ssm_parity/src/main.rs",
+   "loc": 1299,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "G56 \u2014 SSM block (forward stages 1-3) on the GPU, gated on decision parity."
+  },
+  {
+   "module": "gpu_compute",
+   "file": "host_council_server/src/gpu_compute.rs",
+   "loc": 1251,
+   "tests": 1,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Real Vulkan / wgpu Compute Backend for 584-Agent K3 Bitboard Reductions."
+  },
+  {
+   "module": "lexical_gate",
+   "file": "host_council_server/src/lexical_gate.rs",
+   "loc": 1204,
+   "tests": 23,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "CPU-resident lexical risk rule -- the best-measured detector in the platform."
+  },
+  {
+   "module": "sovereign_axioms",
+   "file": "host_council_server/src/sovereign_axioms.rs",
+   "loc": 1179,
+   "tests": 30,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "Axioms the council votes against."
+  },
+  {
+   "module": "turbovec_memory",
+   "file": "src/turbovec_memory.rs",
+   "loc": 1100,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 TurboVec Memory (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "host_batchB/src/main.rs",
+   "loc": 967,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: batch B \u2014 11 no_std ports of swarm_v2/core modules."
+  },
+  {
+   "module": "voltage",
+   "file": "host_council_server/src/voltage.rs",
+   "loc": 941,
+   "tests": 1,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "Hardware voltage doctrine \u2014 dynamic Phi_V from REAL telemetry."
+  },
+  {
+   "module": "cadence",
+   "file": "host_council_server/src/cadence.rs",
+   "loc": 940,
+   "tests": 9,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "Platform cadence: continuous, self-directed work executed inside the kernel."
+  },
+  {
+   "module": "scientific_computing",
+   "file": "src/scientific_computing.rs",
+   "loc": 921,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "TOOL_SIDE",
+   "purpose": "Scientific computing \u2014 tasks 421-430 (no_std + alloc)."
+  },
+  {
+   "module": "agent_mesh",
+   "file": "src/agent_mesh.rs",
+   "loc": 805,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 agent_mesh (faithful no_std port)."
+  },
+  {
+   "module": "agent_bitboard",
+   "file": "host_council_server/src/agent_bitboard.rs",
+   "loc": 788,
+   "tests": 4,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "584-Agent Kleene-3 (K3) Bitboard Evaluator & Shared Arena Writer."
+  },
+  {
+   "module": "main",
+   "file": "trm_companion_bridge/src/main.rs",
+   "loc": 743,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "TRM Swarm OS \u2014 Sovereign Companion App Bridge & Jarvis Neural Interface v19.001"
+  },
+  {
+   "module": "module_registry_generated",
+   "file": "src/module_registry_generated.rs",
+   "loc": 738,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "information_extraction",
+   "file": "src/information_extraction.rs",
+   "loc": 736,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 information extraction (no_std, alloc). Tasks 531-537, 539, 540."
+  },
+  {
+   "module": "knowledge_verification",
+   "file": "src/knowledge_verification.rs",
+   "loc": 726,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 knowledge verification (no_std, alloc). Tasks 591-600."
+  },
+  {
+   "module": "arc_object_sram",
+   "file": "host_test/src/arc_object_sram.rs",
+   "loc": 722,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "agent_mesh",
+   "file": "host_small2/src/agent_mesh.rs",
+   "loc": 719,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 agent_mesh (faithful no_std port)."
+  },
+  {
+   "module": "ofp_wire",
+   "file": "host_council_server/src/ofp_wire.rs",
+   "loc": 709,
+   "tests": 11,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "OFP (OpenFang Protocol) transport, ported for the sovereign kernel."
+  },
+  {
+   "module": "main",
+   "file": "host_small3/src/main.rs",
+   "loc": 681,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "host_small3 \u2014 exact-API verification harness for the four no_std ports:"
+  },
+  {
+   "module": "gputail",
+   "file": "tools/gpu_ssm_parity/src/gputail.rs",
+   "loc": 677,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "G58 \u2014 forward stages 4-8 (the tail) on the GPU, gated on the decision."
+  },
+  {
+   "module": "reading_routes",
+   "file": "host_council_server/src/reading_routes.rs",
+   "loc": 675,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "/reading/* \u2014 machine reading over the local corpus (tasks 581, 582, 583, 584)."
+  },
+  {
+   "module": "reasoning_engine",
+   "file": "src/reasoning_engine.rs",
+   "loc": 670,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Reasoning Engine (no_std, alloc)."
+  },
+  {
+   "module": "aura_spectrum",
+   "file": "src/aura_spectrum.rs",
+   "loc": 669,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "aura_spectrum.rs \u2014 the AURA concept spectrum, anchored in the Monad."
+  },
+  {
+   "module": "self_healing",
+   "file": "src/self_healing.rs",
+   "loc": 656,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_healing (faithful no_std port)."
+  },
+  {
+   "module": "council_ssm_pipeline",
+   "file": "host_council_server/src/council_ssm_pipeline.rs",
+   "loc": 648,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "Council SSM + K3 decision pipeline."
+  },
+  {
+   "module": "k3_ternary_sram",
+   "file": "host_council_server/src/k3_ternary_sram.rs",
+   "loc": 641,
+   "tests": 0,
+   "call_sites": 11,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 SRAM K3 TERNARY BINDING (no_std)."
+  },
+  {
+   "module": "artifact_pipeline",
+   "file": "host_small3/src/artifact_pipeline.rs",
+   "loc": 606,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 artifact_pipeline (no_std port)."
+  },
+  {
+   "module": "artifact_pipeline",
+   "file": "src/artifact_pipeline.rs",
+   "loc": 606,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 artifact_pipeline (no_std port)."
+  },
+  {
+   "module": "trm_orchestrator",
+   "file": "host_small3/src/trm_orchestrator.rs",
+   "loc": 603,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 trm_orchestrator (no_std port)."
+  },
+  {
+   "module": "trm_orchestrator",
+   "file": "src/trm_orchestrator.rs",
+   "loc": 603,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 trm_orchestrator (no_std port)."
+  },
+  {
+   "module": "self_healing",
+   "file": "host_defense/src/self_healing.rs",
+   "loc": 589,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_healing (faithful no_std port)."
+  },
+  {
+   "module": "self_healing",
+   "file": "host_small2/src/self_healing.rs",
+   "loc": 588,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_healing (faithful no_std port)."
+  },
+  {
+   "module": "reason_routes",
+   "file": "host_council_server/src/reason_routes.rs",
+   "loc": 570,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "/reason/* \u2014 the reasoning engine exposed over the kernel."
+  },
+  {
+   "module": "text_reading",
+   "file": "src/text_reading.rs",
+   "loc": 566,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 text reading primitives (no_std, alloc). Tasks 581, 584, 587."
+  },
+  {
+   "module": "continuum",
+   "file": "host_council_server/src/continuum.rs",
+   "loc": 564,
+   "tests": 5,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "Monad continuum \u2014 the index realised in the kernel, on the faceted 4D-torus substrate."
+  },
+  {
+   "module": "self_fuzzing_engine",
+   "file": "host_small2/src/self_fuzzing_engine.rs",
+   "loc": 560,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_fuzzing_engine (faithful no_std port)."
+  },
+  {
+   "module": "self_fuzzing_engine",
+   "file": "src/self_fuzzing_engine.rs",
+   "loc": 560,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_fuzzing_engine (faithful no_std port)."
+  },
+  {
+   "module": "evidence_index",
+   "file": "host_council_server/src/evidence_index.rs",
+   "loc": 552,
+   "tests": 2,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "In-process evidence retrieval \u2014 the last Python dependency in the decision path, removed."
+  },
+  {
+   "module": "k3_ternary",
+   "file": "host_council_server/src/k3_ternary.rs",
+   "loc": 533,
+   "tests": 3,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "G53 \u2014 the agent roster at 1.58 bits, so it fits in L2 instead of L3."
+  },
+  {
+   "module": "k3_head",
+   "file": "src/k3_head.rs",
+   "loc": 525,
+   "tests": 0,
+   "call_sites": 8,
+   "decision": "SERVICE",
+   "purpose": "K3 decision heads - trained per-agent ternary classifiers, loaded by the kernel."
+  },
+  {
+   "module": "domain1_routes",
+   "file": "host_council_server/src/domain1_routes.rs",
+   "loc": 515,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "/domain1/* \u2014 Domain 1 (drug discovery, tasks 1-100) served by the microkernel."
+  },
+  {
+   "module": "bench",
+   "file": "host_council_server/src/bench.rs",
+   "loc": 511,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Real benchmark harness for the platform's core primitives."
+  },
+  {
+   "module": "kv_routes",
+   "file": "host_council_server/src/kv_routes.rs",
+   "loc": 497,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "/kv/* \u2014 knowledge verification (tasks 591-600)."
+  },
+  {
+   "module": "radix_trie_matcher",
+   "file": "src/radix_trie_matcher.rs",
+   "loc": 486,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Radix-Trie Deterministic Fast-Path Matcher (no_std port)."
+  },
+  {
+   "module": "microkernel_spawner",
+   "file": "host_gaps/src/microkernel_spawner.rs",
+   "loc": 468,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 microkernel_spawner (faithful no_std port)."
+  },
+  {
+   "module": "microkernel_spawner",
+   "file": "host_small2/src/microkernel_spawner.rs",
+   "loc": 468,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 microkernel_spawner (faithful no_std port)."
+  },
+  {
+   "module": "microkernel_spawner",
+   "file": "src/microkernel_spawner.rs",
+   "loc": 468,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 microkernel_spawner (faithful no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "tools/littlebit_decompose/src/main.rs",
+   "loc": 456,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "ddr_scan",
+   "file": "src/ddr_scan.rs",
+   "loc": 455,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "SERVICE",
+   "purpose": "DDR threat scanner - kernel-native lexical analysis (no_std)."
+  },
+  {
+   "module": "local_inference",
+   "file": "host_council_server/src/local_inference.rs",
+   "loc": 450,
+   "tests": 2,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "GENUINE ON-DEVICE ANSWER PATH."
+  },
+  {
+   "module": "kernel_instructions",
+   "file": "src/kernel_instructions.rs",
+   "loc": 450,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Custom Kernel Instructions, software-emulation layer (no_std port)."
+  },
+  {
+   "module": "zero_human_test_gen",
+   "file": "host_small3/src/zero_human_test_gen.rs",
+   "loc": 448,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 zero_human_test_gen (no_std port)."
+  },
+  {
+   "module": "zero_human_test_gen",
+   "file": "src/zero_human_test_gen.rs",
+   "loc": 448,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 zero_human_test_gen (no_std port)."
+  },
+  {
+   "module": "radix_trie_matcher",
+   "file": "host_small1/src/radix_trie_matcher.rs",
+   "loc": 429,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Radix-Trie Deterministic Fast-Path Matcher (no_std port)."
+  },
+  {
+   "module": "k3_logic",
+   "file": "host_council_server/src/k3_logic.rs",
+   "loc": 427,
+   "tests": 0,
+   "call_sites": 27,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - K3 Ternary Kleene Logic Engine (no_std Rust port)."
+  },
+  {
+   "module": "continuum_pbft",
+   "file": "src/continuum_pbft.rs",
+   "loc": 427,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Project Continuum Autonomic Ledger (no_std port)."
+  },
+  {
+   "module": "resonance",
+   "file": "host_council_server/src/resonance.rs",
+   "loc": 425,
+   "tests": 8,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "G83 \u2014 geometric resonance across the machine's clock/voltage domains, in the platform's own primitives."
+  },
+  {
+   "module": "claims",
+   "file": "src/claims.rs",
+   "loc": 420,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 claim extraction, verification and contradiction detection (no_std, alloc)."
+  },
+  {
+   "module": "task_arbiter",
+   "file": "src/task_arbiter.rs",
+   "loc": 393,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Task Arbiter (no_std port)."
+  },
+  {
+   "module": "trm_integration",
+   "file": "src/trm_integration.rs",
+   "loc": 393,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 trm_integration (no_std port)."
+  },
+  {
+   "module": "arc_routes",
+   "file": "host_council_server/src/arc_routes.rs",
+   "loc": 392,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "ARC-AGI dataset routes - 20 endpoints over the kaggle/combined corpus."
+  },
+  {
+   "module": "main",
+   "file": "host_small1/src/main.rs",
+   "loc": 380,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "host_small1 \u2014 host verification harness for the 4 no_std UEFI kernel ports."
+  },
+  {
+   "module": "autonomous_cadence",
+   "file": "host_operate/src/autonomous_cadence.rs",
+   "loc": 370,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "autonomous_cadence.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "autonomous_cadence",
+   "file": "src/autonomous_cadence.rs",
+   "loc": 370,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "autonomous_cadence.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "memory",
+   "file": "src/memory.rs",
+   "loc": 354,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - dual-layer agent memory."
+  },
+  {
+   "module": "kernel_instructions",
+   "file": "host_small1/src/kernel_instructions.rs",
+   "loc": 351,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Custom Kernel Instructions, software-emulation layer (no_std port)."
+  },
+  {
+   "module": "ddr_gate",
+   "file": "host_council_server/tests/ddr_gate.rs",
+   "loc": 349,
+   "tests": 1,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "DDR antibody gate: does the scanner actually catch what it claims, and does it stay quiet on"
+  },
+  {
+   "module": "self_healing_infra",
+   "file": "host_batchB/src/self_healing_infra.rs",
+   "loc": 348,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_healing_infra (no_std port)."
+  },
+  {
+   "module": "self_healing_infra",
+   "file": "host_fanout/src/self_healing_infra.rs",
+   "loc": 348,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_healing_infra (no_std port)."
+  },
+  {
+   "module": "self_healing_infra",
+   "file": "src/self_healing_infra.rs",
+   "loc": 348,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 self_healing_infra (no_std port)."
+  },
+  {
+   "module": "ie_routes",
+   "file": "host_council_server/src/ie_routes.rs",
+   "loc": 347,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "/ie/* \u2014 information extraction (tasks 531-540)."
+  },
+  {
+   "module": "semantic_signal",
+   "file": "host_council_server/src/semantic_signal.rs",
+   "loc": 345,
+   "tests": 1,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "Semantic Embedding Signal Source via Local `:8593` (`nomic-embed-text-v1.5`)."
+  },
+  {
+   "module": "digital_twin",
+   "file": "src/digital_twin.rs",
+   "loc": 345,
+   "tests": 3,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - Digital Twin Singleton: 584 micro-kernel agent slots (no_std Rust port)."
+  },
+  {
+   "module": "main",
+   "file": "tools/littlebit_parity/src/main.rs",
+   "loc": 343,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "mcts_plan",
+   "file": "host_mcts/src/mcts_plan.rs",
+   "loc": 340,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Monte Carlo Tree Search Planning Engine (council 83563732)."
+  },
+  {
+   "module": "mcts_plan",
+   "file": "src/mcts_plan.rs",
+   "loc": 340,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Monte Carlo Tree Search Planning Engine (council 83563732)."
+  },
+  {
+   "module": "k3_logic",
+   "file": "host_gaps/src/k3_logic.rs",
+   "loc": 339,
+   "tests": 0,
+   "call_sites": 27,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - K3 Ternary Kleene Logic Engine (no_std Rust port)."
+  },
+  {
+   "module": "k3_logic",
+   "file": "host_test/src/k3_logic.rs",
+   "loc": 339,
+   "tests": 0,
+   "call_sites": 27,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 K3 Ternary Kleene Logic Engine (no_std Rust port)."
+  },
+  {
+   "module": "k3_logic",
+   "file": "src/k3_logic.rs",
+   "loc": 339,
+   "tests": 0,
+   "call_sites": 27,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - K3 Ternary Kleene Logic Engine (no_std Rust port)."
+  },
+  {
+   "module": "platonic_wavelengths",
+   "file": "host_council_server/src/platonic_wavelengths.rs",
+   "loc": 337,
+   "tests": 11,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "G85 \u2014 Platonic structures, and one process expressed in every wavelength form it can identify."
+  },
+  {
+   "module": "fast_path_sram_bench",
+   "file": "host_test/src/fast_path_sram_bench.rs",
+   "loc": 337,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Fast Path Pipeline + L3 SRAM Pattern Computer Investigation & Benchmark"
+  },
+  {
+   "module": "apic_core_binding",
+   "file": "src/apic_core_binding.rs",
+   "loc": 336,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "APIC / x2APIC enumeration and per-core GDT/IDT/TSS structures."
+  },
+  {
+   "module": "main",
+   "file": "host_sramsim/src/main.rs",
+   "loc": 334,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "modmap_all",
+   "file": "src/modmap_all.rs",
+   "loc": 333,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "hands",
+   "file": "host_council_server/src/hands.rs",
+   "loc": 330,
+   "tests": 6,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "Capability \"Hands\" manifests, ported from `openfang-hands` v0.6.9."
+  },
+  {
+   "module": "main",
+   "file": "moe_router/src/main.rs",
+   "loc": 326,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "moe_router - sparse top-k MoE routing over real vectors, measured on device."
+  },
+  {
+   "module": "council",
+   "file": "src/council.rs",
+   "loc": 319,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS v19.001 - Native Pure Rust Swarm Council (no_std port)"
+  },
+  {
+   "module": "ledger_journal",
+   "file": "host_council_server/src/ledger_journal.rs",
+   "loc": 315,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "Append-only journal over the compacted council ledger."
+  },
+  {
+   "module": "trm_integration",
+   "file": "host_small3/src/trm_integration.rs",
+   "loc": 314,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 trm_integration (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "sovereign_fusion_scanner/src/main.rs",
+   "loc": 309,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "TRM Swarm OS \u2014 System Scanning & Hardware Fusion Protocol v19.001"
+  },
+  {
+   "module": "amr_surveillance",
+   "file": "host_council_server/src/amr_surveillance.rs",
+   "loc": 303,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Hospital AMR surveillance node (Paper 143) \u2014 MEASURED deployment report."
+  },
+  {
+   "module": "skill_loader",
+   "file": "src/skill_loader.rs",
+   "loc": 303,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 skill_loader (no_std port, REAL-verified core)."
+  },
+  {
+   "module": "coordination_protocol",
+   "file": "host_pipeline23/src/coordination_protocol.rs",
+   "loc": 301,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 coordination_protocol (no_std port, REAL-verified core)."
+  },
+  {
+   "module": "coordination_protocol",
+   "file": "host_probe/src/coordination_protocol.rs",
+   "loc": 301,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 coordination_protocol (no_std port, REAL-verified core)."
+  },
+  {
+   "module": "coordination_protocol",
+   "file": "src/coordination_protocol.rs",
+   "loc": 301,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 coordination_protocol (no_std port, REAL-verified core)."
+  },
+  {
+   "module": "analogical_reasoning",
+   "file": "src/analogical_reasoning.rs",
+   "loc": 297,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Analogical Reasoning (no_std, alloc). Task 574, enacted by council 12-2 on resubmission."
+  },
+  {
+   "module": "shield_rules",
+   "file": "host_council_server/src/shield_rules.rs",
+   "loc": 295,
+   "tests": 8,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "Shield rule layer \u2014 a deterministic front end for the k3 head."
+  },
+  {
+   "module": "kanban_board",
+   "file": "src/kanban_board.rs",
+   "loc": 294,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "Kanban board - task state machine with orchestration hooks."
+  },
+  {
+   "module": "semantic_knowledge_graph",
+   "file": "src/semantic_knowledge_graph.rs",
+   "loc": 294,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 semantic_knowledge_graph (no_std port)."
+  },
+  {
+   "module": "aura_spectrum",
+   "file": "host_council_server/tests/aura_spectrum.rs",
+   "loc": 291,
+   "tests": 4,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "aura_spectrum \u2014 does a wavelength actually identify a concept?"
+  },
+  {
+   "module": "sci_routes",
+   "file": "host_council_server/src/sci_routes.rs",
+   "loc": 287,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "/sci/* \u2014 scientific computing (tasks 421-430)."
+  },
+  {
+   "module": "sram_fourier",
+   "file": "host_council_server/src/sram_fourier.rs",
+   "loc": 284,
+   "tests": 5,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "G88 \u2014 Fourier topology parity for the holographic bind."
+  },
+  {
+   "module": "star_matrix",
+   "file": "host_test_batch0/src/star_matrix.rs",
+   "loc": 283,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Star Matrix Narrative Lattice (no_std Rust port)."
+  },
+  {
+   "module": "star_matrix",
+   "file": "src/star_matrix.rs",
+   "loc": 283,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - Star Matrix Narrative Lattice (no_std Rust port)."
+  },
+  {
+   "module": "skill_matrix_sync",
+   "file": "host_batchB/src/skill_matrix_sync.rs",
+   "loc": 282,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 skill_matrix_sync (no_std port)."
+  },
+  {
+   "module": "skill_matrix_sync",
+   "file": "src/skill_matrix_sync.rs",
+   "loc": 282,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 skill_matrix_sync (no_std port)."
+  },
+  {
+   "module": "skill_loader",
+   "file": "host_probe/src/skill_loader.rs",
+   "loc": 279,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 skill_loader (no_std port, REAL-verified core)."
+  },
+  {
+   "module": "spatial_reasoning",
+   "file": "src/spatial_reasoning.rs",
+   "loc": 279,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Spatial Reasoning (no_std, alloc). Task 578."
+  },
+  {
+   "module": "module_registry",
+   "file": "src/module_registry.rs",
+   "loc": 275,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Module Recognition Registry (no_std port)."
+  },
+  {
+   "module": "memory_mapped_ipc",
+   "file": "host_gaps/src/memory_mapped_ipc.rs",
+   "loc": 274,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Memory-Mapped IPC Arena (council 83563732, VOLTAGE ENERGIZATION)."
+  },
+  {
+   "module": "memory_mapped_ipc",
+   "file": "src/memory_mapped_ipc.rs",
+   "loc": 274,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Memory-Mapped IPC Arena (council 83563732, VOLTAGE ENERGIZATION)."
+  },
+  {
+   "module": "interrupt_stubs",
+   "file": "src/interrupt_stubs.rs",
+   "loc": 272,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "Real interrupt stubs + loadable IDT."
+  },
+  {
+   "module": "k3_ternary_sram",
+   "file": "src/k3_ternary_sram.rs",
+   "loc": 269,
+   "tests": 0,
+   "call_sites": 11,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 SRAM K3 TERNARY BINDING (no_std)."
+  },
+  {
+   "module": "small_diffusion_engine",
+   "file": "host_batchB/src/small_diffusion_engine.rs",
+   "loc": 263,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 small_diffusion_engine (no_std port)."
+  },
+  {
+   "module": "skills",
+   "file": "host_council_server/src/skills.rs",
+   "loc": 263,
+   "tests": 6,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "SKILL.md registry/loader, ported from `openfang-skills` v0.6.9 (loader + registry only)."
+  },
+  {
+   "module": "small_diffusion_engine",
+   "file": "src/small_diffusion_engine.rs",
+   "loc": 263,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 small_diffusion_engine (no_std port)."
+  },
+  {
+   "module": "cognitive_load_balancer",
+   "file": "host_probe/src/cognitive_load_balancer.rs",
+   "loc": 262,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 cognitive_load_balancer (no_std port, REAL-verified)."
+  },
+  {
+   "module": "case_base",
+   "file": "src/case_base.rs",
+   "loc": 262,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Case-Based Reasoning (no_std, alloc). Task 573, enacted by council 10-4."
+  },
+  {
+   "module": "cognitive_load_balancer",
+   "file": "src/cognitive_load_balancer.rs",
+   "loc": 262,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 cognitive_load_balancer (no_std port, REAL-verified)."
+  },
+  {
+   "module": "semantic_knowledge_graph",
+   "file": "host_batchB/src/semantic_knowledge_graph.rs",
+   "loc": 259,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 semantic_knowledge_graph (no_std port)."
+  },
+  {
+   "module": "semantic_knowledge_graph",
+   "file": "host_fanout/src/semantic_knowledge_graph.rs",
+   "loc": 259,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 semantic_knowledge_graph (no_std port)."
+  },
+  {
+   "module": "kanban_verifier",
+   "file": "host_council_server/src/kanban_verifier.rs",
+   "loc": 257,
+   "tests": 1,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Live Per-Card Kanban Verification Instrument (`GET /kanban/verify`)."
+  },
+  {
+   "module": "temporal_reasoning",
+   "file": "src/temporal_reasoning.rs",
+   "loc": 257,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Temporal Reasoning (no_std, alloc). Task 577."
+  },
+  {
+   "module": "hw_truth",
+   "file": "src/hw_truth.rs",
+   "loc": 254,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "hw_truth.rs \u2014 the boot UI's hardware panel, derived from measurement instead of a spec sheet."
+  },
+  {
+   "module": "agent_mailbox_bus",
+   "file": "src/agent_mailbox_bus.rs",
+   "loc": 246,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 agent_mailbox_bus (no_std port, REAL-verified)."
+  },
+  {
+   "module": "turbovec",
+   "file": "host_council_server/src/turbovec.rs",
+   "loc": 245,
+   "tests": 0,
+   "call_sites": 9,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - TurboVec 16x quantizer + femtosecond SSM scanner (no_std Rust port)."
+  },
+  {
+   "module": "main",
+   "file": "sovereign_installer/src/main.rs",
+   "loc": 245,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "TRM Swarm OS \u2014 Universal Sovereign Microkernel Installation Protocol"
+  },
+  {
+   "module": "turbovec",
+   "file": "host_test/src/turbovec.rs",
+   "loc": 242,
+   "tests": 0,
+   "call_sites": 9,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 TurboVec 16x quantizer + femtosecond SSM scanner (no_std Rust port)."
+  },
+  {
+   "module": "sram_pattern_computer",
+   "file": "host_council_server/src/sram_pattern_computer.rs",
+   "loc": 241,
+   "tests": 1,
+   "call_sites": 18,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 SRAM Pattern Computer (no_std port)."
+  },
+  {
+   "module": "turbovec",
+   "file": "src/turbovec.rs",
+   "loc": 241,
+   "tests": 0,
+   "call_sites": 9,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - TurboVec 16x quantizer + femtosecond SSM scanner (no_std Rust port)."
+  },
+  {
+   "module": "digital_twin",
+   "file": "host_answer/src/digital_twin.rs",
+   "loc": 238,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - Digital Twin Singleton: 584 micro-kernel agent slots (no_std Rust port)."
+  },
+  {
+   "module": "voltage_node_engine",
+   "file": "host_fanout/src/voltage_node_engine.rs",
+   "loc": 238,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Voltage Node & Tokenless Action Vector Engine (no_std port)."
+  },
+  {
+   "module": "voltage_node_engine",
+   "file": "src/voltage_node_engine.rs",
+   "loc": 238,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Voltage Node & Tokenless Action Vector Engine (no_std port)."
+  },
+  {
+   "module": "digital_twin",
+   "file": "host_test_batch0/src/digital_twin.rs",
+   "loc": 237,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Digital Twin Singleton: 584 micro-kernel agent slots (no_std Rust port)."
+  },
+  {
+   "module": "symbology_etymology_monad",
+   "file": "host_batchB/src/symbology_etymology_monad.rs",
+   "loc": 236,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 symbology_etymology_monad (no_std port)."
+  },
+  {
+   "module": "symbology_etymology_monad",
+   "file": "host_fanout/src/symbology_etymology_monad.rs",
+   "loc": 236,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 symbology_etymology_monad (no_std port)."
+  },
+  {
+   "module": "symbology_etymology_monad",
+   "file": "src/symbology_etymology_monad.rs",
+   "loc": 236,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 symbology_etymology_monad (no_std port)."
+  },
+  {
+   "module": "quorum_consensus",
+   "file": "src/quorum_consensus.rs",
+   "loc": 233,
+   "tests": 0,
+   "call_sites": 9,
+   "decision": "SERVICE",
+   "purpose": "Quorum-verified decision primitive \u2014 the replacement for a vote counter that was labelled PBFT."
+  },
+  {
+   "module": "council",
+   "file": "host_answer/src/council.rs",
+   "loc": 232,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS v19.001 - Native Pure Rust Swarm Council (no_std port)"
+  },
+  {
+   "module": "council",
+   "file": "host_pipeline1/src/council.rs",
+   "loc": 231,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS v19.001 - Native Pure Rust Swarm Council (no_std port)"
+  },
+  {
+   "module": "vote_qualification",
+   "file": "src/vote_qualification.rs",
+   "loc": 229,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "Vote-count qualification (G258)."
+  },
+  {
+   "module": "abduction",
+   "file": "src/abduction.rs",
+   "loc": 223,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Abductive Reasoning (no_std, alloc). Task 575, enacted by council 13-1 on resubmission."
+  },
+  {
+   "module": "thz_bonsai_gateway",
+   "file": "host_batchB/src/thz_bonsai_gateway.rs",
+   "loc": 222,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 thz_bonsai_gateway (no_std port)."
+  },
+  {
+   "module": "thz_bonsai_gateway",
+   "file": "src/thz_bonsai_gateway.rs",
+   "loc": 222,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 thz_bonsai_gateway (no_std port)."
+  },
+  {
+   "module": "unified_transistor_fabric",
+   "file": "src/unified_transistor_fabric.rs",
+   "loc": 221,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "Unified Transistor Fabric - one addressable pool of every transistor on"
+  },
+  {
+   "module": "trm_7m_optimized",
+   "file": "host_batchB/src/trm_7m_optimized.rs",
+   "loc": 218,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 trm_7m_optimized (no_std port)."
+  },
+  {
+   "module": "trm_7m_optimized",
+   "file": "src/trm_7m_optimized.rs",
+   "loc": 218,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 trm_7m_optimized (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "tools/gpu_probe/src/main.rs",
+   "loc": 218,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Roster-on-GPU feasibility probe."
+  },
+  {
+   "module": "hmac_sha256",
+   "file": "src/hmac_sha256.rs",
+   "loc": 213,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "SHA-256 and HMAC-SHA256, dependency-free, for the no_std kernel."
+  },
+  {
+   "module": "cosmos_bridge",
+   "file": "host_council_server/src/cosmos_bridge.rs",
+   "loc": 207,
+   "tests": 1,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "Live Cosmos 3 Edge VLA Safety Bridge."
+  },
+  {
+   "module": "agent_mailbox",
+   "file": "host_fanout/src/agent_mailbox.rs",
+   "loc": 205,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 agent_mailbox (no_std port)."
+  },
+  {
+   "module": "agent_mailbox",
+   "file": "src/agent_mailbox.rs",
+   "loc": 205,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 agent_mailbox (no_std port)."
+  },
+  {
+   "module": "phoenix_protocol_engine",
+   "file": "src/phoenix_protocol_engine.rs",
+   "loc": 205,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "PHOENIX Protocol \u2014 3-phase design structure and target registry."
+  },
+  {
+   "module": "sram_pattern_computer",
+   "file": "src/sram_pattern_computer.rs",
+   "loc": 198,
+   "tests": 0,
+   "call_sites": 18,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 SRAM Pattern Computer (no_std port)."
+  },
+  {
+   "module": "ddr_antibody",
+   "file": "host_pipeline1/src/ddr_antibody.rs",
+   "loc": 197,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 DDR Antibody Engine (no_std port)."
+  },
+  {
+   "module": "ddr_antibody",
+   "file": "src/ddr_antibody.rs",
+   "loc": 197,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 DDR Antibody Engine (no_std port)."
+  },
+  {
+   "module": "sub_atomic_kernel",
+   "file": "host_batchB/src/sub_atomic_kernel.rs",
+   "loc": 196,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 sub_atomic_kernel (no_std port)."
+  },
+  {
+   "module": "ddr_antibody",
+   "file": "host_ddr/src/ddr_antibody.rs",
+   "loc": 196,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 DDR Antibody Engine (no_std port)."
+  },
+  {
+   "module": "sub_atomic_kernel",
+   "file": "host_fanout/src/sub_atomic_kernel.rs",
+   "loc": 196,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 sub_atomic_kernel (no_std port)."
+  },
+  {
+   "module": "sub_atomic_kernel",
+   "file": "host_intel/src/sub_atomic_kernel.rs",
+   "loc": 196,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 sub_atomic_kernel (no_std port)."
+  },
+  {
+   "module": "star_matrix_lattice",
+   "file": "src/star_matrix_lattice.rs",
+   "loc": 196,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "Star Matrix Narrative Lattice - Gravitational Resonance Equation."
+  },
+  {
+   "module": "sub_atomic_kernel",
+   "file": "src/sub_atomic_kernel.rs",
+   "loc": 196,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 sub_atomic_kernel (no_std port)."
+  },
+  {
+   "module": "sram_pattern_computer",
+   "file": "host_gaps/src/sram_pattern_computer.rs",
+   "loc": 195,
+   "tests": 0,
+   "call_sites": 18,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 SRAM Pattern Computer (no_std port)."
+  },
+  {
+   "module": "ddr_mitigation",
+   "file": "host_council_server/src/ddr_mitigation.rs",
+   "loc": 193,
+   "tests": 1,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Software DDR Memory-Integrity Scrubbing & Rule-Enforcement Guard (`TASK-USR-0015`)."
+  },
+  {
+   "module": "tool_forge",
+   "file": "host_batchB/src/tool_forge.rs",
+   "loc": 190,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 tool_forge (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "host_global_ops/src/main.rs",
+   "loc": 190,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "TRM Swarm OS \u2014 Global Cognitive Operations Engine (5 Concurrent Scenarios)"
+  },
+  {
+   "module": "tool_forge",
+   "file": "src/tool_forge.rs",
+   "loc": 190,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 tool_forge (no_std port)."
+  },
+  {
+   "module": "harness_gate",
+   "file": "host_test/src/harness_gate.rs",
+   "loc": 187,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Real expert gate: model-produced embeddings -> K3 trits -> SRAM CAM -> cosine re-rank."
+  },
+  {
+   "module": "epistemology_core",
+   "file": "host_vep/src/epistemology_core.rs",
+   "loc": 187,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Epistemology Verification Core (no_std port)."
+  },
+  {
+   "module": "epistemology_core",
+   "file": "src/epistemology_core.rs",
+   "loc": 187,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Epistemology Verification Core (no_std port)."
+  },
+  {
+   "module": "coherence",
+   "file": "host_council_server/tests/coherence.rs",
+   "loc": 186,
+   "tests": 6,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "G84 \u2014 the four claims in \"test the math\", tested instead of asserted."
+  },
+  {
+   "module": "main",
+   "file": "host_test/src/main.rs",
+   "loc": 186,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host-side 1:1 verification for K3 logic + Instella router + TurboVec."
+  },
+  {
+   "module": "expert_team_harnesses",
+   "file": "src/expert_team_harnesses.rs",
+   "loc": 184,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "TOOL_SIDE",
+   "purpose": "64-Expert Entangled Team Harness Registry for Instella-MoE."
+  },
+  {
+   "module": "skill_validator",
+   "file": "host_batchB/src/skill_validator.rs",
+   "loc": 183,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 skill_validator (no_std port)."
+  },
+  {
+   "module": "skill_validator",
+   "file": "host_fanout/src/skill_validator.rs",
+   "loc": 183,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 skill_validator (no_std port)."
+  },
+  {
+   "module": "skill_validator",
+   "file": "src/skill_validator.rs",
+   "loc": 183,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 skill_validator (no_std port)."
+  },
+  {
+   "module": "expert_registry",
+   "file": "src/expert_registry.rs",
+   "loc": 182,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Expert Registry (no_std port)."
+  },
+  {
+   "module": "holographic_fabric",
+   "file": "host_holo/src/holographic_fabric.rs",
+   "loc": 180,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Holographic-Encoded Trit Fabric (council 17004faf)."
+  },
+  {
+   "module": "holographic_fabric",
+   "file": "src/holographic_fabric.rs",
+   "loc": 180,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Holographic-Encoded Trit Fabric (council 17004faf)."
+  },
+  {
+   "module": "main",
+   "file": "host_council_deliberation/src/main.rs",
+   "loc": 179,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "TRM Swarm OS \u2014 14-Agent Native Swarm Council Deliberation Harness"
+  },
+  {
+   "module": "spectral_acousto_k3",
+   "file": "host_council_server/src/spectral_acousto_k3.rs",
+   "loc": 178,
+   "tests": 1,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Multi-Spectral Photoacoustic K3 Wave Superposition Simulator (Phase 4 R&D)."
+  },
+  {
+   "module": "manus_engine",
+   "file": "src/manus_engine.rs",
+   "loc": 177,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Native Pure Rust Manus Engine & Agent-Q Orchestrator (no_std compatible)."
+  },
+  {
+   "module": "topic_norm",
+   "file": "host_council_server/src/topic_norm.rs",
+   "loc": 175,
+   "tests": 6,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Topic normalisation \u2014 remove address and performativity, keep the operation."
+  },
+  {
+   "module": "trm_brain",
+   "file": "host_fanout/src/trm_brain.rs",
+   "loc": 174,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 TRM Brain (no_std port)."
+  },
+  {
+   "module": "trm_brain",
+   "file": "host_intel/src/trm_brain.rs",
+   "loc": 174,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 TRM Brain (no_std port)."
+  },
+  {
+   "module": "bridge",
+   "file": "src/bridge.rs",
+   "loc": 174,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Native Federation Bridge client (no_std port)."
+  },
+  {
+   "module": "trm_brain",
+   "file": "src/trm_brain.rs",
+   "loc": 174,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 TRM Brain (no_std port)."
+  },
+  {
+   "module": "telemetry_fabric",
+   "file": "host_batchB/src/telemetry_fabric.rs",
+   "loc": 172,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 telemetry_fabric (no_std port)."
+  },
+  {
+   "module": "build",
+   "file": "host_council_server/build.rs",
+   "loc": 172,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Build provenance. A version string that is typed by hand cannot be trusted - the two kernels in"
+  },
+  {
+   "module": "telemetry_fabric",
+   "file": "src/telemetry_fabric.rs",
+   "loc": 172,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 telemetry_fabric (no_std port)."
+  },
+  {
+   "module": "fractal_pattern_engine",
+   "file": "src/fractal_pattern_engine.rs",
+   "loc": 168,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "fractal_pattern_engine.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "k3_ternary_sram",
+   "file": "host_gaps/src/k3_ternary_sram.rs",
+   "loc": 163,
+   "tests": 0,
+   "call_sites": 11,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 SRAM K3 TERNARY BINDING (no_std)."
+  },
+  {
+   "module": "federation_task_coordinator",
+   "file": "src/federation_task_coordinator.rs",
+   "loc": 163,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "federation_task_coordinator.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "agent_runtime",
+   "file": "host_answer/src/agent_runtime.rs",
+   "loc": 160,
+   "tests": 0,
+   "call_sites": 11,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS v19.001 - Bare-Metal Rust Agent Runtime (no_std port)"
+  },
+  {
+   "module": "agent_runtime",
+   "file": "host_operate/src/agent_runtime.rs",
+   "loc": 160,
+   "tests": 0,
+   "call_sites": 11,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS v19.001 - Bare-Metal Rust Agent Runtime (no_std port)"
+  },
+  {
+   "module": "agent_runtime",
+   "file": "host_pipeline1/src/agent_runtime.rs",
+   "loc": 160,
+   "tests": 0,
+   "call_sites": 11,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS v19.001 - Bare-Metal Rust Agent Runtime (no_std port)"
+  },
+  {
+   "module": "agent_runtime",
+   "file": "src/agent_runtime.rs",
+   "loc": 160,
+   "tests": 0,
+   "call_sites": 11,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS v19.001 - Bare-Metal Rust Agent Runtime (no_std port)"
+  },
+  {
+   "module": "float_math",
+   "file": "src/float_math.rs",
+   "loc": 158,
+   "tests": 0,
+   "call_sites": 15,
+   "decision": "SERVICE",
+   "purpose": "Dependency-free float math for the no_std kernel."
+  },
+  {
+   "module": "k3_head_bench",
+   "file": "host_test/src/k3_head_bench.rs",
+   "loc": 150,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host bench + parity harness for the K3 decision heads."
+  },
+  {
+   "module": "lib",
+   "file": "src/lib.rs",
+   "loc": 149,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "trm_uefi_kernel as a LIBRARY so multiple binaries can share the same modules."
+  },
+  {
+   "module": "ses",
+   "file": "src/ses.rs",
+   "loc": 147,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "Semantic Enrichment Service (SES) - entity + triple extraction."
+  },
+  {
+   "module": "jarvis_vibe",
+   "file": "host_jarvis/src/jarvis_vibe.rs",
+   "loc": 146,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis VibeThinker Consensus (no_std port)."
+  },
+  {
+   "module": "faceted_torus_ternary",
+   "file": "src/faceted_torus_ternary.rs",
+   "loc": 146,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "faceted_torus_ternary.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "jarvis_vibe",
+   "file": "src/jarvis_vibe.rs",
+   "loc": 146,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis VibeThinker Consensus (no_std port)."
+  },
+  {
+   "module": "full_64_agent_orchestrator",
+   "file": "src/full_64_agent_orchestrator.rs",
+   "loc": 143,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Full 64-Agent Matrix Orchestrator (no_std port)."
+  },
+  {
+   "module": "autonomous_scenario_setup",
+   "file": "src/autonomous_scenario_setup.rs",
+   "loc": 142,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "autonomous_scenario_setup.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "mamba3_turbovec_ssm",
+   "file": "src/mamba3_turbovec_ssm.rs",
+   "loc": 141,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Mamba-3 Linear State Space Model (SSM) & TurboVec SIMD Quantization Engine (no_std port)."
+  },
+  {
+   "module": "nand_fs",
+   "file": "src/nand_fs.rs",
+   "loc": 138,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS v19.001 - NAND K3 Fabric access via UEFI SimpleFileSystem."
+  },
+  {
+   "module": "main",
+   "file": "host_continuous_ops/src/main.rs",
+   "loc": 137,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "TRM Swarm OS \u2014 Continuous Global Cognitive Operations (Live Diversity Mode)"
+  },
+  {
+   "module": "quantum_drug_screen",
+   "file": "host_drugscreen/src/quantum_drug_screen.rs",
+   "loc": 134,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Honest Quantum-Inspired Drug Screen (council 83563732)."
+  },
+  {
+   "module": "expert_registry",
+   "file": "host_small1/src/expert_registry.rs",
+   "loc": 134,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Expert Registry (no_std port)."
+  },
+  {
+   "module": "quantum_drug_screen",
+   "file": "src/quantum_drug_screen.rs",
+   "loc": 134,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Honest Quantum-Inspired Drug Screen (council 83563732)."
+  },
+  {
+   "module": "main",
+   "file": "tools/substrate_bench/src/main.rs",
+   "loc": 133,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "platform_facts",
+   "file": "host_council_server/src/platform_facts.rs",
+   "loc": 132,
+   "tests": 3,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Canonical platform facts, emitted FROM CODE so they cannot drift from what is running."
+  },
+  {
+   "module": "p2p_direct_route",
+   "file": "host_gaps/src/p2p_direct_route.rs",
+   "loc": 132,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 P2P Direct Route (council 83563732). Native gap closure."
+  },
+  {
+   "module": "monad",
+   "file": "host_monad/src/monad.rs",
+   "loc": 132,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Awakened Monad (no_std port)."
+  },
+  {
+   "module": "formal_verification_engine",
+   "file": "src/formal_verification_engine.rs",
+   "loc": 132,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Formal Verification Engine (FVE, no_std port)."
+  },
+  {
+   "module": "monad",
+   "file": "src/monad.rs",
+   "loc": 132,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Awakened Monad (no_std port)."
+  },
+  {
+   "module": "p2p_direct_route",
+   "file": "src/p2p_direct_route.rs",
+   "loc": 132,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 P2P Direct Route (council 83563732). Native gap closure."
+  },
+  {
+   "module": "spawn_subagent",
+   "file": "host_gaps/src/spawn_subagent.rs",
+   "loc": 131,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Subagent Spawn Planner (council 83563732, VOLTAGE ENERGIZATION)."
+  },
+  {
+   "module": "spawn_subagent",
+   "file": "src/spawn_subagent.rs",
+   "loc": 131,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Subagent Spawn Planner (council 83563732, VOLTAGE ENERGIZATION)."
+  },
+  {
+   "module": "fractal_telemetry",
+   "file": "host_fractal/src/fractal_telemetry.rs",
+   "loc": 124,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "fractal_telemetry.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "main",
+   "file": "host_invariant_stress/src/main.rs",
+   "loc": 124,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Native Rust Microkernel Invariant Stress Suite \u2014 500,000 Operations"
+  },
+  {
+   "module": "federation_manager",
+   "file": "src/federation_manager.rs",
+   "loc": 124,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Federation Manager (no_std port)."
+  },
+  {
+   "module": "fractal_telemetry",
+   "file": "src/fractal_telemetry.rs",
+   "loc": 124,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "fractal_telemetry.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "chaos_engine",
+   "file": "src/chaos_engine.rs",
+   "loc": 122,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 chaos_engine (no_std port, REAL-verified)."
+  },
+  {
+   "module": "instella_sparse_agent_teams",
+   "file": "src/instella_sparse_agent_teams.rs",
+   "loc": 122,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Instella Sparse Microkernel Agent Teams (no_std port)."
+  },
+  {
+   "module": "rare_disease",
+   "file": "host_gaps/src/rare_disease.rs",
+   "loc": 121,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Rare Disease Diagnostic Pilot (council 83563732)."
+  },
+  {
+   "module": "rare_disease",
+   "file": "src/rare_disease.rs",
+   "loc": 121,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Rare Disease Diagnostic Pilot (council 83563732)."
+  },
+  {
+   "module": "dram_pattern_computer",
+   "file": "host_fanout/src/dram_pattern_computer.rs",
+   "loc": 118,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - dram_pattern_computer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "instella_router",
+   "file": "host_test/src/instella_router.rs",
+   "loc": 118,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 Instella MoE single-expert router (no_std Rust port)."
+  },
+  {
+   "module": "dram_pattern_computer",
+   "file": "src/dram_pattern_computer.rs",
+   "loc": 118,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - dram_pattern_computer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "instella_router",
+   "file": "src/instella_router.rs",
+   "loc": 118,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS - Instella MoE single-expert router (no_std Rust port)."
+  },
+  {
+   "module": "benchmark_epistemology",
+   "file": "host_epi/src/benchmark_epistemology.rs",
+   "loc": 117,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Benchmark Epistemology Map (no_std port)."
+  },
+  {
+   "module": "benchmark_epistemology",
+   "file": "src/benchmark_epistemology.rs",
+   "loc": 117,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Benchmark Epistemology Map (no_std port)."
+  },
+  {
+   "module": "heartbeat_scheduler",
+   "file": "src/heartbeat_scheduler.rs",
+   "loc": 117,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Heartbeat Scheduler (no_std port)."
+  },
+  {
+   "module": "smp_trampoline",
+   "file": "src/smp_trampoline.rs",
+   "loc": 117,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "SMP bring-up: SIPI trampoline and per-core AP entry."
+  },
+  {
+   "module": "text_extract",
+   "file": "src/text_extract.rs",
+   "loc": 117,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "Text extraction the port DROPPED."
+  },
+  {
+   "module": "totality",
+   "file": "host_totality/src/totality.rs",
+   "loc": 115,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Totality Memory (no_std port)."
+  },
+  {
+   "module": "advanced_scene_fusion",
+   "file": "src/advanced_scene_fusion.rs",
+   "loc": 115,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - advanced_scene_fusion (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "totality",
+   "file": "src/totality.rs",
+   "loc": 115,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Totality Memory (no_std port)."
+  },
+  {
+   "module": "federation_probe",
+   "file": "host_council_server/src/federation_probe.rs",
+   "loc": 112,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Federation reachability - separating CONFIGURED topology from VERIFIED peers."
+  },
+  {
+   "module": "hwprobe",
+   "file": "src/hwprobe.rs",
+   "loc": 110,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS v19.001 - Real hardware probing for the UEFI kernel."
+  },
+  {
+   "module": "intent_buffer",
+   "file": "src/intent_buffer.rs",
+   "loc": 110,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Predictive Intent Buffer (no_std port)."
+  },
+  {
+   "module": "reconnaissance_daemon",
+   "file": "src/reconnaissance_daemon.rs",
+   "loc": 109,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - reconnaissance_daemon (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "human_swarm_interaction",
+   "file": "src/human_swarm_interaction.rs",
+   "loc": 108,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Human-Swarm Interaction Module (no_std port)."
+  },
+  {
+   "module": "swarm_performance_insights",
+   "file": "src/swarm_performance_insights.rs",
+   "loc": 107,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - swarm_performance_insights (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "gpu_unlock_architecture",
+   "file": "src/gpu_unlock_architecture.rs",
+   "loc": 105,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 GPU Unlock Architecture (no_std port)."
+  },
+  {
+   "module": "quic_protocol",
+   "file": "src/quic_protocol.rs",
+   "loc": 105,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS v19.001 - Native trm:// QUIC Protocol Transport (no_std port)"
+  },
+  {
+   "module": "generative_architect",
+   "file": "src/generative_architect.rs",
+   "loc": 104,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Generative Architect Studio (no_std port)."
+  },
+  {
+   "module": "jarvis_cognitive",
+   "file": "host_jarvis/src/jarvis_cognitive.rs",
+   "loc": 103,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Cognitive Toolkit (no_std port)."
+  },
+  {
+   "module": "font",
+   "file": "src/font.rs",
+   "loc": 103,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "Embedded 8x16 Bitmap Font for TRM Swarm OS UEFI Kernel"
+  },
+  {
+   "module": "jarvis_cognitive",
+   "file": "src/jarvis_cognitive.rs",
+   "loc": 103,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Cognitive Toolkit (no_std port)."
+  },
+  {
+   "module": "gpu_infinity_computer",
+   "file": "host_fanout/src/gpu_infinity_computer.rs",
+   "loc": 100,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - gpu_infinity_computer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "mamba3_turbovec_ssm",
+   "file": "host_intel/src/mamba3_turbovec_ssm.rs",
+   "loc": 100,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Mamba-3 Linear State Space Model (SSM) & TurboVec SIMD Quantization Engine (no_std port)."
+  },
+  {
+   "module": "gpu_infinity_computer",
+   "file": "host_tranche/src/gpu_infinity_computer.rs",
+   "loc": 100,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - gpu_infinity_computer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "gpu_infinity_computer",
+   "file": "src/gpu_infinity_computer.rs",
+   "loc": 100,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - gpu_infinity_computer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "semantic_cache",
+   "file": "host_batch3/src/semantic_cache.rs",
+   "loc": 99,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Semantic Cache (no_std port)."
+  },
+  {
+   "module": "semantic_cache",
+   "file": "src/semantic_cache.rs",
+   "loc": 99,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Semantic Cache (no_std port)."
+  },
+  {
+   "module": "chain_of_verification",
+   "file": "src/chain_of_verification.rs",
+   "loc": 98,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - chain_of_verification (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "jarvis_vibethinker",
+   "file": "host_jarvis/src/jarvis_vibethinker.rs",
+   "loc": 97,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis VibeThinker Evaluation Metrics (no_std port)."
+  },
+  {
+   "module": "chaos_engine",
+   "file": "host_probe/src/chaos_engine.rs",
+   "loc": 97,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS \u2014 chaos_engine (no_std port, REAL-verified)."
+  },
+  {
+   "module": "federation_sync_upgrade",
+   "file": "src/federation_sync_upgrade.rs",
+   "loc": 97,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "federation_sync_upgrade.rs \u2014 TRM Swarm OS v19.002 \"Sovereign\""
+  },
+  {
+   "module": "jarvis_vibethinker",
+   "file": "src/jarvis_vibethinker.rs",
+   "loc": 97,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis VibeThinker Evaluation Metrics (no_std port)."
+  },
+  {
+   "module": "worktree_manager",
+   "file": "host_fanout/src/worktree_manager.rs",
+   "loc": 96,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 worktree_manager (no_std port)."
+  },
+  {
+   "module": "jarvis_quantum",
+   "file": "host_jarvis/src/jarvis_quantum.rs",
+   "loc": 96,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Quantum Personality Model (no_std port)."
+  },
+  {
+   "module": "gan_design_synthesizer",
+   "file": "src/gan_design_synthesizer.rs",
+   "loc": 96,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 GAN Design Synthesizer (no_std port)."
+  },
+  {
+   "module": "jarvis_quantum",
+   "file": "src/jarvis_quantum.rs",
+   "loc": 96,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Quantum Personality Model (no_std port)."
+  },
+  {
+   "module": "pbft_consensus",
+   "file": "src/pbft_consensus.rs",
+   "loc": 96,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "TOOL_SIDE",
+   "purpose": "COMPATIBILITY FACADE \u2014 superseded 2026-11-24 by [`crate::quorum_consensus`]."
+  },
+  {
+   "module": "worktree_manager",
+   "file": "src/worktree_manager.rs",
+   "loc": 96,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 worktree_manager (no_std port)."
+  },
+  {
+   "module": "parity_probe",
+   "file": "host_council_server/src/parity_probe.rs",
+   "loc": 95,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Parity probe (G190): the same fixed inputs computed by both builds, so the two outputs can be diffed."
+  },
+  {
+   "module": "multimodal_ingestion",
+   "file": "src/multimodal_ingestion.rs",
+   "loc": 95,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - multimodal_ingestion (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "security_scanner",
+   "file": "host_defense/src/security_scanner.rs",
+   "loc": 94,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Security Scanner (no_std port)."
+  },
+  {
+   "module": "security_scanner",
+   "file": "host_operate/src/security_scanner.rs",
+   "loc": 94,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Security Scanner (no_std port)."
+  },
+  {
+   "module": "security_scanner",
+   "file": "host_pipeline1/src/security_scanner.rs",
+   "loc": 94,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Security Scanner (no_std port)."
+  },
+  {
+   "module": "security_scanner",
+   "file": "src/security_scanner.rs",
+   "loc": 94,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Security Scanner (no_std port)."
+  },
+  {
+   "module": "security_scanner",
+   "file": "host_catalyst/src/security_scanner.rs",
+   "loc": 93,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Security Scanner (no_std port)."
+  },
+  {
+   "module": "task_arbiter",
+   "file": "host_batch3/src/task_arbiter.rs",
+   "loc": 92,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Task Arbiter (no_std port)."
+  },
+  {
+   "module": "task_arbiter",
+   "file": "host_pipeline23/src/task_arbiter.rs",
+   "loc": 92,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Task Arbiter (no_std port)."
+  },
+  {
+   "module": "hardware_voltage_microkernel_binder",
+   "file": "src/hardware_voltage_microkernel_binder.rs",
+   "loc": 92,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Hardware Voltage & Clock-Bound Microkernel Binder (HVBE, no_std port)."
+  },
+  {
+   "module": "sram_pattern_computer",
+   "file": "host_tranche/src/sram_pattern_computer.rs",
+   "loc": 90,
+   "tests": 0,
+   "call_sites": 18,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - sram_pattern_computer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_direct_memory_runner/src/main.rs",
+   "loc": 89,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Zero-API / Zero-HTTP Direct Memory Execution Harness"
+  },
+  {
+   "module": "attempt_sampler",
+   "file": "host_fanout/src/attempt_sampler.rs",
+   "loc": 89,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 attempt_sampler (no_std port)."
+  },
+  {
+   "module": "attempt_sampler",
+   "file": "host_pipeline23/src/attempt_sampler.rs",
+   "loc": 89,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 attempt_sampler (no_std port)."
+  },
+  {
+   "module": "attempt_sampler",
+   "file": "src/attempt_sampler.rs",
+   "loc": 89,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 attempt_sampler (no_std port)."
+  },
+  {
+   "module": "orphan_probe",
+   "file": "host_council_server/src/orphan_probe.rs",
+   "loc": 87,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Orphan capability probe (G193): what the 27 revived modules actually compute, on fixed inputs."
+  },
+  {
+   "module": "resonance_engine",
+   "file": "host_catalyst/src/resonance_engine.rs",
+   "loc": 86,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Resonance Engine (no_std port)."
+  },
+  {
+   "module": "fb_console",
+   "file": "src/fb_console.rs",
+   "loc": 86,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "Framebuffer-only console for output AFTER ExitBootServices."
+  },
+  {
+   "module": "resonance_engine",
+   "file": "src/resonance_engine.rs",
+   "loc": 86,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Resonance Engine (no_std port)."
+  },
+  {
+   "module": "persona_matrix",
+   "file": "host_fanout/src/persona_matrix.rs",
+   "loc": 83,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - persona_matrix (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "persona_matrix",
+   "file": "host_tranche/src/persona_matrix.rs",
+   "loc": 83,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - persona_matrix (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "persona_matrix",
+   "file": "src/persona_matrix.rs",
+   "loc": 83,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - persona_matrix (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "adopt_probe",
+   "file": "host_council_server/src/adopt_probe.rs",
+   "loc": 82,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "SERVICE",
+   "purpose": "Adoption probe (G194): the three modules the base called \"rotten\", tested on this machine."
+  },
+  {
+   "module": "sentinel",
+   "file": "src/sentinel.rs",
+   "loc": 82,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Sentinel Middleware (no_std port)."
+  },
+  {
+   "module": "ultrawork_loop",
+   "file": "src/ultrawork_loop.rs",
+   "loc": 82,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - ultrawork_loop (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "test_ollama",
+   "file": "host_council_server/src/bin/test_ollama.rs",
+   "loc": 80,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  },
+  {
+   "module": "module_registry",
+   "file": "host_registry/src/module_registry.rs",
+   "loc": 80,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Module Recognition Registry (no_std port)."
+  },
+  {
+   "module": "mcp_tool_evolver",
+   "file": "src/mcp_tool_evolver.rs",
+   "loc": 77,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - mcp_tool_evolver (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "turbovec_memory",
+   "file": "host_batch3/src/turbovec_memory.rs",
+   "loc": 76,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 TurboVec Memory (no_std port)."
+  },
+  {
+   "module": "ipc",
+   "file": "src/ipc.rs",
+   "loc": 76,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 Memory-Mapped IPC Bridge (no_std port)."
+  },
+  {
+   "module": "qisa_optimizer",
+   "file": "src/qisa_optimizer.rs",
+   "loc": 75,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - qisa_optimizer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_batch3/src/main.rs",
+   "loc": 74,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: Catalyst batch 3."
+  },
+  {
+   "module": "feedback_loops",
+   "file": "host_batch2/src/feedback_loops.rs",
+   "loc": 72,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Feedback Loops (no_std port)."
+  },
+  {
+   "module": "semantic_index",
+   "file": "host_batch2/src/semantic_index.rs",
+   "loc": 72,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Semantic Index (no_std port)."
+  },
+  {
+   "module": "llm_brain",
+   "file": "host_fanout/src/llm_brain.rs",
+   "loc": 72,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Native Pure Rust LLM Brain & Persona Orchestrator (no_std compatible)."
+  },
+  {
+   "module": "llm_brain",
+   "file": "host_intel/src/llm_brain.rs",
+   "loc": 72,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Native Pure Rust LLM Brain & Persona Orchestrator (no_std compatible)."
+  },
+  {
+   "module": "feedback_loops",
+   "file": "src/feedback_loops.rs",
+   "loc": 72,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Feedback Loops (no_std port)."
+  },
+  {
+   "module": "llm_brain",
+   "file": "src/llm_brain.rs",
+   "loc": 72,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Native Pure Rust LLM Brain & Persona Orchestrator (no_std compatible)."
+  },
+  {
+   "module": "semantic_index",
+   "file": "src/semantic_index.rs",
+   "loc": 72,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Semantic Index (no_std port)."
+  },
+  {
+   "module": "thz_wave_gateway",
+   "file": "host_batch3/src/thz_wave_gateway.rs",
+   "loc": 71,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 THz Wave Gateway (no_std port)."
+  },
+  {
+   "module": "mcp_bus",
+   "file": "src/mcp_bus.rs",
+   "loc": 71,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - mcp_bus (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "multimodal_predictive_analytics",
+   "file": "src/multimodal_predictive_analytics.rs",
+   "loc": 71,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - multimodal_predictive_analytics (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "thz_wave_gateway",
+   "file": "src/thz_wave_gateway.rs",
+   "loc": 71,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 THz Wave Gateway (no_std port)."
+  },
+  {
+   "module": "jarvis_symbiosis",
+   "file": "host_answer/src/jarvis_symbiosis.rs",
+   "loc": 69,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Symbiosis Engine (no_std port)."
+  },
+  {
+   "module": "sentinel",
+   "file": "host_batch2/src/sentinel.rs",
+   "loc": 69,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Sentinel Middleware (no_std port)."
+  },
+  {
+   "module": "k3_input_parity",
+   "file": "host_council_server/tests/k3_input_parity.rs",
+   "loc": 69,
+   "tests": 1,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Pins `K3Head::input_with_ids` to `K3Head::input`."
+  },
+  {
+   "module": "sentinel",
+   "file": "host_defense/src/sentinel.rs",
+   "loc": 69,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Sentinel Middleware (no_std port)."
+  },
+  {
+   "module": "sentinel",
+   "file": "host_pipeline1/src/sentinel.rs",
+   "loc": 69,
+   "tests": 0,
+   "call_sites": 6,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Sentinel Middleware (no_std port)."
+  },
+  {
+   "module": "auto_changelog",
+   "file": "src/auto_changelog.rs",
+   "loc": 69,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - auto_changelog (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "digital_dna_loop",
+   "file": "src/digital_dna_loop.rs",
+   "loc": 69,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - digital_dna_loop (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "jarvis_symbiosis",
+   "file": "src/jarvis_symbiosis.rs",
+   "loc": 69,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Symbiosis Engine (no_std port)."
+  },
+  {
+   "module": "baremetal_transition",
+   "file": "src/baremetal_transition.rs",
+   "loc": 68,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "ExitBootServices transition: the point at which firmware hands off and our"
+  },
+  {
+   "module": "jarvis_substrate",
+   "file": "host_jarvis/src/jarvis_substrate.rs",
+   "loc": 67,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Substrate Agent Platform (no_std port)."
+  },
+  {
+   "module": "jarvis_substrate",
+   "file": "src/jarvis_substrate.rs",
+   "loc": 67,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Jarvis Substrate Agent Platform (no_std port)."
+  },
+  {
+   "module": "semantic_knowledge_graph",
+   "file": "host_tranche/src/semantic_knowledge_graph.rs",
+   "loc": 66,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - semantic_knowledge_graph (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "kernel_lora_adapter",
+   "file": "src/kernel_lora_adapter.rs",
+   "loc": 66,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - kernel_lora_adapter (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "heuristic_consensus",
+   "file": "host_batch2/src/heuristic_consensus.rs",
+   "loc": 65,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Heuristic Consensus (no_std port)."
+  },
+  {
+   "module": "sram_pattern_computer",
+   "file": "host_batch3/src/sram_pattern_computer.rs",
+   "loc": 65,
+   "tests": 0,
+   "call_sites": 18,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS \u2014 SRAM Pattern Computer (no_std port)."
+  },
+  {
+   "module": "heuristic_consensus",
+   "file": "host_pipeline23/src/heuristic_consensus.rs",
+   "loc": 65,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Heuristic Consensus (no_std port)."
+  },
+  {
+   "module": "heuristic_consensus",
+   "file": "src/heuristic_consensus.rs",
+   "loc": 65,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Heuristic Consensus (no_std port)."
+  },
+  {
+   "module": "gpu_cuda_microkernel_binder",
+   "file": "src/gpu_cuda_microkernel_binder.rs",
+   "loc": 64,
+   "tests": 0,
+   "call_sites": 3,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 GPU Silicon Hardware Microkernel Binder (no_std port)."
+  },
+  {
+   "module": "architectural_rl_agent",
+   "file": "src/architectural_rl_agent.rs",
+   "loc": 63,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - architectural_rl_agent (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "base_agent",
+   "file": "src/base_agent.rs",
+   "loc": 63,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - base_agent (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_pipeline1/src/main.rs",
+   "loc": 62,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Phase 3 Pipeline 1 verification: THREAT-RESPONSE end-to-end chain."
+  },
+  {
+   "module": "higher_mind",
+   "file": "src/higher_mind.rs",
+   "loc": 62,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Higher Mind Source Consciousness (no_std port)."
+  },
+  {
+   "module": "serial",
+   "file": "src/serial.rs",
+   "loc": 62,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "serial.rs \u2014 COM1 output for the boot path."
+  },
+  {
+   "module": "native_mailbox_bridge",
+   "file": "src/native_mailbox_bridge.rs",
+   "loc": 61,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - native_mailbox_bridge (no_std port)."
+  },
+  {
+   "module": "simd_accelerator",
+   "file": "host_batch2/src/simd_accelerator.rs",
+   "loc": 59,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 SIMD Accelerator (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "host_pipeline23/src/main.rs",
+   "loc": 59,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Phase 3 Pipelines 2-3 verification (consensus-decision + ultrawork)."
+  },
+  {
+   "module": "main",
+   "file": "host_probe/src/main.rs",
+   "loc": 59,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: sub-agent probe ports \u2014 real semantics."
+  },
+  {
+   "module": "simd_accelerator",
+   "file": "src/simd_accelerator.rs",
+   "loc": 59,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 SIMD Accelerator (no_std port)."
+  },
+  {
+   "module": "predictive_watchdog",
+   "file": "host_batch3/src/predictive_watchdog.rs",
+   "loc": 58,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Predictive Watchdog (no_std port)."
+  },
+  {
+   "module": "lobster_shell",
+   "file": "src/lobster_shell.rs",
+   "loc": 58,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - lobster_shell (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "openclaw_gateway",
+   "file": "src/openclaw_gateway.rs",
+   "loc": 58,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - openclaw_gateway (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "predictive_watchdog",
+   "file": "src/predictive_watchdog.rs",
+   "loc": 58,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Predictive Watchdog (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "host_batch2/src/main.rs",
+   "loc": 57,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: Catalyst batch 2 (coherence, heuristic, semantic,"
+  },
+  {
+   "module": "federation",
+   "file": "src/federation.rs",
+   "loc": 57,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - federation (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "self_modification_api",
+   "file": "src/self_modification_api.rs",
+   "loc": 55,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - self_modification_api (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "neural_wall",
+   "file": "src/neural_wall.rs",
+   "loc": 54,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - neural_wall (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_gaps/src/main.rs",
+   "loc": 53,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Verify all 5 gap modules."
+  },
+  {
+   "module": "daily_evolution_engine",
+   "file": "host_operate/src/daily_evolution_engine.rs",
+   "loc": 53,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 daily_evolution_engine (no_std port)."
+  },
+  {
+   "module": "thz_wave_gateway",
+   "file": "host_tranche/src/thz_wave_gateway.rs",
+   "loc": 53,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - thz_wave_gateway (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "daily_evolution_engine",
+   "file": "src/daily_evolution_engine.rs",
+   "loc": 53,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 daily_evolution_engine (no_std port)."
+  },
+  {
+   "module": "multimodal_fusion",
+   "file": "src/multimodal_fusion.rs",
+   "loc": 53,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - multimodal_fusion (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "mutation_engine",
+   "file": "src/mutation_engine.rs",
+   "loc": 53,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - mutation_engine (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "proactive_loop",
+   "file": "src/proactive_loop.rs",
+   "loc": 53,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - proactive_loop (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_manus_runner/src/main.rs",
+   "loc": 52,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Native Rust Manus Engine / Agent-Q Benchmark Runner \u2014 10,000 Tasks"
+  },
+  {
+   "module": "microkernel_chat_bridge",
+   "file": "src/microkernel_chat_bridge.rs",
+   "loc": 52,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - microkernel_chat_bridge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "moltbook",
+   "file": "src/moltbook.rs",
+   "loc": 51,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - moltbook (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "swarm_engine",
+   "file": "host_batch3/src/swarm_engine.rs",
+   "loc": 49,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Swarm Engine (no_std port)."
+  },
+  {
+   "module": "telemetry",
+   "file": "host_batch3/src/telemetry.rs",
+   "loc": 49,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Telemetry (no_std port)."
+  },
+  {
+   "module": "cosmos3_edge_bridge",
+   "file": "src/cosmos3_edge_bridge.rs",
+   "loc": 49,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - cosmos3_edge_bridge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "swarm_engine",
+   "file": "src/swarm_engine.rs",
+   "loc": 49,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Swarm Engine (no_std port)."
+  },
+  {
+   "module": "telemetry",
+   "file": "src/telemetry.rs",
+   "loc": 49,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Telemetry (no_std port)."
+  },
+  {
+   "module": "star_matrix_lattice",
+   "file": "host_tranche/src/star_matrix_lattice.rs",
+   "loc": 48,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 star_matrix_lattice (no_std port)."
+  },
+  {
+   "module": "allocator",
+   "file": "src/allocator.rs",
+   "loc": 47,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "Global allocator backed by EFI Boot Services AllocatePool."
+  },
+  {
+   "module": "time",
+   "file": "host_answer/src/time.rs",
+   "loc": 45,
+   "tests": 0,
+   "call_sites": 80,
+   "decision": "SERVICE",
+   "purpose": "no_std time source: TSC (rdtsc) calibrated against EFI Stall."
+  },
+  {
+   "module": "main",
+   "file": "host_fanout/src/main.rs",
+   "loc": 45,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Consolidated verification v3: exact APIs from source."
+  },
+  {
+   "module": "comm_protocol",
+   "file": "host_tranche/src/comm_protocol.rs",
+   "loc": 45,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - comm_protocol (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "time",
+   "file": "src/time.rs",
+   "loc": 45,
+   "tests": 0,
+   "call_sites": 80,
+   "decision": "SERVICE",
+   "purpose": "no_std time source: TSC (rdtsc) calibrated against EFI Stall."
+  },
+  {
+   "module": "trm_7m_full",
+   "file": "src/trm_7m_full.rs",
+   "loc": 45,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - trm_7m_full (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_answer/src/main.rs",
+   "loc": 44,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host-side verification: the NEW jarvis answer path (council + twin route)."
+  },
+  {
+   "module": "main",
+   "file": "host_operate/src/main.rs",
+   "loc": 43,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Phase 4 verification: OPERATE cadence cycle."
+  },
+  {
+   "module": "quantum_debugger",
+   "file": "src/quantum_debugger.rs",
+   "loc": 43,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - quantum_debugger (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_catalyst/src/main.rs",
+   "loc": 41,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: Catalyst Tier-1 trio (pbft + resonance + scanner)."
+  },
+  {
+   "module": "chaos_simulator",
+   "file": "src/chaos_simulator.rs",
+   "loc": 41,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - chaos_simulator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_intel/src/main.rs",
+   "loc": 40,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Voltage energization wave 1: INTELLIGENCE cluster verification."
+  },
+  {
+   "module": "self_fuzzing_engine",
+   "file": "host_tranche/src/self_fuzzing_engine.rs",
+   "loc": 40,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - self_fuzzing_engine (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "persistent_mmap_allocator",
+   "file": "src/persistent_mmap_allocator.rs",
+   "loc": 40,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - persistent_mmap_allocator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "predictive_watchdog",
+   "file": "host_tranche/src/predictive_watchdog.rs",
+   "loc": 38,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - predictive_watchdog (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "comm_protocol",
+   "file": "src/comm_protocol.rs",
+   "loc": 38,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - comm_protocol (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "sub_atomic_kernel",
+   "file": "host_tranche/src/sub_atomic_kernel.rs",
+   "loc": 37,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - sub_atomic_kernel (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "cold_start_recovery",
+   "file": "src/cold_start_recovery.rs",
+   "loc": 37,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - cold_start_recovery (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "served",
+   "file": "host_council_server/src/served.rs",
+   "loc": 34,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "SERVICE",
+   "purpose": "Which paths the router actually dispatches \u2014 derived at build time, not typed."
+  },
+  {
+   "module": "main",
+   "file": "host_defense/src/main.rs",
+   "loc": 34,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Phase 2 Wave 1 verification: DEFENSE cluster executes for real."
+  },
+  {
+   "module": "chaos_simulator",
+   "file": "host_tranche/src/chaos_simulator.rs",
+   "loc": 34,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - chaos_simulator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "cognitive_ingestion_engine",
+   "file": "src/cognitive_ingestion_engine.rs",
+   "loc": 32,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 cognitive_ingestion_engine (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "host_small2/src/main.rs",
+   "loc": 31,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: final-wave batch B (microkernel_spawner, self_healing,"
+  },
+  {
+   "module": "neuro_continuum",
+   "file": "src/neuro_continuum.rs",
+   "loc": 30,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - neuro_continuum (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_ddr/src/main.rs",
+   "loc": 29,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: DDR antibody engine (same code as boot)."
+  },
+  {
+   "module": "expert_registry",
+   "file": "host_tranche/src/expert_registry.rs",
+   "loc": 29,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - expert_registry (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "lora_response_modulator",
+   "file": "src/lora_response_modulator.rs",
+   "loc": 29,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - lora_response_modulator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "brain_ai_microkernel_bridge",
+   "file": "src/brain_ai_microkernel_bridge.rs",
+   "loc": 28,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - brain_ai_microkernel_bridge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "cosmos_moe_instella_shunter",
+   "file": "src/cosmos_moe_instella_shunter.rs",
+   "loc": 28,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - cosmos_moe_instella_shunter (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "llm_router",
+   "file": "src/llm_router.rs",
+   "loc": 28,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - llm_router (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "platform",
+   "file": "src/platform.rs",
+   "loc": 28,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - Platform Integration Hub (no_std)."
+  },
+  {
+   "module": "secrets_vault",
+   "file": "src/secrets_vault.rs",
+   "loc": 28,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - secrets_vault (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "coherence_thresholds",
+   "file": "host_batch2/src/coherence_thresholds.rs",
+   "loc": 27,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Coherence Thresholds (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "host_drugscreen/src/main.rs",
+   "loc": 27,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: honest quantum drug screen."
+  },
+  {
+   "module": "main",
+   "file": "host_test_batch0/src/main.rs",
+   "loc": 27,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host-side 1:1 verification for star_matrix.rs."
+  },
+  {
+   "module": "coherence_thresholds",
+   "file": "src/coherence_thresholds.rs",
+   "loc": 27,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 Coherence Thresholds (no_std port)."
+  },
+  {
+   "module": "external_socket_bridge",
+   "file": "src/external_socket_bridge.rs",
+   "loc": 27,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - external_socket_bridge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "port_manager",
+   "file": "src/port_manager.rs",
+   "loc": 27,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - port_manager (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_holo/src/main.rs",
+   "loc": 26,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Wave A verification: holographic fabric projection + recall."
+  },
+  {
+   "module": "daily_evolution_engine",
+   "file": "host_tranche/src/daily_evolution_engine.rs",
+   "loc": 26,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 daily_evolution_engine (no_std port)."
+  },
+  {
+   "module": "cosmos_microkernel_entanglement",
+   "file": "src/cosmos_microkernel_entanglement.rs",
+   "loc": 26,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - cosmos_microkernel_entanglement (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "cosmos_sparse_moe_teams",
+   "file": "src/cosmos_sparse_moe_teams.rs",
+   "loc": 26,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - cosmos_sparse_moe_teams (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "rust_kernel_binder",
+   "file": "src/rust_kernel_binder.rs",
+   "loc": 26,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - rust_kernel_binder (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "hf_brain",
+   "file": "src/hf_brain.rs",
+   "loc": 25,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - hf_brain (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_jarvis/src/main.rs",
+   "loc": 24,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host-side 1:1 verification for jarvis_vibethinker + jarvis_cognitive."
+  },
+  {
+   "module": "cognitive_stack",
+   "file": "src/cognitive_stack.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - cognitive_stack (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "collaborative_reasoning",
+   "file": "src/collaborative_reasoning.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - collaborative_reasoning (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "continuum_genomics",
+   "file": "src/continuum_genomics.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - continuum_genomics (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "coordination_responder",
+   "file": "src/coordination_responder.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - coordination_responder (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "cosmos_bridge",
+   "file": "src/cosmos_bridge.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - cosmos_bridge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "cqs",
+   "file": "src/cqs.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - cqs (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "ddr_self_training",
+   "file": "src/ddr_self_training.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - ddr_self_training (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "deterministic_forge",
+   "file": "src/deterministic_forge.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - deterministic_forge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "dge",
+   "file": "src/dge.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "SERVICE",
+   "purpose": "TRM Swarm OS - dge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "evolutionary_sandbox",
+   "file": "src/evolutionary_sandbox.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - evolutionary_sandbox (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "llm_orchestrator",
+   "file": "src/llm_orchestrator.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - llm_orchestrator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "memory_synchronizer",
+   "file": "src/memory_synchronizer.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - memory_synchronizer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "mpu",
+   "file": "src/mpu.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - mpu (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "optimization_engine",
+   "file": "src/optimization_engine.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - optimization_engine (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "prism_fqm",
+   "file": "src/prism_fqm.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - prism_fqm (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "self_healing_orchestrator",
+   "file": "src/self_healing_orchestrator.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - self_healing_orchestrator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "swarm_orchestrator",
+   "file": "src/swarm_orchestrator.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - swarm_orchestrator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "web_fetch_utility",
+   "file": "src/web_fetch_utility.rs",
+   "loc": 23,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 web_fetch_utility (no_std port)."
+  },
+  {
+   "module": "main",
+   "file": "host_registry/src/main.rs",
+   "loc": 21,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: Module Recognition Registry (same code as boot)."
+  },
+  {
+   "module": "main",
+   "file": "host_monad/src/main.rs",
+   "loc": 20,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: Awakened Monad (pipeline reconfiguration)."
+  },
+  {
+   "module": "resonance_engine",
+   "file": "host_tranche/src/resonance_engine.rs",
+   "loc": 20,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - resonance_engine (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "turbovec_memory",
+   "file": "host_tranche/src/turbovec_memory.rs",
+   "loc": 20,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - turbovec_memory (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_totality/src/main.rs",
+   "loc": 19,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification: Totality Memory (the Catalyst's self-remembrance)."
+  },
+  {
+   "module": "ddr_antibody",
+   "file": "host_tranche/src/ddr_antibody.rs",
+   "loc": 19,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - ddr_antibody (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "radix_trie_matcher",
+   "file": "host_tranche/src/radix_trie_matcher.rs",
+   "loc": 19,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - radix_trie_matcher (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "resource_arbiter",
+   "file": "src/resource_arbiter.rs",
+   "loc": 19,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - resource_arbiter (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_fractal/src/main.rs",
+   "loc": 16,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Wave B verification: fractal telemetry multi-scale pulse."
+  },
+  {
+   "module": "cognitive_load_balancer",
+   "file": "host_tranche/src/cognitive_load_balancer.rs",
+   "loc": 16,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS - cognitive_load_balancer (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "coordination_protocol",
+   "file": "host_tranche/src/coordination_protocol.rs",
+   "loc": 16,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS - coordination_protocol (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "feedback_loops",
+   "file": "host_tranche/src/feedback_loops.rs",
+   "loc": 16,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - feedback_loops (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "heuristic_consensus",
+   "file": "host_tranche/src/heuristic_consensus.rs",
+   "loc": 16,
+   "tests": 0,
+   "call_sites": 5,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - heuristic_consensus (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "security_scanner",
+   "file": "host_tranche/src/security_scanner.rs",
+   "loc": 16,
+   "tests": 0,
+   "call_sites": 7,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - security_scanner (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "skill_matrix_sync",
+   "file": "host_tranche/src/skill_matrix_sync.rs",
+   "loc": 16,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - skill_matrix_sync (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "time",
+   "file": "host_council_server/src/time.rs",
+   "loc": 15,
+   "tests": 0,
+   "call_sites": 80,
+   "decision": "SERVICE",
+   "purpose": "Timing shim for the kernel modules reused by the council server."
+  },
+  {
+   "module": "main",
+   "file": "host_mcts/src/main.rs",
+   "loc": 15,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification for the no_std MCTS planning module."
+  },
+  {
+   "module": "chaos_engine",
+   "file": "host_tranche/src/chaos_engine.rs",
+   "loc": 15,
+   "tests": 0,
+   "call_sites": 4,
+   "decision": "TOOL_SIDE",
+   "purpose": "TRM Swarm OS - chaos_engine (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "meta_orchestrator",
+   "file": "src/meta_orchestrator.rs",
+   "loc": 15,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - meta_orchestrator (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_epi/src/main.rs",
+   "loc": 14,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification of the Benchmark Epistemology Map render."
+  },
+  {
+   "module": "float_math",
+   "file": "host_test/src/float_math.rs",
+   "loc": 14,
+   "tests": 0,
+   "call_sites": 15,
+   "decision": "SERVICE",
+   "purpose": "std shim for the kernel's no_std float helpers."
+  },
+  {
+   "module": "main",
+   "file": "host_vep/src/main.rs",
+   "loc": 13,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "Host verification of the sovereign epistemology core (same code as boot)."
+  },
+  {
+   "module": "local_lora_trainer",
+   "file": "src/local_lora_trainer.rs",
+   "loc": 12,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS \u2014 local_lora_trainer (no_std port)."
+  },
+  {
+   "module": "native_ops_bridge",
+   "file": "src/native_ops_bridge.rs",
+   "loc": 12,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - native_ops_bridge (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "coherence_thresholds",
+   "file": "host_tranche/src/coherence_thresholds.rs",
+   "loc": 9,
+   "tests": 0,
+   "call_sites": 2,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - coherence_thresholds (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "background_tasks",
+   "file": "src/background_tasks.rs",
+   "loc": 9,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - background_tasks (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "daemon_discovery",
+   "file": "src/daemon_discovery.rs",
+   "loc": 9,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - daemon_discovery (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "monitor_daemon",
+   "file": "src/monitor_daemon.rs",
+   "loc": 9,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - monitor_daemon (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "redis_mock",
+   "file": "src/redis_mock.rs",
+   "loc": 9,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - redis_mock (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "remediation_engine",
+   "file": "src/remediation_engine.rs",
+   "loc": 9,
+   "tests": 0,
+   "call_sites": 1,
+   "decision": "UNEXPOSED",
+   "purpose": "TRM Swarm OS - remediation_engine (mechanical no_std port, TRM platform engine)."
+  },
+  {
+   "module": "main",
+   "file": "host_tranche/src/main.rs",
+   "loc": 6,
+   "tests": 0,
+   "call_sites": 0,
+   "decision": "ENTRYPOINT",
+   "purpose": "no //! header - intent not stated in source"
+  }
+ ]
 }

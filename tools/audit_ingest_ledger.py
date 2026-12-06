@@ -21,6 +21,8 @@ Optional, verified when present and the file exists locally:
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import hashlib
 import json
 import os
@@ -155,12 +157,32 @@ def entries_of(doc) -> list[dict]:
     return []
 
 
+def _default_ledgers(limit: int = 5) -> list[str]:
+    """No arguments: audit this project's own ingestion ledgers instead of printing usage.
+
+    MEASURED 2026-12-06: the sweep recorded this harness as PRECONDITION because it exits 2 without a path, while
+    build/*.k3.json and complete_sovereign_ingestion_ledger.json were sitting there. Capped, because build/ holds
+    hundreds of sidecars and a sweep should stay quick; the cap is printed so nobody mistakes it for full coverage.
+    """
+    root = Path(__file__).resolve().parent.parent
+    cands = sorted(root.glob("build/*.k3.json"))
+    for extra in ("complete_sovereign_ingestion_ledger.json",):
+        p2 = root / extra
+        if p2.exists():
+            cands.insert(0, p2)
+    picked = [str(c) for c in cands[:limit]]
+    if picked:
+        print(f"(no arguments: auditing {len(picked)} of {len(cands)} ledgers found on disk)")
+    return picked
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 2:
+    paths = argv[1:] or _default_ledgers()
+    if not paths:
         print(__doc__)
         return 2
     failed = 0
-    for path in argv[1:]:
+    for path in paths:
         try:
             doc = json.load(open(path, encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001
