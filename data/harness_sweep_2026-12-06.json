@@ -1,0 +1,323 @@
+{
+ "date": "2026-12-06",
+ "head": "fc1e506",
+ "platform": "http://127.0.0.1:8022 (not restarted, not rebuilt)",
+ "method": "tools/*.py classified by contract: prints a PASS/FAIL/RESULT verdict AND has a non-zero exit path (sys.exit(main()) with return 0/1, sys.exit(0 if ... else 1), or sys.exit(1)). Each uncovered harness run once with `timeout 300 python tools/<x>.py`, exit code read directly from $?, full logs in scratch/sweep/logs/.",
+ "counts": {
+  "tools_py_total": 264,
+  "harnesses_asserting": 60,
+  "covered_by_run_571_600": 27,
+  "never_run_as_suite": 33,
+  "executed_now": 29,
+  "skipped_mutates": 4,
+  "pass": 18,
+  "nonzero": 11,
+  "harness_broken": 7,
+  "precondition": 4,
+  "env_missing": 1,
+  "real_defects": 1
+ },
+ "covered_by_suite": [
+  "reasoning_verify",
+  "reasoning_cbr_verify",
+  "reasoning_analogical_verify",
+  "reasoning_abduction_verify",
+  "reasoning_temporal_verify",
+  "reasoning_spatial_verify",
+  "reasoning_suite_verify",
+  "reading_document_verify",
+  "reading_qa_verify",
+  "reading_summarize_verify",
+  "reading_evidence_verify",
+  "reading_claim_verify",
+  "reading_suite_verify",
+  "reading_scientific_verify",
+  "reading_recommend_verify",
+  "reading_contradiction_verify",
+  "reading_synthesis_verify",
+  "kv_factcheck_verify",
+  "kv_consistency_verify",
+  "kv_source_verify",
+  "kv_conflict_verify",
+  "kv_uncertainty_verify",
+  "kv_suite_verify",
+  "kv_report_verify",
+  "kv_peerreview_verify",
+  "kv_reproducibility_verify",
+  "kv_retraction_verify"
+ ],
+ "results": [
+  {
+   "tool": "ie_coref_verify",
+   "exit": 0,
+   "ms": 518,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_entity_verify",
+   "exit": 0,
+   "ms": 417,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_event_verify",
+   "exit": 0,
+   "ms": 604,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_multilingual_verify",
+   "exit": 0,
+   "ms": 409,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_negation_verify",
+   "exit": 0,
+   "ms": 529,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_relation_verify",
+   "exit": 0,
+   "ms": 420,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_temporal_verify",
+   "exit": 0,
+   "ms": 400,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_uncertainty_verify",
+   "exit": 0,
+   "ms": 451,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ie_suite_verify",
+   "exit": 0,
+   "ms": 452,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "ledger_writer_proof",
+   "exit": 0,
+   "ms": 19672,
+   "verdict_line": "RESULT: PASS (5/5)",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "k3_label_audit",
+   "exit": 0,
+   "ms": 5847,
+   "verdict_line": "  ALL GATES PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "smoke_test_platform",
+   "exit": 1,
+   "ms": 3765,
+   "verdict_line": "RESULT: FAIL",
+   "triage": "HARNESS_BROKEN",
+   "reason": "Stale :3001 marker ('TRM Sovereign Companion Bridge') while the proxy answers healthy as trm_companion_proxy; and :8596 is gated in every profile although its own entry says Required=False (the 5th tuple field is expect_json, not required). Two small fixes."
+  },
+  {
+   "tool": "domain1_endpoints_verify",
+   "exit": 0,
+   "ms": 487,
+   "verdict_line": "  [PASS] audit recovers after repair: verdict PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "sci_verify",
+   "exit": 0,
+   "ms": 618,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "pt_network",
+   "exit": 1,
+   "ms": 40103,
+   "verdict_line": "RESULT: FAIL",
+   "triage": "HARNESS_BROKEN",
+   "reason": "Security model predates G321: asserts loopback GET /kv/suite needs a token, but reads are open by design and loopback writes bypass the gate (LAN IP returns 401). Result reflects the design, not a defect."
+  },
+  {
+   "tool": "pt_privesc",
+   "exit": 0,
+   "ms": 1934,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "e2e_platform_test",
+   "exit": 1,
+   "ms": 7331,
+   "verdict_line": "RESULT: FAIL (2 arms)",
+   "triage": "HARNESS_BROKEN",
+   "reason": "Arms 9/10 assert trustworthy_answer==TRUE but only add the corpus_fresh premise when evidence_index.stale is false; today stale=true, so the platform correctly answers UNKNOWN (arm 11 passes on exactly that). One-line fix: gate arms 9/10 on 'corpus_fresh' in asserted."
+  },
+  {
+   "tool": "pt_fuzz",
+   "exit": 1,
+   "ms": 7699,
+   "verdict_line": "RESULT: FAIL",
+   "triage": "HARNESS_BROKEN",
+   "reason": "Counts any HTTP 200 on a traversal payload as 'ACCEPTED' without reading the body; the endpoints return 200 with {\"error\": \"cannot open ... os error 3\"} and pt_privesc PT-325-3 / e2e arm 16 confirm 0 out-of-tree markers. Criterion fix, one line."
+  },
+  {
+   "tool": "test_ledger_concurrency",
+   "exit": 0,
+   "ms": 98296,
+   "verdict_line": "RESULT: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "phase0_gate_split",
+   "exit": 1,
+   "ms": 1109,
+   "verdict_line": "FileNotFoundError: [Errno 2] No such file or directory: 'F:/Development sites/TRM-Swarm-OS-v2/data/council_evidence_index_v2.json'",
+   "triage": "HARNESS_BROKEN",
+   "reason": "Hardcodes data/council_evidence_index_v2.json, which no longer exists (current index is v22 / council_evidence_index.json). One-line path fix."
+  },
+  {
+   "tool": "verify_k3_parity",
+   "exit": 0,
+   "ms": 11591,
+   "verdict_line": "PARITY: PASS",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "council_panel_test",
+   "exit": 0,
+   "ms": 7506,
+   "verdict_line": "PANEL RESULT: VALID",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "agents584_triage",
+   "exit": 0,
+   "ms": 215133,
+   "verdict_line": "=== RESULT ===",
+   "triage": "PASS",
+   "reason": ""
+  },
+  {
+   "tool": "train_scope_gate",
+   "exit": 1,
+   "ms": 38013,
+   "verdict_line": "report -> evidence/SCOPE_GATE_REPORT.json",
+   "triage": "PRECONDITION",
+   "reason": "A gate on a training artifact, not a service: exits 1 because today's candidate is refused on its own pre-registered rule (recall 0.366 vs keyword 0.754; out-of-fold AUC 0.808 vs served 0.9257; deploy=False). Needs a deployable candidate."
+  },
+  {
+   "tool": "run_ci",
+   "exit": 124,
+   "ms": 301031,
+   "verdict_line": "  OVERALL: FAIL  (failed: unit, integration, integration_live, ledger)",
+   "triage": "HARNESS_BROKEN",
+   "reason": "integration and integration_live stages pass --timeout= without pytest-timeout installed (pytest rc=4, 5 s), and the unit stage alone takes 279 s so any 300 s suite cap kills the ledger stage (workers rc=143). It did surface one genuine unit failure (reported under real_defects)."
+  },
+  {
+   "tool": "audit_ingest_ledger",
+   "exit": 2,
+   "ms": 268,
+   "verdict_line": "checks that, and re-verifies anything present locally. It is designed to FAIL - a ledger of prose",
+   "triage": "PRECONDITION",
+   "reason": "Takes one or more ledger JSON paths; with none it prints usage and exits 2."
+  },
+  {
+   "tool": "fabric_audit",
+   "exit": 2,
+   "ms": 265,
+   "verdict_line": "number it prints is read out of the file or computed from it.",
+   "triage": "PRECONDITION",
+   "reason": "Takes file paths as argv; with none it prints usage and exits 2."
+  },
+  {
+   "tool": "platform_coherence",
+   "exit": 2,
+   "ms": 282,
+   "verdict_line": "platform_coherence.py: error: the following arguments are required: cmd",
+   "triage": "PRECONDITION",
+   "reason": "Subcommand and --canonical/--secondary arguments are required; exits 2 without them."
+  },
+  {
+   "tool": "probe_import_binding",
+   "exit": 1,
+   "ms": 100004,
+   "verdict_line": "FAIL: new duplicate stem(s) not in the baseline",
+   "triage": "HARNESS_BROKEN",
+   "reason": "evidence/duplicate_stems_baseline.json holds 0 stems, so all 296 pre-existing duplicate stems are reported as NEW; needs a seeded baseline (--write-baseline) or an explicit 'no baseline' state."
+  }
+ ],
+ "skipped_mutates": [
+  {
+   "tool": "bench_complex_tasks",
+   "why": "T1 POSTs /council/propose on :8022 (creates a proposal) and needs the retired :8099 plus :8596."
+  },
+  {
+   "tool": "pt_race",
+   "why": "Concurrent POSTs to /council/propose - creates several proposals."
+  },
+  {
+   "tool": "pt_social",
+   "why": "POSTs /council/propose in category 'Testing' - creates proposals."
+  },
+  {
+   "tool": "phase1_relevance_v4",
+   "why": "Runs 12 /council/propose calls on the v4 continuum and needs :8587 as judge."
+  }
+ ],
+ "real_defects": [
+  {
+   "id": "RD-1",
+   "harness": "run_ci (unit stage) / tests/test_phoenix_ledger_schema.py::test_swarm_council_rejection_is_honest",
+   "claim": "A proposal that cannot reach consensus must be REJECTED with a reason - never silently enacted. This is the asymmetric-veto property: nothing gets a phoenix seal it did not earn.",
+   "assertion": "assert res[\"consensus_reached\"] is False",
+   "observed": "assert True is False (proposal phase=ENACTED, monad seal issued; reproduced standalone in 95 s)",
+   "side_effect": "each run enacts into the live council: proposals 2658-2660, topic 'Automated Schema Enforcement Test', proposer Verify, phase ENACTED",
+   "note": "in-process SwarmCouncil.run_full_cycle, not the HTTP API"
+  }
+ ],
+ "env_missing": [
+  {
+   "what": ":8596 Instella-MoE",
+   "evidence": "connection refused on 127.0.0.1:8596/health; binary and GGUF live off-repo"
+  },
+  {
+   "what": "retired :8099 council",
+   "evidence": "smoke_test_platform skips it as unmanaged; bench_complex_tasks needs it"
+  }
+ ],
+ "recommendation": "Add to run_571_600.sh, in this order: (1) the single unit test test_swarm_council_rejection_is_honest with the council pointed at a temp ledger - it is the only thing in the uncovered set that found a real defect (95 s); (2) e2e_platform_test, sci_verify, domain1_endpoints_verify and the 9 ie_* harnesses - 15/17, 21/21, 47/47 and 4/4 arms pass today, cost under 5 s each, and cover end-to-end science, IE spans and domain1; (3) k3_label_audit, ledger_writer_proof and verify_k3_parity (300/300 trit agreement, 1.2e-6 max dP) as cheap invariants; (4) test_ledger_concurrency and council_panel_test nightly (98 s and 7 s). Fix before adding: smoke_test_platform (stale :3001 marker, :8596 gated), phase0_gate_split (index v2 path), probe_import_binding (empty baseline), run_ci (pytest-timeout missing), and make e2e arms 9/10 conditional on corpus_fresh. Keep pt_fuzz/pt_network out until their criteria distinguish an error envelope from a leak - right now they fail on correct behaviour. Never add the four propose-writing harnesses to the routine suite."
+}

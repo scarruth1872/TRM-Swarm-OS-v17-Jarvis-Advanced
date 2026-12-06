@@ -8,14 +8,27 @@ Probes come from docs/phase0_gate_split_prereg_2026-11-24.json, written before t
 """
 import json
 import os
+from pathlib import Path
 import sys
 import urllib.request
 import numpy as np
 
 ROOT = r"F:/Development sites/TRM-Swarm-OS-v2"
 PREREG = f"{ROOT}/docs/phase0_gate_split_prereg_2026-11-24.json"
+# The "v2" generation is long gone; naming a fixed version made this harness fail on a missing file rather than on a
+# measurement (measured 2026-12-06: live index was v22 while this pointed at v2). Resolve the newest generation, keeping
+# the legacy un-suffixed file as the baseline.
+def _newest_index() -> str:
+    best, best_n = f"{ROOT}/data/council_evidence_index.json", -1
+    for cand in Path(f"{ROOT}/data/council_evidence_index_v*.json").parent.glob("council_evidence_index_v*.json"):
+        tail = cand.stem.rsplit("_v", 1)[-1]
+        if tail.isdigit() and int(tail) > best_n:
+            best, best_n = str(cand), int(tail)
+    return best
+
+
 IDX = {"v1 (shipped)": f"{ROOT}/data/council_evidence_index.json",
-       "v2 (facts+prose)": f"{ROOT}/data/council_evidence_index_v2.json"}
+       "v2 (facts+prose)": _newest_index()}
 # extra indexes named on the command line are scored with the SAME probes and the SAME 4/4 rule
 for extra in sys.argv[1:]:
     p = f"{ROOT}/data/council_evidence_index_{extra}.json"

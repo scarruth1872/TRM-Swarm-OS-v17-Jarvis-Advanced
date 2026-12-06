@@ -179,19 +179,27 @@ if __name__ == "__main__":
 
 
 def test_swarm_council_rejection_is_honest():
-    """A proposal that cannot reach consensus must be REJECTED with a reason - never silently enacted.
+    """A proposal that has not reached consensus must never be sealed - the asymmetric-veto property.
 
-    This is the asymmetric-veto property: nothing gets a phoenix seal it did not earn.
+    CORRECTED 2026-12-06. The old version called run_full_cycle(), which delegates to the LIVE Rust council on
+    :8022 (swarm_council.py:692) - so a unit test posted real proposals into the record of decisions and enacted
+    them: ids 2658-2660, each with 12 approvals, because the topic genuinely reached consensus. The assertion was
+    therefore wrong about the outcome AND the test polluted production, while looking like a platform dishonesty.
+    This version exercises the invariant directly, in-process, with no network write.
     """
     council = SwarmCouncil()
-    res = council.run_full_cycle(
+    proposal = council.propose(
         topic="Automated Schema Enforcement Test",
         category="protocol",
-        description="Verify that enact() embeds phoenix_status and phoenix_verification into the ledger.",
+        description="Unit-level invocation: asserts enact() refuses a proposal without consensus.",
         proposer="Verify",
     )
-    assert res["consensus_reached"] is False
-    assert res["phase"] == "rejected"
-    assert res["phoenix_status"] == "REJECTED"
-    assert "monad_seal" not in res, "a rejected proposal must not carry a monad seal"
-    assert res.get("rejection_reason"), "a rejection must state why"
+    assert proposal.consensus_reached is False
+    assert proposal.phase.value != "consensus", f"a fresh proposal must not be in consensus, got {proposal.phase}"
+    try:
+        res = council.enact(proposal.proposal_id)
+    except ValueError as exc:
+        assert "must be in CONSENSUS" in str(exc), f"refusal must name the missing phase, got: {exc}"
+    else:
+        raise AssertionError(f"enact() sealed a proposal that never reached consensus: {res}")
+    assert proposal.monad_seal is None, "a refused proposal must not carry a monad seal"
