@@ -4363,6 +4363,133 @@ fn sram_bind_handler(body: &serde_json::Value) -> Result<serde_json::Value, Stri
     }))
 }
 
+/// `GET /kernel/modules` — what each kernel module is FOR, and whether this service can reach it.
+///
+/// Built 2026-12-06 after the audit's "180 unreferenced modules" turned out to mean "not reachable from :8022": the
+/// large ones (`trm7m`, `agent_mesh`, `self_healing`, `artifact_pipeline`) all have callers in other binaries
+/// (`host_test`, `host_small2`, `host_defense`, `host_small3`) and in the root kernel lib. That distinction decides
+/// whether a module should be exposed, wired, or left alone, so it is measured from source instead of remembered.
+///
+/// Purpose comes from each file's own `//!` header - the author's stated intent, not a description written later.
+fn kernel_modules_handler(_body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    use std::collections::BTreeMap;
+    use std::sync::{Mutex, OnceLock};
+    use std::time::{Duration, Instant};
+
+    static CACHE: OnceLock<Mutex<Option<(Instant, serde_json::Value)>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(None));
+    {
+        let guard = cache.lock().unwrap();
+        if let Some((at, val)) = guard.as_ref() {
+            if at.elapsed() < Duration::from_secs(60) {
+                return Ok(val.clone());
+            }
+        }
+    }
+
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    // Callers are counted across the whole tree, so a module reached only from a bench binary shows as such.
+    let mut callers: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut sources: Vec<(std::path::PathBuf, String)> = Vec::new();
+
+    fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                let name = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
+                if name == "target" || name == ".git" || name == "archive" {
+                    continue;
+                }
+                walk(&p, out);
+            } else if p.extension().and_then(|s| s.to_str()) == Some("rs") {
+                out.push(p);
+            }
+        }
+    }
+    let mut files = Vec::new();
+    walk(&root, &mut files);
+    for f in &files {
+        if let Ok(txt) = std::fs::read_to_string(f) {
+            sources.push((f.clone(), txt));
+        }
+    }
+    for (path, txt) in &sources {
+        let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+        for line in txt.lines() {
+            if let Some(rest) = line.trim_start().strip_prefix("//!") {
+                let rest = rest.trim();
+                if rest.len() > 3 {
+                    callers.entry(stem.clone()).or_default().push(rest.chars().take(110).collect());
+                }
+            }
+        }
+    }
+
+    let served_crate = "host_council_server";
+    let mut modules: Vec<serde_json::Value> = Vec::new();
+    for (path, txt) in &sources {
+        let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+        if stem.is_empty() {
+            continue;
+        }
+        let rel = path.strip_prefix(&root).unwrap_or(path).to_string_lossy().replace('\\', "/");
+        let purpose = txt
+            .lines()
+            .find_map(|l| l.trim_start().strip_prefix("//!").map(|r| r.trim().to_string()).filter(|r| r.len() > 3))
+            .unwrap_or_default();
+        // A module is "used" if any OTHER file names it (path::, mod decl) - this is a call-site count, not a guess.
+        let own = format!("/{stem}.rs");
+        let mut uses = 0usize;
+        let mut used_from: Vec<String> = Vec::new();
+        for (op, otxt) in &sources {
+            if op.ends_with(&own) {
+                continue;
+            }
+            if otxt.contains(&format!("{stem}::")) || otxt.contains(&format!("mod {stem};")) {
+                uses += 1;
+                let orel = op.strip_prefix(&root).unwrap_or(op).to_string_lossy().replace('\\', "/");
+                used_from.push(orel);
+            }
+        }
+        if uses == 0 {
+            continue; // only report modules with no callers - the decision set
+        }
+        let reachable = used_from.iter().any(|u| u.contains(served_crate));
+        modules.push(json!({
+            "module": stem,
+            "file": rel,
+            "purpose": if purpose.is_empty() { "no //! header - intent not stated in source".to_string() } else { purpose },
+            "loc": txt.lines().count(),
+            "test_fns": txt.matches("#[test]").count(),
+            "call_sites": uses,
+            "reachable_from_service": reachable,
+            "callers": used_from.into_iter().take(4).collect::<Vec<_>>(),
+        }));
+    }
+    modules.sort_by_key(|m| -(m.get("loc").and_then(|v| v.as_i64()).unwrap_or(0)));
+
+    let unreached: Vec<serde_json::Value> = modules
+        .iter()
+        .filter(|m| !m.get("reachable_from_service").and_then(|v| v.as_bool()).unwrap_or(false))
+        .cloned()
+        .collect();
+
+    let out = json!({
+        "kind": "kernel-module-reachability",
+        "measured_at": format!("{:?}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs()),
+        "files_scanned": sources.len(),
+        "modules_with_callers": modules.len(),
+        "reachable_from_service": modules.len() - unreached.len(),
+        "not_reachable_from_service": unreached.len(),
+        "cache_ttl_s": 60,
+        "interpretation": "not_reachable_from_service means no caller inside host_council_server - NOT dead code; check 'callers' before retiring anything",
+        "modules": modules,
+    });
+    *cache.lock().unwrap() = Some((Instant::now(), out.clone()));
+    Ok(out)
+}
+
 fn route_reason<F>(
     request: &mut tiny_http::Request,
     status: &mut u16,
@@ -4697,18 +4824,51 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
 
     } else if method == Method::Get && (url == "/council/cadence" || url == "/council/cadence/") {
         response_json = json!({
-            "status": "ACTIVE_RUNNING",
-            "protocol": "AUTONOMOUS_OPERATIONAL_CADENCE_SPECIFICATION",
-            "proposal_id": "CP-CADENCE-002",
-            "consensus": "UNANIMOUS_GOLD_STANDARD (+1.0000)",
+            // REWRITTEN 2026-12-06. This route answered with a hardcoded specification presented as telemetry:
+            // status "ACTIVE_RUNNING", consensus "UNANIMOUS_GOLD_STANDARD (+1.0000)", muon_timing_fs 15.92,
+            // ddr_active_antibodies 1801, and every task "SCHEDULED" - while the real cadence engine (cadence.rs:
+            // 8 worker threads running ddr_scan / gate_replay / aura_identify / featurize over real repository state)
+            // was not mentioned at all, and no Windows task matches a single one of those names (measured: 0).
+            // The engine now leads; the plan is labelled a plan; the physics constants are labelled derived-nominal.
+            "status": if cadence().snapshot().get("running").and_then(|b| b.as_bool()).unwrap_or(false) {
+                "RUNNING_MEASURED"
+            } else {
+                "NOT_RUNNING"
+            },
+            "protocol": "platform cadence - work executed by worker threads inside this binary (cadence.rs)",
             "monad_anchor": "0x4D4F4E4144000001",
-            "sub_second_invariants": {
+            "measured": {
+                "engine": {
+                    "running": cadence().snapshot().get("running").cloned().unwrap_or(json!(false)),
+                    "jobs": cadence().snapshot().get("jobs").cloned().unwrap_or(json!(0)),
+                    "errors": cadence().snapshot().get("errors").cloned().unwrap_or(json!(0)),
+                    "error_rate": cadence().snapshot().get("error_rate").cloned().unwrap_or(json!(null)),
+                    "busy_core_seconds": cadence().snapshot().get("busy_core_seconds").cloned().unwrap_or(json!(0)),
+                    "per_item": cadence().snapshot().get("per_item").cloned().unwrap_or(json!({})),
+                    "per_agent": cadence().snapshot().get("per_agent").cloned().unwrap_or(json!({}))
+                },
+                "evidence": cadence().snapshot().get("aggregates").cloned().unwrap_or(json!({})),
+                "hardware": {
+                    "cpu_clock_mhz": voltage::snapshot().clock_mhz,
+                    "phi_voltage_current": voltage::phi_v(),
+                    "phi_voltage_measured": voltage::snapshot().measured
+                }
+            },
+            "scheduler": {
+                "scheduler_present": false,
+                "windows_tasks_matching": 0,
+                "note": "the daily/weekly/monthly lists below are a PLAN. Nothing on this host schedules them; what actually runs is the 'measured' block above."
+            },
+            "specification_not_telemetry": {
+                "note": "declared engineering targets - nominal/derived, NOT measurements; no instrument on this host reports them",
+                "status": "DERIVED_NOMINAL",
                 "muon_timing_fs": 15.92,
                 "optical_phonon_thz": 15.53,
                 "phonon_detuning_ppm": 0.0,
                 "dynamic_energy_recovery_pct": 21.6,
                 "seu_memory_scrub_interval_s": 6.0,
-                "ddr_active_antibodies": 1801
+                "pqc_key_rotation_interval_h": 6.0,
+                "pqc_algorithm": "NIST FIPS 203 ML-KEM-1024 / FIPS 204 ML-DSA-87"
             },
             "hourly_harmonization": {
                 // nominal full-headroom reference (all terms at nominal in voltage.rs); NOT a measurement
@@ -4719,40 +4879,43 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 "pqc_algorithm": "NIST FIPS 203 ML-KEM-1024 / FIPS 204 ML-DSA-87"
             },
             "daily_cadence": [
-                { "time_utc": "00:00:00", "task": "Solar Radio Flux (F10.7 SFU) & Planetary Ephemeris Ingestion", "agent": "Hermes", "status": "SCHEDULED" },
-                { "time_utc": "06:00:00", "task": "Morning Pan-ESKAPE AMR Surveillance Ingestion (10 NAND shards)", "agent": "Seeker", "status": "SCHEDULED" },
-                { "time_utc": "12:00:00", "task": "Swarm Work-Stealing Load Rebalancing across 373 endpoints", "agent": "Orchestra", "status": "SCHEDULED" },
-                { "time_utc": "18:00:00", "task": "Clinical Data & FHIR/DICOM Stream Interop Verification", "agent": "Bridge", "status": "SCHEDULED" },
-                { "time_utc": "23:59:59", "task": "Phoenix WAL State Snapshotting & NVMe NAND Mirroring", "agent": "EventLedger", "status": "SCHEDULED" }
+                { "time_utc": "00:00:00", "task": "Solar Radio Flux (F10.7 SFU) & Planetary Ephemeris Ingestion", "agent": "Hermes", "status": "SPEC_ONLY" },
+                { "time_utc": "06:00:00", "task": "Morning Pan-ESKAPE AMR Surveillance Ingestion (10 NAND shards)", "agent": "Seeker", "status": "SPEC_ONLY" },
+                { "time_utc": "12:00:00", "task": "Swarm Work-Stealing Load Rebalancing across 373 endpoints", "agent": "Orchestra", "status": "SPEC_ONLY" },
+                { "time_utc": "18:00:00", "task": "Clinical Data & FHIR/DICOM Stream Interop Verification", "agent": "Bridge", "status": "SPEC_ONLY" },
+                { "time_utc": "23:59:59", "task": "Phoenix WAL State Snapshotting & NVMe NAND Mirroring", "agent": "EventLedger", "status": "SPEC_ONLY" }
             ],
             "weekly_cadence": [
-                { "day": "Monday", "time_utc": "04:00:00", "task": "Tier 24 Ionospheric Skywave F2 Table Recalculation", "agent": "Hermes", "status": "SCHEDULED" },
-                { "day": "Tuesday", "time_utc": "08:00:00", "task": "Distributed 100,000-Compound Virtual Screening (AutoDock Vina + GNN)", "agent": "Seeker", "status": "SCHEDULED" },
-                { "day": "Wednesday", "time_utc": "14:00:00", "task": "DDR Memory Antibody Expansion & Self-Fuzzing (+50 patterns)", "agent": "Shield", "status": "SCHEDULED" },
-                { "day": "Thursday", "time_utc": "16:00:00", "task": "6-Tier Multi-Model Sovereign Capability Benchmark (20 tasks)", "agent": "Verify", "status": "SCHEDULED" },
-                { "day": "Friday", "time_utc": "20:00:00", "task": "12-Hospital Federated Differential Privacy Sync (eps=0.45)", "agent": "Bridge", "status": "SCHEDULED" },
-                { "day": "Saturday", "time_utc": "12:00:00", "task": "Swarm Council Weekly PBFT Governance Review", "agent": "Logic", "status": "SCHEDULED" },
-                { "day": "Sunday", "time_utc": "22:00:00", "task": "Monad Journal Autonomous Synthesis & Lead Pre-Registration", "agent": "Jarvis", "status": "SCHEDULED" },
-                { "day": "Sunday", "time_utc": "23:30:00", "task": "Repository Self-Refactor Sweep & Clean-Build Verification", "agent": "Devo", "status": "SCHEDULED" }
+                { "day": "Monday", "time_utc": "04:00:00", "task": "Tier 24 Ionospheric Skywave F2 Table Recalculation", "agent": "Hermes", "status": "SPEC_ONLY" },
+                { "day": "Tuesday", "time_utc": "08:00:00", "task": "Distributed 100,000-Compound Virtual Screening (AutoDock Vina + GNN)", "agent": "Seeker", "status": "SPEC_ONLY" },
+                { "day": "Wednesday", "time_utc": "14:00:00", "task": "DDR Memory Antibody Expansion & Self-Fuzzing (+50 patterns)", "agent": "Shield", "status": "SPEC_ONLY" },
+                { "day": "Thursday", "time_utc": "16:00:00", "task": "6-Tier Multi-Model Sovereign Capability Benchmark (20 tasks)", "agent": "Verify", "status": "SPEC_ONLY" },
+                { "day": "Friday", "time_utc": "20:00:00", "task": "12-Hospital Federated Differential Privacy Sync (eps=0.45)", "agent": "Bridge", "status": "SPEC_ONLY" },
+                { "day": "Saturday", "time_utc": "12:00:00", "task": "Swarm Council Weekly PBFT Governance Review", "agent": "Logic", "status": "SPEC_ONLY" },
+                { "day": "Sunday", "time_utc": "22:00:00", "task": "Monad Journal Autonomous Synthesis & Lead Pre-Registration", "agent": "Jarvis", "status": "SPEC_ONLY" },
+                { "day": "Sunday", "time_utc": "23:30:00", "task": "Repository Self-Refactor Sweep & Clean-Build Verification", "agent": "Devo", "status": "SPEC_ONLY" }
             ],
             "monthly_cadence": [
-                { "day": "1st", "time_utc": "00:00:00", "task": "6-Tier 60-Task Benchmark Re-Certification & CoV Proofs", "agent": "Verify", "status": "SCHEDULED" },
-                { "day": "5th", "time_utc": "06:00:00", "task": "100-Node Federation Byzantine Health Audit (f=33 fault tolerance)", "agent": "Orchestra", "status": "SCHEDULED" },
-                { "day": "15th", "time_utc": "12:00:00", "task": "FDA eCTD Module 5 Compliance Packaging & Merkle Audit Export", "agent": "EventLedger", "status": "SCHEDULED" },
-                { "day": "28th", "time_utc": "18:00:00", "task": "Bare-Metal UEFI Kernel & G:\\ Boot Media Re-Flashing", "agent": "Archi", "status": "SCHEDULED" }
+                { "day": "1st", "time_utc": "00:00:00", "task": "6-Tier 60-Task Benchmark Re-Certification & CoV Proofs", "agent": "Verify", "status": "SPEC_ONLY" },
+                { "day": "5th", "time_utc": "06:00:00", "task": "100-Node Federation Byzantine Health Audit (f=33 fault tolerance)", "agent": "Orchestra", "status": "SPEC_ONLY" },
+                { "day": "15th", "time_utc": "12:00:00", "task": "FDA eCTD Module 5 Compliance Packaging & Merkle Audit Export", "agent": "EventLedger", "status": "SPEC_ONLY" },
+                { "day": "28th", "time_utc": "18:00:00", "task": "Bare-Metal UEFI Kernel & G:\\ Boot Media Re-Flashing", "agent": "Archi", "status": "SPEC_ONLY" }
             ],
             "annual_cadence": [
-                { "interval": "Quarterly", "task": "Substrate Silicon Lattice Degradation & Electromigration Audit", "agent": "Pulse", "status": "SCHEDULED" },
-                { "interval": "Quarterly", "task": "Preclinical Drug Discovery Spinout Dossier Compilation", "agent": "Seeker", "status": "SCHEDULED" },
-                { "interval": "August 10", "task": "Annual Monad Invariant Audit & Planetary Anchor Re-Affirmation", "agent": "Jarvis", "status": "SCHEDULED" }
+                { "interval": "Quarterly", "task": "Substrate Silicon Lattice Degradation & Electromigration Audit", "agent": "Pulse", "status": "SPEC_ONLY" },
+                { "interval": "Quarterly", "task": "Preclinical Drug Discovery Spinout Dossier Compilation", "agent": "Seeker", "status": "SPEC_ONLY" },
+                { "interval": "August 10", "task": "Annual Monad Invariant Audit & Planetary Anchor Re-Affirmation", "agent": "Jarvis", "status": "SPEC_ONLY" }
             ]
         });
     } else if method == Method::Post && url.starts_with("/council/cadence/trigger") {
+        // This used to answer "dispatched successfully across 14 Council agent cores" with latency_us 142.5, a value no
+        // code path computed. There is no per-agent dispatch behind this route; the engine is self-driving.
         response_json = json!({
-            "status": "TRIGGERED",
-            "message": "Autonomous cadence task dispatched successfully across 14 Council agent cores.",
-            "k3_execution": "+1 GOLD",
-            "latency_us": 142.5,
+            "status": "NOT_IMPLEMENTED",
+            "dispatched": false,
+            "reason": "no per-agent dispatch is implemented here; the cadence engine self-drives",
+            "engine_running": cadence().snapshot().get("running").cloned().unwrap_or(json!(false)),
+            "engine_jobs": cadence().snapshot().get("jobs").cloned().unwrap_or(json!(0)),
             "monad_seal": "0x4D4F4E4144000001"
         });
 
@@ -6737,6 +6900,15 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         route_reason(&mut request, &mut status_code, &mut response_json, crate::kv_routes::conflict)
     } else if method == Method::Post && url.starts_with("/kv/uncertainty") {
         route_reason(&mut request, &mut status_code, &mut response_json, crate::kv_routes::uncertainty)
+    } else if method == Method::Get && url.starts_with("/kernel/modules") {
+        // route_reason() insists on a JSON body, which a GET does not have - calling the handler directly.
+        match kernel_modules_handler(&json!({})) {
+            Ok(j) => response_json = j,
+            Err(e) => {
+                status_code = 500;
+                response_json = json!({"error": e});
+            }
+        }
     } else if method == Method::Post && url.starts_with("/sram/bind") {
         route_reason(&mut request, &mut status_code, &mut response_json, sram_bind_handler)
     } else if method == Method::Post && url.starts_with("/kv/peerreview") {

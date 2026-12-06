@@ -355,3 +355,36 @@ earlier vector pair). The doc is corrected, and `only_the_exact_inverse_round_tr
 the same data, so the approximation cannot silently be sold as exact again.
 
 Test counts after the change: **172** in `host_council_server`, **190** in `kernel_tests`, E2E 17/17.
+
+---
+
+## Errata (2026-12-06, second pass): `/council/cadence` reported fiction over a running engine
+
+Same shape as the `sram_fourier` finding, one layer up. `GET /council/cadence` answered `status: ACTIVE_RUNNING`,
+`consensus: UNANIMOUS_GOLD_STANDARD (+1.0000)`, `muon_timing_fs: 15.92`, `ddr_active_antibodies: 1801`, and listed
+every task as `SCHEDULED` — while `cadence.rs` (940 LOC, 8 worker threads doing `ddr_scan`, `gate_replay`,
+`aura_identify`, `featurize` over real repository state) was not mentioned once. `schtasks` matches **0** of those
+task names. Nothing schedules them; the list is a plan.
+
+**Now:** the route leads with the measured engine and labels the rest for what it is.
+
+| field | before | after |
+|---|---|---|
+| status | `ACTIVE_RUNNING` (constant) | `RUNNING_MEASURED` (from `cadence().snapshot()`) |
+| jobs | absent | **146,733**, errors **0**, busy **58.9** core-s |
+| evidence | absent | ddr_scans, gate_judged, agreement **0.8875** — the engine's own aggregates |
+| hardware | absent | clock **3800 MHz**, φ **0.7223**, `measured: true` |
+| physics constants | presented as invariants | `specification_not_telemetry`, `status: DERIVED_NOMINAL` |
+| 21 scheduled tasks | `"SCHEDULED"` | `"SPEC_ONLY"` + `scheduler_present: false`, `windows_tasks_matching: 0` |
+| `POST /council/cadence/trigger` | "dispatched across 14 Council agent cores", `latency_us 142.5` | `NOT_IMPLEMENTED`, `dispatched: false`, engine state |
+
+## New: `GET /kernel/modules` — the module map, measured
+
+The audit's "180 unreferenced modules" reads as dead code and is not. It means **not reachable from `:8022`**. The
+endpoint scans source at request time (60 s cache) and reports, per module: its own `//!` header (the author's stated
+intent), LOC, `#[test]` count, call-site count, and the files that call it.
+
+Measured now: **465 `.rs` files scanned, 406 have callers, 121 reachable from the service, 285 not.**
+`trm7m` (Mamba-3 SSM, 1,640 LOC) is called from `host_test`; `turbovec_memory` from `host_batch3`; `agent_mesh` from
+`host_small2`. So the decision for each is **expose / wire / leave alone**, not delete — and the endpoint hands you the
+evidence to make it per module instead of in bulk.
