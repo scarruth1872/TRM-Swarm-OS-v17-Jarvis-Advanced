@@ -29,10 +29,12 @@ REM Refuse to start over a live listener. Windows lets one process bind 0.0.0.0:
 REM 127.0.0.1:8022 at the same time, and loopback then goes to the MORE SPECIFIC binding - measured 2026-12-06:
 REM two instances ran for minutes, loopback probes answered the older one while LAN probes answered the newer one,
 REM and BOTH wrote the council ledger.
-netstat -ano | findstr ":8022" | findstr "LISTENING" >nul 2>&1
+REM Check for a second SERVER, not for the port: tailnet_bridge.py legitimately listens on :8022 at the Tailscale
+REM address, so a port test refuses to start on a healthy host. Measured 2026-12-06.
+tasklist /FI "IMAGENAME eq host_council_server.exe" 2>nul | findstr /I "host_council_server.exe" >nul 2>&1
 if not errorlevel 1 (
-  echo REFUSING: something is already listening on 8022. Stop it first - two instances can share the port on
-  echo different bind addresses, and loopback will silently reach the older one.
+  echo REFUSING: a host_council_server.exe is already running. Two instances can bind 0.0.0.0 and 127.0.0.1 at
+  echo the same time, loopback then reaches the older one, and BOTH write the council ledger. Stop it first.
   exit /b 1
 )
 REM Detach through PowerShell's Start-Process. `start "" /b` leaves the child attached to this console, and when the

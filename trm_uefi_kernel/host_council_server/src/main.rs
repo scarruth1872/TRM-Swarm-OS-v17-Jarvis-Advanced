@@ -4556,6 +4556,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"))
         });
         let mut nodes_out: Vec<serde_json::Value> = Vec::new();
+        let mut companion_nodes: Vec<serde_json::Value> = Vec::new();
         let mut probe_targets: Vec<(String, u16)> = Vec::new();
         if let Ok(text) = std::fs::read_to_string(&cfg_path) {
             if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
@@ -4567,6 +4568,12 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                         }
                         probe_targets.push((ip.clone(), 8022u16));
                         nodes_out.push(e.clone());
+                    }
+                }
+                // Companions are reported, never probed for quorum: by definition they do not run a council listener.
+                if let Some(arr) = v.get("companion_clients").and_then(|x| x.as_array()) {
+                    for e in arr {
+                        companion_nodes.push(e.clone());
                     }
                 }
             }
@@ -4586,27 +4593,66 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             measured_nodes.push(node);
         }
         let total = measured_nodes.len();
+        // PBFT needs N >= 3f+1 to tolerate f faults, and its quorum is 2f+1. The previous formula
+        // (threshold = N - f) equalled 2f+1 only when N was 1 mod 3; for N=6 it demanded 5 of 6 while reporting
+        // f=1, i.e. it stalled on two nodes down even though one fault was supposedly tolerated. For N<4 the
+        // cluster cannot tolerate a Byzantine node at all, so unanimity is the honest requirement and the payload
+        // now says so instead of presenting "f=0, threshold=3" as a normal quorum.
         let fault_tolerance = total.saturating_sub(1) / 3;
-        let threshold = total.saturating_sub(fault_tolerance);
+        let bft_possible = total >= 4;
+        let threshold = if bft_possible { 2 * fault_tolerance + 1 } else { total };
         response_json = json!({
             "total_nodes": total,
             "active_nodes": active,
             "offline_nodes": total.saturating_sub(active),
             "peer_source": "config:federation_peers.json",
+            // Companions (laptop/phone that do NOT run a council listener) are reported but never counted into
+            // quorum; they were loaded from config and then dropped from the payload, so a synced laptop appeared
+            // nowhere in the API.
+            "companion_clients": companion_nodes,
+            "companion_count": companion_nodes.len(),
             "nodes": measured_nodes,
             "byzantine_quorum": {
                 "threshold": threshold,
                 "fault_tolerance": fault_tolerance,
+                "bft_possible": bft_possible,
+                "mode": if bft_possible {
+                    "byzantine (2f+1 of N)"
+                } else {
+                    "unanimous (N < 4: byzantine tolerance impossible)"
+                },
+                "requirement": format!("{} of {} council servers must answer", threshold, total),
                 "quorum_reachable": total > 0 && active >= threshold,
                 "monad_seal": "0x4D4F4E4144000001"
             }
         });
     } else if method == Method::Post && url.starts_with("/council/federation/dispatch") {
+        // MEASURED 2026-12-06: this route returned "DISPATCHED ... 100 federation workers ... ML-KEM-1024-VERIFIED
+        // ... PASS (67/100)" while sending nothing anywhere. The cluster has a handful of configured peers, no
+        // post-quantum token is minted in this handler, and there is no cross-node dispatch transport at all.
+        // A route that cannot fail is not a route; this one now reports what it can see and refuses the rest.
+        let cfg_path = format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"));
+        let (council_peers, companions) = std::fs::read_to_string(&cfg_path)
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+            .map(|v| {
+                (
+                    v.get("peers").and_then(|p| p.as_array()).map(|a| a.len()).unwrap_or(0),
+                    v.get("companion_clients").and_then(|p| p.as_array()).map(|a| a.len()).unwrap_or(0),
+                )
+            })
+            .unwrap_or((0, 0));
         response_json = json!({
-            "status": "DISPATCHED",
-            "message": "Task successfully dispatched across Laptop node and 100 federation workers.",
-            "pqc_token": "ML-KEM-1024-VERIFIED",
-            "pbft_quorum": "PASS (67/100)",
+            "status": "NOT_IMPLEMENTED",
+            "dispatched": false,
+            "reason": "no cross-node dispatch transport exists; this endpoint previously returned a canned success claiming 100 workers and a PQC token",
+            "configured_council_peers": council_peers,
+            "configured_companion_clients": companions,
+            "what_would_be_needed": [
+                "a task envelope (id, payload, deadline, signature)",
+                "a receiver route on the peer that accepts it and returns its own task id",
+                "an ack path so dispatch can be verified rather than announced"
+            ],
             "monad_seal": "0x4D4F4E4144000001"
         });
 
