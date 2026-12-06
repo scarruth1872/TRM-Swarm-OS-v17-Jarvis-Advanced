@@ -57,6 +57,7 @@ pub mod semantic_index;
 pub mod sentinel;
 pub mod self_healing;
 pub mod simd_accelerator;
+pub mod sram_fourier;
 pub mod sram_pattern_computer;
 pub mod sub_atomic_kernel;
 pub mod global_memory;

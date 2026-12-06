@@ -2872,3 +2872,76 @@ mod ledger_journal_tests {
         assert_eq!(counter, 0, "no bytes were written, so nothing counts toward compaction");
     }
 }
+
+// MEASURED 2026-12-06: trm_uefi_kernel/src/sram_fourier.rs is a no_std port of the served std module. Its
+// transcendentals were rewritten from f64::sin/cos/sqrt/ln to libm:: equivalents, and a port that compiles is not a
+// port that agrees. This test rebuilds the DFT with std's own sin/cos and compares.
+#[cfg(test)]
+mod sram_fourier_libm_parity {
+    use trm_uefi_kernel::sram_fourier::{circular_bind, cosine, dft, fourier_unbind_exact, idft, gaussian_vec};
+
+    fn std_dft(x: &[f64]) -> Vec<(f64, f64)> {
+        let n = x.len();
+        (0..n)
+            .map(|k| {
+                let mut re = 0.0f64;
+                let mut im = 0.0f64;
+                for (j, v) in x.iter().enumerate() {
+                    let ang = -2.0 * std::f64::consts::PI * (k * j) as f64 / n as f64;
+                    re += v * ang.cos();
+                    im += v * ang.sin();
+                }
+                (re, im)
+            })
+            .collect()
+    }
+
+    fn std_idft(spec: &[(f64, f64)]) -> Vec<f64> {
+        let n = spec.len();
+        (0..n)
+            .map(|k| {
+                let mut acc = 0.0f64;
+                for (j, (sr, si)) in spec.iter().enumerate() {
+                    let ang = 2.0 * std::f64::consts::PI * (k * j) as f64 / n as f64;
+                    acc += sr * ang.cos() - si * ang.sin();
+                }
+                acc / n as f64
+            })
+            .collect()
+    }
+
+    #[test]
+    fn libm_dft_agrees_with_std_to_1e_12() {
+        let x = gaussian_vec(64, 7);
+        let got = dft(&x);
+        let want = std_dft(&x);
+        let mut max_err = 0.0f64;
+        for ((gr, gi), (wr, wi)) in got.iter().zip(want.iter()) {
+            max_err = max_err.max((gr - wr).abs()).max((gi - wi).abs());
+        }
+        assert!(max_err < 1e-12, "libm dft diverges from std by {max_err:e}");
+    }
+
+    #[test]
+    fn libm_idft_agrees_with_std_to_1e_12() {
+        let x = gaussian_vec(32, 11);
+        let got = idft(&dft(&x));
+        let want = std_idft(&std_dft(&x));
+        let mut max_err = 0.0f64;
+        for (g, w) in got.iter().zip(want.iter()) {
+            max_err = max_err.max((g - w).abs());
+        }
+        assert!(max_err < 1e-12, "libm idft diverges from std by {max_err:e}");
+    }
+
+    #[test]
+    fn exact_unbind_still_recovers_through_libm() {
+        // The property the served module is for: spectrum division round-trips, unlike circular_unbind.
+        let a = gaussian_vec(64, 3);
+        let b = gaussian_vec(64, 5);
+        let c = circular_bind(&a, &b);
+        let rec = fourier_unbind_exact(&c, &a);
+        let sim = cosine(&b, &rec);
+        assert!(sim > 0.999, "exact unbind recovered only {sim}");
+    }
+}

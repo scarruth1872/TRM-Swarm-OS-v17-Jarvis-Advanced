@@ -1,7 +1,7 @@
 // =============================================================================
 // GENERATED FILE — DO NOT EDIT BY HAND.
 // Produced by tools/rebuild_module_registry.py from every LIVE source tree on this host.
-// Scan timestamp: 2026-11-28 15:47:31 UTC
+// Scan timestamp: 2026-12-06 23:44:04 UTC
 //
 // TREES BELOW ARE THE ONES THAT BUILD HERE: the UEFI kernel and the cdylib
 // (swarm_v2_rust_kernel -> target/release/swarm_rust_kernel.dll). The staged v20 snapshot is
@@ -14,11 +14,11 @@
 // =============================================================================
 
 /// Live modules across every tree that builds here.
-pub const TOTAL: u64 = 230;
+pub const TOTAL: u64 = 231;
 /// Hand-written intelligence (pub fns, real bodies).
-pub const REAL: u64 = 115;
+pub const REAL: u64 = 117;
 /// Mechanical port carrying MANUAL markers.
-pub const PORTED: u64 = 60;
+pub const PORTED: u64 = 59;
 /// Constants/structs only.
 pub const SKELETON: u64 = 46;
 /// Host-OS companion, excluded by platform rule.
@@ -26,7 +26,7 @@ pub const EXCLUDED: u64 = 9;
 /// Publishes numbers it did not measure.
 pub const FABRICATED: u64 = 0;
 /// The scan date, so a reader can see how old the claim is.
-pub const SCAN_DATE: &str = "2026-11-28 15:47:31 UTC";
+pub const SCAN_DATE: &str = "2026-12-06 23:44:04 UTC";
 
 /// (module, status)
 pub const STATUSES: &'static [(&'static str, &'static str)] = &[
@@ -85,7 +85,7 @@ pub const STATUSES: &'static [(&'static str, &'static str)] = &[
     ("dge", "SKELETON"),
     ("digital_dna_loop", "PORTED"),
     ("digital_twin", "REAL"),
-    ("dram_pattern_computer", "PORTED"),
+    ("dram_pattern_computer", "REAL"),
     ("drug_cocktail_optimizer", "REAL"),
     ("epistemology_core", "REAL"),
     ("evolutionary_sandbox", "SKELETON"),
@@ -226,6 +226,7 @@ pub const STATUSES: &'static [(&'static str, &'static str)] = &[
     ("spatial_octree", "REAL"),
     ("spatial_reasoning", "REAL"),
     ("spawn_subagent", "PORTED"),
+    ("sram_fourier", "REAL"),
     ("sram_pattern_computer", "REAL"),
     ("star_matrix", "REAL"),
     ("star_matrix_lattice", "REAL"),
@@ -460,6 +461,7 @@ pub const ORIGIN: &'static [(&'static str, &'static str)] = &[
     ("spatial_octree", "dll"),
     ("spatial_reasoning", "uefi"),
     ("spawn_subagent", "uefi"),
+    ("sram_fourier", "uefi"),
     ("sram_pattern_computer", "uefi"),
     ("star_matrix", "uefi"),
     ("star_matrix_lattice", "uefi"),
@@ -497,7 +499,7 @@ pub const ORIGIN: &'static [(&'static str, &'static str)] = &[
 ];
 
 /// Modules per LIVE tree.
-pub const TREES: &'static [(&'static str, u64)] = &[("uefi", 222), ("dll", 13)];
+pub const TREES: &'static [(&'static str, u64)] = &[("uefi", 223), ("dll", 13)];
 /// Names compiled in more than one tree. One name resolves to one status.
 pub const TREE_COLLISIONS: u64 = 5;
 /// Source trees that exist on disk but are NOT built by the launcher (reported, never counted).
@@ -512,7 +514,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("agent_mesh", 43),
     ("agent_runtime", 7),
     ("allocator", 0),
-    ("analogical_reasoning", 3),
+    ("analogical_reasoning", 6),
     ("apic_core_binding", 9),
     ("architectural_rl_agent", 3),
     ("artifact_pipeline", 40),
@@ -531,7 +533,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("chain_of_verification", 4),
     ("chaos_engine", 10),
     ("chaos_simulator", 2),
-    ("claims", 5),
+    ("claims", 6),
     ("cli", 2),
     ("cognitive_ingestion_engine", 2),
     ("cognitive_load_balancer", 8),
@@ -549,7 +551,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("cosmos_microkernel_entanglement", 1),
     ("cosmos_moe_instella_shunter", 1),
     ("cosmos_sparse_moe_teams", 1),
-    ("council", 5),
+    ("council", 8),
     ("cqs", 1),
     ("daemon_discovery", 0),
     ("daily_evolution_engine", 2),
@@ -559,8 +561,8 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("deterministic_forge", 1),
     ("dge", 1),
     ("digital_dna_loop", 3),
-    ("digital_twin", 9),
-    ("dram_pattern_computer", 7),
+    ("digital_twin", 11),
+    ("dram_pattern_computer", 10),
     ("drug_cocktail_optimizer", 6),
     ("epistemology_core", 7),
     ("evolutionary_sandbox", 1),
@@ -701,6 +703,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("spatial_octree", 8),
     ("spatial_reasoning", 15),
     ("spawn_subagent", 8),
+    ("sram_fourier", 9),
     ("sram_pattern_computer", 16),
     ("star_matrix", 9),
     ("star_matrix_lattice", 7),
@@ -714,7 +717,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("telemetry_fabric", 9),
     ("temporal_reasoning", 12),
     ("text_extract", 4),
-    ("text_reading", 8),
+    ("text_reading", 9),
     ("thz_bonsai_gateway", 12),
     ("thz_wave_gateway", 5),
     ("time", 2),
