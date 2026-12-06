@@ -52,10 +52,11 @@ fn read_clock_mhz() -> Option<f64> {
     // clock read failed and the f_actual/4000 term in Phi_V was pinned at 1.0 — one of four terms
     // structurally inert, exactly the pattern the header warns about. Get-CimInstance is the
     // supported reader and is used for every other quantity in this module.
-    let tries: [(&str, &[&str]); 2] = [
+    // The `wmic` fallback that used to sit here was removed 2026-12-06: wmic does not exist on Windows 11, so it
+    // could never succeed, and keeping it meant every clock read paid for two process spawns to get one number.
+    let tries: [(&str, &[&str]); 1] = [
         ("powershell", &["-NoProfile", "-Command",
           "(Get-CimInstance Win32_Processor | Select-Object -First 1 -Expand CurrentClockSpeed)"]),
-        ("wmic", &["cpu", "get", "CurrentClockSpeed"]),
     ];
     for (cmd, args) in tries {
         let Some(text) = run(cmd, args) else { continue };

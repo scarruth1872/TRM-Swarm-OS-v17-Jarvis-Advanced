@@ -4089,7 +4089,10 @@ fn record_memory(agent: &str, kind: &str, content: &str, source: &str) -> bool {
 /// The old literal said `v19.001-sovereign` while a sibling copy in staging said `v20.0.0-sovereign`,
 /// and the laptop's packaged tree advertises v20 for the same 19.1 code - labels typed by hand drift.
 /// This one is tied to `trm_uefi_kernel/Cargo.toml` (version = "19.1.0") and paired with the commit.
-const KERNEL_VERSION: &str = "v19.1.0-sovereign";
+/// Compile-time, from the manifest - not typed by hand. The literal it replaces was correct today and would have
+/// been wrong the moment anyone bumped Cargo.toml, which is exactly how the sibling copies came to advertise v19.001
+/// and v20.0.0 for the same code.
+const KERNEL_VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"), "-sovereign");
 
 const KANBAN_STALE_DAYS: f64 = 7.0;
 const KANBAN_SEED_ORIGIN: &str = "2026-08-27T00:00:00Z";

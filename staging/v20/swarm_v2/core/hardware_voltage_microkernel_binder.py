@@ -3,12 +3,15 @@ TRM Swarm OS v18 — Real Hardware Voltage & Clock-Bound Microkernel Engine v2
 =============================================================================
 Upgraded from synthetic values to real hardware telemetry via psutil + Windows API.
 - DESIGN TARGET (NOT this machine): Ryzen 9 3900X / 32GB DDR4 / RX 6700 XT 12GB. These three figures were
-  written as if installed; they are not. What is installed is probed at runtime: CPU via WMIC/model,
+  written as if installed; they are not. What is installed is probed at runtime: CPU via
+  Get-CimInstance (Win32_Processor; wmic is gone from Windows 11),
   GPU VRAM via Vulkan (`get_gpu_vram`), and `gpu_*_devices` names every adapter the loader reports.
 - Dynamic Voltage Multiplier: Phi_V from actual clock speed + system load
 - Sub-350ns HVBE heartbeat tick
 
-Reads: CPU utilization, clock speed (WMIC), memory pressure, GPU VRAM (via Vulkan API — `get_gpu_vram`),
+Reads: CPU utilization, clock speed (Win32_Processor.CurrentClockSpeed via
+Get-CimInstance, since wmic is gone from Windows 11), memory pressure, GPU VRAM
+(via Vulkan API — `get_gpu_vram`),
 GPU power/temp/clock/load (nvidia-smi, when present)
 """
 
@@ -95,11 +98,11 @@ class RealHardwareTelemetrySource:
         return psutil.virtual_memory().available / (1024 ** 3)
     
     def get_clock_speed_mhz(self) -> float:
-        """Read actual CPU clock speed via psutil or cached WMIC."""
+        """Read actual CPU clock speed via psutil or cached Get-CimInstance (wmic is gone from Win11)."""
         now = time.time()
         if self._last_cpu_freq and (now - self._last_freq_time) < 10.0:
             return self._last_cpu_freq
-        
+
         try:
             freq = psutil.cpu_freq()
             if freq and freq.current and freq.current > 0:
@@ -108,11 +111,12 @@ class RealHardwareTelemetrySource:
                 return self._last_cpu_freq
         except Exception:
             pass
-        
+
         try:
             out = subprocess.run(
-                ['wmic', 'cpu', 'get', 'CurrentClockSpeed'],
-                capture_output=True, text=True, timeout=1
+                ['powershell', '-NoProfile', '-Command',
+                 'Get-CimInstance Win32_Processor | Select-Object -ExpandProperty CurrentClockSpeed'],
+                capture_output=True, text=True, timeout=8
             )
             for line in out.stdout.splitlines():
                 m = re.search(r'(\d+)', line)
@@ -125,14 +129,15 @@ class RealHardwareTelemetrySource:
         return 3301.0  # Fallback to this machine's base clock (Ryzen 5900HX)
     
     def get_measured_cpu_voltage(self) -> Optional[float]:
-        """Read actual CPU Core Voltage (cached for 60s)."""
+        """Read actual CPU Core Voltage via Get-CimInstance (cached for 60s)."""
         now = time.time()
         if self._last_cpu_volt and (now - self._last_volt_time) < 60.0:
             return self._last_cpu_volt
         try:
             out = subprocess.run(
-                ['wmic', 'cpu', 'get', 'CurrentVoltage'],
-                capture_output=True, text=True, timeout=1
+                ['powershell', '-NoProfile', '-Command',
+                 'Get-CimInstance Win32_Processor | Select-Object -ExpandProperty CurrentVoltage'],
+                capture_output=True, text=True, timeout=8
             )
             for line in out.stdout.splitlines():
                 m = re.search(r'(\d+)', line)
@@ -153,16 +158,19 @@ class RealHardwareTelemetrySource:
     def get_nominal_ddr_voltage(self) -> float:
         """Configured DDR voltage from Win32_PhysicalMemory.ConfiguredVoltage (millivolts), read live.
 
-        This is the OS probe the rail previously lacked: `wmic memorychip get ConfiguredVoltage`
-        returns the SMBIOS-configured rail in mV (1200 = 1.2V DDR4). Falls back to the JEDEC standard
+        This is the OS probe the rail previously lacked: Get-CimInstance
+        Win32_PhysicalMemory ConfiguredVoltage returns the SMBIOS-configured rail in
+        mV (1200 = 1.2V DDR4) — `wmic memorychip get ConfiguredVoltage` was the same
+        field before wmic was removed from Windows 11. Falls back to the JEDEC standard
         for the SMBIOS MemoryType when the ConfiguredVoltage probe is unavailable, then to DDR4 1.2V
         as a last resort. Every fallback is a standard, not a fake measurement.
         """
         # 1. ConfiguredVoltage (the actual configured rail, mV)
         try:
             out = subprocess.run(
-                ['wmic', 'memorychip', 'get', 'ConfiguredVoltage'],
-                capture_output=True, text=True, timeout=1
+                ['powershell', '-NoProfile', '-Command',
+                 'Get-CimInstance Win32_PhysicalMemory | Select-Object -ExpandProperty ConfiguredVoltage'],
+                capture_output=True, text=True, timeout=8
             )
             for line in out.stdout.splitlines():
                 m = re.search(r'(\d+)', line)
@@ -175,8 +183,9 @@ class RealHardwareTelemetrySource:
         # 2. SMBIOS MemoryType -> JEDEC standard voltage (26=DDR4 1.2, 34=DDR5 1.1, 24=DDR3 1.5, 20=DDR 1.5, 21=DDR2 1.8)
         try:
             out = subprocess.run(
-                ['wmic', 'memorychip', 'get', 'SMBIOSMemoryType'],
-                capture_output=True, text=True, timeout=1
+                ['powershell', '-NoProfile', '-Command',
+                 'Get-CimInstance Win32_PhysicalMemory | Select-Object -ExpandProperty SMBIOSMemoryType'],
+                capture_output=True, text=True, timeout=8
             )
             for line in out.stdout.splitlines():
                 m = re.search(r'(\d+)', line)

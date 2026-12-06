@@ -199,32 +199,9 @@ pub fn gpu_state() -> Value {
 
     let mut adapters: Option<Vec<Value>> = None;
 
-    // 1) wmic - present on older Windows builds only.
-    if let Ok(o) = Command::new("wmic")
-        .args(["path", "win32_VideoController", "get", "Name,DriverVersion,AdapterRAM", "/format:csv"])
-        .output()
-    {
-        if o.status.success() {
-            let txt = String::from_utf8_lossy(&o.stdout).to_string();
-            let rows: Vec<&str> = txt
-                .lines()
-                .filter(|l| !l.trim().is_empty() && !l.starts_with("Node,"))
-                .collect();
-            if !rows.is_empty() {
-                adapters = Some(rows.iter().map(|r| {
-                    let f: Vec<&str> = r.split(',').collect();
-                    json!({
-                        "adapter_ram_bytes": f.get(1).and_then(|s| s.trim().parse::<u64>().ok()),
-                        "driver_version": f.get(2).map(|s| s.trim()),
-                        "name": f.get(3).map(|s| s.trim()),
-                    })
-                }).collect());
-                out["backend"] = json!("wmic");
-            }
-        }
-    }
-
-    // 2) Win11 fallback: Get-CimInstance, which is the supported replacement.
+    // wmic was removed from Windows 11, so the branch that used it is gone (2026-12-06). It could never succeed
+    // here, and every bench ran a doomed process spawn before reaching the reader that works.
+    // Get-CimInstance - the supported reader on Windows 11.
     if adapters.is_none() {
         if let Ok(o) = Command::new("powershell")
             .args([

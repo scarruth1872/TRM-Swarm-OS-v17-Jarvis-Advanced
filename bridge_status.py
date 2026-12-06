@@ -22,10 +22,17 @@ def sh(args):
 
 
 def bridge_pids():
-    """Server-side wmic filter -> avoids CSV splitting on command lines with commas."""
-    out = sh(['wmic', 'process', 'where',
-              "CommandLine like '%run_resident_bridge%'", 'get', 'ProcessId'])
-    return sorted({int(x) for x in re.findall(r'\d+', out)})
+    """Server-side CIM filter -> avoids CSV splitting on command lines with commas.
+
+    wmic was removed from Windows 11, so the filter now runs through
+    Get-CimInstance on the same Win32_Process class. `$PID` drops this query's own
+    powershell child, whose command line necessarily contains the LIKE pattern.
+    """
+    out = sh(['powershell', '-NoProfile', '-Command',
+              "Get-CimInstance Win32_Process -Filter \"CommandLine LIKE '%run_resident_bridge%'\" "
+              "| Where-Object { $_.ProcessId -ne $PID } "
+              "| Select-Object -ExpandProperty ProcessId"])
+    return sorted({int(x) for x in re.findall(r'^\s*(\d+)\s*$', out, re.MULTILINE)})
 
 
 def port_owner():

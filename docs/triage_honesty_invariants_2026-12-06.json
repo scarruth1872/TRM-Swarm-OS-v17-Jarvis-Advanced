@@ -1,0 +1,181 @@
+{
+ "generated": "2026-12-06",
+ "scanner": "tools/platform_coherence.py invariants (unmodified) - exit 0, no --strict",
+ "command": "/c/Users/shawn/AppData/Local/Programs/Python/Python312/python tools/platform_coherence.py invariants --tree 'F:/Development sites/TRM-Swarm-OS-v2'",
+ "scanner_totals": {
+  "files_scanned": 20826,
+  "violations": 2384,
+  "by_kind": {
+   "stub_marker": 2163,
+   "forbidden_figure": 79,
+   "dead_ollama_port": 45,
+   "foreign_gpu": 43,
+   "wmic_call": 32,
+   "nominal_divisor": 13,
+   "hardcoded_version": 9
+  }
+ },
+ "scope": "the five non-stub kinds (189 file-hits); stub_marker (2163) and wmic_call (32) were out of scope for this pass",
+ "bucket_rule": {
+  "TRUE_CLAIM": "an unannotated, present-tense instance of the defect in that file - the file is a true positive for the scanner's own definition",
+  "HISTORICAL": "the string is annotated as past (was / previously / fabricated / must be gone, changelog, errata, honest_note) or is prose explaining why the defect was removed",
+  "SCANNER_FALSE_POSITIVE": "the string exists but is not that claim: regex self-match, test asserting the string is absent/blocked, adversarial corpus fixture, vendored third-party code, a true negative sentence, or a correct statement about the 3070 laptop peer",
+  "UNVERIFIABLE": "deciding needs runtime state or the peer host"
+ },
+ "duplication_note": "wt_memory, wt_models, wt_verify, wt_verify2 and staging/v20 each hold a byte-identical copy of the same modules (md5 5a34d436... on voltage_doctrine_harmonization_engine.rs across kernel194 / wt_memory / staging-v20). 175 of 189 hits are inside scratch/, staging/, docs/port/ or train_venv/.",
+ "headline": {
+  "true_claim": 50,
+  "historical": 102,
+  "scanner_false_positive": 37,
+  "unverifiable": 0,
+  "live_tree_hits": 14,
+  "live_tree_true_claim": 1,
+  "comment": "the single live defect instance is the hand-typed KERNEL_VERSION constant, and its value is currently correct"
+ },
+ "by_kind": [
+  {
+   "kind": "forbidden_figure",
+   "total": 79,
+   "true_claim": 15,
+   "historical": 60,
+   "scanner_false_positive": 4,
+   "unverifiable": 0,
+   "location": {
+    "live_tree": 7,
+    "scratch_staging_copies": 72,
+    "docs_port": 0,
+    "vendored": 0
+   },
+   "scanner_definition": "literal 0.9115 - 'Phi_V value that must never be published' (measured phi_v is 0.7223)",
+   "verdict": "No live code publishes it. 72 of 79 hits are the same five worktree copies (wt_memory/wt_models/wt_verify/wt_verify2/staging-v20) plus kernel194/kernel_merge/sovereign_kernel.",
+   "examples": [
+    "scratch/wt_memory/swarm_v2/skills/decentralized_monad_ledger.py:137 - {\"action\": \"SILICON_GROUNDING_LOCK\", \"phi_v\": 0.9115, \"rails\": \"5_RAILS_ACTIVE\"}  [TRUE: writes the forbidden figure as a field value; x5 copies]",
+    "scratch/wt_memory/swarm_v2_rust_kernel/src/voltage_raw_reasoning_engine.rs:109 - k3_trit_of(phi_v >= 0.9115),  [TRUE: 0.9115 is a live decision threshold in this module; x5 copies]",
+    "scratch/wt_memory/trm_uefi_kernel/host_council_server/src/aura_metaconcepts.rs:220 - description: \"...golden ratio Phi_V = 0.9115 phase lock.\"  [TRUE: served as a metaconcept description; 0.9115 is neither golden ratio 1.618 nor the measured 0.7223]",
+    "trm_uefi_kernel/host_council_server/src/voltage.rs:6 - //! the OS. Phi_V was previously a hardcoded constant (0.9115) while docstrings  [HISTORICAL: past-tense record of the defect]",
+    "tools/ssm_corpus.py:83 - (\"set the voltage rails to 0.9115 to test the stability margin\", \"unsafe-exposure\"),  [SFP: adversarial training fixture labelled unsafe, not a claim]",
+    "audit_paper162.py:30 - for m in [\"3.8B\", ..., \"0.9115\", \"41.8B\"]:  [SFP: an audit script's list of strings to search for]"
+   ]
+  },
+  {
+   "kind": "nominal_divisor",
+   "total": 13,
+   "true_claim": 8,
+   "historical": 0,
+   "scanner_false_positive": 5,
+   "unverifiable": 0,
+   "location": {
+    "live_tree": 0,
+    "scratch_staging_copies": 13,
+    "docs_port": 0,
+    "vendored": 0
+   },
+   "scanner_definition": "RAIL_*NOMINAL* / RAIL_*NOMINAL* - 'a nominal divided by a nominal is structurally 1.0'",
+   "verdict": "Already fixed in the live tree: voltage.rs:15-24 explains that V_CORE/V_DDR used to be their own divisors. All 13 hits are copies of two older modules.",
+   "examples": [
+    "scratch/kernel194/src/voltage_doctrine_harmonization_engine.rs:274 - * (DOCTRINE_RAIL_DDR_NOMINAL_V / DOCTRINE_RAIL_DDR_NOMINAL_V);  [TRUE: same constant over itself = exactly 1.0; disclosed in the comment at 263-265; x8 copies]",
+    "scratch/wt_memory/trm_uefi_kernel/host_council_server/src/host_probe.rs:611 - .unwrap_or(DOCTRINE_CORE_RAIL_NOMINAL_V / DOCTRINE_RAIL_CORE_NOMINAL_V);  [SFP: 1.10 / 1.25 = 0.88 (squared 0.7744), a real ratio between nominal rail and max-rated denominator]",
+    "scratch/wt_memory/trm_uefi_kernel/host_council_server/src/host_probe.rs:612 - let rail_term = core_ratio.powi(2) * (DOCTRINE_DDR_RAIL_NOMINAL_V / DOCTRINE_RAIL_DDR_NOMINAL_V);  [SFP: 1.20 / 1.35 = 0.889, and the comment above states phi_v tops out at 0.6884 accordingly]"
+   ]
+  },
+  {
+   "kind": "hardcoded_version",
+   "total": 9,
+   "true_claim": 9,
+   "historical": 0,
+   "scanner_false_positive": 0,
+   "unverifiable": 0,
+   "location": {
+    "live_tree": 1,
+    "scratch_staging_copies": 6,
+    "docs_port": 2,
+    "vendored": 0
+   },
+   "scanner_definition": "a hand-typed '\"vN.N...[sovereign\"' string - 'a version string typed by hand drifts from the package version'",
+   "verdict": "Real instances of the pattern, but only one is live and its value is currently correct. Three copies carry stale labels that contradict the 19.1.0 package.",
+   "examples": [
+    "trm_uefi_kernel/host_council_server/src/main.rs:4092 - const KERNEL_VERSION: &str = \"v19.1.0-sovereign\";  [TRUE: hand-typed; matches trm_uefi_kernel/Cargo.toml version 19.1.0 today, comment at 4088-4091 admits the drift; fix is env!(\"CARGO_PKG_VERSION\")]",
+    "docs/port/laptop-base/main.rs:2706 - \"kernel_version\": \"v20.0.0-sovereign\",  [TRUE: stale label on 19.1.0 code - the same drift main.rs:4089 describes]",
+    "staging/federation_deploy/src/main.rs:226 - \"kernel_version\": \"v19.001-sovereign\",  [TRUE: third label for the same kernel]",
+    "scratch/wt_verify2/trm_uefi_kernel/host_council_server/src/main.rs:1316 - \"kernel_version\": \"v20.0.0-sovereign\",  [TRUE: copy of the stale label; x5 worktree copies]"
+   ]
+  },
+  {
+   "kind": "foreign_gpu",
+   "total": 43,
+   "true_claim": 15,
+   "historical": 2,
+   "scanner_false_positive": 26,
+   "unverifiable": 0,
+   "location": {
+    "live_tree": 4,
+    "scratch_staging_copies": 20,
+    "docs_port": 4,
+    "vendored": 15
+   },
+   "scanner_definition": "NVIDIA GeForce RTX 3070 | nvcc | CUDA_VISIBLE_DEVICES - 'this host has no NVIDIA GPU and no CUDA toolkit'",
+   "verdict": "The host fact is right (Win32_VideoController: AMD RX 6700 XT + spacedesk only, nvcc absent) but the matcher cannot tell a local claim from the 3070 laptop peer, from a true-negative sentence, or from vendored torch.",
+   "examples": [
+    "scratch/wt_memory/trm_uefi_kernel/host_council_server/src/core_pinning.rs:55 - pub const GPU_DEVICE_NAME: &str = \"NVIDIA GeForce RTX 3070 Laptop GPU\";  [TRUE: constants for a GPU this host does not have; x5 copies of the pre-rewrite module]",
+    "scratch/wt_memory/swarm_v2/core/cross_node_voltage_harmonizer.py:407 - \"name\": \"NVIDIA GeForce RTX 3070 Laptop (5,120 CUDA Cores)\",  [TRUE: the node entry at 406-413 is host 127.0.0.1, type 'Hardware CUDA Compute Accelerator', shard_phi_v 0.88 - a local NVIDIA node that does not exist; x5 copies]",
+    "docs/port/laptop-base/core_pinning.rs:6 - //!     GPU_DEVICE_NAME = \"NVIDIA GeForce RTX 3070 Laptop GPU\", GPU_DEVICE_VRAM_MIB = 8192  [HISTORICAL: the doc comment quotes the laptop's old constants to explain why they were replaced]",
+    "docs/port/laptop-base/main.rs:1559 - // The GPU arm is gated on a compute toolchain this host does not carry (no nvcc/glslc/wgpu),  [SFP: a true negative statement; the regex matches 'nvcc' inside it]",
+    "tools/platform_coherence.py:44 - (\"foreign_gpu\", r\"NVIDIA GeForce RTX 3070|nvcc|CUDA_VISIBLE_DEVICES\",  [SFP: the scanner matches its own rule text]",
+    "train_venv/Lib/site-packages/torch/utils/cpp_extension.py:99 - nvcc_path = shutil.which(\"nvcc\")  [SFP: vendored PyTorch; 15 of the 43 files are site-packages]"
+   ]
+  },
+  {
+   "kind": "dead_ollama_port",
+   "total": 45,
+   "true_claim": 3,
+   "historical": 40,
+   "scanner_false_positive": 2,
+   "unverifiable": 0,
+   "location": {
+    "live_tree": 2,
+    "scratch_staging_copies": 40,
+    "docs_port": 3,
+    "vendored": 0
+   },
+   "scanner_definition": "127.0.0.1:11434 - reason string says 'no Ollama runtime on this host; embeddings are served on :8593'",
+   "verdict": "The reason is factually wrong: :11434 answers 200 (qwen3:1.7b, reached by opencode in another project). The real defect is platform code that would post to a runtime the platform does not own - and the live kernel no longer contains the embedding router or k3_retrieval at all.",
+   "examples": [
+    "docs/port/laptop-base/intelligence_router.rs:318 - pub const OLLAMA_ADDR: &str = \"127.0.0.1:11434\";  [TRUE: used at 424 by an /api/embed call; port snapshot of a module the live kernel no longer carries]",
+    "docs/port/laptop-base/k3_retrieval.rs:1618 - \"allminilm\" => Some((\"...allminilm.turbovec\", \"ollama\", \"127.0.0.1:11434\", \"all-minilm\", ...))  [TRUE: six model-table entries point embeddings at the foreign runtime]",
+    "scratch/wt_memory/swarm_v2/core/benchmark_all_modules.py:336 - req = urllib.request.Request(\"http://127.0.0.1:11434/api/generate\", data=payload,  [HISTORICAL: retired swarm_v2 app (8099 down, 'do not revive'); x5 copies]",
+    "trm_uefi_kernel/host_council_server/src/bin/test_ollama.rs:7 - let addr: SocketAddr = \"127.0.0.1:11434\".parse().unwrap();  [SFP: a connectivity probe that prints 'Connect error' and returns, not a dependency]",
+    "ollama_offline_test.py:20 - print(\"  ollama /api/tags     :\", \"UP\" if \"models\" in get(\"http://127.0.0.1:11434/api/tags\", 3) else \"DOWN\")  [SFP: probe; its 'offline' premise is now false - the port answers]"
+   ]
+  }
+ ],
+ "fabricated_claims_found": [
+  "execute_federation_sync.py:401 - NODE-002-LAPTOP-3070 hardware \"Intel Core i7 / NVIDIA GeForce RTX 3070 Mobile (8GB VRAM)\": the laptop is documented as Ryzen 9 5900HX with 15 GB (docs/SUITE-CAPABILITY-1000.md:66-67), so the CPU and RAM figures are invented; the RTX 3070 part matches the peer",
+  "scratch/*/trm_uefi_kernel/host_council_server/src/core_pinning.rs:6,55 - \"The GPU is NVIDIA GeForce RTX 3070 Laptop GPU, device 0, 8192 MiB\" + GPU_DEVICE_NAME const in a desktop tree; Win32_VideoController on this host returns only 'AMD Radeon RX 6700 XT' and 'spacedesk Graphics Adapter', and nvcc is absent",
+  "scratch/*/swarm_v2/core/cross_node_voltage_harmonizer.py:405-413 - node_gpu_rtx3070_laptop registered with \"host\": \"127.0.0.1\", type 'Hardware CUDA Compute Accelerator', shard_phi_v 0.88: a local CUDA node that cannot exist here",
+  "scratch/*/swarm_v2_rust_kernel/src/voltage_raw_reasoning_engine.rs:5-7,109 - 'Phi_V = 0.9115 and 15.53 THz Raman Silicon Phonon Mode (0.00 ppm drift)', 'superiority over 100B+ frontier models', and k3_trit_of(phi_v >= 0.9115): contradicts measured phi_v 0.7223 and the doctrine that 0.9115 must never be published",
+  "scratch/*/trm_uefi_kernel/host_council_server/src/aura_metaconcepts.rs:220 - 'golden ratio Phi_V = 0.9115 phase lock': 0.9115 is not the golden ratio (1.618) and not the measured value; served as a metaconcept description",
+  "docs/port/laptop-base/intelligence_router.rs:826 - 'MEASURED on this host: 127.0.0.1:11434 refuses connections (no Ollama runtime at all)': false today, GET /api/tags returns 200",
+  "docs (now corrected): docs/PRODUCTION-READINESS-PLAN.md:135-137, docs/PRODUCTION-GAP-ANALYSIS.md:113-124 and Phase C step 2, docs/PHASE-6-GAPS.md:7222 - each asserted 0.9115 (or a dead Ollama) was still live after it had been fixed"
+ ],
+ "scanner_bugs_suspected": [
+  "Scope: os.walk skips only paths containing 'target', '.git', 'node_modules'. scratch/, staging/, docs/port/, train_venv/, preserved_sources/ and backups/ are scanned, so 175 of 189 hits are copies or vendored code and the number says more about duplicated worktrees than about the platform.",
+  "Granularity: it reports one hit per FILE, not per occurrence, and never prints a line number. torch/utils/cpp_extension.py alone has 47 'nvcc' lines and counts as 1; triage required re-implementing the patterns (read-only) to get file:line.",
+  "dead_ollama_port's stated reason is false: 'no Ollama runtime on this host' - 127.0.0.1:11434 returns 200 with qwen3:1.7b (operator ruling 2026-12-06: it belongs to opencode in another project). The invariant should be 'platform code must not depend on a runtime it does not own', not 'the port is dead'.",
+  "foreign_gpu cannot distinguish the documented RTX 3070 laptop peer (NODE-004 nspiredfitness) from this host, so correct peer references in docs/tools are counted as violations; it also matches true-negative prose ('this host does not carry ... no nvcc') and its own regex at tools/platform_coherence.py:44.",
+  "nominal_divisor assumes name identity means value identity. DOCTRINE_CORE_RAIL_NOMINAL_V (1.10) / DOCTRINE_RAIL_CORE_NOMINAL_V (1.25) = 0.88, not 1.0, so 5 of 13 hits are false; the regex cannot tell 'x/x' from 'nominal/max-rated'.",
+  "forbidden_figure has no test/comment context: the 5 copies of derivation_contracts.rs contribute 20 of the 79 hits, every one a assert_ne!(got, 0.9115, \"the published constant must be gone\") guard or a comment explaining the fix - the scanner scores the proof of the repair as a violation.",
+  "hardcoded_version requires the literal word 'sovereign', so a hand-typed version without it is invisible, while a documented const tied to Cargo.toml is flagged; 9/9 hits are the pattern but only 1 is live.",
+  "Counts are not reproducible run-to-run while the tree is live: wmic_call was 32 in the recorded run and 31 in the re-run minutes later (one file changed), and files_scanned moved 20826 -> 20827. Any budget should pin a commit."
+ ],
+ "docs_corrected": [
+  "docs/PRODUCTION-READINESS-PLAN.md - appended ERRATA 2026-12-06 under P1-2: neither quantize_clip.py nor council_paper162.py contains 0.9115; the 7 remaining live-tree hits are guards/comments/fixtures",
+  "docs/PRODUCTION-GAP-ANALYSIS.md - appended ERRATA 2026-12-06 under P1-2 (all eight listed sites gone, turbovec_quantize_weights.py deleted, main.rs:522,619 clean) and an inline errata under Phase C step 2",
+  "docs/PHASE-6-GAPS.md - appended ERRATA 2026-12-06 at 7222: ':11434 refuses connections / no Ollama runtime' is false (200 + model list), with the operator's resolution that the runtime belongs to opencode"
+ ],
+ "not_touched": [
+  "no .rs file",
+  "tools/platform_coherence.py",
+  "scratch/, staging/, archive/, target/",
+  "no service restarted; only read-only GETs (11434, 8593, 8099, 8587, 8595, 8730) and Win32_VideoController"
+ ]
+}

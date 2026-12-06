@@ -7224,6 +7224,16 @@ runtime on this host; embeddings come from the `:8593` blob server), 7 CUDA and 
 is Vulkan-only), and 36 loopback port literals (`8022`, `8021`, `8080`, `8000`) that must be checked against
 what actually listens here before any route is trusted.
 
+> **ERRATA 2026-12-06: "there is no Ollama runtime on this host" is false.** `curl
+> http://127.0.0.1:11434/api/tags` returns 200 with a model list (`qwen3:1.7b`, pulled
+> 2026-12-04T14:15). The operator's resolution (`docs/HANDOFF-TO-ANTIGRAVITY-2026-12-05.md`
+> §"RESOLVED 2026-12-06") is that this runtime belongs to `opencode` in another project:
+> the port is alive, but no platform code should reach it. The 27-reference count is also
+> superseded - the live kernel carries only `src/bin/test_ollama.rs` (a probe) and
+> `ollama_offline_test.py`; every other `127.0.0.1:11434` literal is a byte-identical copy
+> under `scratch/`, `staging/` or the retired `swarm_v2/`. See
+> `docs/TRIAGE-HONESTY-INVARIANTS-2026-12-06.md`.
+
 ### G180. Voltage had no sensor behind it - HWiNFO found running, but exporting nothing  [MEASURED]
 
 The prerequisite stated before the next task is correct and the gap is real. What this kernel calls a

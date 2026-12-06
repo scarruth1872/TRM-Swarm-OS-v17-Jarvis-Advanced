@@ -8,7 +8,9 @@ Upgraded from synthetic values to real hardware telemetry via psutil + Windows A
 - Dynamic Voltage Multiplier: Phi_V from actual clock speed + system load
 - Sub-350ns HVBE heartbeat tick
 
-Reads: CPU utilization, clock speed (WMIC), memory pressure, GPU VRAM (via Vulkan API)
+Reads: CPU utilization, clock speed (Win32_Processor.CurrentClockSpeed via
+Get-CimInstance, since wmic is gone from Windows 11), memory pressure, GPU VRAM
+(via Vulkan API)
 """
 
 import time, math, os, subprocess, re, threading
@@ -54,15 +56,16 @@ class RealHardwareTelemetrySource:
         return psutil.virtual_memory().available / (1024 ** 3)
     
     def get_clock_speed_mhz(self) -> float:
-        """Read actual CPU clock speed via WMIC. Cached for 1 second."""
+        """Read actual CPU clock speed via Get-CimInstance (wmic is gone from Win11). Cached 1s."""
         now = time.time()
         if self._last_cpu_freq and (now - self._last_freq_time) < 1.0:
             return self._last_cpu_freq
-        
+
         try:
             out = subprocess.run(
-                ['wmic', 'cpu', 'get', 'CurrentClockSpeed'],
-                capture_output=True, text=True, timeout=2
+                ['powershell', '-NoProfile', '-Command',
+                 'Get-CimInstance Win32_Processor | Select-Object -ExpandProperty CurrentClockSpeed'],
+                capture_output=True, text=True, timeout=8
             )
             for line in out.stdout.splitlines():
                 m = re.search(r'(\d+)', line)

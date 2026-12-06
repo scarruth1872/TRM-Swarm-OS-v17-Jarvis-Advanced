@@ -5,17 +5,21 @@ import subprocess
 import time
 
 for attempt in range(6):
+    # wmic is gone from Windows 11; Get-CimInstance filters on the same
+    # Win32_Process.CommandLine. `$PID` drops this query's own powershell child,
+    # whose command line contains the LIKE pattern.
     out = subprocess.run(
-        ["wmic", "process", "where",
-         "CommandLine like '%trm_companion_proxy%'",
-         "get", "ProcessId,Name", "/format:csv"],
+        ["powershell", "-NoProfile", "-Command",
+         "Get-CimInstance Win32_Process -Filter \"CommandLine LIKE '%trm_companion_proxy%'\" "
+         "| Where-Object { $_.ProcessId -ne $PID } "
+         "| ForEach-Object { '{0}|{1}' -f $_.ProcessId, $_.Name }"],
         capture_output=True, text=True,
     ).stdout
     pids = []
     for line in out.splitlines():
-        parts = line.rsplit(",", 2)
-        if len(parts) >= 3 and parts[2].strip().isdigit() and "python" in parts[1].lower():
-            pids.append(parts[2].strip())
+        parts = line.strip().split("|")
+        if len(parts) == 2 and parts[0].strip().isdigit() and "python" in parts[1].lower():
+            pids.append(parts[0].strip())
     if not pids:
         print(f"round {attempt}: no proxy running")
         break

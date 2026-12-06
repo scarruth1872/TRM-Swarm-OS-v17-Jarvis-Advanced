@@ -131,9 +131,13 @@ def _probe_gpu():
     names = []
     try:
         import subprocess
-        out = subprocess.run(['wmic', 'path', 'win32_VideoController', 'get', 'Name'],
+        # wmic is gone from Windows 11; Get-CimInstance reads the same
+        # Win32_VideoController.Name field.
+        out = subprocess.run(['powershell', '-NoProfile', '-Command',
+                              'Get-CimInstance Win32_VideoController '
+                              '| Select-Object -ExpandProperty Name'],
                              capture_output=True, text=True, timeout=25).stdout
-        names = [l.strip() for l in out.splitlines() if l.strip() and 'Name' not in l]
+        names = [l.strip() for l in out.splitlines() if l.strip()]
     except Exception as e:  # noqa: BLE001 -- a failed probe must say so, not guess a GPU
         names = [f'<probe failed: {e}>']
     target = GPU_SPECS['model']
@@ -143,7 +147,7 @@ def _probe_gpu():
         'installed_gpu': names,
         'target_present': any(key in n.lower() and 'radeon' in n.lower() for n in names),
         'basis': 'GPU_SPECS is the oracle design target; installed_gpu is probed on this host '
-                 '(wmic win32_VideoController)',
+                 '(Get-CimInstance Win32_VideoController)',
     }
 
 

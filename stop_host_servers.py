@@ -12,17 +12,23 @@ KEEP = ("trm_swarm_boot", "npm run dev", "trm_companion_proxy")
 
 
 def processes():
+    # wmic is gone from Windows 11; Get-CimInstance reads the same Win32_Process
+    # fields on the server side. Rows are 'pid|name|cmdline' with whitespace and
+    # pipes collapsed, so a multi-line command line cannot split a row. `$PID`
+    # drops this query's own powershell child, whose command line contains the
+    # target names and would otherwise match is_target().
     out = subprocess.run(
-        ['wmic', 'process', 'get', 'ProcessId,Name,CommandLine', '/format:csv'],
+        ['powershell', '-NoProfile', '-Command',
+         "Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID } "
+         "| ForEach-Object { '{0}|{1}|{2}' -f $_.ProcessId, $_.Name, "
+         "((($_.CommandLine -replace '\\s+',' ')) -replace '\\|',' ') }"],
         capture_output=True, text=True).stdout
     rows = []
     for line in out.splitlines():
-        if not line.strip() or line.startswith("Node,"):
-            continue
-        parts = line.rsplit(",", 2)
+        parts = line.strip().split('|', 2)
         if len(parts) < 3:
             continue
-        cmd, name, pid = parts[0], parts[1], parts[2].strip()
+        pid, name, cmd = parts[0].strip(), parts[1], parts[2]
         if pid.isdigit():
             rows.append((int(pid), name, cmd))
     return rows

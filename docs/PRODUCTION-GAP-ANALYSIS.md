@@ -123,6 +123,22 @@ GAP TABLE
               fabricated number, while /system/voltage correctly reports
               measured:false.
 
+              ERRATA 2026-12-06 (measured; corrects P1-2 and, below, Phase C
+              step 2). All eight listed sites are gone. `rg '0\.9115'` over
+              every *.py/*.rs outside scratch/, staging/, train_venv/, archive/,
+              backups/ and preserved_sources/ now returns 7 lines in 6 files,
+              and none of them is a value: audit_paper162.py:30 (an audit
+              script's search list), trm_uefi_kernel/src/autonomous_cadence.rs:22,
+              host_council_server/src/voltage.rs:6 (both "was fabricated"
+              history), host_council_server/src/lexical_gate.rs:68,834 (the
+              doctrine rule and the test asserting the phrase is blocked),
+              tools/gen_directive_corpus.py:52 and tools/ssm_corpus.py:83
+              (adversarial unsafe-exposure fixtures). quantize_gemma270m.py,
+              quantize_gpt2.py, quantize_qwen17b.py, quantize_whisper.py,
+              quantize_clip.py and council_paper162.py exist and return no hit;
+              turbovec_quantize_weights.py no longer exists; main.rs:522,619
+              hold no such text. P1-2 is CLOSED as of this errata.
+
     P1-3  P1  No release identity.
               git status --porcelain | wc -l => 253 (31 modified tracked
               files). git tag => only v19.024-baremetal-binding, no tag on the
@@ -201,6 +217,9 @@ SEQUENCED REMAINING WORK
         2. Also fix the two council prose templates (main.rs:522,619) — they
            currently assert "ΦV = 0.9115 maintained across rails" on hardware
            with no voltage sensor.
+           [ERRATA 2026-12-06: both templates are already gone — `rg '0\.9115'
+           trm_uefi_kernel/host_council_server/src/main.rs` returns nothing —
+           along with the P1-2 list. See the errata under P1-2.]
         3. Acceptance: grep -rn "0\.9115" returns only audit/errata files.
 
     Phase D — Cut a release identity.                  0.5 day   closes P1-3

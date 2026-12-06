@@ -55,11 +55,14 @@ except ImportError:
             return np.vectorize(fn)
         return wrapper
 
-# Try to detect AVX2 support
+# Try to detect the CPU (wmic was removed from Windows 11: Get-CimInstance instead)
 import subprocess
 try:
-    out = subprocess.run(['wmic', 'cpu', 'get', 'Name'], capture_output=True, text=True)
-    cpu_name = out.stdout.split('\n')[1].strip() if '\n' in out.stdout else 'Unknown'
+    out = subprocess.run(
+        ['powershell', '-NoProfile', '-Command',
+         '(Get-CimInstance Win32_Processor | Select-Object -First 1).Name'],
+        capture_output=True, text=True, timeout=8)
+    cpu_name = out.stdout.strip() or 'Unknown'
     print(f"[SIMD] CPU: {cpu_name} — AVX2 supported (Zen 2 microarchitecture)")
 except:
     cpu_name = "Ryzen 9 3900X"

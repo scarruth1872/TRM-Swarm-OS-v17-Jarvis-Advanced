@@ -136,6 +136,20 @@ But `0.9115` — the value the voltage doctrine forbids — is still live in
 `swarm_v2/core/quantize_clip.py:155` and `council_paper162.py:12`. Any artifact
 produced by those paths carries a fabricated constant.
 
+> **ERRATA 2026-12-06 (measured; corrects the two sentences above).** Neither
+> named file carries `0.9115` any more. `rg '0\.9115'` over every `*.py`/`*.rs`
+> outside `scratch/ staging/ train_venv/ archive/ backups/ preserved_sources/`
+> returns 7 lines in 6 files, every one a guard, a test or a past-tense comment:
+> `audit_paper162.py:30` (list of figures an audit script searches for),
+> `trm_uefi_kernel/src/autonomous_cadence.rs:22` ("Was the fabricated 0.9115"),
+> `host_council_server/src/lexical_gate.rs:68,834` (doctrine rule + the test that
+> blocks it), `host_council_server/src/voltage.rs:6` ("was previously a hardcoded
+> constant"), `tools/gen_directive_corpus.py:52` and `tools/ssm_corpus.py:83`
+> (adversarial "unsafe-exposure" fixtures). `quantize_clip.py` and
+> `council_paper162.py` both exist and return no hit. P1-2's defect text is closed;
+> the remaining exposure is a published-figure policy question, triaged in
+> `docs/TRIAGE-HONESTY-INVARIANTS-2026-12-06.md`.
+
 **Fix required:** replace with the derived value or mark the field `measured:false`
 in the emitted artifact.
 
