@@ -1,0 +1,168 @@
+{
+  "when": "2026-12-05",
+  "base": "http://127.0.0.1:8022",
+  "ok": 16,
+  "total": 16,
+  "rows": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "http": 200,
+      "marker_key": "kernel",
+      "marker_present": true,
+      "observed": "60132f5",
+      "ms": 1007.3,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/system",
+      "http": 200,
+      "marker_key": "build_commit",
+      "marker_present": true,
+      "observed": "council_evidence_index_v20.json",
+      "ms": 4864.1,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/council/status",
+      "http": 200,
+      "marker_key": "members",
+      "marker_present": true,
+      "observed": "<dict len 10>",
+      "ms": 98.3,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/council/ledger",
+      "http": 200,
+      "marker_key": "count",
+      "marker_present": true,
+      "observed": 1653,
+      "ms": 89.6,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/ledger/integrity",
+      "http": 200,
+      "marker_key": "available",
+      "marker_present": true,
+      "observed": false,
+      "ms": 2.9,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/agents/584/status",
+      "http": 200,
+      "marker_key": "agent_count",
+      "marker_present": true,
+      "observed": 3,
+      "ms": 2.0,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/agents/584/bench",
+      "http": 200,
+      "marker_key": "route",
+      "marker_present": true,
+      "observed": 43972200,
+      "ms": 60.8,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/platform/cadence",
+      "http": 200,
+      "marker_key": "workers",
+      "marker_present": true,
+      "observed": true,
+      "ms": 2.4,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/platform/facts",
+      "http": 200,
+      "marker_key": "axioms",
+      "marker_present": true,
+      "observed": "<list len 26>",
+      "ms": 15.2,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/ddr/taxonomy",
+      "http": 200,
+      "marker_key": "total_antibodies",
+      "marker_present": true,
+      "observed": 570,
+      "ms": 1.8,
+      "error": null
+    },
+    {
+      "method": "POST",
+      "path": "/kv/report",
+      "http": 200,
+      "marker_key": "rows",
+      "marker_present": true,
+      "observed": "<dict len 3>",
+      "ms": 3.0,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/gpu",
+      "http": 200,
+      "marker_key": "backend",
+      "marker_present": true,
+      "observed": "powershell-Get-CimInstance",
+      "ms": 1199.0,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/adopt/probe",
+      "http": 200,
+      "marker_key": "spawn.len",
+      "marker_present": true,
+      "observed": false,
+      "ms": 1.8,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/amr/deployment",
+      "http": 200,
+      "marker_key": "verdict",
+      "marker_present": true,
+      "observed": "REFUTED",
+      "ms": 4.0,
+      "error": null
+    },
+    {
+      "method": "POST",
+      "path": "/reading/claim",
+      "http": 200,
+      "marker_key": "verdict",
+      "marker_present": true,
+      "observed": "REFUTED",
+      "ms": 133.2,
+      "error": null
+    },
+    {
+      "method": "POST",
+      "path": "/kv/factcheck",
+      "http": 200,
+      "marker_key": "verdict",
+      "marker_present": true,
+      "observed": 0.9890399050599658,
+      "ms": 117.6,
+      "error": null
+    }
+  ]
+}

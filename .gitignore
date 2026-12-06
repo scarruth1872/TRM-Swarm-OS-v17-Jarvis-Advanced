@@ -186,3 +186,6 @@ data/council_votes.jsonl
 data/archive_indexes/
 # append-only journal of changed council records; compaction folds it into the tracked snapshot
 data/council_ledger.jsonl
+# evidence-index BLOBS are a rebuildable cache (~60 MB each); the tracked _meta.json files carry the provenance
+data/council_evidence_index_v[0-9]*.json
+!data/council_evidence_index_v*_meta.json
