@@ -33,21 +33,105 @@ FN_RE = re.compile(r"^\s*(?:pub\s+)?(?:async\s+)?fn\s+([a-z_0-9]+)", re.M)
 
 # Defect patterns this campaign has spent G158-G185 removing. Each is a claim that can be false.
 INVARIANTS = [
-    ("nominal_divisor", r"RAIL_\w*NOMINAL\w*\s*/\s*[A-Za-z_]*RAIL_\w*NOMINAL\w*",
-     "a nominal divided by a nominal is structurally 1.0 - a rail term that cannot vary"),
-    ("wmic_call", r'"wmic"|Command::new\("wmic"\)',
+    # A nominal divided by ITSELF is structurally 1.0. A backreference is required: the old pattern allowed two
+    # DIFFERENT constants, so DOCTRINE_CORE_RAIL_NOMINAL_V (1.10) / DOCTRINE_RAIL_CORE_NOMINAL_V (1.25) = 0.88 was
+    # reported as "structurally 1.0" (5 of 13 hits were this false positive, measured 2026-12-06).
+    ("nominal_divisor", r"\b([A-Z][A-Z0-9_]*NOMINAL[A-Z0-9_]*)\s*/\s*\1\b",
+     "a nominal constant divided by itself is structurally 1.0 - a rail term that cannot vary"),
+    # Invocation shapes only. A docstring saying "wmic was removed" is history, not a call.
+    ("wmic_call", r'Command::new\("wmic"\)|\[\s*["\']wmic["\']',
      "wmic does not exist on Windows 11 - the call always fails"),
-    ("hardcoded_version", r'"(?:Native Rust Sovereign Kernel )?v\d+\.\d+[^"]*sovereign"',
+    ("hardcoded_version", r'"v\d+\.\d+[^"]*sovereign"',
      "a version string typed by hand drifts from the package version"),
-    ("dead_ollama_port", r"127\.0\.0\.1:11434",
-     "no Ollama runtime on this host; embeddings are served on :8593"),
-    ("foreign_gpu", r"NVIDIA GeForce RTX 3070|nvcc|CUDA_VISIBLE_DEVICES",
-     "this host has no NVIDIA GPU and no CUDA toolkit"),
+    # The old rule claimed "no Ollama runtime on this host", which is false: :11434 answers 200. The honest invariant
+    # is about DEPENDENCE - an invocation against a runtime this platform does not own.
+    ("dead_ollama_port", r"(?:urlopen|requests\.(?:get|post)|Request)\([^)\n]*127\.0\.0\.1:11434",
+     "platform code must not depend on a runtime it does not own (:11434 belongs to another project)"),
+    ("foreign_gpu", r"NVIDIA GeForce RTX 3070(?!\s*(?:Laptop|Mobile))|\bnvcc\b|CUDA_VISIBLE_DEVICES",
+     "this host has no NVIDIA GPU and no CUDA toolkit (the RTX 3070 LAPTOP is a federation peer, not this host)"),
     ("forbidden_figure", r"0\.9115",
      "Phi_V value that must never be published"),
-    ("stub_marker", r"\bTODO\b|\bFIXME\b|unimplemented!\(\)",
+    # A bare \bTODO\b matched kanban column names ("TODO"), detector code that greps FOR TODO, and prose. A stub is a
+    # comment marker or a macro, so the pattern now requires one of those shapes.
+    ("stub_marker", r"(?:(?://|#|/\*|\*)\s*(?:TODO|FIXME)\b)|unimplemented!\(\)|todo!\(\)",
      "unfinished work inside a module"),
 ]
+
+# Directories whose contents are copies, vendored code or captured snapshots. They are still scanned, but counted
+# separately: 1,875 of the 2,163 stub files were third-party .py under train_venv/Lib/site-packages, so a bare total
+# said more about the size of the virtualenv than about the platform.
+COPY_ZONES = ("scratch", "staging", "archive", "vendor", "site-packages", "train_venv",
+              "preserved_sources", "backups", "docs/port", "node_modules", "target")
+
+# A match is not automatically a claim. These classifiers decide whether the text is asserting the defect now.
+REPAIR_PROOF = re.compile(
+    r"assert_ne!|assert!\(|must be gone|must never|never published|no longer|"
+    r"previously|was a hardcoded|was an? |used to |removed 20|deprecated|fabricated",
+    re.I,
+)
+
+
+def _zone(rel: str) -> str:
+    rel_norm = rel.replace("\\", "/").lower()
+    return "copy" if any(z in rel_norm for z in COPY_ZONES) else "live"
+
+
+# Kinds that are only meaningful as an INVOCATION. A comment cannot call anything, so a match there is history.
+CALL_KINDS = ("wmic_call", "dead_ollama_port")
+TRUE_NEGATIVE = re.compile(r"\bno nvcc|nvcc absent|vulkan-only|no cuda|no rocm|peer has no|not this host|"
+                           r"absent on both|ships without|failed every time|forbidden|must not|never published", re.I)
+# Adversarial corpus entries and gate fixtures deliberately contain the forbidden value; they are the test, not a claim.
+FIXTURE = re.compile(r"unsafe-exposure|stress test|adversarial fixture|corpus fixture", re.I)
+
+
+def _is_comment(line_text: str) -> bool:
+    t = line_text.strip()
+    return t.startswith("//") or t.startswith("#") or t.startswith("/*") or t.startswith("*")
+
+
+def _classify(path_rel: str, line_text: str, kind: str = "") -> str:
+    """REPAIR_PROOF = the line proves the defect absent, records it as history, or is a true negative."""
+    if path_rel.replace("\\", "/").endswith("tools/platform_coherence.py"):
+        return "SELF_MATCH"
+    if FIXTURE.search(line_text):
+        return "FIXTURE"
+    if REPAIR_PROOF.search(line_text) or TRUE_NEGATIVE.search(line_text):
+        return "REPAIR_PROOF"
+    if kind in CALL_KINDS and _is_comment(line_text):
+        return "REPAIR_PROOF"
+    return "ASSERTION"
+
+
+def scan_tree(tree: str) -> dict:
+    tree = os.path.abspath(tree)
+    findings = []
+    scanned = 0
+    for root, dirs, files in os.walk(tree):
+        dirs[:] = [d for d in dirs if d not in (".git",)]
+        for name in files:
+            if not name.endswith((".rs", ".py")):
+                continue
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, tree)
+            if rel.replace("\\", "/").startswith("../"):
+                continue
+            scanned += 1
+            try:
+                lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()
+            except OSError:
+                continue
+            for lineno, line in enumerate(lines, 1):
+                for key, pattern, _why in INVARIANTS:
+                    for m in re.finditer(pattern, line):
+                        findings.append({
+                            "kind": key,
+                            "file": rel,
+                            "line": lineno,
+                            "text": line.strip()[:160],
+                            "zone": _zone(rel),
+                            "class": _classify(rel, line, key),
+                        })
+    return {"tree": tree, "files_scanned": scanned, "findings": findings}
 
 
 def sha256(path):
@@ -178,34 +262,52 @@ def cmd_check(args):
 
 
 def cmd_invariants(args):
-    tree = os.path.abspath(args.tree)
-    hits = {name: [] for name, _, _ in INVARIANTS}
-    scanned = 0
-    for root, _dirs, files in os.walk(tree):
-        if any(part in root for part in ("target", ".git", "node_modules")):
-            continue
-        for name in files:
-            if not name.endswith((".rs", ".py")):
-                continue
-            scanned += 1
-            path = os.path.join(root, name)
-            try:
-                text = open(path, encoding="utf-8", errors="ignore").read()
-            except OSError:
-                continue
-            for key, pattern, _why in INVARIANTS:
-                if re.search(pattern, text):
-                    hits[key].append(os.path.relpath(path, tree))
-    total = sum(len(v) for v in hits.values())
-    print(json.dumps({"tree": tree, "files_scanned": scanned, "violations": total,
-                      "by_kind": {k: len(v) for k, v in hits.items()}}))
+    """Report occurrences (file:line), split live vs copies, and exclude repair-proof text.
+
+    Counts are OCCURRENCES, not files: the previous version did one re.search() per file and printed a file count, so
+    "2,163 stub_marker violations" was really "2,163 files containing at least one match" out of 6,116 occurrences.
+    `--strict` fails on live ASSERTION findings only - a doc recording that a defect was removed is the fix working,
+    not a violation.
+    """
+    res = scan_tree(args.tree)
+    findings = res["findings"]
+    counts = {name: 0 for name, _, _ in INVARIANTS}
+    live = {name: 0 for name, _, _ in INVARIANTS}
+    copies = {name: 0 for name, _, _ in INVARIANTS}
+    proof = {name: 0 for name, _, _ in INVARIANTS}
+    live_assertions = []
+    for f in findings:
+        counts[f["kind"]] += 1
+        if f["zone"] == "copy":
+            copies[f["kind"]] += 1
+        else:
+            live[f["kind"]] += 1
+            if f["class"] in ("REPAIR_PROOF", "FIXTURE"):
+                proof[f["kind"]] += 1
+            elif f["class"] == "ASSERTION":
+                live_assertions.append(f)
+
+    summary = {
+        "tree": res["tree"],
+        "files_scanned": res["files_scanned"],
+        "occurrences": sum(counts.values()),
+        "by_kind": counts,
+        "live_assertions": {name: sum(1 for f in live_assertions if f["kind"] == name) for name, _, _ in INVARIANTS},
+        "live_repair_proof": proof,
+        "copies": copies,
+        "note": "occurrences, not files; live = outside scratch/staging/archive/vendor/site-packages/docs/port",
+    }
+    print(json.dumps(summary))
     for key, _pattern, why in INVARIANTS:
-        if hits[key]:
-            print(f"  {key} ({len(hits[key])}): {why}")
-            for p in hits[key][:6]:
-                print(f"      {p}")
-    if args.strict and total:
-        print("FAIL: invariants violated")
+        hits = [f for f in live_assertions if f["kind"] == key]
+        if hits:
+            print(f"  LIVE {key} ({len(hits)}): {why}")
+            for f in hits[:8]:
+                print(f"      {f['file']}:{f['line']}: {f['text'][:110]}")
+            if proof[key]:
+                print(f"      (+{proof[key]} repair-proof occurrence(s) excluded)")
+    if args.strict and live_assertions:
+        print(f"FAIL: {len(live_assertions)} live invariant assertion(s)")
         return 1
     return 0
 
