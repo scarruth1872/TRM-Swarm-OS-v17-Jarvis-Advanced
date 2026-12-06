@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 FN_RE = re.compile(r"^\s*(?:pub\s+)?(?:async\s+)?fn\s+([a-z_0-9]+)", re.M)
@@ -71,8 +72,23 @@ REPAIR_PROOF = re.compile(
 )
 
 
-def _zone(rel: str) -> str:
+def _ignored_roots(tree: str) -> list:
+    """Directories git ignores: local scaffolding, not the platform. Measured 2026-12-06: host_fanout, host_batch3 and
+    host_test_batch0 are gitignored yet were counted as live code, holding 7 of the 60 live stub hits."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", tree, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory"],
+            capture_output=True, text=True, timeout=120,
+        ).stdout
+        return [line.strip().rstrip("/").replace("\\", "/").lower() for line in out.splitlines() if line.strip()]
+    except Exception:
+        return []
+
+
+def _zone(rel: str, ignored=()) -> str:
     rel_norm = rel.replace("\\", "/").lower()
+    if any(rel_norm == i or rel_norm.startswith(i + "/") for i in ignored):
+        return "copy"
     return "copy" if any(z in rel_norm for z in COPY_ZONES) else "live"
 
 
@@ -104,6 +120,7 @@ def _classify(path_rel: str, line_text: str, kind: str = "") -> str:
 
 def scan_tree(tree: str) -> dict:
     tree = os.path.abspath(tree)
+    ignored = _ignored_roots(tree)
     findings = []
     scanned = 0
     for root, dirs, files in os.walk(tree):
@@ -128,7 +145,7 @@ def scan_tree(tree: str) -> dict:
                             "file": rel,
                             "line": lineno,
                             "text": line.strip()[:160],
-                            "zone": _zone(rel),
+                            "zone": _zone(rel, ignored),
                             "class": _classify(rel, line, key),
                         })
     return {"tree": tree, "files_scanned": scanned, "findings": findings}

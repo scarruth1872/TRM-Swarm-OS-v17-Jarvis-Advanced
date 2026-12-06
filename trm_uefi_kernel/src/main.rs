@@ -155,6 +155,10 @@ mod unified_transistor_fabric;
 // (council 83563732)
 mod mcts_plan;
 
+// MEASURED 2026-12-06: council.rs calls crate::vote_qualification::VoteCounts (tally_from_votes), but only lib.rs
+// declared the module, so the BINARY target failed to compile while the library built fine. Declared here for the bin.
+mod vote_qualification;
+
 use core::panic::PanicInfo;
 use r_efi::efi;
 use r_efi::protocols::graphics_output;
