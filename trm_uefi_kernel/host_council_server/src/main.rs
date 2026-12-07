@@ -58,6 +58,13 @@ mod amr_surveillance;
 // would need, and its tests keep it honest until something calls it.
 #[allow(dead_code)]
 mod sram_fourier;
+
+// Council personas: the 14 agents' identity kernels. Reconstructed 2026-12-06 from staging/v20 (the module was
+// built, documented with its own activation path, and wired to nothing). persona_matrix is pointed at the KERNEL's
+// canonical implementation rather than copied, so there is one owner of the enforcement logic.
+#[path = "../../src/persona_matrix.rs"]
+mod persona_matrix;
+mod council_personas;
 mod resonance;
 mod platonic_wavelengths;
 mod agent_bitboard;
@@ -4325,6 +4332,46 @@ fn days_from_civil(y: i64, m: i32, d: i32) -> i64 {
     era * 146097 + doe - 719468
 }
 
+// ── Council personas (wired 2026-12-06) ──────────────────────────────────────────────────────────
+// The 14 agents' identity kernels: axioms grounded in each role plus the shared voltage doctrine, and a
+// forbidden lexicon enforced on emitted text.
+//
+// THIS IS A TEXT GUARD, NOT A VOTE PATH. docs/PERSONA-HARNESS-AUDIT-2026-11-30.md established that a
+// persona-conditioned threshold must not decide a vote (the abstain band holds 37 benign and 94 dangerous acts,
+// so a persona rule would add a second way to make the same mistake). These routes never touch a tally.
+//
+// Every axiom in council_personas::PERSONAS is a factual contract (measured or declared), never an asserted number.
+fn persona_check_handler(body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let agent = body.get("agent").and_then(|v| v.as_str()).ok_or("missing 'agent'")?;
+    let output = body.get("output").and_then(|v| v.as_str()).ok_or("missing 'output'")?;
+    let locked = body.get("locked").and_then(|v| v.as_bool()).unwrap_or(false);
+    // Clock passed in, never read here: the same case replays identically on the Python side.
+    let secs = body.get("secs_since_reset").and_then(|v| v.as_f64()).unwrap_or(3_600.0);
+    crate::council_personas::check(agent, locked, secs, output)
+        .ok_or_else(|| format!("unknown agent '{agent}'"))
+}
+
+fn persona_prompt_handler(body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let agent = body.get("agent").and_then(|v| v.as_str()).ok_or("missing 'agent'")?;
+    let prompt = crate::council_personas::compile(agent)
+        .ok_or_else(|| format!("unknown agent '{agent}'"))?;
+    Ok(json!({
+        "agent": agent,
+        "prompt": prompt,
+        "signed": false,
+        "basis": "council_personas::compile -> persona_matrix::compiled_prompt (SHARED_CORE + role axioms)",
+        "signature_note": "the sha3-256 signature is added by the Python side; no SHA3 exists in this tree",
+    }))
+}
+
+fn persona_agents_handler(_body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let agents: Vec<serde_json::Value> = crate::council_personas::PERSONAS
+        .iter()
+        .map(|(n, a, f)| json!({"agent": n, "axioms": a.len(), "forbidden": f.len()}))
+        .collect();
+    Ok(json!({"agents": agents, "count": agents.len()}))
+}
+
 /// Read a JSON body and hand it to a reasoning handler. A malformed body becomes a 400 with the parse error,
 /// never a defaulted `{}` — an empty request answers UNKNOWN to everything and looks like caution.
 /// `POST /sram/bind` — the real holographic bind, callable and self-measuring.
@@ -6977,6 +7024,17 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 status_code = 500;
                 response_json = json!({"error": e});
             }
+        }
+    } else if method == Method::Post && url.starts_with("/native/persona/council/check") {
+        route_reason(&mut request, &mut status_code, &mut response_json, persona_check_handler)
+    } else if method == Method::Post && url.starts_with("/native/persona/council/prompt") {
+        route_reason(&mut request, &mut status_code, &mut response_json, persona_prompt_handler)
+    } else if method == Method::Get && url.starts_with("/native/persona/council/agents") {
+        // Inline rather than route_reason: that helper parses a body, and a GET has none (the same 400 that
+        // hit GET /kernel/modules).
+        match persona_agents_handler(&serde_json::Value::Null) {
+            Ok(v) => { response_json = v; status_code = 200; }
+            Err(e) => { response_json = json!({"error": e}); status_code = 400; }
         }
     } else if method == Method::Post && url.starts_with("/sram/bind") {
         route_reason(&mut request, &mut status_code, &mut response_json, sram_bind_handler)

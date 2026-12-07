@@ -33,6 +33,9 @@ pub mod jarvis_cognitive;
 pub mod k3_logic;
 pub mod k3_head;
 pub mod k3_ternary_sram;
+// Declared in modmap_all.rs (so the binary compiled it) but never in the library, so `trm_uefi_kernel::persona_matrix`
+// did not exist for anything linking the lib - which is why its stub was never caught by a test.
+pub mod persona_matrix;
 pub mod module_registry;
 pub mod monad;
 pub mod microkernel_spawner;

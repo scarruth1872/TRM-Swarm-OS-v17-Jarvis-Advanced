@@ -88,3 +88,33 @@ Journal Articles 183 and 189 (Monad Journal) assert "14 distinct agent personas 
 cognition" via Ollama `gemma3:1b`, and "rich multi-paragraph domain synthesis across all 14 personas". Both are false
 as of this audit: no Ollama runs on this box by standing rule, and the personas do not differentiate a vote. Recorded
 in `docs/JOURNAL-ERRATA-2026-11-30.md` rather than deleted.
+
+---
+
+## Activation note, 2026-12-06 — a different persona layer, now live
+
+This audit is about the **gene** layer (`AgentInfo` personas that ride in a prompt and a vote record), and its
+conclusion is unchanged: those personas still differentiate a label, not a judgement, and must not decide a vote.
+
+Separately, an **identity-kernel** layer existed and was wired to nothing: `swarm_v2/core/persona_matrix.py`
+(the oracle), a broken no_std port whose functions took `u64` handles for a function that returns a `String`, and
+`council_personas.rs` — the 14 agents' axioms and forbidden lexicons, present only in `staging/v20`, absent from the
+served crate, documented with an activation path that no route implemented.
+
+Now live (G338), as a **text guard only** — it never touches a tally:
+
+| route | what it does |
+|---|---|
+| `GET  /native/persona/council/agents` | the 14 agents with axiom/forbidden counts |
+| `POST /native/persona/council/prompt` | compiles one agent's identity block (`SHARED_CORE` + role axioms) |
+| `POST /native/persona/council/check`  | enforces the forbidden lexicon on an output → IDLE/SUCCESS, RESET, FAILED or LOCKED |
+
+Verified: all **14** compiled prompts are byte-identical to the Python oracle by sha3-256 (the oracle now carries
+the anti-echo constraint the Rust had, so the two agree); a clean output returns `IDLE/SUCCESS`, an output
+containing `as an AI … certainly` returns `FAILED` with **2** violations; a locked persona inside its window returns
+`LOCKED` and releases past it; LAN writes without the token are **401**, reads 200. 200 kernel tests, 172 host tests,
+E2E PASS.
+
+The sha3 signature stays Python-side by design — there is no SHA3 in the kernel tree — so the served route returns
+`signed: false` and says why, rather than implying a signature it did not make.
+

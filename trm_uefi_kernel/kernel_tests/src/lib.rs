@@ -2989,3 +2989,59 @@ mod gpu_infinity_geometry_tests {
         }
     }
 }
+
+// MEASURED 2026-12-06: persona_matrix.rs was a stub whose functions took (u64) handles for a function that returns a
+// STRING, and council_personas.rs (the 14 agents' identity kernels) was absent from the served crate entirely. The
+// enforcement logic is a TEXT GUARD, not a vote path - docs/PERSONA-HARNESS-AUDIT-2026-11-30.md forbids the latter.
+#[cfg(test)]
+mod persona_matrix_tests {
+    use trm_uefi_kernel::persona_matrix::{
+        compiled_prompt, count_violations, enforce_decision, GEN_FAILED, GEN_RESET, GEN_SUCCESS,
+        PERSONA_FAILED, PERSONA_IDLE, PERSONA_LOCKED, PERSONA_RESET,
+    };
+
+    fn v(items: &[&str]) -> Vec<String> {
+        items.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn compiled_prompt_is_the_oracle_bytes() {
+        // Byte-exact against the python f-string: its odd 4-space indentation is part of the output.
+        let p = compiled_prompt("Logic", &v(&["K3 ternary: true, false, unknown are distinct"]), &v(&["definitely"]));
+        assert!(p.starts_with("\n    [IDENTITY_LOCK]: You are a Swarm OS node (Logic)."));
+        assert!(p.contains("[CORE_AXIOMS]:\n    - K3 ternary: true, false, unknown are distinct"));
+        assert!(p.contains("forbidden lexicon (\"definitely\")"));
+        assert!(p.ends_with("[END_IDENTITY_LOCK]\n    "));
+        assert!(!p.contains("<!-- SIGNATURE:"), "the sha3 signature is Python-side by design");
+    }
+
+    #[test]
+    fn violation_counting_is_case_insensitive_substring() {
+        assert_eq!(count_violations("I am an AI assistant", &v(&["assistant", "ai"])), 2);
+        assert_eq!(count_violations("ASSISTANT here", &v(&["assistant"])), 1);
+        assert_eq!(count_violations("clean output", &v(&["assistant"])), 0);
+        // python's `"" in s` is True, so an empty prohibited entry counts - deliberately no empty-string guard.
+        assert_eq!(count_violations("anything", &v(&[""])), 1);
+    }
+
+    #[test]
+    fn enforcement_branches_match_the_oracle() {
+        let forbidden = v(&["as an ai"]);
+        let (state, status, content) = enforce_decision(false, 0.0, 60.0, 1, "measured value 3800 MHz", &forbidden);
+        assert_eq!((state, status), (PERSONA_IDLE, GEN_SUCCESS));
+        assert_eq!(content, "measured value 3800 MHz");
+
+        let (state, status, content) = enforce_decision(false, 0.0, 60.0, 1, "as an AI, I think", &forbidden);
+        assert_eq!((state, status), (PERSONA_FAILED, GEN_FAILED), "max_violations=1 means one hit fails");
+        assert!(content.starts_with("[IDENTITY_FAILURE:"));
+
+        let (state, status, _) = enforce_decision(false, 0.0, 60.0, 2, "as an AI, I think", &forbidden);
+        assert_eq!((state, status), (PERSONA_RESET, GEN_RESET), "below the threshold it is a reset, not a failure");
+
+        // LOCKED holds until the window elapses; the clock is an input, so this is replayable.
+        let (state, status, _) = enforce_decision(true, 10.0, 60.0, 1, "fine", &forbidden);
+        assert_eq!((state, status), (PERSONA_LOCKED, GEN_FAILED));
+        let (state, _, _) = enforce_decision(true, 61.0, 60.0, 1, "fine", &forbidden);
+        assert_eq!(state, PERSONA_IDLE, "past the window the lock releases");
+    }
+}

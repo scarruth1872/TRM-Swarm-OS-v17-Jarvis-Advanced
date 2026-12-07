@@ -137,8 +137,8 @@
   }
  },
  "remaining": {
-  "stub_occurrences": 20,
-  "stub_files": 16,
+  "stub_occurrences": 18,
+  "stub_files": 15,
   "stub_with_live_consumer": [],
   "stub_without_callers": [
    "neuro_continuum",
@@ -192,6 +192,17 @@
     "commit": "G337",
     "why": "only kernel stub with a live consumer (LCARS panel printed 0); geometry ported, throughput claim refused per docs/INFINITY-CACHE-CLAIM-AUDIT.md",
     "verified": "197 kernel tests"
+   },
+   {
+    "module": "persona_matrix + council_personas",
+    "commit": "G338",
+    "why": "14 agents' identity kernels were built, documented with an activation path, and wired to nothing; the served crate had no council_personas at all",
+    "routes": [
+     "GET /native/persona/council/agents",
+     "POST /native/persona/council/prompt",
+     "POST /native/persona/council/check"
+    ],
+    "verified": "all 14 prompts sha3-identical to the Python oracle; 200 kernel + 172 host tests; LAN write 401"
    }
   ]
  }

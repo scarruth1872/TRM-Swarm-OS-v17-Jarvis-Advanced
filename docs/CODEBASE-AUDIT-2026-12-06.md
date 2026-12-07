@@ -108,7 +108,7 @@ REAL 117, PORTED 59, SKELETON 46, EXCLUDED 9**, with 5 name collisions.
 
 ## 4. What remains unfinished, and what each item needs
 
-### 4a. Stub bodies — 20 occurrences in 16 files
+### 4a. Stub bodies — 18 occurrences in 15 files
 
 Down from 60, then 33 after G336 (the classifier stopped counting comments that quote a marker),
 then 20 after G337 ported `gpu_infinity_computer`. The kernel ones, with the facts that decide priority:
@@ -118,14 +118,14 @@ then 20 after G337 ported `gpu_infinity_computer`. The kernel ones, with the fac
 | ~~`gpu_infinity_computer`~~ | 100 → 137 | was 3 (LCARS panel, `main.rs:3495-97`) | `swarm_v2/core/gpu_infinity_computer.py`, 218 lines, 5 fns | **DONE — G337.** Geometry ported and asserted (197 kernel tests). Read `docs/INFINITY-CACHE-CLAIM-AUDIT.md` first, which changed what "port" could mean: the die geometry is real (805,306,368 cells, 4,831,838,208 transistors, 402,653,184 trits) but the mechanism is not — RDNA 2's Infinity Cache is **not software-addressable**, and `S_BITCMP_B32` exists in this repo only as a comment. So the port returns cell counts and deliberately does **not** port the Python's `throughput_tps` (trits × 2.1e12), which is a bandwidth figure multiplied by a trit count and called ops/s. |
 | `neuro_continuum` | 30 | 0 | `swarm_v2/core/neuro_continuum.py` | Port or label as unexposed. Nothing calls it; porting is writing maths nobody reads until a route exists. |
 | `hf_brain` | 25 | 0 | `swarm_v2/core/hf_brain.py` | Same decision. |
-| `persona_matrix` | 83 | 0 | `swarm_v2/core/persona_matrix.py` | Same; note this is the module that would bind agents to persona presets, so it is a candidate for *wiring* before porting. |
+| ~~`persona_matrix`~~ | 83 → 153 | 0 → **3 routes** | `swarm_v2/core/persona_matrix.py`, 106 lines | **DONE — G338.** Researched first, per `docs/PERSONA-HARNESS-AUDIT-2026-11-30.md` and the module's own activation path: it is the 14 agents' identity kernels (axioms + forbidden lexicon), and `council_personas.rs` existed only in `staging/v20`. Ported the typed implementation, brought `council_personas` into the served crate, wired 3 routes. It is a **text guard, not a vote path** — the persona audit forbids the latter. All 14 prompts byte-identical to the oracle by sha3. |
 | `cognitive_stack` | 23 | 0 | `swarm_v2/core/cognitive_stack.py` | Same. |
 | `lobster_shell` | 58 | 0 | `swarm_v2/core/lobster_shell.py` | Same. |
 | `meta_orchestrator` | 15 | 0 | `swarm_v2/core/meta_orchestrator.py` | Same. |
 | `microkernel_chat_bridge` | 52 | 0 | `swarm_v2/core/microkernel_chat_bridge.py` | Same. |
 | `reconnaissance_daemon` | 109 | 0 | `swarm_v2/core/reconnaissance_daemon.py` | Same. |
 | `resource_arbiter` | 19 | 0 | `swarm_v2/core/resource_arbiter.py` | Same. |
-| `persona_matrix` (host_tranche copy) | 83 | 0 (crate declares nothing) | — | File hygiene: dead copy, converge when the canonical is ported. |
+| `persona_matrix` (host_tranche copy) | 83 | 0 | — | Converged to the ported canonical in G338. |
 | `gpu_infinity_computer` (host_tranche copy) | 100 | 0 | — | Converged to the ported canonical in G337. |
 
 Non-kernel: 2 markers in `openfang/crates/openfang-cli/src/main.rs`, 2 in its TUI `hands.rs`,
