@@ -238,3 +238,78 @@ reason rather than a guess.
 K3 retrieval (item 5 of the ranked plan): 4 source files plus a 732 MB fabric store and 47 MB tercode to ship, and
 a `packed_ternary` / `native_encoder` closure to build. Not started — it is a transfer-sized job, not an edit.
 
+---
+
+# K3 retrieval: attempted, measured, and stopped short (G350)
+
+Item 5 was started and then deliberately stopped at the boundary the convergence rule draws. What follows is the
+measurement that stopped it, because the next session should not rediscover it.
+
+## The code closure is a 16-file, 9,818-line subtree
+
+`k3_retrieval.rs` imports one crate module (`packed_ternary`), which looks tractable. Resolving the closure by
+following `crate::` symbols gives:
+
+| file | lines | needs |
+|---|---|---|
+| `k3_retrieval.rs` | 3,674 | packed_ternary, dense_index, file_cache, gpu_compute, intelligence_router, kg_store, lexical_index, moe_tier, native_encoder, native_ternary |
+| `packed_ternary.rs` | 1,253 | **10 GPU entry points** + `sched_mode::current` + file_cache |
+| `intelligence_router.rs` | 1,107 | core_pinning, vram_admission |
+| `host_probe.rs` | 690 | hw_rails, shadow_bios |
+| `kg_store.rs` | 478 | — |
+| `native_ternary.rs` | 375 | test_support (tests only) |
+| `core_pinning.rs` | 325 | host_probe |
+| `shadow_bios.rs` | 284 | host_probe |
+| `native_encoder.rs` | 243 | test_support (tests only) |
+| `lexical_index.rs` | 237 | k3_retrieval |
+| `hw_rails.rs` | 197 | — |
+| `moe_tier.rs` | 187 | intelligence_router |
+| `file_cache.rs` | 165 | — |
+| `dense_index.rs` | 160 | intelligence_router |
+| `vram_admission.rs` | 414 | host_probe, intelligence_router |
+| `test_support.rs` | 29 | — |
+
+Only `std` and `serde_json` — no new crates, so the offline build is not the obstacle.
+
+## The obstacle is that `gpu_compute` already exists here and is a DIFFERENT implementation
+
+`packed_ternary` calls ten functions that exist only in the peer's 2,686-line `gpu_compute`:
+
+```
+gpu_scan, gpu_scan_batch_queries_cached, gpu_scan_bitplane_cached, gpu_scan_bitplane_tiled_cached,
+gpu_scan_f32q_cached, gpu_scan_scores_cached, gpu_scan_u32_cached, gpu_scan_u32_coalesced_cached,
+gpu_scan_u32_tiled_cached, gpu_scan_wide_cached
+```
+
+This tree's `gpu_compute.rs` exports `status_json`, `run_k3_dispatch`, `run_infinity_cache_bench`,
+`run_cache_residency_bench`, `run_drug_screen_bench`, `run_four_arch_switch_bench` — same module name, different
+data model. Writing ten stubs that return `None` would let the port compile while `/k3/retrieve` reported a GPU
+tier that does not exist on this box: the exact defect class this whole audit removes.
+
+## The data is 5.4 GB
+
+```
+swarm_v2_artifacts/corpus_shards   10 files, 4,623.4 MB   (the 4,624.6 MB index JSON is sharded, not loaded)
+swarm_v2_nand_fabric.k3              732.1 MB
+swarm_v2_nand_fabric.tercode          47.0 MB
+```
+
+## What was done instead of a half-port
+
+The 16 files were copied in, and **reverted after the closure was measured**. Nothing was left half-wired: the
+crate is back to 50 source files, the kernel answers `/health` 200, and no shim masquerades as a GPU path.
+
+## The decision this hands over
+
+| option | cost | what it buys |
+|---|---|---|
+| **A. Port all 16 files + their `gpu_compute`** | ~13,000 lines, two GPU stacks that must be reconciled | local retrieval, GPU tier included |
+| **B. Port the 16 files, shim `gpu_scan*` to `None`** | ~10,000 lines | CPU-only retrieval that reports `gpu: false` honestly |
+| **C. Call K3 on the laptop over the tailnet** | the kernel restart already pending on NODE-004 | retrieval today, zero duplication, one owner of the corpus |
+
+**Recommendation: C.** The laptop already serves `/tiers/admission`, `/k3/retrieve`, `/k3/verdict` and the 665-motion
+ledger from a 732 MB fabric and a 4.6 GB corpus on a 3070. Duplicating that here is the one thing the federation
+exists to avoid — and this desktop's own K3 surface (`/k3/sram/bench`, `/k3/sram/patterns`) keeps its distinct
+work. Porting becomes worthwhile only if the laptop must be offline, and then it is option B first, A when the GPU
+path is genuinely wanted.
+
