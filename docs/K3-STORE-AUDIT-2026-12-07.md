@@ -73,3 +73,79 @@ every tested shift — `0 → 0.3483`, `+49,942 → 0.3624`, `−49,942 → 0.34
 2. A raw agreement of 0.35 sounds like partial agreement. Against the ternary chance baseline of 0.3523 it means **no
    agreement at all** — which is why the tool now reports marginals, chance, and agreement-minus-chance rather than a
    bare percentage.
+
+---
+
+# Third leg: `.tercode` (the keyed format) — and the join that was never impossible
+
+The first audit said the key-set comparison was impossible *for the `.k3`* because it has no keys. But `.tercode` —
+`swarm_v2_nand_fabric.tercode`, 49,721,774 B, present all along at the repo root — **does** carry keys, and it is
+written from the engine's own trits (`-1→0, 0→1, +1→2`, 2 bits per trit, `packed_ternary.rs::TerStore`). So the join
+is possible between the two keyed stores, and `tools/store_audit.py` now does all three.
+
+## Headers, each self-checking
+
+| store | bytes | vectors | bits/trit | stride | keys | `128 + vectors×stride == keys_off` |
+|---|---|---|---|---|---|---|
+| `.turbovec` | 51,380,686 | 207,364 | 2 | 200 B | 207,364 | ✅ |
+| `.tercode` | 49,721,774 | 207,364 | 2 | 192 B | 207,364 | ✅ |
+| `.k3` | 767,616,965 | 157,422 rows written | 4 | 384 B | **none** | n/a |
+
+## 1. The key sets are identical — and both stores carry 625 duplicate rows
+
+```
+tercode vs turbovec:  unique 206,739 / 206,739 · shared 206,739 · only_a 0 · only_b 0 · jaccard 1.0
+```
+
+So `.tercode` covers `.turbovec` exactly. **206,739 unique ids across 207,364 rows = 625 duplicated ids**, which is the
+discrepancy between the map's 206,739 and the header's 207,364 — not a stale count, but real duplicate rows in both
+stores. A retrieval that returns both copies of an id will double-count it.
+
+## 2. Key-matched content: related, but the keyed trit store is sign-only
+
+```
+1,200 shared keys · 921,600 trits
+agreement 0.5156 · chance 0.2556 · minus_chance +0.2598
+marginals tercode   -1 50.38%   0 0.00%   +1 49.62%
+marginals turbovec  -1  1.96%   0 48.19%  +1 49.86%
+```
+
+Two things this says that a bare "51% agreement" would hide:
+
+- The stores are **genuinely related** (+0.26 over chance): where the packed store says +1, tercode usually says +1.
+- **`.tercode` contains no zero trits at all.** It is the sign of the vector, not the vector: its own writer docs admit
+  a 4-level code "cannot carry the engine's zero trit, so the sign expansion is a different (sign-only)
+  representation". In K3 logic `0` is UNKNOWN, so a store that cannot represent it is not the engine's alphabet either.
+
+## 3. `.k3` is independent of both — the "only copy" question, answered
+
+```
+k3 vs tercode   (both are trits, no quantizer bridge)   agreement 0.1581 · chance 0.1596 · minus_chance -0.0015
+k3 vs turbovec  (quantizer bridge, declared)            agreement 0.3537 · chance 0.3541 · minus_chance -0.0004
+k3 marginals    -1 28.08%   0 68.26%   +1 3.66%
+```
+
+**Zero relationship at matched indices**, against both keyed stores. The `.k3` is therefore *not* a copy of either:
+
+- It is **not redundant** — its 157,422 rows appear nowhere else, so it may indeed hold pre-rewrite content.
+- It is **not attributable** — no keys, so nothing in it can be cited, joined, or diffed to a document.
+- It is the **only store with zero trits at a realistic rate** (68.3%), i.e. the most engine-like content on the host,
+  sitting in the one file that cannot name what it holds.
+
+That inversion is the actual finding: *the keyed stores are sign-only, and the trit store is keyless.*
+
+## What this changes
+
+1. `.k3` may stay out of the canonical question — not because it is a rival, but because it is unattributable. Nothing
+   should read it and claim a citation.
+2. `.tercode` must not be described as "the engine's trits" in retrieval docs: it is the engine's **signs**. If a query
+   depends on UNKNOWN (`0`) trits, tercode cannot express it and ranking differences will follow.
+3. The 625 duplicate ids want de-duplication in both keyed stores, or every id-based score is doubled.
+
+## Method notes (continued)
+
+3. The first three-way run reported **3,028 trits for 1,514 rows** and a marginal of 193.4 — the `.k3` getter returns
+   `(trits, illegal)` and only the *second* operand was unwrapped, so the tuple was zipped against a row. Both sides
+   are unwrapped now and rows of unequal length are skipped rather than compared. The numbers above are from the
+   corrected run; the broken run's figures are not quoted anywhere.
+
