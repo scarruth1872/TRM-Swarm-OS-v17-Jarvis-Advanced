@@ -253,6 +253,26 @@ arm("20 persona enforcement blocks forbidden lexicon",
     and code_unk == 400,
     f"clean={clean.get('status_name')} bad={bad.get('status_name')}/{bad.get('violations')} unknown={code_unk}")
 
+# ------------------------------------------------------------------ 21-22. NO FABRICATED FIGURES
+# G339 removed a hardcoded 1.12 GB that three live endpoints published as a VRAM measurement. These arms
+# fail if a number comes back without a sensor behind it.
+code, res = call("/system/resources", method="GET")
+code_m, mesh = call("/mesh", method="GET")
+node = (mesh.get("nodes") or [{}])[0]
+arm("21 vram is null with a reason, not a literal",
+    code == 200 and res.get("vram_used_gb") is None
+    and "null" in (res.get("vram_used_source") or "").lower()
+    and code_m == 200 and node.get("vram_used") is None,
+    f"resources={res.get('vram_used_gb')} mesh={node.get('vram_used')}")
+
+code, rec = call("/native/reconnaissance/score",
+                 {"query": "ternary logic",
+                  "docs": ["ternary logic", "ternary logic in silicon", "voltage rails and power"]})
+ranked = [s.get("score") for s in rec.get("scores") or []]
+arm("22 reconnaissance relevance is computed and ordered",
+    code == 200 and ranked == [1.0, 0.5, 0.0],
+    f"code={code} ranked={ranked}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

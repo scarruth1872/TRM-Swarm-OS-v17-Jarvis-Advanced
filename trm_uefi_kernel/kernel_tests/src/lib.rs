@@ -3045,3 +3045,49 @@ mod persona_matrix_tests {
         assert_eq!(state, PERSONA_IDLE, "past the window the lock releases");
     }
 }
+
+// MEASURED 2026-12-06: reconnaissance_daemon holds the only real computation among the eight remaining stubs
+// (FNV-1a + Jaccard), and resource_arbiter's MODEL_SIZES had been collapsed to a single zero.
+#[cfg(test)]
+mod recon_and_arbiter_tests {
+    use trm_uefi_kernel::reconnaissance_daemon as rd;
+    use trm_uefi_kernel::resource_arbiter as ra;
+
+    #[test]
+    fn relevance_is_one_for_identical_text_and_zero_for_disjoint() {
+        assert_eq!(rd::topic_relevance(b"ternary logic", b"ternary logic"), 1.0);
+        assert_eq!(rd::topic_relevance(b"alpha beta", b"gamma delta"), 0.0);
+        // empty inputs: both word sets empty, union 0 -> guarded 0.0, not a NaN
+        assert_eq!(rd::topic_relevance(b"", b""), 0.0);
+        let partial = rd::topic_relevance(b"alpha beta", b"beta gamma");
+        assert!(partial > 0.0 && partial < 1.0, "partial overlap = {partial}");
+    }
+
+    #[test]
+    fn hashes_are_case_folded_deduped_and_capped() {
+        assert_eq!(rd::fnv1a_fold(b"ABC"), rd::fnv1a_fold(b"abc"));
+        assert_ne!(rd::fnv1a_fold(b"abc"), rd::fnv1a_fold(b"abd"));
+        let capped = rd::word_hashes(b"a b c d e f g h", 4);
+        assert_eq!(capped.len(), 4);
+        assert!(capped.windows(2).all(|w| w[0] < w[1]), "sorted and deduped");
+        assert_eq!(rd::word_hashes(b"aa aa aa", 8).len(), 1);
+    }
+
+    #[test]
+    fn model_size_table_survives_and_matches_in_declaration_order() {
+        assert_eq!(ra::MODEL_SIZES.len(), 9, "the nine entries from the oracle");
+        // deepseek-r1:8b must win over deepseek-r1:1.5b: both substrings match, order decides
+        assert_eq!(ra::estimate_size_gb("deepseek-r1:8b"), 5.2);
+        assert_eq!(ra::estimate_size_gb("deepseek-r1:1.5b"), 1.5);
+        assert_eq!(ra::estimate_size_gb("gemma3:270m"), 0.3);
+        assert_eq!(ra::estimate_size_gb("unknown-model"), 4.0, "oracle fallback");
+    }
+
+    #[test]
+    fn budget_arithmetic_never_grants_a_negative_headroom() {
+        assert!(ra::fits_budget(0.0, 11.5));
+        assert!(!ra::fits_budget(11.5, 0.1));
+        assert_eq!(ra::headroom_gb(0.0), 11.5);
+        assert_eq!(ra::headroom_gb(20.0), 0.0, "floored, not negative");
+    }
+}

@@ -1,7 +1,7 @@
 // =============================================================================
 // GENERATED FILE — DO NOT EDIT BY HAND.
 // Produced by tools/rebuild_module_registry.py from every LIVE source tree on this host.
-// Scan timestamp: 2026-12-06 23:44:04 UTC
+// Scan timestamp: 2026-12-07 01:22:58 UTC
 //
 // TREES BELOW ARE THE ONES THAT BUILD HERE: the UEFI kernel and the cdylib
 // (swarm_v2_rust_kernel -> target/release/swarm_rust_kernel.dll). The staged v20 snapshot is
@@ -16,17 +16,17 @@
 /// Live modules across every tree that builds here.
 pub const TOTAL: u64 = 231;
 /// Hand-written intelligence (pub fns, real bodies).
-pub const REAL: u64 = 117;
+pub const REAL: u64 = 119;
 /// Mechanical port carrying MANUAL markers.
-pub const PORTED: u64 = 59;
+pub const PORTED: u64 = 55;
 /// Constants/structs only.
-pub const SKELETON: u64 = 46;
+pub const SKELETON: u64 = 48;
 /// Host-OS companion, excluded by platform rule.
 pub const EXCLUDED: u64 = 9;
 /// Publishes numbers it did not measure.
 pub const FABRICATED: u64 = 0;
 /// The scan date, so a reader can see how old the claim is.
-pub const SCAN_DATE: &str = "2026-12-06 23:44:04 UTC";
+pub const SCAN_DATE: &str = "2026-12-07 01:22:58 UTC";
 
 /// (module, status)
 pub const STATUSES: &'static [(&'static str, &'static str)] = &[
@@ -109,12 +109,12 @@ pub const STATUSES: &'static [(&'static str, &'static str)] = &[
     ("generative_architect", "REAL"),
     ("global_memory", "REAL"),
     ("gpu_cuda_microkernel_binder", "REAL"),
-    ("gpu_infinity_computer", "PORTED"),
+    ("gpu_infinity_computer", "REAL"),
     ("gpu_unlock_architecture", "REAL"),
     ("hardware_voltage_microkernel_binder", "REAL"),
     ("heartbeat_scheduler", "REAL"),
     ("heuristic_consensus", "REAL"),
-    ("hf_brain", "PORTED"),
+    ("hf_brain", "SKELETON"),
     ("higher_mind", "REAL"),
     ("hmac_sha256", "REAL"),
     ("holographic_fabric", "REAL"),
@@ -145,7 +145,7 @@ pub const STATUSES: &'static [(&'static str, &'static str)] = &[
     ("llm_brain", "REAL"),
     ("llm_orchestrator", "SKELETON"),
     ("llm_router", "SKELETON"),
-    ("lobster_shell", "PORTED"),
+    ("lobster_shell", "SKELETON"),
     ("local_lora_trainer", "EXCLUDED"),
     ("lora_response_modulator", "SKELETON"),
     ("mamba3_turbovec_ssm", "REAL"),
@@ -175,7 +175,7 @@ pub const STATUSES: &'static [(&'static str, &'static str)] = &[
     ("native_mailbox_bridge", "EXCLUDED"),
     ("native_ops_bridge", "SKELETON"),
     ("neural_wall", "PORTED"),
-    ("neuro_continuum", "PORTED"),
+    ("neuro_continuum", "SKELETON"),
     ("openclaw_gateway", "PORTED"),
     ("optimization_engine", "SKELETON"),
     ("p2p_direct_route", "REAL"),
@@ -200,7 +200,7 @@ pub const STATUSES: &'static [(&'static str, &'static str)] = &[
     ("redis_mock", "SKELETON"),
     ("remediation_engine", "SKELETON"),
     ("resonance_engine", "REAL"),
-    ("resource_arbiter", "SKELETON"),
+    ("resource_arbiter", "REAL"),
     ("rust_kernel_binder", "SKELETON"),
     ("scientific_computing", "REAL"),
     ("secrets_vault", "SKELETON"),
@@ -586,7 +586,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("generative_architect", 4),
     ("global_memory", 37),
     ("gpu_cuda_microkernel_binder", 4),
-    ("gpu_infinity_computer", 5),
+    ("gpu_infinity_computer", 6),
     ("gpu_unlock_architecture", 6),
     ("hardware_voltage_microkernel_binder", 5),
     ("heartbeat_scheduler", 7),
@@ -612,8 +612,8 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("jarvis_vibe", 4),
     ("jarvis_vibethinker", 4),
     ("k3_head", 11),
-    ("k3_logic", 22),
-    ("k3_ternary_sram", 12),
+    ("k3_logic", 24),
+    ("k3_ternary_sram", 24),
     ("kanban_board", 12),
     ("kernel_instructions", 25),
     ("kernel_lora_adapter", 2),
@@ -658,7 +658,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("p2p_direct_route", 9),
     ("pbft_consensus", 10),
     ("persistent_mmap_allocator", 1),
-    ("persona_matrix", 4),
+    ("persona_matrix", 6),
     ("phoenix_protocol_engine", 9),
     ("platform", 1),
     ("port_manager", 1),
@@ -677,7 +677,7 @@ pub const FUNCTION_COUNTS: &'static [(&'static str, u64)] = &[
     ("redis_mock", 0),
     ("remediation_engine", 0),
     ("resonance_engine", 6),
-    ("resource_arbiter", 1),
+    ("resource_arbiter", 3),
     ("rust_kernel_binder", 1),
     ("scientific_computing", 43),
     ("secrets_vault", 1),

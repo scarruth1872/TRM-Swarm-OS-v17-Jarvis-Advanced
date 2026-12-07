@@ -4379,6 +4379,43 @@ fn persona_agents_handler(_body: &serde_json::Value) -> Result<serde_json::Value
 /// `sram_fourier` was declared at `main.rs:60` and never called, so the plate-HRR convolution existed, was tested,
 /// and was unreachable, while the only "holographic" function in the served crate was `a/2 + b/2`. This returns the
 /// round-trip it claims: bind b into c, unbind c with a, and report the cosine between the recovered vector and b.
+// ── Reconnaissance relevance (G339) ─────────────────────────────────────────────────────────────
+// The only genuinely computed maths among the eight remaining stub modules: FNV-1a over case-folded
+// whitespace tokens, then Jaccard over the sorted hash sets. It existed but was reachable only through
+// GET /parity/probe, so it could not be used or argued with. The daemon AROUND it (thread, 24h loop,
+// web search) stays host-only and is not ported: its "research" is one search call and its sources are
+// the query string.
+fn recon_score_handler(body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let query = body.get("query").and_then(|v| v.as_str()).ok_or("missing 'query'")?;
+    let docs: Vec<String> = body
+        .get("docs")
+        .and_then(|v| v.as_array())
+        .ok_or("missing 'docs' (array of strings)")?
+        .iter()
+        .map(|d| d.as_str().map(|s| s.to_string()).ok_or_else(|| "'docs' entries must be strings".to_string()))
+        .collect::<Result<_, String>>()?;
+    if docs.is_empty() {
+        return Err("'docs' is empty".to_string());
+    }
+    let q = trm_uefi_kernel::reconnaissance_daemon::word_hashes(query.as_bytes(), 32);
+    let mut ranked: Vec<(usize, f64)> = docs
+        .iter()
+        .enumerate()
+        .map(|(i, d)| (i, trm_uefi_kernel::reconnaissance_daemon::topic_relevance(query.as_bytes(), d.as_bytes())))
+        .collect();
+    ranked.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(core::cmp::Ordering::Equal));
+    let scores: Vec<serde_json::Value> = ranked
+        .iter()
+        .map(|(i, s)| json!({"index": i, "score": s, "doc": docs[*i]}))
+        .collect();
+    Ok(json!({
+        "query": query,
+        "query_words_hashed": q.len(),
+        "scores": scores,
+        "basis": "FNV-1a 64 over case-folded whitespace tokens; Jaccard = |intersection| / |union| over sorted hash sets (cap: query 32, doc 64)",
+    }))
+}
+
 fn sram_bind_handler(body: &serde_json::Value) -> Result<serde_json::Value, String> {
     let n = body.get("n").and_then(|v| v.as_u64()).unwrap_or(256).max(8) as usize;
     let seed_a = body.get("seed_a").and_then(|v| v.as_u64()).unwrap_or(11);
@@ -6622,9 +6659,12 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "resource_arbiter": {
                 "gpu_name": "AMD Radeon RX 6700 XT",
                 "total_gb": 12.0,
-                "allocated_gb": 1.12,
-                "available_gb": 10.88,
-                "utilization_pct": 9.33
+                "total_source": "declared_constant: RX 6700 XT 12 GB",
+                "budget_gb": trm_uefi_kernel::resource_arbiter::DEFAULT_VRAM_BUDGET_GB,
+                "allocated_gb": serde_json::Value::Null,
+                "available_gb": serde_json::Value::Null,
+                "utilization_pct": serde_json::Value::Null,
+                "allocated_source": "null: nothing on this host reads VRAM allocation. The Python arbiter parses `ollama ps`, which is not installed (Ollama is excluded by doctrine); HWiNFO64 SM2 exposes voltage rails (unit V) only. G339 removed the literal 1.12 GB / 9.33 % that was published here as a measurement."
             },
             "distributed_stacks": {
                 "microkernel_core": { "status": "Healthy", "load": 14, "agents": 14 },
@@ -6721,7 +6761,9 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "cpu_percent": voltage::read_cpu_percent().unwrap_or(0.0),
             "memory_percent": voltage::snapshot().memory_percent,
             "vram_total_gb": 12.0,
-            "vram_used_gb": 1.12,
+            "vram_total_source": "declared_constant: RX 6700 XT 12 GB",
+            "vram_used_gb": serde_json::Value::Null,
+            "vram_used_source": "null: no VRAM sensor is wired on this host (HWiNFO64 SM2 carries voltage rails only). G339 removed the literal 1.12 published here as a measurement; the arbiter's own source, `ollama ps`, is not installed.",
             "l3_sram_kb": voltage::read_l3_cache_kb().unwrap_or(0),
             "voltage_phi_v": voltage::phi_v(),
             "voltage_measured": voltage::snapshot().measured,
@@ -6755,7 +6797,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "role": a.role,
             "status": "ACTIVE",
             "ping_ms": 0.12,
-            "vram_used": 1.12,
+            "vram_used": serde_json::Value::Null,
             "vram_total": 12.0
         })).collect();
 
@@ -7025,6 +7067,8 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 response_json = json!({"error": e});
             }
         }
+    } else if method == Method::Post && url.starts_with("/native/reconnaissance/score") {
+        route_reason(&mut request, &mut status_code, &mut response_json, recon_score_handler)
     } else if method == Method::Post && url.starts_with("/native/persona/council/check") {
         route_reason(&mut request, &mut status_code, &mut response_json, persona_check_handler)
     } else if method == Method::Post && url.starts_with("/native/persona/council/prompt") {

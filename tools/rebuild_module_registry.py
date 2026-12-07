@@ -49,6 +49,18 @@ def classify(path: Path) -> str:
         return "EXCLUDED"
     fns = len(re.findall(r"pub fn ", txt))
     manuals = len(re.findall(r"// MANUAL", txt))
+    # A MANUAL header with a body that still returns 0 is a STUB, not a port. Measured 2026-12-06:
+    # neuro_continuum (3 fns, 3 `0 // TODO`), hf_brain (2/2) and lobster_shell (1/1) were all labelled
+    # PORTED while every one of their bodies was a zero literal.
+    stubs = len(re.findall(r"TODO: complete", txt))
+    if fns and stubs >= fns:
+        return "SKELETON"
+    # A `pub const TABLE: u64 = 0;` is a collapsed data table, not a port (lobster_shell had three of them:
+    # 11 allowed commands, 6 blacklisted paths and a queue path, all replaced by 0). Only downgrade small or
+    # stubbed modules, so a legitimate zero constant in a large REAL module is untouched.
+    zeroed = len(re.findall(r"pub const [A-Z0-9_]+: u64 = 0;", txt))
+    if zeroed and (stubs or len(txt) < 1500):
+        return "SKELETON"
     if manuals and manuals >= fns and fns <= 2:
         return "SKELETON"
     if manuals:

@@ -36,6 +36,9 @@ pub mod k3_ternary_sram;
 // Declared in modmap_all.rs (so the binary compiled it) but never in the library, so `trm_uefi_kernel::persona_matrix`
 // did not exist for anything linking the lib - which is why its stub was never caught by a test.
 pub mod persona_matrix;
+// Same gap as persona_matrix: declared in modmap_all.rs (binary) but never in the library, so nothing linking
+// the lib could call it and its zeroed table was never exercised by a test.
+pub mod resource_arbiter;
 pub mod module_registry;
 pub mod monad;
 pub mod microkernel_spawner;

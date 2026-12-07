@@ -108,23 +108,24 @@ REAL 117, PORTED 59, SKELETON 46, EXCLUDED 9**, with 5 name collisions.
 
 ## 4. What remains unfinished, and what each item needs
 
-### 4a. Stub bodies — 18 occurrences in 15 files
+### 4a. Stub bodies — 17 occurrences in 13 files
 
 Down from 60, then 33 after G336 (the classifier stopped counting comments that quote a marker),
-then 20 after G337 ported `gpu_infinity_computer`. The kernel ones, with the facts that decide priority:
+then 20 after G337 ported `gpu_infinity_computer`, then 18 after G338 wired the persona matrix, then 17
+after G339 gave the remaining eight a verdict each (`docs/STUB-DECISIONS-2026-12-06.md`). The kernel ones, with the facts that decide priority:
 
 | module | LOC | external callers | Python original | what it needs |
 |---|---:|---:|---|---|
 | ~~`gpu_infinity_computer`~~ | 100 → 137 | was 3 (LCARS panel, `main.rs:3495-97`) | `swarm_v2/core/gpu_infinity_computer.py`, 218 lines, 5 fns | **DONE — G337.** Geometry ported and asserted (197 kernel tests). Read `docs/INFINITY-CACHE-CLAIM-AUDIT.md` first, which changed what "port" could mean: the die geometry is real (805,306,368 cells, 4,831,838,208 transistors, 402,653,184 trits) but the mechanism is not — RDNA 2's Infinity Cache is **not software-addressable**, and `S_BITCMP_B32` exists in this repo only as a comment. So the port returns cell counts and deliberately does **not** port the Python's `throughput_tps` (trits × 2.1e12), which is a bandwidth figure multiplied by a trit count and called ops/s. |
-| `neuro_continuum` | 30 | 0 | `swarm_v2/core/neuro_continuum.py` | Port or label as unexposed. Nothing calls it; porting is writing maths nobody reads until a route exists. |
-| `hf_brain` | 25 | 0 | `swarm_v2/core/hf_brain.py` | Same decision. |
+| `neuro_continuum` | 30 | 0 | `swarm_v2/core/neuro_continuum.py` | **LABELLED (G339).** Oracle state is three literals (`201`, `1_414_035`, `0.000581`); `evolve()` does not perturb weights; the "blockchain-style" ledger has no hash link; `PHASE-6-GAPS.md:6344` already stamps its dashboard SIMULATED. See `docs/STUB-DECISIONS-2026-12-06.md`. |
+| `hf_brain` | 25 | 0 | `swarm_v2/core/hf_brain.py` | **LABELLED (G339).** Docstring says gemma-3-270m, code pins `microsoft/phi-4`; transformers is not installed and a no_std kernel cannot host torch. Only two status booleans are portable. |
 | ~~`persona_matrix`~~ | 83 → 153 | 0 → **3 routes** | `swarm_v2/core/persona_matrix.py`, 106 lines | **DONE — G338.** Researched first, per `docs/PERSONA-HARNESS-AUDIT-2026-11-30.md` and the module's own activation path: it is the 14 agents' identity kernels (axioms + forbidden lexicon), and `council_personas.rs` existed only in `staging/v20`. Ported the typed implementation, brought `council_personas` into the served crate, wired 3 routes. It is a **text guard, not a vote path** — the persona audit forbids the latter. All 14 prompts byte-identical to the oracle by sha3. |
-| `cognitive_stack` | 23 | 0 | `swarm_v2/core/cognitive_stack.py` | Same. |
-| `lobster_shell` | 58 | 0 | `swarm_v2/core/lobster_shell.py` | Same. |
-| `meta_orchestrator` | 15 | 0 | `swarm_v2/core/meta_orchestrator.py` | Same. |
-| `microkernel_chat_bridge` | 52 | 0 | `swarm_v2/core/microkernel_chat_bridge.py` | Same. |
-| `reconnaissance_daemon` | 109 | 0 | `swarm_v2/core/reconnaissance_daemon.py` | Same. |
-| `resource_arbiter` | 19 | 0 | `swarm_v2/core/resource_arbiter.py` | Same. |
+| `cognitive_stack` | 23 | 0 | `swarm_v2/core/cognitive_stack.py` | **HELD (G339).** The bounded `h_cycles` tuning is real, but its harmony input defaults to 1.0 and `tune_recursion_depth` has no caller; its "TRM reasoning" is `ord(c) % 12`. Wire when a real harmony score exists. |
+| `lobster_shell` | 58 | 0 | `swarm_v2/core/lobster_shell.py` | **LABELLED (G339).** The approval gate is `return True  # Default: auto-approve`, so it is an audit log; `subprocess.run(shell=True)` has no UEFI equivalent; PORT-STATUS already says HOST-ONLY. |
+| `meta_orchestrator` | 15 | 0 | `swarm_v2/core/meta_orchestrator.py` | **LABELLED (G339).** The task-execution branch is a bare `break` (`:57-61`) and nothing calls `.start()`. Only host asyncio, nothing to port. |
+| `microkernel_chat_bridge` | 52 | 0 | `swarm_v2/core/microkernel_chat_bridge.py` | **LABELLED (G339).** THz/radix/engine_team are never imported; the pipeline is asserted in the reply text; its figures are canned strings, and `AGENT-CHAT-INTELLIGENCE.md:53` shows them to be boilerplate. |
+| `reconnaissance_daemon` | 109 | 0 → `POST /native/reconnaissance/score` | `swarm_v2/core/reconnaissance_daemon.py` | **WIRED (G339).** `fnv1a_fold` / `word_hashes` / `topic_relevance` are the only real maths of the eight; they were reachable only via `/parity/probe`. The daemon around them stays host-only. |
+| `resource_arbiter` | 19 → 46 | 0 → 3 routes | `swarm_v2/core/resource_arbiter.py` | **WIRED + MEASUREMENT REFUSED (G339).** The nine-entry size table was `MODEL_SIZES: u64 = 0`; restored with `estimate_size_gb`/`fits_budget`. `vram_used_gb: 1.12` on `/system/resources`, `/mesh` and the arbiter block was a literal — now `null` with the reason. `acquire_slot`'s unconditional grant not ported. |
 | `persona_matrix` (host_tranche copy) | 83 | 0 | — | Converged to the ported canonical in G338. |
 | `gpu_infinity_computer` (host_tranche copy) | 100 | 0 | — | Converged to the ported canonical in G337. |
 
