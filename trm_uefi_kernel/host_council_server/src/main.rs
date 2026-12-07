@@ -26,6 +26,7 @@ mod federation_probe;
 // copied from trm_uefi_kernel/src so the council can EXERCISE them rather than
 // only mentioning them in journal text.
 mod dead_paths;
+mod motion_ledger;
 mod system_modules;
 mod k3_logic;
 mod ofp_wire;
@@ -6185,7 +6186,13 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "python_active": false,
             "monad_anchor": "0x4D4F4E4144000001",
             "uptime_seconds": process_uptime_secs(),
-            "memory_kb": 32768,
+            // Same literal class as above: the key says kb but the old value (32768) was the total in MiB, and the
+            // measured total is 32,678 MiB. The old key is KEPT with the same unit it always had, now measured;
+            // the exact KiB is published beside it so the misnamed key cannot mislead twice.
+            "memory_kb": motion_ledger::total_ram_mb(),
+            "memory_total_kb": motion_ledger::total_ram_mb().map(|t| (t * 1024.0).round()),
+            "memory_kb_source": "memory_kb carries the measured total in MiB (the unit the old 32768 literal used); \
+                                 memory_total_kb is the same measurement in KiB",
             "voltage_phi_v": voltage::phi_v(),
             "cpu_clock_mhz": voltage::snapshot().clock_mhz,
             "memory_percent": voltage::snapshot().memory_percent,
@@ -6216,8 +6223,13 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "sram_patterns_count": 15,
             "python_active": false,
             "cpu_percent": voltage::read_cpu_percent().unwrap_or(0.0),
-            "memory_used_mb": (voltage::snapshot().memory_percent / 100.0 * 32768.0).round(),
-            "memory_total_mb": 32768.0,
+            // G349: this said 32768.0 and 32768 was also asserted in /health. Measured, this host reports 32,678 MiB
+            // (Get-CimInstance Win32_ComputerSystem.TotalPhysicalMemory), so both were literals of the same class as
+            // the VRAM figure G339 removed. Memory used is now derived from the measured total.
+            "memory_total_mb": motion_ledger::total_ram_mb(),
+            "memory_total_source": "measured: Get-CimInstance Win32_ComputerSystem.TotalPhysicalMemory",
+            "memory_used_mb": motion_ledger::total_ram_mb()
+                .map(|t| (voltage::snapshot().memory_percent / 100.0 * t).round()),
             "active_threads": 14,
             "l3_sram_kb": voltage::read_l3_cache_kb().unwrap_or(0)
         });
@@ -8778,6 +8790,20 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         } else if method == Method::Get && bare == "/system/dead-paths" {
             status_code = 200;
             response_json = dead_paths::table();
+        } else if bare == "/council/motions" {
+            status_code = 200;
+            response_json = motion_ledger::motions_view();
+        } else if method == Method::Post && bare == "/council/motions/sweep" {
+            let v = motion_ledger::sweep();
+            status_code = if v.get("status") == Some(&json!("ok")) { 200 } else { 503 };
+            response_json = v;
+        } else if method == Method::Post && bare == "/council/motions/verify" {
+            let v = motion_ledger::verify();
+            status_code = if v.get("ok") == Some(&json!(true)) { 200 } else { 409 };
+            response_json = v;
+        } else if method == Method::Get && bare == "/tiers/admission" {
+            status_code = 200;
+            response_json = motion_ledger::admission_view();
         } else if let Some((body, code, location)) = dead_paths::answer(&url) {
             status_code = code;
             alias_location = location.map(|s| s.to_string());

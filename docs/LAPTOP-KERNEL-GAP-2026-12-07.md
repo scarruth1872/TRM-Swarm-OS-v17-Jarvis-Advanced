@@ -176,3 +176,65 @@ would have manufactured modules. Their contents live under this tree's own names
 proves 302+`Location` / 501+owner / 404-typo are three distinct answers, and one that checks the module list length
 equals `TOTAL` equals the registry constant, the two real reads answer, and an unknown module is a 404.
 
+---
+
+# Ported next: motion ledger + measured admission (G349)
+
+The laptop's `council_expiry.rs` is 822 lines and pulls in two modules this tree does not have (`host_probe`,
+`intelligence_router`), and its tier table describes models it serves. So the **semantics** were ported into
+`motion_ledger.rs` against this tree's own ledger and this host's own measurements — not a copy of its figures.
+
+## Motion expiry
+
+| rule | how it is kept |
+|---|---|
+| history is not edited | `swarm_v2_artifacts/council_proposals.jsonl` is read, never written; expiry is a snapshot |
+| the deadline is re-derivable | `deadline = created_at + 86400`, from the motion's own timestamp and nothing else |
+| a terminal phase is closed | `CONSENSUS→sealed`, `REJECTED`, `WITHDRAWN`, `BLOCKED`; the clock cannot reopen them |
+| a missing row is not "open" | `verify` reports `missing[]` ids, and the doc for `/council/motions/verify` says a motion with no row is `unrecorded` |
+| a refusal elsewhere cannot expire a motion | state depends on the clock and the motion's timestamp only — unit-tested |
+
+Routes: `GET /council/motions` (states + counts), `POST /council/motions/sweep` (write-once snapshot
+`swarm_v2_artifacts/council_motion_expiry_<unix>.json`), `POST /council/motions/verify` (recompute every row;
+`409` when it does not match).
+
+**Measured here:** 13 motions in the ledger, all `CONSENSUS → sealed`; sweep wrote
+`council_motion_expiry_...796658760.json`; verify returned `ok: true`, `rows 13/13`, no missing, no mismatched.
+This is *our* ledger — the laptop's 665 motions are its own history and importing them would have claimed work
+this council never did.
+
+## Tier admission, with the missing half named
+
+`GET /tiers/admission` decides each model in `resource_arbiter::MODEL_SIZES` against **measured** free memory:
+
+```
+total_ram_mb   32,678.0   measured: Get-CimInstance Win32_ComputerSystem.TotalPhysicalMemory
+free_ram_mb    13,689.0   total x (1 - measured memory_percent 57.80%)
+decisions      ram_only 9 | refused_ram | unknown
+vram_ok        null       "no VRAM sensor is wired on this host"
+```
+
+No tier is reported as fully admitted, because the GPU half cannot be measured here: the payload says
+`vram_ok: null` with the reason, and `decision` distinguishes `ram_only` from `refused_ram`.
+
+## Two literals removed on the way through
+
+`/system` published `memory_total_mb: 32768.0` and derived `memory_used_mb` from that constant, and `/health`
+published `memory_kb: 32768`. **Measured, this host has 32,678 MiB** — the same class of defect as the VRAM `1.12`
+that G339 removed. Both now come from the measurement; `/health` keeps its `memory_kb` key with the same unit it
+always used (MiB), adds `memory_total_kb` (the exact KiB) and a `memory_kb_source` string so the misnamed key
+cannot mislead twice.
+
+## Verification
+
+`178` host tests (four new: deadline arithmetic with saturation, terminal phases closed, an open motion expiring
+only past its own deadline, recompute stability), E2E **29/29** with two new arms — one doing the sweep→verify
+round trip and checking every motion's `deadline == created_at + 86400`, one checking that admission's total equals
+`/system`'s measured total, that free RAM is a positive number, and that every tier reports `vram_ok: null` with a
+reason rather than a guess.
+
+## Still outstanding
+
+K3 retrieval (item 5 of the ranked plan): 4 source files plus a 732 MB fabric store and 47 MB tercode to ship, and
+a `packed_ternary` / `native_encoder` closure to build. Not started — it is a transfer-sized job, not an edit.
+

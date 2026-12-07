@@ -382,6 +382,35 @@ arm("27 per-module reads, one source each",
     and c_none == 404,
     f"total={mods.get('total')} k3={c_k3} voltage={c_vol} unknown={c_none}")
 
+# ------------------------------------------------------------------ 28. MOTION LEDGER
+# G349: expiry is derived from the ledger's own timestamp and the clock, history is never edited, and a motion
+# with no snapshot row is `unrecorded`, never `open`. The round trip proves sweep writes and verify recomputes.
+c_mot, mot = call("/council/motions", method="GET")
+ledger_lines = sum(1 for ln in (ROOT / "swarm_v2_artifacts/council_proposals.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip())
+c_sweep, sweep = call("/council/motions/sweep", payload={}, method="POST", timeout=60)
+c_ver, ver = call("/council/motions/verify", payload={}, method="POST", timeout=60)
+allowed_states = {"open", "expired", "sealed", "rejected", "withdrawn", "blocked", "unrecorded"}
+arm("28 motion ledger: sweep then verify",
+    c_mot == 200 and mot.get("count") == ledger_lines
+    and all((m.get("state_at_now") in allowed_states) and m.get("deadline") == m.get("created_at", 0) + 86400
+            for m in mot.get("motions") or [])
+    and c_sweep == 200 and bool(sweep.get("snapshot"))
+    and c_ver == 200 and ver.get("ok") is True and ver.get("missing") == [] and ver.get("rows") == ledger_lines,
+    f"motions={mot.get('count')}/{ledger_lines} sweep={sweep.get('snapshot')} verify_ok={ver.get('ok')} rows={ver.get('rows')}")
+
+# ------------------------------------------------------------------ 29. TIER ADMISSION
+# The laptop refuses tier2 on measured RAM. Here the same decision is made with this host's measurement - and the
+# GPU half is reported null with a reason, because this box has no VRAM sensor. A tier is never called admitted on
+# a measurement that was not taken.
+c_adm, adm = call("/tiers/admission", method="GET", timeout=60)
+c_sys, sysd = call("/system", method="GET")
+arm("29 tier admission is measured, and VRAM is null with a reason",
+    c_adm == 200 and isinstance(adm.get("free_ram_mb"), (int, float)) and adm.get("free_ram_mb") > 0
+    and adm.get("total_ram_mb") == sysd.get("memory_total_mb")
+    and all(t.get("vram_ok") is None and "vram_basis" in t for t in adm.get("tiers") or [])
+    and all(t.get("decision") in {"ram_only", "refused_ram", "unknown"} for t in adm.get("tiers") or []),
+    f"total={adm.get('total_ram_mb')} free={adm.get('free_ram_mb')} admitted={adm.get('admitted_ram_only')}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)
