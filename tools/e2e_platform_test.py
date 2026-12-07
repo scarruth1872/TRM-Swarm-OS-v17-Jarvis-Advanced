@@ -498,6 +498,29 @@ arm("34 ledger union: verified local leg, both numbers, no fake merge",
     f"origins={len(origins)} chain={chain.get('records')} breaks={chain.get('linkage',{}).get('breaks')} "
     f"hash_bad={audit.get('hash_recompute_bad')} claim_bad={audit.get('claim_rederive_bad')} rows={rws.get('count')}")
 
+# ------------------------------------------------------------------ 35. SCORECARD
+# G357: the fabric measures its own table instead of trusting it - every configured node is asked every capability
+# path, classified by body shape. The arm is self-contained: it asserts internal consistency and checks the LOCAL
+# capability row, so it passes with the other machines asleep. What it caught in production: three rows where the table
+# had under-declared the answering nodes (ddr.stats answered by three hosts, rails by two), and a "capability" that was
+# really just /health on any node.
+c_sc, sc = call("/fabric/scorecard", method="GET", timeout=180)
+rows = sc.get("rows") or []
+nodes = sc.get("nodes_asked") or []
+tally = sc.get("tally") or {}
+arm("35 scorecard: table measured per node, tallies self-consistent",
+    c_sc == 200 and len(rows) == sc.get("checks", 0) // max(1, len(nodes)) and len(nodes) >= 4
+    and sum(v for v in tally.values()) == sc.get("checks")
+    and all(len(r.get("measured") or []) == len(nodes) for r in rows)
+    and all(x.get("verdict") in {"ANSWERED", "CATCH_ALL", "NOT_SERVED", "REFUSED", "UNREACHABLE"}
+            for r in rows for x in (r.get("measured") or []))
+    and any(r.get("capability") == "rails.current"
+            and any(x["node"] == "NODE-001" and x["verdict"] == "ANSWERED" for x in (r.get("measured") or []))
+            for r in rows)
+    and isinstance(sc.get("broader_than_declared"), list),
+    f"rows={len(rows)} checks={sc.get('checks')} tally={json.dumps(tally)} "
+    f"broader={sc.get('broader_than_declared')}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

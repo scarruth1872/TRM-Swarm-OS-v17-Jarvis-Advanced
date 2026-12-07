@@ -637,10 +637,15 @@ pub const CAPABILITIES: &[Capability] = &[
         name: "rails.current",
         required: &[],
         optional: &[],
-        candidates: &[Candidate { node: "NODE-001", path: "/system/voltage" }],
-        basis: "the only node with a voltage reader wired (HWiNFO64 SM2 -> voltage::rails_snapshot). Measured 200 \
-                with phi_v, gate, measured, formula. When HWiNFO is not running the body says measured:false - the \
-                capability answers, the rails are null, and that is reported rather than smoothed over.",
+        candidates: &[
+            Candidate { node: "NODE-001", path: "/system/voltage" },
+            Candidate { node: "NODE-004", path: "/system/voltage" },
+        ],
+        basis: "HOST-LOCAL: each node reports its own rails (phi_v, gate, measured, formula), so the answering node is \
+                the measurement. ERRATA 2026-12-07: this row used to name NODE-001 only; the scorecard measured \
+                NODE-004 answering /system/voltage too (28,013 us), and a rails reading from another machine is not \
+                this machine's temperature. When HWiNFO is not running the body says measured:false - the capability \
+                answers, the rails are null, and that is reported rather than smoothed over.",
     },
     Capability {
         name: "tiers.admission",
@@ -658,9 +663,16 @@ pub const CAPABILITIES: &[Capability] = &[
         name: "ddr.stats",
         required: &[],
         optional: &[],
-        candidates: &[Candidate { node: "NODE-002", path: "/ddr/stats" }],
-        basis: "NODE-002 carries the antibody store: measured antibodies_loaded 1801, prevented_corruptions 279, \
-                rowhammer_mitigations 128. NODE-001 serves /ddr/scan and /ddr/learn, not /ddr/stats.",
+        candidates: &[
+            Candidate { node: "NODE-001", path: "/ddr/stats" },
+            Candidate { node: "NODE-002", path: "/ddr/stats" },
+            Candidate { node: "NODE-004", path: "/ddr/stats" },
+        ],
+        basis: "HOST-LOCAL antibody store: NODE-001 reports 7 antibodies with ddr_code_gate_enforcing, NODE-002 1801 \
+                with prevented_corruptions 279, NODE-004 its own ddr_antibody_count fields - three different stores, \
+                not one. ERRATA 2026-12-07: this row used to say NODE-001 does not serve /ddr/stats; the scorecard \
+                measured it answering in 1,736 us. The answering node is named so a count is never read as another \
+                host's.",
     },
     Capability {
         name: "council.status",
@@ -669,24 +681,38 @@ pub const CAPABILITIES: &[Capability] = &[
         candidates: &[
             Candidate { node: "NODE-001", path: "/council/status" },
             Candidate { node: "NODE-002", path: "/council/status" },
+            // Added 2026-12-07 after the scorecard measured NODE-004 answering it: each node reports its own council,
+            // so the count is that node's, and the answering node is named in the reply.
+            Candidate { node: "NODE-004", path: "/council/status" },
         ],
         basis: "both answer with real proposals (NODE-002 measured active_proposals with weighted scores). NODE-001 \
                 is preferred because its ledger is the one this process writes.",
     },
     Capability {
-        name: "bridge.health",
+        name: "node.health",
         required: &[],
         optional: &[],
-        candidates: &[Candidate { node: "NODE-003", path: "/health" }],
-        basis: "NODE-003 is a bridge and serves /health only (measured: 29 of 30 probe paths not offered). Its \
-                identity string says the bridge is the surface, not a kernel.",
+        candidates: &[
+            Candidate { node: "NODE-001", path: "/health" },
+            Candidate { node: "NODE-002", path: "/health" },
+            Candidate { node: "NODE-003", path: "/health" },
+            Candidate { node: "NODE-004", path: "/health" },
+        ],
+        basis: "LIVENESS ONLY, on any node: /health proves a listener answers and names its kernel, nothing more. \
+                Renamed from bridge.health 2026-12-07 because the scorecard measured all four nodes answering it - a \
+                capability every node satisfies is a liveness check, not a capability, and calling it one inflated \
+                the table.",
     },
     Capability {
         name: "fabric.status",
         required: &[],
         optional: &[],
-        candidates: &[Candidate { node: "NODE-001", path: "/fabric/status" }],
-        basis: "the fabric view itself; served where /fabric/status is implemented (this node).",
+        candidates: &[
+            Candidate { node: "NODE-001", path: "/fabric/status" },
+            Candidate { node: "NODE-004", path: "/fabric/status" },
+        ],
+        basis: "the fabric view itself, one per node that runs the fabric surface (NODE-001 and NODE-004 as of the \
+                2026-12-07 port; the scorecard measured both answering). Each view lists that node's own peers.",
     },
 ];
 
@@ -804,6 +830,131 @@ pub fn route_as(cap_name: &str, args: &Value, from: &str) -> (Value, u16) {
     )
 }
 
+
+// ============================================================================================
+// Scorecard: the table measured, not declared.
+// ============================================================================================
+//
+// `/fabric/capabilities` says which node SHOULD answer a capability. This asks every node the question and reports
+// what actually came back - ANSWERED, CATCH_ALL, NOT_SERVED or UNREACHABLE - with the measured latency. It is the
+// difference between a plan and an inventory, applied to the fabric's own claims, including this node's.
+
+static SCORECARD_CACHE: Mutex<Option<(Instant, Value)>> = Mutex::new(None);
+const SCORECARD_TTL: Duration = Duration::from_secs(30);
+
+/// Fill a capability's probe path with defaults so the check itself is repeatable and cheap.
+pub fn probe_path(cap: &Capability) -> String {
+    let mut path = cap.candidates.first().map(|c| c.path).unwrap_or("/").to_string();
+    path = path.replace("{q}", "fabric").replace("{k}", "1");
+    path
+}
+
+fn classify(code: u16, body: &str) -> &'static str {
+    if is_catch_all(body) {
+        "CATCH_ALL"
+    } else if code == 200 {
+        "ANSWERED"
+    } else if matches!(code, 404 | 405 | 501) {
+        "NOT_SERVED"
+    } else {
+        "REFUSED"
+    }
+}
+
+fn compute_scorecard() -> Value {
+    let me = {
+        let path = format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"));
+        std::fs::read_to_string(path)
+            .ok()
+            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+            .and_then(|v| v.get("self").and_then(|s| s.as_str()).map(|s| s.to_string()))
+            .unwrap_or_else(|| "NODE-001".to_string())
+    };
+    let peers = peers();
+    let token = token();
+    let mut rows: Vec<Value> = Vec::new();
+    let mut tally = json!({"ANSWERED": 0, "CATCH_ALL": 0, "NOT_SERVED": 0, "REFUSED": 0, "UNREACHABLE": 0});
+
+    for cap in CAPABILITIES {
+        let path = probe_path(cap);
+        let mut measured: Vec<Value> = Vec::new();
+        // Ask EVERY configured node the same question, not only the declared candidates: a node that can answer a
+        // capability it was not credited with is exactly what a static table cannot tell you.
+        for peer in &peers {
+            let host = if peer.id.eq_ignore_ascii_case(&me) { "127.0.0.1".to_string() } else { peer.ip.clone() };
+            let t0 = Instant::now();
+            let (verdict, code) = match request_once_timeout(&host, "GET", &path, &token, "", &[], Duration::from_secs(20)) {
+                Ok((c, body)) => (classify(c, &body).to_string(), json!(c)),
+                Err(_) => ("UNREACHABLE".to_string(), Value::Null),
+            };
+            let latency = t0.elapsed().as_micros() as u64;
+            if let Some(n) = tally.get_mut(&verdict).and_then(|v| v.as_u64()) {
+                tally[&verdict] = json!(n + 1);
+            }
+            measured.push(json!({
+                "node": peer.id,
+                "declared": cap.candidates.iter().any(|c| c.node.eq_ignore_ascii_case(&peer.id)),
+                "verdict": verdict,
+                "status_code": code,
+                "latency_us": latency,
+            }));
+        }
+        let answered_by: Vec<&str> = measured
+            .iter()
+            .filter(|m| m["verdict"] == json!("ANSWERED"))
+            .filter_map(|m| m["node"].as_str())
+            .collect();
+        let declared_ok = cap
+            .candidates
+            .iter()
+            .all(|c| answered_by.iter().any(|a| a.eq_ignore_ascii_case(c.node)));
+        rows.push(json!({
+            "capability": cap.name,
+            "path": path,
+            "declared_candidates": cap.candidates.iter().map(|c| c.node).collect::<Vec<_>>(),
+            "measured": measured,
+            "answered_by": answered_by,
+            "declared_candidates_all_answered": declared_ok,
+        }));
+    }
+
+    let checks: u64 = tally.as_object().map(|o| o.values().filter_map(|v| v.as_u64()).sum()).unwrap_or(0);
+    json!({
+        "rows": rows,
+        "checks": checks,
+        "tally": tally,
+        "nodes_asked": peers.iter().map(|p| p.id.clone()).collect::<Vec<_>>(),
+        "disagreements": rows.iter().filter(|r| r["declared_candidates_all_answered"] == json!(false)).count(),
+        // Rows where a node answered but the table did not credit it: the table was incomplete, which is the failure
+        // mode a static capability list has and this endpoint exists to expose.
+        "broader_than_declared": rows
+            .iter()
+            .filter(|r| r["measured"].as_array().map(|m| m.iter().any(|x| x["verdict"] == json!("ANSWERED") && x["declared"] == json!(false))).unwrap_or(false))
+            .map(|r| r["capability"].clone())
+            .collect::<Vec<_>>(),
+        "basis": "every configured node is asked every capability path with default args, once, and classified by body \
+                  shape with the measured latency. A capability is not 'available' because this table says so; it is \
+                  available on the nodes whose row reads ANSWERED right now",
+        "checked_at": now_unix(),
+    })
+}
+
+/// `GET /fabric/scorecard` - the fabric measuring its own table. Cached 30 s: it is (capabilities x nodes) requests.
+pub fn scorecard() -> Value {
+    let mut guard = match SCORECARD_CACHE.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    if let Some((at, v)) = guard.as_ref() {
+        if at.elapsed() < SCORECARD_TTL {
+            return v.clone();
+        }
+    }
+    let v = compute_scorecard();
+    *guard = Some((Instant::now(), v.clone()));
+    v
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -910,5 +1061,23 @@ mod tests {
         assert_eq!(encode_component("a b&c=d"), "a%20b%26c%3Dd");
         assert_eq!(encode_component("ternary"), "ternary");
         assert_eq!(encode_component("φ"), "%CF%86");
+    }
+
+    #[test]
+    fn probe_paths_are_filled_with_defaults_never_placeholders() {
+        for cap in CAPABILITIES {
+            let p = probe_path(cap);
+            assert!(!p.contains('{'), "{} probe path still has a placeholder: {}", cap.name, p);
+            assert!(p.starts_with('/'), "{} probe path is not a path", cap.name);
+        }
+    }
+
+    #[test]
+    fn classification_is_by_body_shape() {
+        assert_eq!(classify(200, r#"{"status":"ok"}"#), "CATCH_ALL");
+        assert_eq!(classify(200, r#"{"phi_v":0.4}"#), "ANSWERED");
+        assert_eq!(classify(404, r#"{"error":"not found"}"#), "NOT_SERVED");
+        assert_eq!(classify(501, ""), "NOT_SERVED");
+        assert_eq!(classify(401, r#"{"error":"unauthorized"}"#), "REFUSED");
     }
 }

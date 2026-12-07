@@ -56,6 +56,7 @@ pub fn handle(method: &Method, url: &str, request: &mut Request) -> Option<(Valu
             Some((crate::fabric_dispatch::journal(limit), 200))
         }
         "/fabric/ledger" if get => Some((crate::fabric_ledger::union(), 200)),
+        "/fabric/scorecard" if get => Some((crate::fabric_dispatch::scorecard(), 200)),
         "/fabric/ledger/rows" if get => {
             let limit = qp(url, "limit").and_then(|s| s.parse::<usize>().ok()).unwrap_or(20);
             let since = qp(url, "since").and_then(|s| s.parse::<i64>().ok());

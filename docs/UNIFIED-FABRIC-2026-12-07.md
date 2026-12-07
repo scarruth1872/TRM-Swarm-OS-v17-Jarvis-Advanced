@@ -358,3 +358,61 @@ kernel. The four new modules stay dormant if the two insertions are removed.
 | ledger union with per-origin verification | two real legs (one LOCAL-verified, one PEER_REPORTED), two honest gaps |
 | a merged ledger | still not claimed — the two legs have different row identities and clocks |
 
+---
+
+# The fabric measures itself (G357) — scorecard, and three errata it produced
+
+`GET /fabric/scorecard` asks **every configured node** every capability path (default args, once), classifies the answer
+by body shape and reports the measured latency. 8 capabilities × 4 nodes = **32 checks**.
+
+```json
+{"checks": 32,
+ "tally": {"ANSWERED": 18, "CATCH_ALL": 5, "NOT_SERVED": 9, "REFUSED": 0, "UNREACHABLE": 0},
+ "broader_than_declared": [],
+ "disagreements": 0}
+```
+
+`disagreements` counts capabilities where a **declared** candidate did not answer. `broader_than_declared` names rows
+where a node answered but the table had not credited it — the failure mode a static capability list has.
+
+## What it caught, on first run
+
+| finding | measured | correction |
+|---|---|---|
+| `ddr.stats` was declared unique to NODE-002 | **three** nodes answer it: NODE-001 (7 antibodies, gate enforcing), NODE-002 (1801), NODE-004 (its own `ddr_antibody_count`) | row rewritten as HOST-LOCAL with three candidates and an errata naming the old claim |
+| `rails.current` was declared NODE-001-only | NODE-004 answers `/system/voltage` too (28,013 us) | second candidate added; basis states a rails reading from another machine is not this machine's temperature |
+| `bridge.health` | all four nodes answered — the path is `/health`, i.e. liveness | renamed **`node.health`**, basis says it proves a listener answers, nothing more |
+| `council.status`, `fabric.status` | NODE-004 answered, undeclared | candidates added |
+
+`broader_than_declared` went `["council.status","fabric.status"]` → `[]` after the corrections, which is exactly what
+that field is for: it fires when the table drifts behind the machines again.
+
+## Two deployment hazards, both real, both fixed in the deploy script
+
+1. **The watchdog resurrects a supervisor mid-restart.** Stopping only `TRM-Swarm-Supervisor` let
+   `TRM-Swarm-Supervisor-Watchdog` relaunch one, so **two supervisors ran**: one with stale binds (loopback only)
+   driving the *old* release while `current.json` named the new one. The deploy now stops the watchdog first, holds it
+   down for the whole window, and starts it last.
+2. **A stale glue file looks exactly like a missing route.** The laptop served `/fabric/ledger` but 404'd
+   `/fabric/scorecard`, because `fabric_dispatch.rs` had been re-shipped while `fabric_port.rs` (the route glue) had
+   not. Both files now ship together, and the deploy script asserts the new route answers before calling the stage done.
+
+## Both nodes, same measurement
+
+```
+desktop  /fabric/scorecard   32 checks · 18 ANSWERED · 5 CATCH_ALL · 9 NOT_SERVED · broader []
+laptop   /fabric/scorecard   32 checks · 18 ANSWERED · 5 CATCH_ALL · 9 NOT_SERVED · broader []
+desktop → laptop signed send of /fabric/scorecard    ANSWERED_VERIFIED  verified=true  32,579 us
+```
+
+Two independent measurements of the same fabric agreeing, and a signed envelope carrying one node's scorecard back to
+the other with its signature checked.
+
+## What the scorecard proves about "operate as one"
+
+Only two capabilities are **node-unique** (`k3.retrieve`, `k3.status` → NODE-004). The rest are **host-local reads**
+(rails, antibody store, admission, council) that every node can answer *about itself*, plus liveness. That is the honest
+shape of this federation: one shared retrieval corpus on the field laptop, and four machines each reporting its own
+hardware truth. A capability call must therefore name the node it means for host-local data — the router reports which
+node answered, and `tiers.admission` / `ddr.stats` say so in their basis.
+

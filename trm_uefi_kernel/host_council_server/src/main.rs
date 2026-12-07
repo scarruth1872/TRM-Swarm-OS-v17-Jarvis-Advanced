@@ -5109,6 +5109,11 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             response_json = v;
         }
 
+    } else if method == Method::Get && (url == "/fabric/scorecard" || url == "/fabric/scorecard/") {
+        // G357: the table measured, not declared - every node asked every capability path, classified by body shape.
+        status_code = 200;
+        response_json = fabric_dispatch::scorecard();
+
     } else if method == Method::Get && url.starts_with("/fabric/ledger/rows") {
         // G355: this node's own records with provenance. A peer running the same route gives a union rows to union.
         let limit = url

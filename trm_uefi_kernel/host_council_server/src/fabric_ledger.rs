@@ -291,9 +291,21 @@ pub fn union() -> Value {
 
 /// `GET /fabric/ledger/rows?limit=N&since=ID` - this node's own records, with provenance per row.
 pub fn rows(limit: usize, since: Option<i64>) -> Value {
-    let text = match std::fs::read_to_string(repo(COUNCIL_LEDGER_REL)) {
+    let store_path = repo(COUNCIL_LEDGER_REL);
+    let text = match std::fs::read_to_string(&store_path) {
         Ok(t) => t,
-        Err(e) => return json!({"status": "UNAVAILABLE", "error": format!("read: {e}")}),
+        Err(e) => {
+            return json!({
+                "origin": self_node(),
+                "status": "UNAVAILABLE",
+                "store": {"path": store_path, "present": false},
+                "error": format!("read: {e}"),
+                // A peer reading zero rows must be able to tell "no rows" from "no store on this node".
+                "why": "this node has no council ledger store at that path (measured on the field laptop: its records                         live in swarm_v2_artifacts/*.jsonl instead), so zero rows is an absent store, not an empty one",
+                "rows": [],
+                "count": 0,
+            })
+        }
     };
     let arr: Vec<Value> = serde_json::from_str::<Value>(&text)
         .ok()
@@ -320,6 +332,7 @@ pub fn rows(limit: usize, since: Option<i64>) -> Value {
     picked.reverse();
     json!({
         "origin": self_node(),
+        "store": {"path": store_path, "present": true},
         "count": picked.len(),
         "rows": picked,
         "basis": "tail of the council ledger with provenance; peers may implement the same route and then a union has \

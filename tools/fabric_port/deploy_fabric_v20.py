@@ -61,12 +61,19 @@ def main() -> int:
     cur.write_text(json.dumps(obj, indent=1) + "\n", encoding="utf-8")
     print("   " + json.dumps(obj)[:160])
 
-    print("== 4. restart the supervisor generation")
+    print("== 4. restart the supervisor generation (watchdog FIRST, or it resurrects a second one)")
+    # Measured 2026-12-07: stopping only the supervisor let TRM-Swarm-Supervisor-Watchdog relaunch one mid-restart, so
+    # two supervisors ran - one with stale binds (loopback only) driving the OLD release while current.json named the
+    # new one. The watchdog must be down for the whole window.
+    for task in ("TRM-Swarm-Supervisor-Watchdog", "TRM-Swarm-Supervisor"):
+        ps(f"Stop-ScheduledTask -TaskName '{task}' -ErrorAction SilentlyContinue")
     ps("Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -match 'swarm_supervisor' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
     time.sleep(3)
     ps("Get-Process host_council_server -ErrorAction SilentlyContinue | Stop-Process")
     time.sleep(3)
     ps("Start-ScheduledTask -TaskName 'TRM-Swarm-Supervisor'")
+    time.sleep(5)
+    ps("Start-ScheduledTask -TaskName 'TRM-Swarm-Supervisor-Watchdog'")
     for i in range(40):
         time.sleep(2)
         out = ps("try { (Invoke-RestMethod -TimeoutSec 3 -Uri 'http://127.0.0.1:8022/health').kernel } catch { '' }").strip()
@@ -74,6 +81,8 @@ def main() -> int:
             print(f"   health after {(i + 1) * 2}s: {out}")
             break
 
+    n_sup = ps("(Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -match 'swarm_supervisor' }).Count")
+    print(f"   supervisors running: {n_sup.strip()}")
     print("== 5. running binary + listeners")
     print("   " + ps("(Get-Process host_council_server -ErrorAction SilentlyContinue | ForEach-Object { $_.Id.ToString() + ' ' + $_.Path }) -join \"`n   \"").strip())
     print("   " + ps("(Get-NetTCPConnection -State Listen -LocalPort 8022 -ErrorAction SilentlyContinue | ForEach-Object { $_.LocalAddress + ':8022' }) -join ', '").strip())
