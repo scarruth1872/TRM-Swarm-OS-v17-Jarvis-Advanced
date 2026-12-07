@@ -578,6 +578,24 @@ arm("37 self-filing: filing, refused false seal, measured seal",
     f"filed=#{probe_id} refuse={c_no} sealed={c_yes} again={c_again} rows={len(rows)} "
     f"ticks={st.get('ticks_recorded')} open={st.get('open_motions')}")
 
+# ------------------------------------------------------------------ 38. FEDERATION AUTONOMY
+# G360: one loop sees the whole federation. Each node is asked its own /autonomy/status (read-only); this node's entry is
+# read in process because a node cannot ask ITSELF over HTTP from inside its own handler (measured: the nested call never
+# connects). The arm asserts the view is honest rather than flattering: a catch-all node and a node with no loop are
+# reported as NOT running a loop, never as quiet and healthy, and this node's own entry must carry real numbers.
+c_ag, ag = call("/fabric/autonomy", method="GET", timeout=150)
+nodes = ag.get("nodes") or []
+self_node = next((n for n in nodes if n.get("self") is True), {})
+arm("38 federation autonomy: every node's own loop, honestly graded",
+    c_ag == 200 and len(nodes) >= 2
+    and self_node.get("reachable") is True and self_node.get("source") == "in-process"
+    and (self_node.get("autonomy") or {}).get("ticks") is not None
+    and all(("reachable" in n) and (("autonomy" in n) or ("why" in n)) for n in nodes)
+    and all(not (n.get("catch_all") and n.get("reachable")) for n in nodes)
+    and ag.get("loops_running", 0) >= 1,
+    f"reporting={ag.get('reporting')} loops={ag.get('loops_running')} "
+    f"findings={ag.get('nodes_with_findings')} knt={list((ag.get('finding_kinds') or {}).keys())}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

@@ -973,6 +973,35 @@ pub fn scorecard() -> Value {
 }
 
 
+
+// ============================================================================================
+// Primitive for the federation-wide autonomy view
+// ============================================================================================
+//
+// The view itself is composed in `self_filing`, which owns this node's own status: a node cannot ask ITSELF over HTTP
+// from inside its own request handler (measured 2026-12-07 - the nested call never connects, exactly like the earlier
+// self-dispatch defect), so the local entry is read in-process and only the peers go over the wire.
+
+/// Every other configured node, as (id, ip). Never includes this node: a node asking itself is the bug above.
+pub fn other_nodes() -> Vec<(String, String)> {
+    let me = self_id();
+    peers()
+        .into_iter()
+        .filter(|p| !p.id.eq_ignore_ascii_case(&me))
+        .map(|p| (p.id, p.ip))
+        .collect()
+}
+
+/// One read-only GET against a peer, with an explicit budget. Used by the autonomy view and the ledger union.
+pub fn peer_get(ip: &str, path: &str, secs: u64) -> Result<(u16, String), String> {
+    probe_with_timeout(ip, path, secs)
+}
+
+/// True when a body is the constant a catch-all node returns to every path, so its "answer" carries no information.
+pub fn looks_like_catch_all(body: &str) -> bool {
+    is_catch_all(body)
+}
+
 // ============================================================================================
 // Drift watch: the scorecard re-measured on a clock, and the DIFFERENCE reported.
 // ============================================================================================
@@ -1133,6 +1162,9 @@ fn watch_once(interval_secs: u64) {
         (runs, changes)
     };
     drift_record(runs, &cur, &changes);
+    // Refresh the federation's autonomy view too (cached 60 s) so a filing pass can see a peer's findings without asking
+    // on every tick. Composed in self_filing because this node's own entry is read in process.
+    let _ = crate::self_filing::federation_view();
     if !changes.is_empty() {
         // A change nobody files is a line in a file. Bounded to three passes so a burst of events files its motions
         // without letting one bad minute flood the ledger.

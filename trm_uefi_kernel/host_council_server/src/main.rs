@@ -5113,6 +5113,10 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
     } else if method == Method::Get && (url == "/fabric/drift" || url == "/fabric/drift/") {
         status_code = 200;
         response_json = fabric_dispatch::drift();
+    } else if method == Method::Get && (url == "/fabric/autonomy" || url == "/fabric/autonomy/") {
+        // One loop, whole federation: every node's own autonomy status, read-only over the fabric.
+        status_code = 200;
+        response_json = self_filing::federation_view();
     } else if method == Method::Post && (url == "/fabric/drift/run" || url.starts_with("/fabric/drift/run?")) {
         // Measure now: the same pass the clock runs, so an operator or a test does not have to wait for an interval.
         status_code = 200;

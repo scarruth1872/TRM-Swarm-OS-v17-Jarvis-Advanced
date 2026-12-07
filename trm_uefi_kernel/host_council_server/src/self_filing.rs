@@ -108,12 +108,186 @@ pub fn findings_from(drift: &Value, sc: Option<&Value>, me: &str) -> Vec<Value> 
     out
 }
 
-/// What the platform measured, as motions it should file. Reads only the drift state and the CACHED scorecard, so a
-/// finding never costs cross-node calls and an unmeasured fabric never produces invented findings.
+/// Findings that belong to a PEER, read from that node's own autonomy status.
+///
+/// These are not filed as if they were ours. One motion per node asks for an ownership decision, because a peer's loop
+/// already owns its own findings - copying them into this ledger would give one platform two ledgers for one problem,
+/// which is the defect the platform's own AUDIT-02 motion names.
+pub fn peer_findings_from(agg: &Value, me: &str) -> Vec<Value> {
+    let mut out: Vec<Value> = Vec::new();
+    let Some(nodes) = agg.get("nodes").and_then(|n| n.as_array()) else { return out };
+    for n in nodes {
+        if n.get("self") == Some(&json!(true)) || n.get("reachable") != Some(&json!(true)) {
+            continue;
+        }
+        let node = s_of(n, "node");
+        let a = n.get("autonomy").cloned().unwrap_or(json!({}));
+        let findings = a.get("findings").and_then(|f| f.as_u64()).unwrap_or(0);
+        if findings == 0 {
+            continue;
+        }
+        let kinds: Vec<String> = a
+            .get("finding_kinds")
+            .and_then(|k| k.as_array())
+            .map(|ks| ks.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+            .unwrap_or_default();
+        let kind_list = if kinds.is_empty() { "kinds not published".to_string() } else { kinds.join(", ") };
+        out.push(json!({
+            "signature": format!("peer_findings|{node}|{kind_list}"),
+            "topic": format!("Decide ownership of {findings} open finding(s) on {node}: it reports {kind_list} and its own loop owns them"),
+            "category": "Federation",
+            "basis": format!("read from {node}'s own /autonomy/status by {me} over the fabric: findings={findings}, kinds=[{kind_list}], state={}",
+                             a.get("state").and_then(|x| x.as_str()).unwrap_or("unknown")),
+            "boundary": format!("{node}'s loop owns its findings; acting on them from here would need that node's routes, and copying them into this ledger would give one platform two ledgers for one problem"),
+        }));
+    }
+    out
+}
+
+/// What the platform measured, as motions it should file. Reads only the drift state, the CACHED scorecard and the
+/// CACHED autonomy aggregate, so a finding never costs cross-node calls and an unmeasured fabric never produces
+/// invented findings.
 pub fn findings() -> Vec<Value> {
     let drift = fabric_dispatch::drift();
     let sc = fabric_dispatch::scorecard_cached();
-    findings_from(&drift, sc.as_ref(), &fabric_dispatch::self_id())
+    let mut out = findings_from(&drift, sc.as_ref(), &fabric_dispatch::self_id());
+    if let Some(agg) = federation_cached() {
+        out.extend(peer_findings_from(&agg, &fabric_dispatch::self_id()));
+    }
+    out
+}
+
+fn normalize_status(v: &Value) -> Value {
+    let findings_now = v.get("findings_now").and_then(|x| x.as_u64());
+    let escalations = v.get("escalations").and_then(|x| x.as_array()).map(|a| a.len() as u64);
+    let kinds: Vec<String> = v
+        .get("escalations")
+        .and_then(|x| x.as_array())
+        .map(|a| a.iter().filter_map(|e| e.get("finding").and_then(|f| f.as_str()).map(|s| s.to_string())).collect())
+        .unwrap_or_default();
+    let motions_filed = v
+        .get("motions_filed_total")
+        .and_then(|x| x.as_u64())
+        .or_else(|| v.get("motions_filed").and_then(|x| x.as_array()).map(|a| a.len() as u64))
+        .or_else(|| v.get("motions_filed").and_then(|x| x.as_u64()));
+    json!({
+        "state": v.get("status").and_then(|x| x.as_str()),
+        "ticks": v.get("ticks_recorded").and_then(|x| x.as_u64()),
+        "motions_filed": motions_filed,
+        "open_motions": v.get("open_motions").and_then(|x| x.as_u64()),
+        "findings": findings_now.or(escalations),
+        "findings_source": if findings_now.is_some() { "findings_now" } else if escalations.is_some() { "escalations" } else { "absent" },
+        "finding_kinds": kinds,
+        "interval_secs": v.get("interval_secs").and_then(|x| x.as_u64()),
+    })
+}
+
+static FEDERATION_CACHE: std::sync::Mutex<Option<(std::time::Instant, Value)>> = std::sync::Mutex::new(None);
+const FEDERATION_TTL: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// `GET /fabric/autonomy` - what every node's own loop says, in its own numbers.
+///
+/// This node's entry is read IN PROCESS; peers are asked over the fabric, read-only. A peer that is unreachable, answers
+/// with a catch-all constant, or publishes no ticks/findings/filings is reported as not running a loop rather than as a
+/// node in good health - silence from a node that never measured is not a clean bill.
+pub fn federation_view() -> Value {
+    // NEVER hold this lock while computing. The local entry runs status(), which runs findings(), which reads this same
+    // cache: std::sync::Mutex is not reentrant, so the first version of this function deadlocked the request for 120 s
+    // (measured: curl http=000, no body). Compute unlocked, then publish.
+    if let Some(v) = federation_cached() {
+        return v;
+    }
+    let v = compute_federation_view();
+    if let Ok(mut g) = FEDERATION_CACHE.lock() {
+        *g = Some((std::time::Instant::now(), v.clone()));
+    }
+    v
+}
+
+fn compute_federation_view() -> Value {
+    let me = fabric_dispatch::self_id();
+    let mut nodes: Vec<Value> = vec![json!({
+        "node": me,
+        "self": true,
+        "reachable": true,
+        "runs_a_loop": true,
+        "source": "in-process",
+        "autonomy": normalize_status(&status()),
+    })];
+    for (id, ip) in fabric_dispatch::other_nodes() {
+        let t0 = std::time::Instant::now();
+        match fabric_dispatch::peer_get(&ip, "/autonomy/status", 15) {
+            Ok((200, body)) => {
+                if fabric_dispatch::looks_like_catch_all(&body) {
+                    nodes.push(json!({
+                        "node": id, "self": false, "reachable": false, "catch_all": true,
+                        "latency_us": t0.elapsed().as_micros() as u64,
+                        "why": "the node answers every path with a constant payload; its reply carries no autonomy state",
+                    }));
+                    continue;
+                }
+                let v: Value = serde_json::from_str(&body).unwrap_or(json!({}));
+                let norm = normalize_status(&v);
+                let has_loop = norm.get("ticks").and_then(|x| x.as_u64()).is_some()
+                    || norm.get("findings").and_then(|x| x.as_u64()).is_some()
+                    || norm.get("motions_filed").and_then(|x| x.as_u64()).is_some();
+                nodes.push(json!({
+                    "node": id, "self": false, "reachable": has_loop, "runs_a_loop": has_loop,
+                    "source": "over the fabric",
+                    "latency_us": t0.elapsed().as_micros() as u64,
+                    "autonomy": norm,
+                    "why": if has_loop { Value::Null } else { json!("answered, but published no ticks, findings or filings - not a loop") },
+                }));
+            }
+            Ok((code, _)) => nodes.push(json!({
+                "node": id, "self": false, "reachable": false,
+                "latency_us": t0.elapsed().as_micros() as u64, "status_code": code,
+                "why": "answered, but not with an autonomy status - it does not run a loop",
+            })),
+            Err(e) => nodes.push(json!({
+                "node": id, "self": false, "reachable": false,
+                "latency_us": t0.elapsed().as_micros() as u64, "why": e,
+            })),
+        }
+    }
+    let reporting = nodes.iter().filter(|n| n["reachable"] == json!(true)).count();
+    let with_findings: Vec<String> = nodes
+        .iter()
+        .filter(|n| n["autonomy"]["findings"].as_u64().unwrap_or(0) > 0)
+        .filter_map(|n| n["node"].as_str().map(|s| s.to_string()))
+        .collect();
+    let mut kinds: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+    for n in &nodes {
+        if let Some(ks) = n["autonomy"]["finding_kinds"].as_array() {
+            for k in ks {
+                if let Some(s) = k.as_str() {
+                    *kinds.entry(s.to_string()).or_insert(0) += 1;
+                }
+            }
+        }
+    }
+    json!({
+        "nodes": nodes,
+        "reporting": reporting,
+        "loops_running": nodes.iter().filter(|n| n["runs_a_loop"] == json!(true)).count(),
+        "nodes_with_findings": with_findings,
+        "finding_kinds": kinds,
+        "basis": "this node's entry is read in process and each peer is asked its own /autonomy/status, read-only. A                   node that does not answer, answers with a catch-all constant, or publishes no ticks/findings/filings                   is reported as not running a loop - never as quiet and healthy",
+        "checked_at": motion_ledger::now(),
+    })
+}
+
+
+/// The cached view, without asking anyone: the filing loop must not cost cross-node calls per tick.
+pub fn federation_cached() -> Option<Value> {
+    let guard = match FEDERATION_CACHE.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    match guard.as_ref() {
+        Some((at, v)) if at.elapsed() < FEDERATION_TTL => Some(v.clone()),
+        _ => None,
+    }
 }
 
 fn ticks_path() -> std::path::PathBuf {
@@ -262,6 +436,22 @@ mod tests {
             assert!(basis.len() > 20, "finding {topic} has no measured basis: {f}");
             assert!(!boundary.trim().is_empty(), "finding {topic} names no boundary, so it could be sealed falsely");
         }
+    }
+
+    #[test]
+    fn a_peer_with_findings_becomes_a_motion_about_ownership_not_a_copy() {
+        let agg = serde_json::json!({"nodes": [
+            {"node": "NODE-001", "self": true, "reachable": true, "autonomy": {"findings": 3, "finding_kinds": ["x"]}},
+            {"node": "NODE-004", "self": false, "reachable": true,
+             "autonomy": {"state": "AWAKE", "findings": 3, "finding_kinds": ["goals_overdue", "isolated_domains"]}},
+            {"node": "NODE-002", "self": false, "reachable": false}
+        ]});
+        let f = peer_findings_from(&agg, "NODE-001");
+        assert_eq!(f.len(), 1, "only reachable peers with findings, and never this node itself: {f:?}");
+        let topic = s_of(&f[0], "topic");
+        assert!(topic.contains("NODE-004") && topic.contains("goals_overdue"), "topic must name the node and its kinds: {topic}");
+        assert!(s_of(&f[0], "boundary").contains("owns its findings"), "the boundary must say the peer owns them");
+        assert!(!topic.contains("NODE-002"), "an unreachable node's silence is not a finding");
     }
 
     #[test]

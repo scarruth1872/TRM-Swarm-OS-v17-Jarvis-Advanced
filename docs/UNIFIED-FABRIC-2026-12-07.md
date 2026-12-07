@@ -555,3 +555,66 @@ the *cause* of its disappearance is still unread, so the motions stay open until
 | the laptop's loop and this one | not federated: its findings are its own, ours are the fabric's |
 | the four open restore-motions | need a cause from the peer's log, which is exactly why they cannot be sealed from here |
 
+---
+
+# One loop, whole federation (G360) — and the note the other agent left
+
+## `GET /fabric/autonomy`
+
+Every node is asked its own `/autonomy/status`, **read-only**. This node's entry is read **in process**; peers are read
+over the fabric. A peer is graded honestly: unreachable, catch-all, or "answered but published no ticks/findings/filings"
+all mean **not running a loop** — never "quiet and healthy".
+
+```
+NODE-001  loop=YES (in-process) ticks=9  filed=8  open=4  findings=0
+NODE-002  NOT-A-LOOP  catch_all=true   "answers every path with a constant payload"
+NODE-003  NOT-A-LOOP  "answered, but not with an autonomy status"
+NODE-004  NOT-A-LOOP  "connect: connection timed out"   <- loopback-only, see below
+reporting 1 · loops_running 1 · endpoint answers in 1.68 s
+```
+
+Peer findings become **one ownership motion per node**, not copies: *"Decide ownership of N findings on NODE-004: it
+reports goals_overdue, isolated_domains… and its own loop owns them"*, with the boundary saying that acting from here
+would need that node's routes and that copying them here would give one platform two ledgers for one problem.
+
+## Two defects this cost, both silent
+
+1. **A node cannot ask itself over HTTP from inside its own handler.** The self entry never connected (`A connection
+   attempt failed…`) and reported **this node** unreachable. Fixed by composing the local entry in process.
+2. **`std::sync::Mutex` is not reentrant.** The first in-process version held the federation cache lock while the local
+   entry called `findings()`, which reads the same cache — the endpoint **hung for 120 s** (`curl http=000`, no body).
+   Fixed by computing unlocked and publishing afterwards; the ordering is commented in the code.
+3. **A catch-all was accepted as a loop.** NODE-002 replies `{"status":"ok"}` to everything, and the first version read
+   that as a healthy node with no findings — a manufactured clean bill of health from a node that never measured. It is
+   now rejected by body shape.
+
+## The note from the laptop's Hermes: `docs/FABRIC_UNIFICATION_MAP.md` (13:55)
+
+Written so the two agents do not collide on the vector stores. Its operative constraints, taken as given because every
+number in it is a real call or file read:
+
+- **Canonical store:** `swarm_v2_nand_fabric.turbovec`, **51,380,686 B / 206,739 vectors**, written 03:01. `.k3` is
+  **767,616,965 B** and `/k3/overlap` cannot read it, so **neither is authoritative until a k3-aware reader exists**.
+- **13 encoder variants share 101 MB with the canonical store and have zero unique vectors** — they are history of an
+  encoder experiment, not domains.
+- **`swarm_v2_bioassay.turbovec` (597,430 vectors, jaccard 0.0) is genuinely separate** and stays.
+- **Do not re-embed.** And do not let `k3_retrieval.rs`'s fallback land on a **2,180-vector** variant: it answers in the
+  same shape as a 206,739-vector store, i.e. a plausible answer from 1% of the corpus.
+
+Nothing in this desktop's work touches those files; `/fabric/autonomy` only reads a peer's route.
+
+## The collision that is happening anyway (not from my side)
+
+The laptop rebuilt at **14:39:46** (`eb209553`, source `bindingdb.rs` touched 14:36) and launched the kernel **directly**
+at **14:39:49** — the supervisor log has nothing after 14:00:48 — so it listens on **127.0.0.1 only**. Its `current.json`
+and `config/trm_binds.json` are both correctly written (no BOM) and name the tailnet bind; the process simply was not
+started through the supervisor that applies them.
+
+Consequence, measured: the fabric reports NODE-004 **NOT-A-LOOP / timed out**, so its five findings
+(`goals_overdue`, `isolated_domains`, `voltage_unavailable`, `modules_unreachable`, `graph_static`) cannot be filed as
+ownership motions from here yet.
+
+**I did not restart it**: their Hermes was at 2.08 s CPU / 5 s with a fresh build, and killing a peer's process mid-work
+is the collision this note exists to prevent. The repair when their agent is idle is the documented port-free restart,
+which rebinds loopback **and** the tailnet.
+
