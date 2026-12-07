@@ -58,5 +58,20 @@ and `tools/e2e_platform_test.py` arm 23 fails if one comes back:
 **501 NOT_IMPLEMENTED** with the reason: a write that reports success without an effect is worse than one that
 refuses, and there is no watchdog or self-healing loop in this process to toggle.
 
-Not touched: `/swarm/spatial/entanglement` reports coherence values (0.998, 0.995, 0.999) that no interferometer
-here produced.
+`GET /swarm/spatial/entanglement` published `coherence` 0.998 / 0.995 / 0.999 with states like
+`BELL_STATE_PHI_PLUS`, attributed to `Archi`/`Shield`, `Logic`/`Verify`, `THzGateway`/`Pulse` — three pairs chosen
+by hand, three numbers with no source. **Fixed in G342.** Agents cannot be entangled in any sense this host can
+measure, but their *decisions* can be correlated, and that is measurable from `data/council_votes.jsonl`: for every
+pair, over the proposals **both** voted on (minimum 3), the endpoint now reports raw agreement, the agreement two
+independent agents with the same marginals would score, and the chance-corrected excess (`kappa`), ranked by
+`kappa` because raw agreement is dominated by the base rate.
+
+Live, from 40 proposals × 14 agents (91 pairs scored): `Archi`–`Verify` raw **0.9737** against expected
+**0.3359** → **kappa 0.960**; the same for `EventLedger`–`Shield`; `Orchestra`–`Pulse` 0.9474 / 0.3518 → 0.919.
+An independent Python implementation written from the kappa definition reproduces all 91 pairs identically.
+
+That number is worth reading as a finding about the council, not a success: **the 14 agents agree on ~97 % of
+proposals with kappa ≈ 0.96**, so a council vote is close to one vote repeated fourteen times. It is consistent
+with `docs/AGENT-CHAT-INTELLIGENCE.md`'s "one 1.5B model wearing 15 name badges" and with council verdicts not
+being validation. Coupling that high is a property to investigate (shared prompt, shared decision path), not a
+fabric to celebrate.

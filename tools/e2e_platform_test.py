@@ -295,6 +295,29 @@ arm("23 self-reported health is measured or null", ok and code_t == 501,
     f"ping={n0.get('ping_ms')} self_healing={infra.get('self_healing')} uptime={infra.get('uptime_secs')} "
     f"temp={health_infra.get('cpu_temp_c')} toggle={code_t}")
 
+# ------------------------------------------------------------------ 24. COUPLING IS MEASURED
+# G342: /swarm/spatial/entanglement published coherence 0.998/0.995/0.999 and BELL_STATE_PHI_PLUS. It now reports
+# pairwise vote agreement from data/council_votes.jsonl with a chance-corrected kappa. This arm fails if the
+# literals return, if the pair arithmetic does not close, or if the ranking ignores kappa.
+code, ent = call("/swarm/spatial/entanglement", method="GET")
+pairs = ent.get("entanglements") or []
+literals = {0.998, 0.995, 0.999}
+rank_ok = all(
+    (pairs[i].get("kappa") is None and (pairs[i + 1].get("kappa") is None or pairs[i + 1]["kappa"] <= 0)
+     or (pairs[i].get("kappa") is not None
+         and (pairs[i + 1].get("kappa") is None or pairs[i + 1]["kappa"] <= pairs[i]["kappa"])))
+    for i in range(len(pairs) - 1)
+)
+arith_ok = all(
+    abs((p.get("agreements", 0) / max(p.get("shared_proposals", 1), 1)) - p.get("coherence", -1)) < 1e-12
+    for p in pairs
+)
+arm("24 agent coupling is measured, not asserted",
+    code == 200 and len(pairs) >= 3 and rank_ok and arith_ok
+    and not any(p.get("coherence") in literals for p in pairs)
+    and "measured" in (ent.get("basis") or ""),
+    f"pairs={len(pairs)} top_kappa={pairs[0].get('kappa'):.3f} n={pairs[0].get('shared_proposals')}" if pairs else "no pairs")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

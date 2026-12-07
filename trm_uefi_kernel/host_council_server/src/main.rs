@@ -4416,6 +4416,105 @@ fn recon_score_handler(body: &serde_json::Value) -> Result<serde_json::Value, St
     }))
 }
 
+// ── Council coupling (G342) ─────────────────────────────────────────────────────────────────────
+// /swarm/spatial/entanglement published coherence 0.998 / 0.995 / 0.999 with states like BELL_STATE_PHI_PLUS.
+// Two agents cannot be entangled in any sense this host can measure, but their DECISIONS can be correlated, and
+// that IS measurable: data/council_votes.jsonl records every trit. For each pair, over the proposals both agents
+// voted on, this reports how often they landed on the same trit - with the sample size that supports it. A pair
+// with fewer than three shared proposals is not reported at all, because agreement on one vote is a coincidence.
+fn entanglement_handler(_body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let journal = load_vote_journal();
+    let mut by_agent: std::collections::BTreeMap<String, std::collections::BTreeMap<u64, i64>> =
+        Default::default();
+    for (prop, votes) in journal.iter() {
+        for v in votes {
+            let (Some(agent), Some(trit)) = (
+                v.get("agent").and_then(|x| x.as_str()),
+                v.get("vote").and_then(|x| x.as_i64()),
+            ) else {
+                continue;
+            };
+            by_agent.entry(agent.to_string()).or_default().insert(*prop, trit);
+        }
+    }
+    let agents: Vec<&String> = by_agent.keys().collect();
+    let mut pairs: Vec<(String, String, usize, usize, f64, f64, Option<f64>)> = Vec::new();
+    for i in 0..agents.len() {
+        for j in (i + 1)..agents.len() {
+            let (a, b) = (agents[i], agents[j]);
+            let (ma, mb) = (&by_agent[a], &by_agent[b]);
+            let mut shared = 0usize;
+            let mut agree = 0usize;
+            for (prop, trit) in ma.iter() {
+                if let Some(other) = mb.get(prop) {
+                    shared += 1;
+                    if other == trit {
+                        agree += 1;
+                    }
+                }
+            }
+            if shared >= 3 {
+                // Raw agreement is dominated by the base rate: if both agents vote +1 most of the time they agree
+                // most of the time without being coupled at all. Expected agreement is what independent agents
+                // would score given their OWN marginals on these same proposals; kappa is the excess.
+                let mut marg_a = [0usize; 3]; // index: trit + 1 -> 0,1,2
+                let mut marg_b = [0usize; 3];
+                let mut n = 0usize;
+                for (prop, trit) in ma.iter() {
+                    if let Some(other) = mb.get(prop) {
+                        let ia = (*trit + 1).clamp(0, 2) as usize;
+                        let ib = (*other + 1).clamp(0, 2) as usize;
+                        marg_a[ia] += 1;
+                        marg_b[ib] += 1;
+                        n += 1;
+                    }
+                }
+                let n = n.max(1) as f64;
+                let expected: f64 = (0..3)
+                    .map(|k| (marg_a[k] as f64 / n) * (marg_b[k] as f64 / n))
+                    .sum();
+                let observed = agree as f64 / shared as f64;
+                let kappa = if expected < 1.0 {
+                    Some((observed - expected) / (1.0 - expected))
+                } else {
+                    None // both agents gave one constant trit: no variance, kappa undefined
+                };
+                pairs.push((a.clone(), b.clone(), shared, agree, observed, expected, kappa));
+            }
+        }
+    }
+    // Rank by chance-corrected coupling, then by sample size; raw agreement is reported but not used to rank.
+    pairs.sort_by(|x, y| {
+        let kx = x.6.unwrap_or(f64::NEG_INFINITY);
+        let ky = y.6.unwrap_or(f64::NEG_INFINITY);
+        ky.partial_cmp(&kx)
+            .unwrap_or(core::cmp::Ordering::Equal)
+            .then(y.2.cmp(&x.2))
+    });
+    pairs.truncate(8);
+    let correlated: Vec<serde_json::Value> = pairs
+        .iter()
+        .map(|(a, b, shared, agree, observed, expected, kappa)| {
+            json!({
+                "source": a, "target": b,
+                "coherence": observed,              // raw agreement, kept for continuity
+                "expected_agreement": expected,     // what independent agents score on these same proposals
+                "kappa": kappa,                     // chance-corrected coupling; null when undefined
+                "shared_proposals": shared,
+                "agreements": agree,
+            })
+        })
+        .collect();
+    Ok(json!({
+        "proposals_in_ledger": journal.len(),
+        "agents_with_votes": by_agent.len(),
+        "pairs_scored": correlated.len(),
+        "entanglements": correlated,
+        "state_label": "CORRELATED_DECISIONS",
+        "basis": "measured: for each pair, the proposals BOTH voted on (>=3 required) from data/council_votes.jsonl. 'coherence' is raw agreement, 'expected_agreement' is what independent agents with the same marginals would score, and 'kappa' is the chance-corrected excess - ranked by kappa, because raw agreement is dominated by the base rate when most votes are the same trit. This is decision coupling, not a physical Bell state: the host has no interferometer, and the previous 0.998/0.995/0.999 were literals.",
+    }))
+}
+
 fn sram_bind_handler(body: &serde_json::Value) -> Result<serde_json::Value, String> {
     let n = body.get("n").and_then(|v| v.as_u64()).unwrap_or(256).max(8) as usize;
     let seed_a = body.get("seed_a").and_then(|v| v.as_u64()).unwrap_or(11);
@@ -6774,14 +6873,12 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         });
 
     } else if method == Method::Get && url.starts_with("/swarm/spatial/entanglement") {
-        response_json = json!({
-            "entanglements": [
-                { "id": "ent-01", "source": "Archi", "target": "Shield", "coherence": 0.998, "state": "BELL_STATE_PHI_PLUS" },
-                { "id": "ent-02", "source": "Logic", "target": "Verify", "coherence": 0.995, "state": "K3_TERNARY_LOCKED" },
-                { "id": "ent-03", "source": "THzGateway", "target": "Pulse", "coherence": 0.999, "state": "PHONON_RESONANCE_LOCKED" }
-            ],
-            "status": "COHERENT"
-        });
+        // G342: replaced three literal coherences and a BELL_STATE_PHI_PLUS label with the pairwise vote-agreement
+        // rate the ledger can actually support. Inline (not route_reason) because a GET carries no body.
+        match entanglement_handler(&serde_json::Value::Null) {
+            Ok(v) => { response_json = v; status_code = 200; }
+            Err(e) => { response_json = json!({"error": e}); status_code = 400; }
+        }
     } else if method == Method::Get && url.starts_with("/swarm/spatial/mitosis") {
         response_json = json!({
             "mitosis_events": [
