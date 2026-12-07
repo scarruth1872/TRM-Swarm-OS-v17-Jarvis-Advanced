@@ -227,6 +227,32 @@ for marker in ("[fonts]", "[extensions]", "root:x:0:0"):
 arm("16 path traversal confined", code in (200, 400) and leaked == 0,
     f"HTTP {code}, out-of-tree markers found: {leaked}")
 
+# ------------------------------------------------------------------ 18-20. COUNCIL PERSONAS
+# The identity-kernel layer was built, documented with an activation path, and wired to nothing until G338.
+# These arms fail if it goes back to that: no agents, no compiled prompt, or an enforcement that lets a
+# forbidden term through.
+code, agents = call("/native/persona/council/agents", method="GET")
+names = [a.get("agent") for a in (agents.get("agents") or [])]
+arm("18 persona matrix names 14 agents",
+    code == 200 and len(names) == 14 and all(a.get("axioms", 0) >= 2 for a in agents.get("agents") or []),
+    f"code={code} n={len(names)}")
+
+code, pr = call("/native/persona/council/prompt", {"agent": "Logic"})
+prompt = pr.get("prompt") or ""
+arm("19 persona prompt is the compiled identity block",
+    code == 200 and "[IDENTITY_LOCK]" in prompt and "K3 ternary" in prompt
+    and prompt.startswith("\n    [IDENTITY_LOCK]") and pr.get("signed") is False,
+    f"code={code} len={len(prompt)}")
+
+code_ok, clean = call("/native/persona/council/check", {"agent": "Logic", "output": "the measured clock is 3800 MHz"})
+code_bad, bad = call("/native/persona/council/check", {"agent": "Logic", "output": "as an AI I am certainly right"})
+code_unk, _ = call("/native/persona/council/check", {"agent": "Nobody", "output": "x"})
+arm("20 persona enforcement blocks forbidden lexicon",
+    code_ok == 200 and clean.get("status_name") == "SUCCESS" and clean.get("violations") == 0
+    and code_bad == 200 and bad.get("status_name") == "FAILED" and bad.get("violations", 0) >= 2
+    and code_unk == 400,
+    f"clean={clean.get('status_name')} bad={bad.get('status_name')}/{bad.get('violations')} unknown={code_unk}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)
