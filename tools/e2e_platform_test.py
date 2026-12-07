@@ -411,6 +411,35 @@ arm("29 tier admission is measured, and VRAM is null with a reason",
     and all(t.get("decision") in {"ram_only", "refused_ram", "unknown"} for t in adm.get("tiers") or []),
     f"total={adm.get('total_ram_mb')} free={adm.get('free_ram_mb')} admitted={adm.get('admitted_ram_only')}")
 
+# ------------------------------------------------------------------ 30. FABRIC STATUS
+# G352: one view of every configured node with a MEASURED latency and a catch-all class. The catch-all is probed on a
+# path that cannot exist, because /health can be real while every other path is a catch-all (measured on NODE-002).
+c_fab, fab = call("/fabric/status", method="GET", timeout=60)
+nodes = fab.get("nodes") or []
+arm("30 fabric status: identity, latency, catch-all class per node",
+    c_fab == 200 and len(nodes) == fab.get("configured")
+    and all(isinstance(n.get("latency_us"), int) and n.get("latency_us") > 0
+            and isinstance(n.get("reachable"), bool) and isinstance(n.get("catch_all"), bool)
+            and (n.get("identity") is None or isinstance(n.get("identity"), str)) for n in nodes)
+    and fab.get("catch_all_nodes") == sum(1 for n in nodes if n.get("catch_all"))
+    and fab.get("answerable") == sum(1 for n in nodes if n.get("reachable")),
+    f"configured={fab.get('configured')} answerable={fab.get('answerable')} catch_all={fab.get('catch_all_nodes')}")
+
+# ------------------------------------------------------------------ 31. DISPATCH CONTRACT
+# Three things must hold: writes are refused without an envelope, an unknown node is a 404, and a real dispatch to a
+# live node returns that node's own body with a measured latency. Loopback is used so the arm does not depend on
+# another machine being awake.
+c_bad, bad = call("/council/federation/dispatch", payload={"path": "/platform/shutdown"}, method="POST", timeout=30)
+c_nn, nn = call("/council/federation/dispatch", payload={"path": "/health", "node": "NODE-999"}, method="POST", timeout=30)
+c_disp, disp = call("/council/federation/dispatch", payload={"path": "/health", "node": "NODE-001"}, method="POST", timeout=90)
+r0 = (disp.get("results") or [{}])[0]
+arm("31 dispatch: writes refused, unknown node 404, live node answers",
+    c_bad == 400 and bad.get("status") == "REFUSED"
+    and c_nn == 404 and nn.get("status") == "UNKNOWN_NODE"
+    and c_disp == 200 and disp.get("answered") == 1 and r0.get("answered_by_peer") is True
+    and r0.get("verdict") == "ANSWERED" and isinstance(r0.get("body", {}).get("kernel"), str),
+    f"write={c_bad} unknown={c_nn} answered={disp.get('answered')} latency_us={r0.get('latency_us')}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

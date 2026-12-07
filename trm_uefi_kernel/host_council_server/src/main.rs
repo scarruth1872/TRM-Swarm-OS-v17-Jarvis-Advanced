@@ -26,6 +26,7 @@ mod federation_probe;
 // copied from trm_uefi_kernel/src so the council can EXERCISE them rather than
 // only mentioning them in journal text.
 mod dead_paths;
+mod fabric_dispatch;
 mod motion_ledger;
 mod system_modules;
 mod k3_logic;
@@ -5050,34 +5051,32 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             }
         });
     } else if method == Method::Post && url.starts_with("/council/federation/dispatch") {
-        // MEASURED 2026-12-06: this route returned "DISPATCHED ... 100 federation workers ... ML-KEM-1024-VERIFIED
-        // ... PASS (67/100)" while sending nothing anywhere. The cluster has a handful of configured peers, no
-        // post-quantum token is minted in this handler, and there is no cross-node dispatch transport at all.
-        // A route that cannot fail is not a route; this one now reports what it can see and refuses the rest.
-        let cfg_path = format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"));
-        let (council_peers, companions) = std::fs::read_to_string(&cfg_path)
-            .ok()
-            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .map(|v| {
-                (
-                    v.get("peers").and_then(|p| p.as_array()).map(|a| a.len()).unwrap_or(0),
-                    v.get("companion_clients").and_then(|p| p.as_array()).map(|a| a.len()).unwrap_or(0),
-                )
-            })
-            .unwrap_or((0, 0));
-        response_json = json!({
-            "status": "NOT_IMPLEMENTED",
-            "dispatched": false,
-            "reason": "no cross-node dispatch transport exists; this endpoint previously returned a canned success claiming 100 workers and a PQC token",
-            "configured_council_peers": council_peers,
-            "configured_companion_clients": companions,
-            "what_would_be_needed": [
-                "a task envelope (id, payload, deadline, signature)",
-                "a receiver route on the peer that accepts it and returns its own task id",
-                "an ack path so dispatch can be verified rather than announced"
-            ],
-            "monad_seal": "0x4D4F4E4144000001"
-        });
+        // G352: this route used to return a canned "DISPATCHED ... 100 workers ... ML-KEM-1024-VERIFIED", then was
+        // rewritten to refuse honestly and list what a transport would need. This is that transport, in its smallest
+        // honest form: GET-only, no envelope, every row carrying the peer's own status, the measured latency, and a
+        // CATCH_ALL class for a peer that answers {"status":"ok"} to everything (the defect this platform removed
+        // from itself and NODE-002 still has).
+        let mut body_str = String::new();
+        let _ = request.as_reader().take(1 << 20).read_to_string(&mut body_str);
+        let parsed: serde_json::Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+        let path = parsed.get("path").and_then(|p| p.as_str()).unwrap_or("");
+        if path.is_empty() {
+            status_code = 400;
+            response_json = json!({
+                "status": "BAD_REQUEST",
+                "detail": "POST {\"path\": \"/k3/status\", \"node\": \"NODE-004\"} - node is optional; without it every peer is asked",
+                "allowed_prefixes": fabric_dispatch::ALLOWED_PREFIXES
+            });
+        } else {
+            let node = parsed.get("node").and_then(|n| n.as_str());
+            let (v, code) = fabric_dispatch::dispatch(path, node);
+            status_code = code;
+            response_json = v;
+        }
+
+    } else if method == Method::Get && (url == "/fabric/status" || url == "/fabric/status/") {
+        status_code = 200;
+        response_json = fabric_dispatch::status();
 
     } else if method == Method::Get && (url == "/council/cadence" || url == "/council/cadence/") {
         response_json = json!({
