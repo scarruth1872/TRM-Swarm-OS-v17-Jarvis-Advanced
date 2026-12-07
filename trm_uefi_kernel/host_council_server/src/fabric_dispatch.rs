@@ -557,6 +557,212 @@ pub fn journal(limit: usize) -> Value {
     })
 }
 
+
+// ============================================================================================
+// Capability routing: name the capability, not the node.
+// ============================================================================================
+//
+// Every row below was measured on 2026-12-07 with a real request to that node, and the payload shape is recorded in
+// `basis` so a later reader can re-check the claim instead of trusting the table. A capability answers only when a
+// candidate returns 200 AND is not a catch-all: NODE-002 answers `{"status":"ok"}` to unknown paths, so a status code
+// alone would let a capability appear satisfied by a node that does not have it.
+
+pub struct Candidate {
+    pub node: &'static str,
+    /// `{param}` placeholders are filled from the request args.
+    pub path: &'static str,
+}
+
+pub struct Capability {
+    pub name: &'static str,
+    pub required: &'static [&'static str],
+    pub optional: &'static [&'static str],
+    pub candidates: &'static [Candidate],
+    pub basis: &'static str,
+}
+
+pub const CAPABILITIES: &[Capability] = &[
+    Capability {
+        name: "k3.retrieve",
+        required: &["q"],
+        optional: &["k"],
+        candidates: &[Candidate { node: "NODE-004", path: "/k3/retrieve?q={q}&k={k}" }],
+        basis: "NODE-004 serves /k3/retrieve over 207,364 documents at dim 768 (measured: 51,867 us when dispatched \
+                from here, 236-392 ms direct). No other node serves this path: /k3/retrieve is 404 on NODE-001.",
+    },
+    Capability {
+        name: "k3.status",
+        required: &[],
+        optional: &[],
+        candidates: &[Candidate { node: "NODE-004", path: "/k3/status" }],
+        basis: "measured 200 with keys engine,fabric,ipc,kernel,route on NODE-004; NODE-001 has no /k3/status.",
+    },
+    Capability {
+        name: "rails.current",
+        required: &[],
+        optional: &[],
+        candidates: &[Candidate { node: "NODE-001", path: "/system/voltage" }],
+        basis: "the only node with a voltage reader wired (HWiNFO64 SM2 -> voltage::rails_snapshot). Measured 200 \
+                with phi_v, gate, measured, formula. When HWiNFO is not running the body says measured:false - the \
+                capability answers, the rails are null, and that is reported rather than smoothed over.",
+    },
+    Capability {
+        name: "tiers.admission",
+        required: &[],
+        optional: &[],
+        candidates: &[
+            Candidate { node: "NODE-001", path: "/tiers/admission" },
+            Candidate { node: "NODE-004", path: "/tiers/admission" },
+        ],
+        basis: "each node admits against ITS OWN host: NODE-001 reports ram_basis/admitted_ram_only from measured \
+                Get-CimInstance total, NODE-004 reports free_mb/commit_basis for its models. The answering node is \
+                named in every reply, because the payload is about that host and nothing else.",
+    },
+    Capability {
+        name: "ddr.stats",
+        required: &[],
+        optional: &[],
+        candidates: &[Candidate { node: "NODE-002", path: "/ddr/stats" }],
+        basis: "NODE-002 carries the antibody store: measured antibodies_loaded 1801, prevented_corruptions 279, \
+                rowhammer_mitigations 128. NODE-001 serves /ddr/scan and /ddr/learn, not /ddr/stats.",
+    },
+    Capability {
+        name: "council.status",
+        required: &[],
+        optional: &[],
+        candidates: &[
+            Candidate { node: "NODE-001", path: "/council/status" },
+            Candidate { node: "NODE-002", path: "/council/status" },
+        ],
+        basis: "both answer with real proposals (NODE-002 measured active_proposals with weighted scores). NODE-001 \
+                is preferred because its ledger is the one this process writes.",
+    },
+    Capability {
+        name: "bridge.health",
+        required: &[],
+        optional: &[],
+        candidates: &[Candidate { node: "NODE-003", path: "/health" }],
+        basis: "NODE-003 is a bridge and serves /health only (measured: 29 of 30 probe paths not offered). Its \
+                identity string says the bridge is the surface, not a kernel.",
+    },
+    Capability {
+        name: "fabric.status",
+        required: &[],
+        optional: &[],
+        candidates: &[Candidate { node: "NODE-001", path: "/fabric/status" }],
+        basis: "the fabric view itself; served where /fabric/status is implemented (this node).",
+    },
+];
+
+fn encode_component(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            b' ' => out.push_str("%20"),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+pub fn capabilities_json() -> Value {
+    json!({
+        "count": CAPABILITIES.len(),
+        "capabilities": CAPABILITIES.iter().map(|c| json!({
+            "capability": c.name,
+            "required": c.required,
+            "optional": c.optional,
+            "candidates": c.candidates.iter().map(|k| json!({"node": k.node, "path": k.path})).collect::<Vec<_>>(),
+            "basis": c.basis,
+        })).collect::<Vec<_>>(),
+        "basis": "each row cites a measurement taken on 2026-12-07 against that node. A capability is satisfied only \
+                  by a 200 that is not a catch-all; candidates are tried in order and a node that merely returns \
+                  {\"status\":\"ok\"} does not satisfy anything",
+    })
+}
+
+/// `POST /fabric/route {"capability":"k3.retrieve","args":{"q":"...","k":2}}`
+pub fn route(cap_name: &str, args: &Value) -> (Value, u16) {
+    let Some(cap) = CAPABILITIES.iter().find(|c| c.name.eq_ignore_ascii_case(cap_name)) else {
+        return (
+            json!({
+                "status": "UNKNOWN_CAPABILITY",
+                "requested": cap_name,
+                "known": CAPABILITIES.iter().map(|c| c.name).collect::<Vec<_>>(),
+            }),
+            404,
+        );
+    };
+    for req in cap.required {
+        let present = args.get(*req).map(|v| !v.is_null() && v.as_str().map(|s| !s.is_empty()).unwrap_or(true)).unwrap_or(false);
+        if !present {
+            return (json!({"status": "MISSING_ARG", "capability": cap.name, "required": cap.required}), 400);
+        }
+    }
+    let mut attempts: Vec<Value> = Vec::new();
+    let token = token();
+    for cand in cap.candidates {
+        let mut path = cand.path.to_string();
+        for key in cap.required.iter().chain(cap.optional.iter()) {
+            if let Some(v) = args.get(*key) {
+                let s = v.as_str().map(|x| x.to_string()).unwrap_or_else(|| v.to_string());
+                path = path.replace(&format!("{{{key}}}"), &encode_component(&s));
+            }
+        }
+        // An unfilled optional placeholder gets a default rather than a literal "{k}" in the URL.
+        path = path.replace("{k}", "3").replace("{q}", "");
+        let Some(peer) = peers().into_iter().find(|p| p.id.eq_ignore_ascii_case(cand.node)) else {
+            attempts.push(json!({"node": cand.node, "verdict": "NOT_CONFIGURED", "path": path}));
+            continue;
+        };
+        let t0 = Instant::now();
+        match request_once(&peer.ip, "GET", &path, &token, "", &[]) {
+            Ok((code, body)) => {
+                let catch_all = is_catch_all(&body);
+                let verdict = if catch_all { "CATCH_ALL" } else if code == 200 { "ANSWERED" } else { "REFUSED" };
+                let latency = t0.elapsed().as_micros() as u64;
+                let attempt = json!({"node": peer.id, "path": path, "status_code": code, "verdict": verdict, "latency_us": latency});
+                attempts.push(attempt);
+                if verdict == "ANSWERED" {
+                    let parsed: Value = serde_json::from_str(&body)
+                        .unwrap_or_else(|_| json!({"raw": body.chars().take(300).collect::<String>()}));
+                    journal_append(json!({
+                        "kind": "routed", "at": now_unix(), "capability": cap.name, "answered_by": peer.id,
+                        "path": path, "latency_us": latency,
+                    }));
+                    return (
+                        json!({
+                            "status": "ROUTED",
+                            "capability": cap.name,
+                            "answered_by": peer.id,
+                            "path": path,
+                            "latency_us": latency,
+                            "body": parsed,
+                            "attempts": attempts,
+                            "basis": "the first candidate that answered with a 200 that is not a catch-all. The body \
+                                      is the node's own; the latency is this process's measurement of that call",
+                        }),
+                        200,
+                    );
+                }
+            }
+            Err(e) => attempts.push(json!({"node": peer.id, "path": path, "verdict": "UNREACHABLE", "error": e})),
+        }
+    }
+    journal_append(json!({"kind": "routed_failed", "at": now_unix(), "capability": cap.name, "attempts": attempts}));
+    (
+        json!({
+            "status": "NO_CANDIDATE_ANSWERED",
+            "capability": cap.name,
+            "attempts": attempts,
+            "why": "every configured candidate either failed to answer, answered non-200, or returned a catch-all \
+                    {\"status\":\"ok\"} - which is not an answer",
+        }),
+        503,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -620,5 +826,48 @@ mod tests {
         let id = format!("replay-{}", std::process::id());
         assert!(remember_envelope(&id), "first use is accepted");
         assert!(!remember_envelope(&id), "second use is a replay");
+    }
+
+    #[test]
+    fn every_capability_row_is_well_formed() {
+        for c in CAPABILITIES {
+            assert!(!c.name.is_empty(), "capability without a name");
+            assert!(!c.candidates.is_empty(), "{} has no candidate", c.name);
+            assert!(c.basis.len() > 40, "{} has no measured basis", c.name);
+            for cand in c.candidates {
+                assert!(cand.node.starts_with("NODE-"), "{} names a non-node candidate {}", c.name, cand.node);
+                // every placeholder in the template must be declared, or the route would send a literal "{x}"
+                let mut rest = cand.path;
+                while let Some(open) = rest.find('{') {
+                    let close = rest[open..].find('}').map(|i| open + i).expect("unbalanced placeholder");
+                    let key = &rest[open + 1..close];
+                    assert!(
+                        c.required.contains(&key) || c.optional.contains(&key) || key == "k" || key == "q",
+                        "{} template uses undeclared placeholder {{{}}}",
+                        c.name,
+                        key
+                    );
+                    rest = &rest[close + 1..];
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn routing_refuses_what_it_cannot_satisfy() {
+        let (b, code) = route("no.such.capability", &json!({}));
+        assert_eq!(code, 404);
+        assert_eq!(b["status"], "UNKNOWN_CAPABILITY");
+        let (b2, code2) = route("k3.retrieve", &json!({}));
+        assert_eq!(code2, 400, "a required arg must be enforced before any network call");
+        assert_eq!(b2["status"], "MISSING_ARG");
+        // the missing-arg path must not have touched the network, so no journal row is asserted here
+    }
+
+    #[test]
+    fn query_components_are_encoded_not_concatenated() {
+        assert_eq!(encode_component("a b&c=d"), "a%20b%26c%3Dd");
+        assert_eq!(encode_component("ternary"), "ternary");
+        assert_eq!(encode_component("φ"), "%CF%86");
     }
 }

@@ -5107,6 +5107,28 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             response_json = v;
         }
 
+    } else if method == Method::Get && (url == "/fabric/capabilities" || url == "/fabric/capabilities/") {
+        status_code = 200;
+        response_json = fabric_dispatch::capabilities_json();
+
+    } else if method == Method::Post && url.starts_with("/fabric/route") {
+        // G354: name the capability, not the node. Candidates are tried in order; a catch-all 200 never satisfies.
+        let mut body_str = String::new();
+        let _ = request.as_reader().take(1 << 20).read_to_string(&mut body_str);
+        let parsed: serde_json::Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+        let cap = parsed.get("capability").and_then(|c| c.as_str()).unwrap_or("");
+        let args = parsed.get("args").cloned().unwrap_or(json!({}));
+        if cap.is_empty() {
+            status_code = 400;
+            response_json = json!({"status": "BAD_REQUEST",
+                "detail": "POST {\"capability\": \"k3.retrieve\", \"args\": {\"q\": \"ternary\", \"k\": 2}}",
+                "known": fabric_dispatch::CAPABILITIES.iter().map(|c| c.name).collect::<Vec<_>>()});
+        } else {
+            let (v, code) = fabric_dispatch::route(cap, &args);
+            status_code = code;
+            response_json = v;
+        }
+
     } else if method == Method::Get && url.starts_with("/fabric/journal") {
         let limit = url
             .split("limit=")

@@ -167,3 +167,59 @@ reported as `404 / REPLY_UNVERIFIED`, which is the honest answer.
 | capability routing (`k3.retrieve → NODE-004`) | next |
 | ledger union with provenance | after that |
 
+---
+
+# Capability routing (G354) — name the capability, not the node
+
+A caller should not have to know that K3 lives on the laptop and the antibody store lives on the Mac. `POST
+/fabric/route` takes a capability and an args object; the fabric picks the node.
+
+| capability | candidates (in order) | basis, measured |
+|---|---|---|
+| `k3.retrieve` | NODE-004 | 207,364 docs at dim 768; `/k3/retrieve` is 404 on NODE-001 |
+| `k3.status` | NODE-004 | 200 with `engine,fabric,ipc,kernel,route` |
+| `rails.current` | NODE-001 | the only node with a voltage reader (HWiNFO64 SM2 → `voltage::rails_snapshot`); `measured:false` when HWiNFO is down |
+| `tiers.admission` | NODE-001, NODE-004 | each admits against **its own host**; the answering node is named in every reply |
+| `ddr.stats` | NODE-002 | measured `antibodies_loaded 1801`, `prevented_corruptions 279` |
+| `council.status` | NODE-001, NODE-002 | NODE-001 preferred: its ledger is the one this process writes |
+| `bridge.health` | NODE-003 | the bridge's only real route (29 of 30 probe paths not offered) |
+| `fabric.status` | NODE-001 | the fabric view itself |
+
+Rules the router enforces:
+
+- **A catch-all 200 does not satisfy a capability.** NODE-002 answers `{"status":"ok"}` to unknown paths, so
+  `verdict` is computed from the body shape, not the status code; a catch-all candidate is recorded and skipped.
+- **Required args are checked before any network call** — `k3.retrieve` without `q` is a `400 MISSING_ARG`, not a
+  request to the laptop with an empty query.
+- **Unknown capability is a `404`** that lists what does exist.
+- **Every attempt is kept**, including the failed ones, so `NO_CANDIDATE_ANSWERED` can say why each node was rejected
+  instead of just 503-ing.
+
+## Measured — one route, four different machines
+
+```
+POST /fabric/route {"capability":"k3.retrieve","args":{"q":"voltage doctrine phi_v","k":2}}
+   ROUTED  answered_by=NODE-004   41,497 us   trit 0 Unknown — band 0.032, "does not separate the top two"
+POST /fabric/route {"capability":"rails.current"}
+   ROUTED  answered_by=NODE-001    2,080 us   phi_v 0.4578, measured true        <- voltage doctrine, live
+POST /fabric/route {"capability":"ddr.stats"}
+   ROUTED  answered_by=NODE-002  124,956 us   antibodies_loaded 1801, IMMUNE_ARMED
+POST /fabric/route {"capability":"bridge.health"}
+   ROUTED  answered_by=NODE-003   52,925 us   "the bridge is the surface, not a kernel"
+refusals: unknown capability 404 · k3.retrieve without q 400 (no request sent)
+journal:   routed rows for all five, with the answering node and the measured latency
+```
+
+`rails.current` costing 2 ms while `k3.retrieve` costs 41 ms is the honesty of the design: the fast one is a local
+read of the rails this host actually measures, the slow one crosses a tailnet to a 4.6 GB corpus on another machine,
+and neither is described as the other.
+
+## Remaining for "operate as one"
+
+1. **Capability rows should be discovered, not declared.** They are measured by hand today; the honest next step is a
+   per-node `/fabric/capabilities` advertisement that the peers publish, so this table is verified against the peers
+   rather than maintained by me. NODE-004 cannot currently advertise anything — it has no `/fabric/*` at all.
+2. **Ledger union with provenance** — four journals, four clocks, one identity. A union must keep the origin of each
+   row and the node's own monotonic order, and must never pick one journal as "the" truth.
+3. **Signed dispatch for writes** needs the peer module ported; reads already work over plain GET.
+

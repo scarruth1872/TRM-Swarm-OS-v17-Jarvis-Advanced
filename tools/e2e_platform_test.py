@@ -458,6 +458,24 @@ arm("32 signed envelope: verified reply, replay and tamper refused, writes still
     and (bad2.get("reply") or {}).get("status") == "REFUSED",
     f"verified={snd.get('reply_signature_verified')} replay={c_rep} tamper={c_tam} write={(bad2.get('reply') or {}).get('status')}")
 
+# ------------------------------------------------------------------ 33. CAPABILITY ROUTING
+# G354: a caller names the capability, not the node. The table must justify every row, a catch-all 200 must not
+# satisfy a capability, and the refusals must happen before any network call. rails.current is used because it is
+# served by THIS node - the arm must not depend on another machine being awake.
+c_caps, caps = call("/fabric/capabilities", method="GET", timeout=30)
+rows = caps.get("capabilities") or []
+c_rail, rail = call("/fabric/route", payload={"capability": "rails.current", "args": {}}, method="POST", timeout=60)
+c_unk, unk = call("/fabric/route", payload={"capability": "no.such.capability", "args": {}}, method="POST", timeout=30)
+c_miss, miss = call("/fabric/route", payload={"capability": "k3.retrieve", "args": {}}, method="POST", timeout=30)
+arm("33 capability routing: table justified, local capability routed, refusals explicit",
+    c_caps == 200 and len(rows) == caps.get("count") and len(rows) >= 8
+    and all(r.get("candidates") and len(r.get("basis") or "") > 40 for r in rows)
+    and c_rail == 200 and rail.get("status") == "ROUTED" and rail.get("answered_by") == "NODE-001"
+    and ("phi_v" in (rail.get("body") or {}) or "measured" in (rail.get("body") or {}))
+    and c_unk == 404 and unk.get("status") == "UNKNOWN_CAPABILITY"
+    and c_miss == 400 and miss.get("status") == "MISSING_ARG",
+    f"caps={caps.get('count')} rails={rail.get('answered_by')} {rail.get('latency_us')}us unknown={c_unk} missing={c_miss}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)
