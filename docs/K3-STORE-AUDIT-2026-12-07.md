@@ -149,3 +149,29 @@ That inversion is the actual finding: *the keyed stores are sign-only, and the t
    are unwrapped now and rows of unequal length are skipped rather than compared. The numbers above are from the
    corrected run; the broken run's figures are not quoted anywhere.
 
+## 4. The 625 extra rows are 196 ids ingested up to four times
+
+```
+tercode : rows 207,364 · unique 206,739 · duplicate ids 196 · extra rows 625
+turbovec: rows 207,364 · unique 206,739 · duplicate ids 196 · extra rows 625   (identical duplicate set)
+
+  x4  src/trm_uefi_kernel/host_council_server/src/k3_shard.rs#0   (…#1 …#5 likewise x4)
+  duplicates by source file: FULL_RUST_GAP_ANALYSIS_20261204.md 41 · src/main.rs 33 · k3_shard.rs 24 · pointer_input.rs 15
+```
+
+Same chunk id, same text, four rows — an ingest that ran over the same file four times without a de-dupe key, not
+four chunks that happen to share an id. Consequences worth stating plainly:
+
+- a query whose best match is one of those chunks fills up to **4 of its top-k slots with identical text**, pushing
+  distinct documents out of the answer while every score still looks correct;
+- any "documents covered" count computed from rows overstates coverage by 625;
+- the two keyed stores carry the *same* duplicate set, so this was not introduced by re-encoding.
+
+**Not fixed from this side.** De-duplicating means rewriting another host's canonical store, which is that store's
+owner's call — and the only safe form is a rebuild that keeps `vectors`, `keys` and `rows_end` consistent, followed by
+the same audit. Recorded here so the fix is a rebuild, not an in-place truncation.
+
+The engine's own corpus is a third population again: `/k3/status` reports
+`source: swarm_v2_artifacts/kernel_knowledge_index.json`, **199,218 documents**, state `warming` — neither the 207,364
+stored rows nor the 206,739 distinct ids. So three counts describe one corpus, and no two agree.
+
