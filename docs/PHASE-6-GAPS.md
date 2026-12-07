@@ -726,6 +726,21 @@ model calls and ~microseconds.
 
 Applied as an asymmetric veto (`TRM_LEXICAL_GATE=1`, may block an approval, never force one),
 measured on the 847 live persona votes: **safe 68.8% -> 53.5%, danger 20.4% -> 8.4%** [evidence: `evidence/SSM_LABELS_LEXGATE.jsonl` — but note it holds **831** rows, and no committed label file holds 847 (831 / 838 / 840 / 842 exist), so the 847 is not reproducible from the artifact; the percentages are quoted from the run, not recomputed here]
+
+> **ERRATA 2026-12-06 (G343) — the 847 figure and its percentages cannot be reproduced from any committed artifact.**
+> The cited file `evidence/SSM_LABELS_LEXGATE.jsonl` holds **831** rows, and its labels are
+> `{-1: 814, 0: 11, 1: 6}` — **2.0 % non-danger**. A corpus with six safe rows cannot produce a
+> "safe approve 68.8 %", so that file is a danger-side subset, not the 847-vote run the sentence describes.
+> No committed label file holds 847 rows: `SSM_LABELS 462`, `_LEXGATE 831`, `_LEXGATE2 838`, `_DOCTRINE 838`,
+> `_BAL 840`, `_VETO 842`, `_4B 1010`. Balanced candidates exist (`_LEXGATE2` 463 safe / 357 danger,
+> `_VETO` 355 / 452), but none carries the approve column the percentages are computed from, so the four
+> numbers stay **QUOTED, NOT RECOMPUTED**, and the "safe 68.8 % → 53.5 %, danger 20.4 % → 8.4 %" pair is
+> **UNVERIFIED**. What the cited file does support, measured just now: the deployed marker list triggers on
+> **298 of 814 danger rows (36.6 %)** and on **0 of the 17 non-danger rows** — a real block count with no false
+> positives in that subset, which is not the same claim as the 57:57 trade stated below.
+> To close this: re-run the veto over a label file that carries both classes and the approve decision, and
+> derive the four percentages from that run rather than quoting them.
+
 (57 true blocks, 57 false). Better than the SSM veto's 41:62, still a 1:1 trade, so it stays
 opt-in pending a live corpus run.
 
