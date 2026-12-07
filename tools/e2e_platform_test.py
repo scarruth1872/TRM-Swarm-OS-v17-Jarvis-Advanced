@@ -23,7 +23,9 @@ BASE = "http://127.0.0.1:8022"
 NUM = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b")
 DOC = "docs/TASKS-571-600-RUN-2026-11-30.md"
 
-results = []          # (arm, verdict, detail)
+results = []
+_reg = (ROOT / "trm_uefi_kernel/src/module_registry_generated.rs").read_text(encoding="utf-8", errors="replace")
+MODULES_TOTAL = int(_reg.split("pub const TOTAL: u64 =")[1].split(";")[0].strip())          # (arm, verdict, detail)
 subsystem = {}        # what the platform concluded at each stage
 
 
@@ -334,6 +336,51 @@ arm("25 federation peers carry a probed verdict",
     and cfg_ids.issubset({p.get("id") for p in fpeers}),
     f"peers={len(fpeers)} reachable={sum(1 for p in fpeers if p.get('reachable') is True)} "
     f"unprobed={sum(1 for p in fpeers if p.get('status') == 'UNPROBED')}")
+
+# ------------------------------------------------------------------ 26. DEAD PATHS
+# G348: a path the crate names and no handler claims used to be a bare 404, which says "this does not exist" when
+# the truth is "served elsewhere" (302) or "exists with no HTTP surface" (501, owner named). A typo must stay 404.
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+_opener = urllib.request.build_opener(_NoRedirect)
+
+
+def fetch_noredirect(path):
+    req = urllib.request.Request(BASE + path, method="GET", headers={"X-Council-Token": TOK})
+    try:
+        with _opener.open(req, timeout=30) as r:
+            return r.status, dict(r.headers), json.loads(r.read().decode() or "{}")
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="replace")
+        try:
+            return e.code, dict(e.headers), json.loads(body)
+        except Exception:
+            return e.code, dict(e.headers), {"_raw": body[:200]}
+
+
+c_alias, h_alias, b_alias = fetch_noredirect("/council")
+c_ns, _, b_ns = fetch_noredirect("/wetlab")
+c_typo, _, _ = fetch_noredirect("/definitely-not-a-route-xyz")
+arm("26 dead paths: alias 302, owner 501, typo 404",
+    c_alias == 302 and b_alias.get("served_at") == "/council/status" and h_alias.get("Location") == "/council/status"
+    and c_ns == 501 and bool(b_ns.get("owner")) and c_typo == 404,
+    f"alias={c_alias} loc={h_alias.get('Location')} not_served={c_ns} typo={c_typo}")
+
+# ------------------------------------------------------------------ 27. PER-MODULE READS
+c_mods, mods = call("/system/modules", method="GET")
+c_k3, k3m = call("/system/modules/k3_logic", method="GET")
+c_vol, volm = call("/system/modules/voltage", method="GET")
+c_none, _ = call("/system/modules/not_a_module", method="GET")
+arm("27 per-module reads, one source each",
+    c_mods == 200 and mods.get("counts_agree") is True
+    and len(mods.get("modules") or []) == mods.get("total") == MODULES_TOTAL
+    and c_k3 == 200 and k3m.get("module") == "k3_logic" and isinstance(k3m.get("read"), dict)
+    and c_vol == 200 and volm.get("in_generated_registry") is False
+    and c_none == 404,
+    f"total={mods.get('total')} k3={c_k3} voltage={c_vol} unknown={c_none}")
 
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")

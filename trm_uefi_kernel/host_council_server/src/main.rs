@@ -25,6 +25,8 @@ mod federation_probe;
 // ternary logic, TurboVec quantizer and K3 SRAM code the platform is built on -
 // copied from trm_uefi_kernel/src so the council can EXERCISE them rather than
 // only mentioning them in journal text.
+mod dead_paths;
+mod system_modules;
 mod k3_logic;
 mod ofp_wire;
 mod hands;
@@ -4785,6 +4787,8 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
     // endpoints, typos and failed integrations across the whole platform.
     let mut response_json = json!({ "__route_unmatched__": true });
     let mut status_code = 200;
+    // Set only by dead_paths::answer - a 302 without a Location header is not a redirect.
+    let mut alias_location: Option<String> = None;
 
     // Route matching
     if method == Method::Options {
@@ -8747,19 +8751,52 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
 
     // Unmatched → honest 404. See the sentinel comment above the default.
     if response_json.get("__route_unmatched__").is_some() {
-        status_code = 404;
-        response_json = json!({
-            "status": "NOT_FOUND",
-            "error": "no such endpoint",
-            "path": url,
-            "hint": "the native council serves a fixed route set; unknown paths are not silently accepted"
-        });
+        // G348: three answers before the 404 sentinel. A path that names a capability served elsewhere gets a 302;
+        // a path whose capability exists with no HTTP surface gets a 501 naming its owner; a typo still gets 404.
+        let bare = url.split('?').next().unwrap_or(url.as_str()).trim_end_matches('/').to_string();
+        let bare = if bare.is_empty() { "/".to_string() } else { bare };
+        if method == Method::Get && bare == "/system/modules" {
+            status_code = 200;
+            response_json = system_modules::overview();
+        } else if method == Method::Get && bare.starts_with("/system/modules/") {
+            let name = bare.trim_start_matches("/system/modules/").to_string();
+            match system_modules::detail(&name) {
+                Some(body) => {
+                    status_code = 200;
+                    response_json = body;
+                }
+                None => {
+                    status_code = 404;
+                    response_json = json!({
+                        "status": "NOT_FOUND",
+                        "error": "no such module in the generated registry",
+                        "module": name,
+                        "hint": "GET /system/modules lists the 231 names the registry holds"
+                    });
+                }
+            }
+        } else if method == Method::Get && bare == "/system/dead-paths" {
+            status_code = 200;
+            response_json = dead_paths::table();
+        } else if let Some((body, code, location)) = dead_paths::answer(&url) {
+            status_code = code;
+            alias_location = location.map(|s| s.to_string());
+            response_json = body;
+        } else {
+            status_code = 404;
+            response_json = json!({
+                "status": "NOT_FOUND",
+                "error": "no such endpoint",
+                "path": url,
+                "hint": "the native council serves a fixed route set; unknown paths are not silently accepted"
+            });
+        }
     }
 
     let body_str = serde_json::to_string(&response_json).unwrap_or_else(|_| "{}".to_string());
     let elapsed_us = start_t.elapsed().as_micros();
 
-    let resp = Response::from_string(body_str)
+    let mut resp = Response::from_string(body_str)
         .with_status_code(status_code)
         .with_header(Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap())
         .with_header(Header::from_bytes(&b"Access-Control-Allow-Origin"[..], &b"*"[..]).unwrap())
@@ -8767,6 +8804,9 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         .with_header(Header::from_bytes(&b"Access-Control-Allow-Headers"[..], &b"Content-Type"[..]).unwrap())
         .with_header(Header::from_bytes(&b"X-Sovereign-Execution-Time-Us"[..], format!("{}", elapsed_us).as_bytes()).unwrap())
         .with_header(Header::from_bytes(&b"X-Sovereign-Truth-Anchor"[..], &b"0x4D4F4E4144000001"[..]).unwrap());
+    if let Some(loc) = alias_location.as_deref() {
+        resp = resp.with_header(Header::from_bytes(&b"Location"[..], loc.as_bytes()).unwrap());
+    }
 
     let _ = request.respond(resp);
 }

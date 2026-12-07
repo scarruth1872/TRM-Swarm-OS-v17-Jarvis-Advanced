@@ -111,3 +111,68 @@ convergence rule says pick direction by measurement, never by version label.
 | 5 | K3 retrieval | biggest capability gain; also the biggest dependency | 4 source files + 780 MB of stores |
 
 Nothing above is deployed; this is an inventory. Item 1 and 2 need no data transfer and no restart of the laptop.
+
+---
+
+# Ported the same day (G348)
+
+The two cheapest items from the ranked plan are now live here. Both were ported as **mechanisms**, not as copies —
+the peer's tables name modules and routes this tree does not have, so importing them verbatim would have aliased
+paths we do not serve and claimed owners we do not hold.
+
+## 1. `dead_paths.rs` — three answers instead of one
+
+The peer's file was read in full and its pattern adopted: a path that names a capability served elsewhere gets a
+**302 with a `Location` header**, a path whose capability exists with no HTTP surface gets a **501 naming its
+owner**, and a typo still gets **404**. Every entry here is ours:
+
+| short path | answer | target / owner |
+|---|---|---|
+| `/council` | 302 | `/council/status` |
+| `/ledger` | 302 | `/council/ledger` |
+| `/agents` | 302 | `/agents/584/status` |
+| `/brain` | 302 | `/brain/status` |
+| `/sram` | 302 | `/council/sram` |
+| `/cadence` | 302 | `/cadence/evidence` |
+| `/native` | 302 | `/native/persona/council/agents` |
+| `/wetlab` | 501 | `tools/audit_wetlab_provenance.py` — the provenance audit blocks dispatch (5 defects) |
+| `/testing` | 501 | `tools/e2e_platform_test.py` — a harness, not a route |
+| `/platform` | 501 | platform controls are per-resource |
+| `/research` | 501 | research text lives in committed evidence files, read by named routes |
+
+Each alias pair was measured on this host before being written: short path `404`, target `200`. `GET
+/system/dead-paths` returns the whole table so the mechanism is inspectable rather than folklore.
+
+## 2. `/system/modules` — per-module reads, one source each
+
+The peer's defect was specific and worth naming: it answered *every* `/system/modules/<name>` sub-path with the
+`/system` overview, so each module panel rendered the same global numbers. Here:
+
+- `GET /system/modules` → the generated registry: **231 total, REAL 119, PORTED 55, SKELETON 48, EXCLUDED 9**, plus
+  `counts_agree` computed by summing the tier map and comparing to `TOTAL` (a check that can fail), and all 231
+  names.
+- `GET /system/modules/<name>` → that module only: tier, what the tier means, `in_generated_registry`, and a read
+  where one exists. Two do:
+
+| module | read | source |
+|---|---|---|
+| `k3_logic` | `k3_from_counts(0,0,0)` → `k3_and 0, k3_or 0`, i.e. UNKNOWN on both operators | `host_council_server/src/k3_logic.rs` |
+| `voltage` | `rails_snapshot()` → `v_core: null` with *"HWiNFO shared memory not enabled"* | `host_council_server/src/voltage.rs` |
+
+`voltage` is deliberately reported with `in_generated_registry: false`: the registry scans only the two kernel
+trees, and saying so beats both a 404 for state we can serve and a false claim that it is counted.
+
+An unknown name is **404**, never the overview — that was the peer's bug.
+
+## Not ported, and why
+
+The peer's `hardware-voltage-binder` and `k3-kleene` module ids do not exist in this registry; serving them here
+would have manufactured modules. Their contents live under this tree's own names (`voltage`, `k3_logic`).
+
+## Verification
+
+`174` host tests (new: `dead_paths::tests::alias_and_owner_and_typo_are_three_different_answers`), `204` kernel tests
+(`registry_guard` still passes against the regenerated 231-module table), E2E **27/27** with two new arms: one that
+proves 302+`Location` / 501+owner / 404-typo are three distinct answers, and one that checks the module list length
+equals `TOTAL` equals the registry constant, the two real reads answer, and an unknown module is a 404.
+
