@@ -27,6 +27,7 @@ mod federation_probe;
 // only mentioning them in journal text.
 mod dead_paths;
 mod fabric_dispatch;
+mod fabric_ledger;
 mod motion_ledger;
 mod system_modules;
 mod k3_logic;
@@ -5106,6 +5107,28 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             status_code = code;
             response_json = v;
         }
+
+    } else if method == Method::Get && url.starts_with("/fabric/ledger/rows") {
+        // G355: this node's own records with provenance. A peer running the same route gives a union rows to union.
+        let limit = url
+            .split("limit=")
+            .nth(1)
+            .and_then(|s| s.split('&').next())
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(20);
+        let since = url
+            .split("since=")
+            .nth(1)
+            .and_then(|s| s.split('&').next())
+            .and_then(|s| s.parse::<i64>().ok());
+        status_code = 200;
+        response_json = fabric_ledger::rows(limit, since);
+
+    } else if method == Method::Get && (url == "/fabric/ledger" || url == "/fabric/ledger/") {
+        // G355: four journals, four clocks, one identity - each origin's own numbers with its own verification
+        // status, and an explicit refusal to call it a merge.
+        status_code = 200;
+        response_json = fabric_ledger::union();
 
     } else if method == Method::Get && (url == "/fabric/capabilities" || url == "/fabric/capabilities/") {
         status_code = 200;

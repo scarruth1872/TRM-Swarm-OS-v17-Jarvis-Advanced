@@ -62,6 +62,17 @@ fn token() -> String {
         .unwrap_or_default()
 }
 
+
+/// Shared with sibling fabric modules: the local council token, without exposing the file path to them.
+pub fn token_public() -> String {
+    token()
+}
+
+/// Shared with sibling fabric modules: one read-only GET against a peer.
+pub fn probe(host: &str, path: &str) -> Result<(u16, String), String> {
+    request_once(host, "GET", path, &token(), "", &[])
+}
+
 /// The configured council peers, from the same file `/federation/peers` reads.
 pub fn peers() -> Vec<Peer> {
     let path = format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"));

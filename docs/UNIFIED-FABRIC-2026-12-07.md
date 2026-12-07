@@ -223,3 +223,70 @@ and neither is described as the other.
    row and the node's own monotonic order, and must never pick one journal as "the" truth.
 3. **Signed dispatch for writes** needs the peer module ported; reads already work over plain GET.
 
+---
+
+# Ledger union (G355) — four journals, and a refusal to pretend they are one
+
+Measured before writing anything:
+
+| node | ledger surface | what it actually gives |
+|---|---|---|
+| NODE-001 | `data/council_ledger.json` + `system_event_ledger.jsonl` | **1,651 records** (ids 1001–2651) and **39,129 hash-chained rows** (seq 1–39129) |
+| NODE-004 | `/council/ledger` | `latest_block_index`, `latest_block_hash`, `byzantine f=4 of N=15 (quorum 9)` — a **block header, no rows** |
+| NODE-002 | `/council/ledger` | `{"status":"ok"}` — a **catch-all**, so there is no ledger route |
+| NODE-003 | — | `/council/ledger` → 404, **no ledger surface** |
+
+A merge of these is not a union, it is a guess. What ships is `GET /fabric/ledger`: every origin's own numbers with
+the **verification class kept distinct**, and `GET /fabric/ledger/rows` so a peer running the same route gives a future
+union actual rows to union.
+
+## Two numbers, never one
+
+The local leg is scanned **in this process**: 39,129 rows, `linkage.breaks = 0`, `torn_lines = 0`, seq 1–39129. That
+proves **continuity**, not content — recomputing each hash needs the writer's exact serialisation
+(`sha256(json.dumps(payload, sort_keys=True))`, with Python's spaced separators, which serde will not reproduce byte for
+byte). So recomputation is cited from the platform's own auditor with its source:
+
+```
+HASH RECOMPUTE    39129/39129   bad 0   chain breaks 0   genesis ok   torn 0
+CLAIM REDERIVE    38976/39129   bad 153 (phoenix_status vs the V_PHOENIX rule)
+                  errata: historical, 0 offenders after 2026-11-12T03:30:58Z
+                  by source: cognitive_ingestion 149 · app_v2_lifespan 4
+```
+
+A perfect chain over a wrong claim field is the failure mode a chain cannot catch, so the union reports both and names
+the 153 as historical errata rather than rounding them into "verified".
+
+| origin | class reported |
+|---|---|
+| NODE-001 | `LOCAL`: linkage scanned here; recomputation + claim re-derive cited with source |
+| NODE-004 | `PEER_REPORTED_UNVERIFIED`: it states a block index and hash; it exposes no rows, so nothing about those records is checkable from here |
+| NODE-002 / NODE-003 | `NO_LEDGER`: a catch-all and a 404 are named as such, not counted as ledgers |
+
+## A defect the union found in itself
+
+The first version asked **NODE-001 as a peer**. The nested request waited on a connection the same server had to
+accept, came back as `unknown_shape`, and NODE-001 appeared **twice** in the union — as if there were two machines.
+Fixed by naming this node in `config/federation_peers.json` (`"self": "NODE-001"`) and skipping it. Cold call went
+from **5,841 ms → 2,713 ms**; the cached call is **1 ms** (30 s TTL, because scanning 39k linked rows is not free).
+
+## Comparability, stated instead of implied
+
+```
+comparable: false
+why: one node exposes rows, one a block header, one a catch-all, one nothing.
+     Selecting one journal as "the" ledger would be picking a truth, not computing one.
+needs: a rows endpoint per node · a shared row identity (block index and council id are unrelated counters) ·
+       a clock basis per node (UTC ISO-8601 for events, unix seconds for council records)
+```
+
+## Where this leaves the fabric
+
+| capability | state |
+|---|---|
+| one route to any node, measured latency, catch-all labelled | live (arms 30/31) |
+| signed, single-use envelope with verified reply | live here; peer adoption pending |
+| capability routing (`k3.retrieve → NODE-004`) | live (arm 33) |
+| ledger union with per-origin provenance | **live (arm 34)** — one verified leg, three honest gaps |
+| a *merged* ledger | **not possible yet, by measurement** — needs rows endpoints on the peers |
+

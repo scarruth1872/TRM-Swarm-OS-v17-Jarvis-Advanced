@@ -476,6 +476,28 @@ arm("33 capability routing: table justified, local capability routed, refusals e
     and c_miss == 400 and miss.get("status") == "MISSING_ARG",
     f"caps={caps.get('count')} rails={rail.get('answered_by')} {rail.get('latency_us')}us unknown={c_unk} missing={c_miss}")
 
+# ------------------------------------------------------------------ 34. LEDGER UNION
+# G355: the union is a view of four ledgers with four different shapes, and it must not be presented as a merge. The
+# arm checks: this node's leg is verified in-process (linkage, 0 breaks), the recomputation is cited with its source and
+# reports BOTH numbers (hash and claim), the union refuses comparability, and NODE-001 appears exactly once - asking
+# itself as a peer was a real defect that made a nested request time out and duplicated the origin.
+c_leg, leg = call("/fabric/ledger", method="GET", timeout=180)
+origins = leg.get("origins") or []
+mine = [o for o in origins if o.get("node") == "NODE-001"]
+chain = (mine[0].get("event_chain") or {}) if mine else {}
+audit = (mine[0].get("recomputation") or {}) if mine else {}
+c_rows, rws = call("/fabric/ledger/rows?limit=3", method="GET", timeout=60)
+arm("34 ledger union: verified local leg, both numbers, no fake merge",
+    c_leg == 200 and len(mine) == 1 and chain.get("records", 0) > 30000
+    and chain.get("linkage", {}).get("breaks") == 0 and chain.get("torn_lines") == 0
+    and audit.get("available") is True and audit.get("hash_recompute_bad") == 0
+    and audit.get("claim_rederive_bad") is not None
+    and leg.get("comparability", {}).get("comparable") is False
+    and c_rows == 200 and rws.get("count") == 3
+    and all(r.get("origin") == "NODE-001" and "not to a chain link" in (r.get("provenance") or "") for r in rws.get("rows") or []),
+    f"origins={len(origins)} chain={chain.get('records')} breaks={chain.get('linkage',{}).get('breaks')} "
+    f"hash_bad={audit.get('hash_recompute_bad')} claim_bad={audit.get('claim_rederive_bad')} rows={rws.get('count')}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)
