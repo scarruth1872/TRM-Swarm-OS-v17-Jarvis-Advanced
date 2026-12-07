@@ -47,7 +47,12 @@ static CONFIGURED: AtomicUsize = AtomicUsize::new(0);
 struct ProbeState {
     hosts: Vec<(String, u16)>,
     ok: Vec<bool>,
+    at: std::time::Instant,
 }
+/// A peer that was up when probed can go down a minute later. Measured 2026-12-07: with the cache keyed only on the
+/// host list, /federation/stats reported "4 reachable, 0 offline" while NODE-004 refused every connection - the
+/// answer had been true when it was taken. Four parallel 150 ms probes per TTL costs ~150 ms once.
+const PROBE_TTL: std::time::Duration = std::time::Duration::from_secs(15);
 static STATE: Mutex<Option<ProbeState>> = Mutex::new(None);
 
 /// Probe one address:port with a short timeout. Returns true only on a completed
@@ -67,10 +72,15 @@ pub fn probe(host: &str, port: u16, timeout_ms: u64) -> bool {
 /// Probe the whole configured peer set once, in parallel, and cache the counts.
 /// 100 sequential 150ms probes would cost 15s; one thread per peer costs ~150ms.
 pub fn init_probe(hosts: Vec<(String, u16)>) {
+    init_probe_ttl(hosts, PROBE_TTL);
+}
+
+/// Same path with an explicit freshness window, so a test can prove expiry without a 15 s sleep.
+pub fn init_probe_ttl(hosts: Vec<(String, u16)>, ttl: std::time::Duration) {
     let Ok(mut guard) = STATE.lock() else { return };
     if let Some(existing) = guard.as_ref() {
-        if existing.hosts == hosts {
-            return; // same set already probed: keep the cache
+        if existing.hosts == hosts && existing.at.elapsed() < ttl {
+            return; // same set, still fresh: keep the cache
         }
     }
     let handles: Vec<_> = hosts
@@ -85,7 +95,7 @@ pub fn init_probe(hosts: Vec<(String, u16)>) {
     CONFIGURED.store(hosts.len(), Ordering::Relaxed);
     PROBED.store(ok.len(), Ordering::Relaxed);
     VERIFIED.store(ok.iter().filter(|hit| **hit).count(), Ordering::Relaxed);
-    *guard = Some(ProbeState { hosts, ok });
+    *guard = Some(ProbeState { hosts, ok, at: std::time::Instant::now() });
 }
 
 pub fn result() -> ProbeResult {
@@ -132,17 +142,25 @@ mod tests {
         let live = TcpListener::bind("127.0.0.1:0").expect("bind a listener");
         let live_port = live.local_addr().unwrap().port();
 
+        let ttl = std::time::Duration::from_millis(200);
+
         // First set: a port nothing listens on.
-        init_probe(vec![("127.0.0.1".to_string(), 1u16)]);
+        init_probe_ttl(vec![("127.0.0.1".to_string(), 1u16)], ttl);
         assert_eq!(peer_reachable(0), Some(false), "closed port must read as probed-and-false");
         assert_eq!(peer_reachable(1), None, "an index outside the probe set was never probed, not unreachable");
 
         // Second, different set: must re-probe, not reuse the first answer.
-        init_probe(vec![("127.0.0.1".to_string(), live_port)]);
+        init_probe_ttl(vec![("127.0.0.1".to_string(), live_port)], ttl);
         assert_eq!(peer_reachable(0), Some(true), "a changed host set has to be re-probed");
 
-        // Same set again: the cache is kept (the thread spawn is skipped, the answer stands).
-        init_probe(vec![("127.0.0.1".to_string(), live_port)]);
+        // Same set again, still inside the TTL: the cached answer stands rather than being re-spun.
+        init_probe_ttl(vec![("127.0.0.1".to_string(), live_port)], ttl);
         assert_eq!(peer_reachable(0), Some(true));
+        // A peer that dies must stop reading as reachable once the TTL expires (analysed: the old cache was
+        // permanent for an unchanged host set, so a downed node kept reporting REACHABLE).
+        drop(live);
+        std::thread::sleep(ttl + std::time::Duration::from_millis(50));
+        init_probe_ttl(vec![("127.0.0.1".to_string(), live_port)], ttl);
+        assert_eq!(peer_reachable(0), Some(false), "stale reachability has to expire");
     }
 }

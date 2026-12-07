@@ -1,0 +1,874 @@
+{
+ "NODE-001-desktop": {
+  "base": "http://127.0.0.1:8022",
+  "endpoints": {
+   "/health": {
+    "verdict": "REAL",
+    "keys": [
+     "build_commit",
+     "cpu_clock_mhz",
+     "kernel",
+     "memory_kb",
+     "memory_percent",
+     "monad_anchor",
+     "python_active",
+     "status"
+    ]
+   },
+   "/system": {
+    "verdict": "REAL",
+    "keys": [
+     "active_threads",
+     "build_commit",
+     "cpu_clock_mhz",
+     "cpu_percent",
+     "evidence_index",
+     "kernel_crate_module_files",
+     "kernel_crate_modules_declared",
+     "kernel_crate_modules_orphaned"
+    ]
+   },
+   "/selfcheck/routes": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/kernel/modules": {
+    "verdict": "REAL",
+    "keys": [
+     "cache_ttl_s",
+     "entrypoints",
+     "files_scanned",
+     "interpretation",
+     "kind",
+     "manifests_read",
+     "measured_at",
+     "modules"
+    ]
+   },
+   "/system/modules": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/capabilities": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/models": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/model/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/tiers/admission": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/tier2/state": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/agentq/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/agentq/modules": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/retrieve?q=voltage": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/verdict": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/shard/status?anchor=0x4D4F4E4144000001": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/federation": {
+    "verdict": "REAL",
+    "keys": [
+     "peer_source",
+     "peers",
+     "stats",
+     "total_nodes"
+    ]
+   },
+   "/federation/peers": {
+    "verdict": "REAL",
+    "keys": [
+     "peers",
+     "total"
+    ]
+   },
+   "/storage/admission?need_mb=1": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/hardware/pinning": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/monad/purpose": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/monad/experience?limit=1": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/artifacts/stats": {
+    "verdict": "REAL",
+    "keys": [
+     "artifacts",
+     "note",
+     "stats"
+    ]
+   },
+   "/council/status": {
+    "verdict": "REAL",
+    "keys": [
+     "active_proposals",
+     "members",
+     "python_active",
+     "server",
+     "stats"
+    ]
+   },
+   "/council/motions": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/ddr/stats": {
+    "verdict": "REAL",
+    "keys": [
+     "antibodies_loaded",
+     "bytes_scrubbed_total",
+     "counter_window",
+     "ddr_code_gate_enforcing",
+     "distinct_rules",
+     "hardware_dram_trr",
+     "last_scan",
+     "prevented_corruptions"
+    ]
+   },
+   "/brain/status": {
+    "verdict": "REAL",
+    "keys": [
+     "architecture",
+     "k3_logic",
+     "max_recursive_steps",
+     "memory_bound",
+     "python_active",
+     "status"
+    ]
+   },
+   "/agents/584/status": {
+    "verdict": "REAL",
+    "keys": [
+     "agent_count",
+     "arena_frame_bytes",
+     "arena_path",
+     "bitboard_lanes",
+     "bypass_count",
+     "dormant_teams",
+     "eval_count",
+     "in_service_slots"
+    ]
+   },
+   "/cadence/evidence": {
+    "verdict": "REAL",
+    "keys": [
+     "aggregates",
+     "cited_line",
+     "rule",
+     "threshold",
+     "topic"
+    ]
+   },
+   "/system/resources": {
+    "verdict": "REAL",
+    "keys": [
+     "cpu_percent",
+     "gpu_name",
+     "l3_sram_kb",
+     "memory_percent",
+     "optical_phonon_source",
+     "optical_phonon_thz",
+     "status",
+     "voltage_measured"
+    ]
+   }
+  },
+  "identity": {
+   "/health": {
+    "build_commit": "4bf98c6+dirty",
+    "cpu_clock_mhz": 3800.0,
+    "kernel": "Native Rust Sovereign Kernel v19.1.0-sovereign",
+    "memory_kb": 32768,
+    "memory_percent": 63.91,
+    "monad_anchor": "0x4D4F4E4144000001",
+    "python_active": false,
+    "status": "HEALTHY",
+    "uptime_seconds": 789,
+    "voltage_measured": true,
+    "voltage_phi_v": 0.445,
+    "voltage_rails": {
+     "error": "HWiNFO shared memory not enabled (Settings -> Shared Memory Support)",
+     "measured": false,
+     "source": "HWiNFO64 shared memory (SM2)",
+     "v_core": null
+    }
+   },
+   "/system": {
+    "active_threads": 14,
+    "build_commit": "4bf98c6+dirty",
+    "cpu_clock_mhz": 3800.0,
+    "cpu_percent": 85.0,
+    "evidence_index": {
+     "chunks": 3716,
+     "docs_newer_than_index": 0,
+     "docs_on_disk": 141,
+     "files": 258,
+     "index_age_s": 686,
+     "index_file": "council_evidence_index_v41.json",
+     "index_file_discovered": "council_evidence_index_v41.json",
+     "newest_doc": "FEDERATION-SYNC-2026-12-06.md",
+     "rebuild": "python tools/build_council_index.py --out v<N+1>; evidence_index.rs discovers the highest vN",
+     "reload_required": false,
+     "semantics": "docs_newer_than_index>0 means retrieval cannot cite those documents: a claim about them answers UNKNOWN, which reads as caution and is an out-of-date corpus. reload_required means a newer index exists on disk that this process has not loaded",
+     "stale": false
+    },
+    "kernel_crate_module_files": 224,
+    "kernel_crate_modules_declared": 224,
+    "kernel_crate_modules_orphaned": 0,
+    "kernel_version": "v19.1.0-sovereign",
+    "l3_sram_kb": 65536,
+    "memory_total_mb": 32768.0,
+    "memory_used_mb": 20942.0,
+    "module_files_on_disk": 46,
+    "module_files_orphaned": 0,
+    "module_inline_blocks": 5,
+    "monad_anchor": "0x4D4F4E4144000001",
+    "python_active": false,
+    "real_modules_count": 47,
+    "real_modules_count_source": "build.rs: `mod X;` declarations in src/main.rs (not a literal)",
+    "runtime_type": "Native Rust no_std + host socket",
+    "sram_patterns_count": 15,
+    "voltage_measured": true,
+    "voltage_phi_v": 0.445,
+    "voltage_rails": {
+     "error": "HWiNFO shared memory not enabled (Settings -> Shared Memory Support)",
+     "measured": false,
+     "source": "HWiNFO64 shared memory (SM2)",
+     "v_core": null
+    }
+   }
+  },
+  "summary": {
+   "real": 12,
+   "catch_all": 0,
+   "not_offered": 18,
+   "real_paths": [
+    "/health",
+    "/system",
+    "/kernel/modules",
+    "/federation",
+    "/federation/peers",
+    "/artifacts/stats",
+    "/council/status",
+    "/ddr/stats",
+    "/brain/status",
+    "/agents/584/status",
+    "/cadence/evidence",
+    "/system/resources"
+   ],
+   "catch_all_paths": []
+  }
+ },
+ "NODE-002-mac": {
+  "base": "http://100.76.102.6:8022",
+  "endpoints": {
+   "/health": {
+    "verdict": "REAL",
+    "keys": [
+     "kernel",
+     "memory_kb",
+     "monad_anchor",
+     "python_active",
+     "status",
+     "uptime_seconds"
+    ]
+   },
+   "/system": {
+    "verdict": "REAL",
+    "keys": [
+     "active_threads",
+     "cpu_percent",
+     "kernel_version",
+     "l3_sram_kb",
+     "memory_total_mb",
+     "memory_used_mb",
+     "monad_anchor",
+     "python_active"
+    ]
+   },
+   "/selfcheck/routes": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/kernel/modules": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/system/modules": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/capabilities": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/models": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/model/status": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/tiers/admission": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/tier2/state": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/agentq/status": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/agentq/modules": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/k3/status": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/k3/retrieve?q=voltage": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/k3/verdict": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/k3/shard/status?anchor=0x4D4F4E4144000001": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/federation": {
+    "verdict": "REAL",
+    "keys": [
+     "peers",
+     "stats",
+     "total_nodes"
+    ]
+   },
+   "/federation/peers": {
+    "verdict": "REAL",
+    "keys": [
+     "peers",
+     "total"
+    ]
+   },
+   "/storage/admission?need_mb=1": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/hardware/pinning": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/monad/purpose": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/monad/experience?limit=1": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/artifacts/stats": {
+    "verdict": "REAL",
+    "keys": [
+     "artifacts",
+     "stats"
+    ]
+   },
+   "/council/status": {
+    "verdict": "REAL",
+    "keys": [
+     "active_proposals",
+     "members",
+     "python_active",
+     "server",
+     "stats"
+    ]
+   },
+   "/council/motions": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/ddr/stats": {
+    "verdict": "REAL",
+    "keys": [
+     "antibodies_loaded",
+     "last_scan",
+     "prevented_corruptions",
+     "rowhammer_mitigations",
+     "status",
+     "total_antibodies",
+     "total_prevented",
+     "vault_status"
+    ]
+   },
+   "/brain/status": {
+    "verdict": "REAL",
+    "keys": [
+     "architecture",
+     "k3_logic",
+     "max_recursive_steps",
+     "memory_bound",
+     "python_active",
+     "status"
+    ]
+   },
+   "/agents/584/status": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/cadence/evidence": {
+    "verdict": "CATCH_ALL",
+    "keys": [
+     "status"
+    ]
+   },
+   "/system/resources": {
+    "verdict": "REAL",
+    "keys": [
+     "cpu_percent",
+     "gpu_name",
+     "l3_sram_kb",
+     "memory_percent",
+     "optical_phonon_thz",
+     "status",
+     "voltage_phi_v",
+     "vram_total_gb"
+    ]
+   }
+  },
+  "identity": {
+   "/health": {
+    "kernel": "Native Rust Sovereign Kernel v19.001",
+    "memory_kb": 32768,
+    "monad_anchor": "0x4D4F4E4144000001",
+    "python_active": false,
+    "status": "HEALTHY",
+    "uptime_seconds": 3600
+   },
+   "/system": {
+    "active_threads": 14,
+    "cpu_percent": 12.4,
+    "kernel_version": "v19.001-sovereign",
+    "l3_sram_kb": 32768,
+    "memory_total_mb": 32768.0,
+    "memory_used_mb": 42.1,
+    "monad_anchor": "0x4D4F4E4144000001",
+    "python_active": false,
+    "real_modules_count": 170,
+    "runtime_type": "Native Rust no_std + host socket",
+    "sram_patterns_count": 15,
+    "voltage_phi_v": 0.86
+   }
+  },
+  "summary": {
+   "real": 9,
+   "catch_all": 21,
+   "not_offered": 0,
+   "real_paths": [
+    "/health",
+    "/system",
+    "/federation",
+    "/federation/peers",
+    "/artifacts/stats",
+    "/council/status",
+    "/ddr/stats",
+    "/brain/status",
+    "/system/resources"
+   ],
+   "catch_all_paths": [
+    "/selfcheck/routes",
+    "/kernel/modules",
+    "/system/modules",
+    "/capabilities",
+    "/models",
+    "/model/status",
+    "/tiers/admission",
+    "/tier2/state",
+    "/agentq/status",
+    "/agentq/modules",
+    "/k3/status",
+    "/k3/retrieve?q=voltage",
+    "/k3/verdict",
+    "/k3/shard/status?anchor=0x4D4F4E4144000001",
+    "/storage/admission?need_mb=1",
+    "/hardware/pinning",
+    "/monad/purpose",
+    "/monad/experience?limit=1",
+    "/council/motions",
+    "/agents/584/status",
+    "/cadence/evidence"
+   ]
+  }
+ },
+ "NODE-003-station": {
+  "base": "http://100.82.16.43:8022",
+  "endpoints": {
+   "/health": {
+    "verdict": "REAL",
+    "keys": [
+     "kernel",
+     "kernel_version",
+     "memory_kb",
+     "memory_note",
+     "monad_anchor",
+     "python_active",
+     "serves",
+     "status"
+    ]
+   },
+   "/system": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/selfcheck/routes": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/kernel/modules": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/system/modules": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/capabilities": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/models": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/model/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/tiers/admission": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/tier2/state": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/agentq/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/agentq/modules": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/retrieve?q=voltage": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/verdict": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/k3/shard/status?anchor=0x4D4F4E4144000001": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/federation": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/federation/peers": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/storage/admission?need_mb=1": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/hardware/pinning": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/monad/purpose": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/monad/experience?limit=1": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/artifacts/stats": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/council/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/council/motions": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/ddr/stats": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/brain/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/agents/584/status": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/cadence/evidence": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   },
+   "/system/resources": {
+    "verdict": "NOT_OFFERED(404)",
+    "keys": null
+   }
+  },
+  "identity": {
+   "/health": {
+    "kernel": "TRM-Swarm-OS Enterprise bridge (v20-compatible surface; identity is the bridge, not a v20 kernel)",
+    "kernel_version": "bridge-v20-compat",
+    "memory_kb": null,
+    "memory_note": "null on purpose: this process does not measure its own RSS, and a staged number is worse than none",
+    "monad_anchor": "0x4D4F4E4144000001",
+    "python_active": false,
+    "serves": "8021 bridge (native shapes), 8024 council, 8025 gateway; 8022 is this compatibility surface",
+    "status": "HEALTHY",
+    "sync": "POST /sync verifies an HMAC-SHA256 signature over the body; without a shared secret it refuses by name",
+    "uptime_seconds": 83675
+   }
+  },
+  "summary": {
+   "real": 1,
+   "catch_all": 0,
+   "not_offered": 29,
+   "real_paths": [
+    "/health"
+   ],
+   "catch_all_paths": []
+  }
+ },
+ "NODE-004-laptop": {
+  "base": "http://100.123.215.119:8022",
+  "endpoints": {
+   "/health": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/system": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/selfcheck/routes": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/kernel/modules": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/system/modules": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/capabilities": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/models": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/model/status": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/tiers/admission": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/tier2/state": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/agentq/status": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/agentq/modules": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/k3/status": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/k3/retrieve?q=voltage": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/k3/verdict": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/k3/shard/status?anchor=0x4D4F4E4144000001": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/federation": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/federation/peers": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/storage/admission?need_mb=1": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/hardware/pinning": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/monad/purpose": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/monad/experience?limit=1": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/artifacts/stats": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/council/status": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/council/motions": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/ddr/stats": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/brain/status": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/agents/584/status": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/cadence/evidence": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   },
+   "/system/resources": {
+    "verdict": "UNREACHABLE",
+    "keys": null
+   }
+  },
+  "identity": {},
+  "summary": {
+   "real": 0,
+   "catch_all": 0,
+   "not_offered": 0,
+   "real_paths": [],
+   "catch_all_paths": []
+  }
+ }
+}
