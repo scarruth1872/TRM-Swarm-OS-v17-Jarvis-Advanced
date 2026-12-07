@@ -95,7 +95,10 @@ def _zone(rel: str, ignored=()) -> str:
 # Kinds that are only meaningful as an INVOCATION. A comment cannot call anything, so a match there is history.
 CALL_KINDS = ("wmic_call", "dead_ollama_port")
 TRUE_NEGATIVE = re.compile(r"\bno nvcc|nvcc absent|vulkan-only|no cuda|no rocm|peer has no|not this host|"
-                           r"absent on both|ships without|failed every time|forbidden|must not|never published", re.I)
+                           r"absent on both|ships without|failed every time|forbidden|must not|never published|"
+                           # a comment QUOTING the old marker ("Every function returned `0 // TODO: complete 1:1 math`")
+                           # is the repair record, not a stub - measured: it made my own fixed file a finding.
+                           r"\breturned\b|\bused to\b|\bwas a\b", re.I)
 # Adversarial corpus entries and gate fixtures deliberately contain the forbidden value; they are the test, not a claim.
 FIXTURE = re.compile(r"unsafe-exposure|stress test|adversarial fixture|corpus fixture", re.I)
 

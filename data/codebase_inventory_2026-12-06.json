@@ -1,0 +1,201 @@
+{
+ "measured_on": "2026-12-06",
+ "method": "git ls-files for tracked set; os.walk with target/.git/node_modules/train_venv pruned; per-file line sums (never xargs|tail)",
+ "tracked_totals": {
+  "rust": {
+   "files": 1463,
+   "lines": 538609
+  },
+  "python": {
+   "files": 2355,
+   "lines": 539654
+  },
+  "markdown": {
+   "files": 6052,
+   "lines": 254777
+  },
+  "web": {
+   "files": 255,
+   "lines": 311047
+  },
+  "shell": {
+   "files": 36,
+   "lines": 2910
+  },
+  "all": {
+   "files": 10161,
+   "lines": 1646997
+  }
+ },
+ "ignored_local_only": {
+  "rust": 1010961,
+  "python": 479616,
+  "markdown": 211858,
+  "web": 770848
+ },
+ "snapshots": {
+  "preserved_sources": {
+   "rs": 198752,
+   "py": 1204,
+   "md": 23064,
+   "web": 21237,
+   "files": 402
+  },
+  "staging": {
+   "rs": 194457,
+   "py": 101260,
+   "md": 36233,
+   "web": 135361,
+   "files": 1491
+  },
+  "archive": {
+   "rs": 3419,
+   "py": 125993,
+   "md": 60890,
+   "web": 2737,
+   "files": 2643
+  },
+  "swarm_v2_artifacts": {
+   "rs": 3351,
+   "py": 119389,
+   "md": 80747,
+   "web": 2737,
+   "files": 3477
+  },
+  "subtotal": {
+   "rs": 399979,
+   "py": 347846,
+   "md": 200934,
+   "web": 162072,
+   "files": 8013
+  }
+ },
+ "live_platform": {
+  "kernel_src_rs": 46293,
+  "host_council_server_rs": 29751,
+  "other_host_crates_rs": 13603,
+  "kernel_tests_rs": 2947,
+  "kernel_tools_rs": 33428,
+  "swarm_v2_py": 63830,
+  "tools_py": 44235,
+  "dashboard_web": 87080,
+  "docs_md": 32213,
+  "headline_approx": {
+   "rust_engine": 126000,
+   "python_platform_plus_tools": 108000,
+   "ui": 87080,
+   "docs": 32213,
+   "total_live": 353000
+  },
+  "excluded_note": "~1.29M tracked lines are snapshots/archived trees/generated artifacts"
+ },
+ "modules": {
+  "source": "data/module_decisions.json (GET /kernel/modules, entrypoint-aware)",
+  "scanned": 465,
+  "loc": 112506,
+  "by_disposition": {
+   "SERVICE": {
+    "modules": 121,
+    "loc": 40126
+   },
+   "ENTRYPOINT": {
+    "modules": 59,
+    "loc": 27591
+   },
+   "UNEXPOSED": {
+    "modules": 266,
+    "loc": 37802
+   },
+   "TOOL_SIDE": {
+    "modules": 19,
+    "loc": 6987
+   }
+  },
+  "orphans": 0,
+  "registry": {
+   "modules": 231,
+   "REAL": 117,
+   "PORTED": 59,
+   "SKELETON": 46,
+   "EXCLUDED": 9,
+   "collisions": 5
+  }
+ },
+ "surface": {
+  "route_arms_served": 220,
+  "build_rs_claim_stale": 188,
+  "tests": {
+   "kernel_tests": 193,
+   "host_council_server_test_attrs": 185,
+   "host_bin_target": 172,
+   "swarm_v2_py_test_fns": 49,
+   "tests_dir_py_test_fns": 69
+  },
+  "snapshot_tests_excluded": {
+   "preserved_sources_rs_tests": 2375,
+   "archive_py_test_fns": 6597
+  }
+ },
+ "remaining": {
+  "stub_occurrences": 33,
+  "stub_files": 20,
+  "stub_with_live_consumer": [
+   {
+    "module": "gpu_infinity_computer",
+    "loc": 100,
+    "callers": 3,
+    "caller_file": "trm_uefi_kernel/src/main.rs:3495-3497",
+    "python_original": "swarm_v2/core/gpu_infinity_computer.py",
+    "python_lines": 218,
+    "python_functions": 5,
+    "needs": "port 1:1; the LCARS panel currently renders gpu_pattern_fpga(8)=0"
+   }
+  ],
+  "stub_without_callers": [
+   "neuro_continuum",
+   "hf_brain",
+   "persona_matrix",
+   "cognitive_stack",
+   "lobster_shell",
+   "meta_orchestrator",
+   "microchat_bridge",
+   "reconnaissance_daemon",
+   "resource_arbiter"
+  ],
+  "non_kernel_stubs": [
+   "openfang-cli/src/main.rs (2)",
+   "openfang-cli/tui/screens/hands.rs (2)",
+   "openfang-kernel/src/config.rs (1)",
+   "pretrain.py (1)",
+   "resvendored INSTALL.py (1)",
+   "swarm_v2/core/porting_engine.py (1)",
+   "tools/agent_fabric.py (1)"
+  ],
+  "drift_gate": {
+   "exit": 0,
+   "duplicate_names": 45,
+   "identical": 38,
+   "cosmetic": 3,
+   "subset": 0,
+   "divergent": 4,
+   "accepted_with_reason": [
+    "cosmos_bridge",
+    "time",
+    "council",
+    "sram_fourier",
+    "semantic_knowledge_graph"
+   ]
+  },
+  "broken_at_head": {
+   "host_batchB": "cargo check exit 101: main.rs:955 CollapseCounts::default(), :605 energy_discharge() - symbols in no declared module",
+   "swarm_rust_kernel_dll": "missing (765,952 B)",
+   "check_down_ports": [
+    8025,
+    8027,
+    8028,
+    8030
+   ],
+   "unverifiable_findings": 35
+  }
+ }
+}
