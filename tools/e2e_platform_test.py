@@ -273,6 +273,28 @@ arm("22 reconnaissance relevance is computed and ordered",
     code == 200 and ranked == [1.0, 0.5, 0.0],
     f"code={code} ranked={ranked}")
 
+# ------------------------------------------------------------------ 23. SELF-REPORT IS MEASURED
+# G340: /infrastructure asserted self_healing=ACTIVE, a watchdog, 100 % uptime and two history entries; /infra
+# published a CPU temperature, a VRAM allocation and a fan speed; /mesh published 0.12 ms ping on every node.
+# Each of those is now a measured number or a null with a reason, and this arm fails if a literal returns.
+code_m, mesh2 = call("/mesh", method="GET")
+code_i, infra = call("/infrastructure", method="GET")
+code_h, health_infra = call("/infra/health", method="GET")
+code_r, res2 = call("/system/resources", method="GET")
+n0 = (mesh2.get("nodes") or [{}])[0]
+ok = (code_m == 200 and n0.get("ping_ms") is None and "in-process" in (mesh2.get("ping_source") or "")
+      and code_i == 200 and infra.get("self_healing") is None and infra.get("watchdog") is None
+      and (infra.get("uptime_secs") or 0) > 0
+      and (infra.get("nodes") or [{}])[0].get("status") == "IN_PROCESS"
+      and code_h == 200 and health_infra.get("cpu_temp_c") is None
+      and health_infra.get("vram_allocated_mb") is None and health_infra.get("fan_rpm") is None
+      and (health_infra.get("uptime_secs") or 0) > 0
+      and code_r == 200 and "declared_constant" in (res2.get("optical_phonon_source") or ""))
+code_t, _ = call("/infra/toggle", {})
+arm("23 self-reported health is measured or null", ok and code_t == 501,
+    f"ping={n0.get('ping_ms')} self_healing={infra.get('self_healing')} uptime={infra.get('uptime_secs')} "
+    f"temp={health_infra.get('cpu_temp_c')} toggle={code_t}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

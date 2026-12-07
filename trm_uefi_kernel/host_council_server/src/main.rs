@@ -6768,6 +6768,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "voltage_phi_v": voltage::phi_v(),
             "voltage_measured": voltage::snapshot().measured,
             "optical_phonon_thz": 15.53,
+            "optical_phonon_source": "declared_constant: silicon optical-phonon frequency (~15.5 THz in the literature); this host does not measure phonon spectra",
             "gpu_name": "AMD Radeon RX 6700 XT",
             "status": "HEALTHY"
         });
@@ -6796,7 +6797,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             "name": a.name,
             "role": a.role,
             "status": "ACTIVE",
-            "ping_ms": 0.12,
+            "ping_ms": serde_json::Value::Null,
             "vram_used": serde_json::Value::Null,
             "vram_total": 12.0
         })).collect();
@@ -6804,6 +6805,7 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         response_json = json!({
             "status": "ONLINE",
             "node_count": nodes.len(),
+            "ping_source": "null: these are in-process council agents - there is no network hop to time, and the previous 0.12 ms on every node was a literal",
             "nodes": nodes,
             "connections": [
                 { "from": "archi", "to": "shield", "latency_ms": 0.08 },
@@ -8124,39 +8126,63 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             ]
         });
     } else if method == Method::Get && (url.starts_with("/infrastructure") || url.starts_with("/infra/history")) {
+        // G340: this block asserted "self_healing: ACTIVE", a "watchdog: ARMED_ZERO_DRIFT", 100 % uptime on three
+        // components, and two history entries (a 0.48 ms check; "1,801 patterns" when /ddr/stats reports 7 rules).
+        // None of it was measured: there is no self-healing state machine and no in-process watchdog, and the three
+        // "nodes" are threads in this same process, so a per-node percentage is a fiction. Uptime now comes from
+        // process_uptime_secs(), the same clock /health uses.
+        let up = process_uptime_secs();
         response_json = json!({
-            "self_healing": "ACTIVE",
-            "ddr_antibody_count": 0, "note": "see /ddr/stats",
-            "watchdog": "ARMED_ZERO_DRIFT",
+            "self_healing": serde_json::Value::Null,
+            "self_healing_source": "null: no self-healing state machine exists in this process. What is enforced is the DDR code gate - /ddr/stats reports ddr_code_gate_enforcing and the measured antibody count.",
+            "ddr_antibody_count": serde_json::Value::Null,
+            "note": "see /ddr/stats for the measured antibody count and prevented_corruptions",
+            "watchdog": serde_json::Value::Null,
+            "watchdog_source": "null: there is no in-process watchdog. Hardware watchdog timers are a UEFI/firmware facility and are not readable from userspace.",
+            "uptime_secs": up,
             "nodes": [
-                { "name": "Native Rust Microkernel", "status": "HEALTHY", "uptime": "100%" },
-                { "name": "NAND Fabric Controller", "status": "HEALTHY", "uptime": "100%" },
-                { "name": "PBFT Council Engine", "status": "HEALTHY", "uptime": "100%" }
+                { "name": "Native Rust Microkernel", "status": "IN_PROCESS", "uptime_secs": up },
+                { "name": "NAND Fabric Controller", "status": "IN_PROCESS", "uptime_secs": up },
+                { "name": "PBFT Council Engine", "status": "IN_PROCESS", "uptime_secs": up }
             ],
-            "history": [
-                { "timestamp": "11:50:00", "event": "Native Rust Council Server health check passed (0.48ms)", "status": "OPTIMAL" },
-                { "timestamp": "11:45:00", "event": "DDR Antibody guard armed with 1,801 patterns", "status": "ARMED" }
-            ]
+            "nodes_basis": "measured: process uptime, shared because these are components of one process, not separate hosts",
+            "history": [],
+            "history_source": "empty: this endpoint keeps no event log. The previous two entries were fixtures, including a pattern count (1,801) that contradicts /ddr/stats (7 distinct rules)."
         });
     } else if method == Method::Get && (url.starts_with("/infra/health") || url.starts_with("/infra")) {
         response_json = json!({
             "running": true,
             "status": "OPTIMAL",
-            "cpu_temp_c": 44.5,
-            "vram_allocated_mb": 1120.0,
-            "fan_rpm": 1200,
+            // G340: cpu_temp_c 44.5, vram_allocated_mb 1120.0 and fan_rpm 1200 were literals presented as sensor
+            // readings on a host where the only sensor path (HWiNFO64 SM2) is read for voltage labels (unit "V").
+            "cpu_temp_c": serde_json::Value::Null,
+            "cpu_temp_source": "null: no temperature sensor is wired to this process (HWiNFO64 SM2 is read for voltage-unit labels only)",
+            "vram_allocated_mb": serde_json::Value::Null,
+            "vram_allocated_source": "null: nothing on this host reads VRAM allocation; see /system/resources for the full reason",
+            "fan_rpm": serde_json::Value::Null,
+            "fan_rpm_source": "null: fan tachometers are not exposed by any sensor path in scope",
+            "uptime_secs": process_uptime_secs(),
             "services": {
-                "native_rust_microkernel": { "status": "HEALTHY", "restarts": 0, "uptime": "100%" },
-                "nand_fabric_controller": { "status": "HEALTHY", "restarts": 0, "uptime": "100%" },
-                "pbft_council_engine": { "status": "HEALTHY", "restarts": 0, "uptime": "100%" },
-                "ddr_antibody_watchdog": { "status": "HEALTHY", "restarts": 0, "uptime": "100%" }
+                "native_rust_microkernel": { "status": "IN_PROCESS", "restarts": serde_json::Value::Null, "uptime_secs": process_uptime_secs() },
+                "nand_fabric_controller": { "status": "IN_PROCESS", "restarts": serde_json::Value::Null, "uptime_secs": process_uptime_secs() },
+                "pbft_council_engine": { "status": "IN_PROCESS", "restarts": serde_json::Value::Null, "uptime_secs": process_uptime_secs() },
+                "ddr_antibody_watchdog": { "status": "IN_PROCESS", "restarts": serde_json::Value::Null, "uptime_secs": process_uptime_secs() }
             },
-            "restart_history": [
-                { "service": "ddr_antibody_watchdog", "timestamp": "2026-08-27T11:45:00", "reason": "Self-healing calibration check passed" }
-            ]
+            "restarts_source": "null: this process does not count restarts, so a restart total would be invented",
+            "restart_history": [],
+            "restart_history_source": "empty: no restart log is kept (the single 2026-08-27 entry was a fixture)"
         });
     } else if method == Method::Post && (url.starts_with("/infra/toggle") || url.starts_with("/infra/watchdog")) {
-        response_json = json!({ "status": "TOGGLED", "running": true });
+        // G340: this answered {"status": "TOGGLED", "running": true} and changed nothing - a write that reported
+        // success without an effect is worse than one that refuses. There is nothing here to toggle: no watchdog
+        // or self-healing loop exists in this process (see /infrastructure).
+        status_code = 501;
+        response_json = json!({
+            "status": "NOT_IMPLEMENTED",
+            "error": "nothing to toggle: this process runs no watchdog or self-healing loop",
+            "running": true,
+            "detail": "the process is running, but the state this endpoint claimed to change does not exist"
+        });
     } else if method == Method::Get && (url.starts_with("/testing/stats") || url.starts_with("/testing/runs") || url.starts_with("/testing")) {
         // REAL TEST RESULTS, or an honest admission that there are none.
         //

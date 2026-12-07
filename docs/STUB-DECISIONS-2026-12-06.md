@@ -42,8 +42,21 @@ markers. It now also requires that no body is a `TODO: complete` stub and that n
 has replaced a data table. Those three are now SKELETON; `resource_arbiter` is REAL; `reconnaissance_daemon` stays
 PORTED, which is now true.
 
-## Still literal on served paths (not fixed here, recorded so it is not forgotten)
+## Literal figures on served paths — fixed in G340
 
-- `/mesh` stamps every node `ping_ms: 0.12` (`main.rs:6759`) — no probe measures it.
-- `/system/resources` returns `optical_phonon_thz: 15.53` (`main.rs:6729`) — a material constant, not a host measurement.
-- `/infrastructure` returns `self_healing: ACTIVE`, `uptime: 100%` as literals (`main.rs:~8082-8102`).
+Each of these was a fixture presented as telemetry. All are now a measured number or a `null` with the reason,
+and `tools/e2e_platform_test.py` arm 23 fails if one comes back:
+
+| endpoint | was | now |
+|---|---|---|
+| `/infrastructure` | `self_healing: "ACTIVE"`, `watchdog: "ARMED_ZERO_DRIFT"`, `uptime: "100%"` on three components, two history rows (a 0.48 ms check and "1,801 patterns" against `/ddr/stats`' 7 distinct rules) | `self_healing` and `watchdog` are `null` with reasons — no self-healing state machine and no in-process watchdog exist; uptime is `process_uptime_secs()`, the same clock `/health` uses; nodes are `IN_PROCESS` with that shared uptime, because they are components of one process, not three hosts; history is empty with a note that no event log is kept |
+| `/infra/health` | `cpu_temp_c: 44.5`, `vram_allocated_mb: 1120.0`, `fan_rpm: 1200`, `restarts: 0`, one restart-history row | all `null` with the sensor path named: HWiNFO64 SM2 is read for voltage-unit labels only, no VRAM or fan telemetry is wired, and this process does not count restarts. Uptime is measured |
+| `/mesh` | `ping_ms: 0.12` on every node | `null` with `ping_source` — these are in-process agents; there is no hop to time |
+| `/system/resources` | `optical_phonon_thz: 15.53` with no provenance | unchanged value, now `optical_phonon_source: declared_constant` — a silicon phonon frequency is a material constant, not something this host measures |
+
+`POST /infra/toggle` also answered `{"status": "TOGGLED", "running": true}` while changing nothing. It now returns
+**501 NOT_IMPLEMENTED** with the reason: a write that reports success without an effect is worse than one that
+refuses, and there is no watchdog or self-healing loop in this process to toggle.
+
+Not touched: `/swarm/spatial/entanglement` reports coherence values (0.998, 0.995, 0.999) that no interferometer
+here produced.
