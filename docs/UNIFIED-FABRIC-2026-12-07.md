@@ -87,3 +87,83 @@ dispatches to self.
 
 Item 1 is the next measurable step: `ofp_wire` already has the HMAC and the frame format, and the receiver route can
 be added to `fabric_dispatch` behind the same allowlist.
+
+---
+
+# Signed envelopes (G353) — and what the peers actually authenticate
+
+Reads were half the fabric. This adds provenance: a dispatch can now be **signed, deadline-bounded and single-use**,
+and a reply is only trusted when the peer signs it back.
+
+## The envelope
+
+```
+{ "v": 1, "id": "<32 hex>", "from": "agent:hermes@NODE-001",
+  "path": "/fabric/status", "deadline_unix": <now+60>, "sig": "<64 hex>" }
+
+sig = HMAC_SHA256(federation_secret, "v1\n{id}\n{from}\n{path}\n{deadline}")
+```
+
+Built on the platform's own primitives: `ofp_wire::federation_secret()` (env, then the on-disk secret; **fails
+closed** with no default) and `ofp_wire::hmac_sha256`. The receiver enforces, in this order: version → required fields
+→ signature → deadline (past = `408`, more than 300 s ahead = `400`) → single-use id (`409`) → read-only allowlist
+(`400`, even with a valid signature).
+
+| route | behaviour |
+|---|---|
+| `POST /fabric/inbound` | verify, execute the allowed read **on this node**, sign the answer over `(id, status_code)` |
+| `POST /fabric/send` | sign, POST to a peer, **verify the peer's reply signature**; an unsigned or substituted reply is `REPLY_UNVERIFIED`, not trusted |
+| `GET /fabric/journal` | append-only `data/fabric_journal.jsonl`: every outbound, inbound execution and refusal |
+| `GET /fabric/status` | now also lists `participants` — who has crossed this boundary, from the journal |
+
+## Measured
+
+```
+signed send  agent:hermes@NODE-001 -> NODE-001 /fabric/status   ANSWERED_VERIFIED  verified=True  peer executed here
+replay of the SAME envelope                                    409  "envelope id already executed here (replay)"
+signature valid, path tampered to /council/ledger              401  "signature does not verify against the federation secret"
+signature valid, path /platform/shutdown                        400  "not in the read-only dispatch allowlist"
+signed send to NODE-004 (no /fabric/inbound there)              404  classified REPLY_UNVERIFIED
+journal                                                         inbound_executed + outbound rows, participant agent:hermes@NODE-001
+```
+
+Self-dispatch through the node's own tailnet address costs **~1.6 s** (the handler waits on a second connection the
+same server must accept). Loopback-to-self inside `inbound` measured **1,588,203 µs** for the nested `/fabric/status`
+fan-out; a single-path self-call is far cheaper. Worth knowing before building a loop that dispatches to itself.
+
+## What the peers really authenticate — two measured defects, one fixed
+
+**1. Token drift on NODE-004 (fixed).** `POST /federation/sync` answered **401** with the documented shared token. The
+node's v20 gate reads `COUNCIL_AUTH_TOKEN` from its *process env*, which its supervisor populates from the first
+readable file in `TRM_COUNCIL_TOKEN_FILE` → `C:\ProgramData\trm\council_token.txt` → `~/.trm/council_token.txt`. The
+ProgramData file is ACL'd and unreadable to the unelevated supervisor, so it used the user-scoped one — which had
+**drifted**: `sha256[:8] c1fa9e21` vs the documented `26ff8bc2`. Aligned to the documented value (backup
+`~/.trm/council_token.txt.bak-20261207`), supervisor restarted (pid 14352), and the same request went **401 → 200**.
+
+**2. NODE-004 cannot verify a signature at all.** Its reply says it plainly:
+
+```json
+{"auth": {"mode": "anchor_only",
+          "note": "no shared secret configured: only the Monad anchor was checked, and that constant is published in
+                   every response, so this is NOT authentication", "verified": false}}
+```
+
+Confirmed in its source: **no** `SWARM_FEDERATION_SECRET` reference anywhere, and `X-TRM-Signature` is captured and
+passed into `federation_sync_payload` but never checked. So peer authentication on that node is a constant every
+caller can read — the envelope is not a refinement of what exists there, it is the first authentication in the fabric.
+
+Cross-node signed dispatch therefore needs NODE-004 to run `fabric_dispatch`. Until it does, a signed send to it is
+reported as `404 / REPLY_UNVERIFIED`, which is the honest answer.
+
+## Where this leaves "operate as one"
+
+| capability | state |
+|---|---|
+| one route to any node, with that node's own answer and measured latency | **live** (arm 30/31) |
+| signed, deadline-bounded, single-use dispatch with a verified reply | **live here** (arm 32); peer adoption pending |
+| catch-all nodes labelled rather than counted healthy | **live** (NODE-002 flagged) |
+| shared token consistent across nodes | **fixed on NODE-004**; drift found by writing the check, not by reading the docs |
+| peer authentication at NODE-004 | **absent by construction** — needs the module ported |
+| capability routing (`k3.retrieve → NODE-004`) | next |
+| ledger union with provenance | after that |
+

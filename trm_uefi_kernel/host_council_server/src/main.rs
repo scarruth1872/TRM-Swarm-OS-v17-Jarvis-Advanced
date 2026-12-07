@@ -5078,6 +5078,45 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         status_code = 200;
         response_json = fabric_dispatch::status();
 
+    } else if method == Method::Post && url.starts_with("/fabric/inbound") {
+        // G353: signed envelope receiver. Signature over (v,id,from,path,deadline), deadline enforced, id single-use,
+        // read-only allowlist. Fails closed when the federation secret is absent.
+        let mut body_str = String::new();
+        let _ = request.as_reader().take(1 << 20).read_to_string(&mut body_str);
+        let parsed: serde_json::Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+        let (v, code) = fabric_dispatch::inbound(&parsed);
+        status_code = code;
+        response_json = v;
+
+    } else if method == Method::Post && url.starts_with("/fabric/send") {
+        // G353: sign an envelope, POST it to a peer, verify the peer's reply signature. `from` names the participant
+        // asking - Hermes is a participant of this platform, so it is signed as one.
+        let mut body_str = String::new();
+        let _ = request.as_reader().take(1 << 20).read_to_string(&mut body_str);
+        let parsed: serde_json::Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+        let node = parsed.get("node").and_then(|n| n.as_str()).unwrap_or("");
+        let path = parsed.get("path").and_then(|p| p.as_str()).unwrap_or("");
+        let from = parsed.get("from").and_then(|f| f.as_str()).unwrap_or("unspecified");
+        if node.is_empty() || path.is_empty() {
+            status_code = 400;
+            response_json = json!({"status": "BAD_REQUEST",
+                "detail": "POST {\"node\": \"NODE-004\", \"path\": \"/k3/status\", \"from\": \"agent:hermes@NODE-001\"}"});
+        } else {
+            let (v, code) = fabric_dispatch::send(node, path, from);
+            status_code = code;
+            response_json = v;
+        }
+
+    } else if method == Method::Get && url.starts_with("/fabric/journal") {
+        let limit = url
+            .split("limit=")
+            .nth(1)
+            .and_then(|s| s.split('&').next())
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(20);
+        status_code = 200;
+        response_json = fabric_dispatch::journal(limit);
+
     } else if method == Method::Get && (url == "/council/cadence" || url == "/council/cadence/") {
         response_json = json!({
             // REWRITTEN 2026-12-06. This route answered with a hardcoded specification presented as telemetry:

@@ -440,6 +440,24 @@ arm("31 dispatch: writes refused, unknown node 404, live node answers",
     and r0.get("verdict") == "ANSWERED" and isinstance(r0.get("body", {}).get("kernel"), str),
     f"write={c_bad} unknown={c_nn} answered={disp.get('answered')} latency_us={r0.get('latency_us')}")
 
+# ------------------------------------------------------------------ 32. SIGNED ENVELOPE
+# G353: the envelope is signed with the federation secret over (v,id,from,path,deadline), the receiver enforces the
+# deadline, refuses an id twice, and refuses a write path even when the signature is valid. A reply is only trusted
+# with a matching response signature, so a substituted answer cannot pass as the peer's.
+c_snd, snd = call("/fabric/send", payload={"node": "NODE-001", "path": "/fabric/status", "from": "agent:hermes@NODE-001"}, method="POST", timeout=120)
+env = snd.get("envelope") or {}
+tampered = dict(env); tampered["path"] = "/council/ledger"
+c_rep, rep = call("/fabric/inbound", payload=env, method="POST", timeout=60)
+c_tam, tam = call("/fabric/inbound", payload=tampered, method="POST", timeout=60)
+c_bad2, bad2 = call("/fabric/send", payload={"node": "NODE-001", "path": "/platform/shutdown", "from": "agent:hermes@NODE-001"}, method="POST", timeout=120)
+arm("32 signed envelope: verified reply, replay and tamper refused, writes still refused",
+    c_snd == 200 and snd.get("status") == "ANSWERED_VERIFIED" and snd.get("reply_signature_verified") is True
+    and (snd.get("reply") or {}).get("executed_here") is True
+    and c_rep == 409 and (rep.get("why") or "").startswith("envelope id already executed")
+    and c_tam == 401 and "signature does not verify" in (tam.get("why") or "")
+    and (bad2.get("reply") or {}).get("status") == "REFUSED",
+    f"verified={snd.get('reply_signature_verified')} replay={c_rep} tamper={c_tam} write={(bad2.get('reply') or {}).get('status')}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

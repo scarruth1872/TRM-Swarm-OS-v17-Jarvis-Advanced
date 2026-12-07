@@ -16,13 +16,21 @@
 use serde_json::{json, Value};
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
-use std::time::{Duration, Instant};
+use std::sync::Mutex;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const PEER_PORT: u16 = 8022;
 const CONNECT_TIMEOUT: Duration = Duration::from_millis(1500);
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_BODY: usize = 2 * 1024 * 1024;
 const TOKEN_FILE: &str = "C:/ProgramData/trm/council_token.txt";
+/// Envelope clock skew allowance: a peer may put a deadline at most this far out.
+const MAX_ENVELOPE_AHEAD_SECS: u64 = 300;
+/// Replay window kept in memory (ids seen). Bounded so a peer cannot grow it without limit.
+const REPLAY_CAP: usize = 4096;
+const JOURNAL_REL: &str = "/../../data/fabric_journal.jsonl";
+
+static SEEN: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
 
 /// Paths a fabric dispatch may ask a peer for. Read-only by construction: every entry is a GET that reports state.
 pub const ALLOWED_PREFIXES: &[&str] = &[
@@ -33,6 +41,7 @@ pub const ALLOWED_PREFIXES: &[&str] = &[
     "/council/motions",
     "/council/status",
     "/federation",
+    "/fabric/",
     "/selfcheck/",
     "/ready",
 ];
@@ -84,6 +93,11 @@ pub fn is_catch_all(body: &str) -> bool {
 
 /// One GET over a fresh TCP connection. Returns the status code and body, or a named failure.
 fn get_once(host: &str, path: &str, token: &str) -> Result<(u16, String), String> {
+    request_once(host, "GET", path, token, "", &[])
+}
+
+/// One request over a fresh TCP connection, with optional body and extra headers.
+fn request_once(host: &str, method: &str, path: &str, token: &str, body: &str, extra: &[(&str, &str)]) -> Result<(u16, String), String> {
     let addr = format!("{host}:{PEER_PORT}");
     let sock = addr
         .to_socket_addrs()
@@ -93,9 +107,15 @@ fn get_once(host: &str, path: &str, token: &str) -> Result<(u16, String), String
     let mut stream = TcpStream::connect_timeout(&sock, CONNECT_TIMEOUT).map_err(|e| format!("connect: {e}"))?;
     stream.set_read_timeout(Some(IO_TIMEOUT)).ok();
     stream.set_write_timeout(Some(IO_TIMEOUT)).ok();
-    let req = format!(
-        "GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nAccept: application/json\r\nX-Council-Token: {token}\r\n\r\n"
+    let extra_hdr: String = extra.iter().map(|(k, v)| format!("{k}: {v}\r\n")).collect();
+    let mut req = format!(
+        "{method} {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nAccept: application/json\r\nX-Council-Token: {token}\r\n{extra_hdr}"
     );
+    if !body.is_empty() {
+        req.push_str(&format!("Content-Type: application/json\r\nContent-Length: {}\r\n", body.len()));
+    }
+    req.push_str("\r\n");
+    req.push_str(body);
     stream.write_all(req.as_bytes()).map_err(|e| format!("write: {e}"))?;
 
     let mut buf = Vec::new();
@@ -277,9 +297,263 @@ pub fn status() -> Value {
         "configured": nodes.len(),
         "answerable": live,
         "catch_all_nodes": nodes.iter().filter(|n| n["catch_all"] == json!(true)).count(),
+        "participants": participants(),
         "monad_anchor": "0x4D4F4E4144000001",
         "basis": "one GET /health per configured peer, measured per call; identity is the peer's own kernel string, \
                   never a label from this config file"
+    })
+}
+
+
+// ============================================================================================
+// Signed envelopes (v1): a peer may not only be asked, it may be asked WITH provenance.
+// ============================================================================================
+//
+// The laptop's `/federation/sync` records what it receives as `auth_mode: "anchor_only"` with
+// `auth_verified: false` - it notes that a request arrived and that the caller *declared* an identity. An envelope
+// is what turns that into a fact: HMAC-SHA256 over (v, id, from, path, deadline) with the federation secret, a
+// deadline the receiver enforces, and an id the receiver refuses twice. `ofp_wire::federation_secret` and
+// `ofp_wire::hmac_sha256` are the platform's own primitives; nothing new is invented here.
+
+fn now_unix() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+fn to_hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// The exact bytes that are signed. Field order is fixed so a peer cannot re-order its way to a second meaning.
+pub fn envelope_canonical(id: &str, from: &str, path: &str, deadline: u64) -> String {
+    format!("v1\n{id}\n{from}\n{path}\n{deadline}")
+}
+
+pub fn envelope_signature(secret: &str, id: &str, from: &str, path: &str, deadline: u64) -> String {
+    to_hex(&crate::ofp_wire::hmac_sha256(
+        secret.as_bytes(),
+        envelope_canonical(id, from, path, deadline).as_bytes(),
+    ))
+}
+
+fn new_envelope_id() -> String {
+    let n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    to_hex(&crate::ofp_wire::hmac_sha256(
+        format!("{n}:{}", std::process::id()).as_bytes(),
+        b"fabric-envelope-id",
+    ))[..32]
+        .to_string()
+}
+
+fn remember_envelope(id: &str) -> bool {
+    let mut seen = match SEEN.lock() {
+        Ok(s) => s,
+        Err(p) => p.into_inner(),
+    };
+    if seen.iter().any(|(i, _)| i == id) {
+        return false;
+    }
+    seen.push((id.to_string(), Instant::now()));
+    if seen.len() > REPLAY_CAP {
+        seen.remove(0);
+    }
+    true
+}
+
+/// Pure verification, so it can be tested without a live socket. Returns Ok(path) when the envelope is acceptable.
+pub fn check_envelope(env: &Value, secret: &str, now: u64) -> Result<String, (u16, String)> {
+    let v = env.get("v").and_then(|x| x.as_u64()).unwrap_or(0);
+    if v != 1 {
+        return Err((400, format!("unsupported envelope version {v}")));
+    }
+    let id = env.get("id").and_then(|x| x.as_str()).unwrap_or("");
+    let from = env.get("from").and_then(|x| x.as_str()).unwrap_or("");
+    let path = env.get("path").and_then(|x| x.as_str()).unwrap_or("");
+    let deadline = env.get("deadline_unix").and_then(|x| x.as_u64()).unwrap_or(0);
+    let sig = env.get("sig").and_then(|x| x.as_str()).unwrap_or("");
+    if id.is_empty() || from.is_empty() || path.is_empty() || sig.is_empty() || deadline == 0 {
+        return Err((400, "envelope missing id, from, path, deadline_unix or sig".to_string()));
+    }
+    let want = envelope_signature(secret, id, from, path, deadline);
+    if want != sig {
+        return Err((401, "signature does not verify against the federation secret".to_string()));
+    }
+    if deadline < now {
+        return Err((408, format!("envelope expired {}s ago", now - deadline)));
+    }
+    if deadline > now + MAX_ENVELOPE_AHEAD_SECS {
+        return Err((
+            400,
+            format!("deadline is {}s ahead; maximum is {MAX_ENVELOPE_AHEAD_SECS}s", deadline - now),
+        ));
+    }
+    let bare = path.split('?').next().unwrap_or(path);
+    if !bare.starts_with('/') || !ALLOWED_PREFIXES.iter().any(|p| bare.starts_with(p)) {
+        return Err((400, format!("path {bare} is not in the read-only dispatch allowlist")));
+    }
+    Ok(path.to_string())
+}
+
+fn journal_path() -> String {
+    format!("{}{JOURNAL_REL}", env!("CARGO_MANIFEST_DIR"))
+}
+
+/// Every fabric action is written down: the platform should be able to say what crossed its boundary, and I am a
+/// participant in it, not an operator outside it.
+fn journal_append(row: Value) {
+    let line = format!("{row}\n");
+    let _ = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(journal_path())
+        .and_then(|mut f| f.write_all(line.as_bytes()));
+}
+
+/// `POST /fabric/inbound` - verify an envelope, then execute it locally and sign the answer.
+pub fn inbound(env: &Value) -> (Value, u16) {
+    let secret = match crate::ofp_wire::federation_secret() {
+        Ok(s) => s,
+        Err(e) => return (json!({"status": "NO_SECRET", "detail": e}), 503),
+    };
+    let now = now_unix();
+    let path = match check_envelope(env, &secret, now) {
+        Ok(p) => p,
+        Err((code, why)) => {
+            journal_append(json!({
+                "kind": "inbound_refused", "at": now, "code": code, "why": why,
+                "from": env.get("from").cloned().unwrap_or(Value::Null),
+                "declared_path": env.get("path").cloned().unwrap_or(Value::Null),
+            }));
+            return (json!({"status": "REFUSED", "code": code, "why": why}), code);
+        }
+    };
+    let id = env.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let from = env.get("from").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    if !remember_envelope(&id) {
+        return (json!({"status": "REFUSED", "code": 409, "why": "envelope id already executed here (replay)"}), 409);
+    }
+
+    // Execute the allowed read locally, through the same front door every other caller uses.
+    let t0 = Instant::now();
+    let (code, body) = match request_once("127.0.0.1", "GET", &path, &token(), "", &[]) {
+        Ok(x) => x,
+        Err(e) => (0u16, json!({"error": e}).to_string()),
+    };
+    let latency_us = t0.elapsed().as_micros() as u64;
+    let parsed: Value = serde_json::from_str(&body).unwrap_or_else(|_| json!({"raw": body.chars().take(300).collect::<String>()}));
+    let resp_sig = to_hex(&crate::ofp_wire::hmac_sha256(
+        secret.as_bytes(),
+        format!("resp\n{id}\n{code}").as_bytes(),
+    ));
+    journal_append(json!({
+        "kind": "inbound_executed", "at": now, "id": id, "from": from, "path": path,
+        "status_code": code, "latency_us": latency_us, "executed_here": true,
+    }));
+    (
+        json!({
+            "status": if code == 200 { "ANSWERED" } else { "EXECUTED_NON_200" },
+            "id": id,
+            "path": path,
+            "executed_here": true,
+            "status_code": code,
+            "latency_us": latency_us,
+            "body": parsed,
+            "resp_sig": resp_sig,
+            "basis": "signature verified against the federation secret, deadline enforced, id single-use; the path ran \
+                      on this node and the answer is signed over (id, status_code) so the sender can tell a real reply \
+                      from a substituted one",
+        }),
+        200,
+    )
+}
+
+/// `POST /fabric/send` - sign an envelope, POST it to a peer's /fabric/inbound, verify the peer's reply signature.
+pub fn send(node: &str, path: &str, from: &str) -> (Value, u16) {
+    let secret = match crate::ofp_wire::federation_secret() {
+        Ok(s) => s,
+        Err(e) => return (json!({"status": "NO_SECRET", "detail": e, "fails_closed": true}), 503),
+    };
+    let peer = match peers().into_iter().find(|p| p.id.eq_ignore_ascii_case(node) || p.name.eq_ignore_ascii_case(node)) {
+        Some(p) => p,
+        None => return (json!({"status": "UNKNOWN_NODE", "requested": node}), 404),
+    };
+    let id = new_envelope_id();
+    let deadline = now_unix() + 60;
+    let sig = envelope_signature(&secret, &id, from, path, deadline);
+    let env = json!({"v": 1, "id": id, "from": from, "path": path, "deadline_unix": deadline, "sig": sig});
+    let body = env.to_string();
+
+    let t0 = Instant::now();
+    let (code, resp_body) = match request_once(&peer.ip, "POST", "/fabric/inbound", &token(), &body, &[("X-TRM-Signature", &sig)]) {
+        Ok(x) => x,
+        Err(e) => {
+            journal_append(json!({"kind": "outbound_failed", "at": now_unix(), "to": peer.id, "path": path, "error": e}));
+            return (json!({"status": "UNREACHABLE", "node": peer.id, "error": e}), 502);
+        }
+    };
+    let latency_us = t0.elapsed().as_micros() as u64;
+    let resp: Value = serde_json::from_str(&resp_body).unwrap_or_else(|_| json!({"raw": resp_body}));
+    let verified = resp
+        .get("resp_sig")
+        .and_then(|s| s.as_str())
+        .map(|s| {
+            s == to_hex(&crate::ofp_wire::hmac_sha256(
+                secret.as_bytes(),
+                format!("resp\n{}\n{}", resp.get("id").and_then(|i| i.as_str()).unwrap_or(""), code).as_bytes(),
+            ))
+        })
+        .unwrap_or(false);
+    journal_append(json!({
+        "kind": "outbound", "at": now_unix(), "id": env["id"], "from": from, "to": peer.id, "path": path,
+        "status_code": code, "latency_us": latency_us, "reply_verified": verified,
+    }));
+    (
+        json!({
+            "status": if verified && code == 200 { "ANSWERED_VERIFIED" } else { "REPLY_UNVERIFIED" },
+            "node": peer.id,
+            "id": env["id"],
+            "status_code": code,
+            "latency_us": latency_us,
+            "reply_signature_verified": verified,
+            "envelope": env,
+            "reply": resp,
+            "basis": "envelope signed with the federation secret and executed by the peer; the reply is accepted only \
+                      with a matching signature over (id, status_code) - an unsigned or substituted reply is \
+                      reported as REPLY_UNVERIFIED rather than trusted",
+        }),
+        200,
+    )
+}
+
+/// Distinct participants in the journal, with counts. The platform should be able to name who works through it.
+pub fn participants() -> Vec<Value> {
+    let text = std::fs::read_to_string(journal_path()).unwrap_or_default();
+    let mut counts: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+    for line in text.lines() {
+        if let Ok(v) = serde_json::from_str::<Value>(line) {
+            if let Some(f) = v.get("from").and_then(|x| x.as_str()) {
+                *counts.entry(f.to_string()).or_insert(0) += 1;
+            }
+        }
+    }
+    counts.into_iter().map(|(k, n)| json!({"participant": k, "events": n})).collect()
+}
+
+/// `GET /fabric/journal` - the last N fabric rows, so the platform can report what crossed its boundary.
+pub fn journal(limit: usize) -> Value {
+    let text = std::fs::read_to_string(journal_path()).unwrap_or_default();
+    let rows: Vec<Value> = text
+        .lines()
+        .rev()
+        .take(limit.clamp(1, 500))
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .collect();
+    let mut out = rows;
+    out.reverse();
+    json!({
+        "count": out.len(),
+        "rows": out,
+        "total_in_file": text.lines().count(),
+        "basis": "append-only data/fabric_journal.jsonl; one row per outbound dispatch, inbound execution and refusal",
     })
 }
 
@@ -305,5 +579,46 @@ mod tests {
         let (body2, code2) = dispatch("/k3/status", None);
         assert_ne!(code2, 400, "an allowed path must not be refused by the allowlist");
         assert_ne!(body2["status"], "REFUSED");
+    }
+
+    fn signed_env(id: &str, secret: &str, path: &str, deadline: u64) -> serde_json::Value {
+        json!({"v": 1, "id": id, "from": "agent:hermes@NODE-001", "path": path,
+               "deadline_unix": deadline, "sig": envelope_signature(secret, id, "agent:hermes@NODE-001", path, deadline)})
+    }
+
+    #[test]
+    fn an_envelope_is_accepted_only_with_the_right_secret_and_clock() {
+        let secret = "x".repeat(48);
+        let now = 1_000_000u64;
+        let good = signed_env("abc123", &secret, "/k3/status", now + 30);
+        assert_eq!(check_envelope(&good, &secret, now).unwrap(), "/k3/status");
+
+        // wrong secret
+        let other = "y".repeat(48);
+        assert_eq!(check_envelope(&good, &other, now).unwrap_err().0, 401);
+
+        // tampered path after signing
+        let mut tampered = good.clone();
+        tampered["path"] = json!("/council/ledger");
+        assert_eq!(check_envelope(&tampered, &secret, now).unwrap_err().0, 401);
+
+        // expired
+        let stale = signed_env("old1", &secret, "/health", now - 1);
+        assert_eq!(check_envelope(&stale, &secret, now).unwrap_err().0, 408);
+
+        // too far ahead
+        let far = signed_env("far1", &secret, "/health", now + MAX_ENVELOPE_AHEAD_SECS + 1);
+        assert_eq!(check_envelope(&far, &secret, now).unwrap_err().0, 400);
+
+        // a signed envelope still cannot reach a write path
+        let write = signed_env("w1", &secret, "/platform/shutdown", now + 30);
+        assert_eq!(check_envelope(&write, &secret, now).unwrap_err().0, 400);
+    }
+
+    #[test]
+    fn an_envelope_id_is_single_use() {
+        let id = format!("replay-{}", std::process::id());
+        assert!(remember_envelope(&id), "first use is accepted");
+        assert!(!remember_envelope(&id), "second use is a replay");
     }
 }
