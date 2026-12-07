@@ -164,3 +164,45 @@ federation tolerates the spread because every peer answers `/health`, but a v20 
 does not have (`/tiers/admission`, `/agentq/*`, `/monad/experience`), so cross-node calls must be capability-checked
 rather than assumed.
 
+---
+
+# NODE-004 bound natively — and the supervisor that hid it (2026-12-07)
+
+Option C of the K3 decision required the laptop's declared binds to take effect. They did, but only after a second
+restart, because the first one changed nothing:
+
+**The failure mode:** `Stop-ScheduledTask` ended the task, not the process. The supervisor started on 2026-12-06
+19:38 was still alive (pid 10996), and when the kernel it owned was stopped the *old* supervisor re-launched it from
+its **in-memory copy of `config/trm_binds.json`** — so the kernel came back on `169.254.206.219`, the value that had
+just been replaced on disk. The log made it explicit: `Auto-restarting … (attempt 5/10)`, then
+`adopted PID 15996`.
+
+**The fix:** stop the supervisor *process* (`Get-CimInstance Win32_Process | ? CommandLine -match 'swarm_supervisor'`
+→ `Stop-Process`), then the kernel, then start the scheduled task so a **new** supervisor reads the file. After
+that:
+
+```
+supervisor pid 29884   started 12/07/2026 12:05:59     (new generation)
+127.0.0.1:8022        pid 28708  host_council_server
+100.123.215.119:8022  pid 28708  host_council_server  <- the kernel itself, no relay
+```
+
+Rule for next time: **a supervisor restart is a process restart, not a task restart.** Verify the generation by
+printing each supervisor's `CreationDate` before trusting that a config change took effect.
+
+## K3 over the federated link, measured
+
+With the kernel bound, `/k3/*` is callable from this desktop with no relay and no duplicate corpus:
+
+| query | latency | K3 verdict | top hit |
+|---|---|---|---|
+| `ternary logic consensus` | 236 ms | Unknown (band 0.0365, top two 0.3375 vs 0.3223 — "the ranking does not separate the top two") | `src/trm_uefi_kernel/src/coordination_protocol.rs#6` |
+| `DDR gate rowhammer antibody` | 304 ms | +1 True | `src/swarm_v2/routes/kanban.py#2` |
+| `federation peer reachability probe` | 372 ms | 0 Unknown | `src/swarm_v2/routes/mesh.py#7` |
+| `voltage rails SVI2` | 392 ms | +1 True | `src/trm_uefi_kernel/host_council_server/src/hw_rails…` |
+
+`/k3/status` from the desktop: engine `native-ternary`, corpus `swarm_v2_artifacts/kernel_knowledge_index.json`,
+dim 768, over **207,364 documents** (quoted by the verdict's own band calculation), fabric 0.77 GB, tercode 49.7 MB.
+
+Federation after the change: **active 4 / configured 4 / offline 0**. E2E arm 25 confirms `reachable=4`.
+

@@ -313,3 +313,19 @@ exists to avoid — and this desktop's own K3 surface (`/k3/sram/bench`, `/k3/sr
 work. Porting becomes worthwhile only if the laptop must be offline, and then it is option B first, A when the GPU
 path is genuinely wanted.
 
+---
+
+# Option C adopted (same day)
+
+Rather than port 16 files and reconcile two GPU stacks, K3 is now called **on the laptop over the tailnet**. Its
+kernel binds `127.0.0.1` and `100.123.215.119` itself (the `bind_host_2` fix), so no relay sits in the path and no
+second copy of the 4.6 GB corpus exists.
+
+Measured from this desktop: `/k3/retrieve` answers in **236–392 ms** with real K3 verdicts (`+1 True` where the
+ranking separates, `0 Unknown` where its own band says it does not), and `/federation/stats` reads
+**active 4 / configured 4 / offline 0**.
+
+What this does *not* give us: K3 when the laptop is off, and the laptop's GPU tier from here is reached over the
+network rather than locally. Option B (port + honest CPU-only) remains the first step if local retrieval is ever
+required; option A stays last because it means arbitrating two `gpu_compute` implementations.
+
