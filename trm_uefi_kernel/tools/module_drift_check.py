@@ -447,8 +447,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--summary", action="store_true", help="one line per non-IDENTICAL module")
     ap.add_argument("--verbose", action="store_true", help="one line per module")
     ap.add_argument("--fail-on", choices=["divergent", "subset", "stub", "any"],
-                    default="divergent",
-                    help="which finding fails the check (default: divergent)")
+                    default="subset",
+                    help="which finding fails the check (default: subset, which includes divergent). "
+                         "It was 'divergent' until 2026-12-06: a 339-line k3_logic sat under a 427-line canonical "
+                         "as a strict SUBSET and never failed, so a real capability gap was invisible to CI.")
     ap.add_argument("--baseline", default=None,
                     help="JSON of accepted findings ({module: reason}) to ignore")
     ap.add_argument("--write-baseline", default=None,
