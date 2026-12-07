@@ -5109,6 +5109,10 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             response_json = v;
         }
 
+    } else if method == Method::Get && (url == "/fabric/drift" || url == "/fabric/drift/") {
+        status_code = 200;
+        response_json = fabric_dispatch::drift();
+
     } else if method == Method::Get && (url == "/fabric/scorecard" || url == "/fabric/scorecard/") {
         // G357: the table measured, not declared - every node asked every capability path, classified by body shape.
         status_code = 200;
@@ -8956,6 +8960,17 @@ fn main() {
                 }
             }
         }
+    }
+
+    // G358: the fabric watches its own scorecard. Every TRM_FABRIC_WATCH_SECS (default 300) it re-measures and records
+    // what changed; a fabric that only answers when a human asks is a diagnostic, not a monitor.
+    {
+        let watch_secs = std::env::var("TRM_FABRIC_WATCH_SECS")
+            .ok()
+            .and_then(|v| v.trim().parse::<u64>().ok())
+            .unwrap_or(300);
+        fabric_dispatch::spawn_watch(watch_secs);
+        println!(">>> FABRIC WATCH: scorecard every {watch_secs}s -> data/fabric_scorecard_history.jsonl | GET /fabric/drift");
     }
 
     // Port override so a candidate binary can be verified live beside the running instance instead of

@@ -71,6 +71,20 @@ def main() -> int:
     time.sleep(3)
     ps("Get-Process host_council_server -ErrorAction SilentlyContinue | Stop-Process")
     time.sleep(3)
+    # A stale listener is why a correctly-bound kernel never starts: measured 2026-12-07, a loopback-only kernel held
+    # 8022, the new one failed to bind, and the supervisor adopted the stale process ("already active ... adopted PID").
+    # Refuse to start until the port is genuinely free.
+    for i in range(30):
+        held = ps("(Get-NetTCPConnection -State Listen -LocalPort 8022 -ErrorAction SilentlyContinue | Measure-Object).Count").strip()
+        if held in ("", "0"):
+            print(f"   port 8022 free after {i}s")
+            break
+        ps("Get-NetTCPConnection -State Listen -LocalPort 8022 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }")
+        time.sleep(1)
+    else:
+        print("   PORT 8022 STILL BUSY - refusing to start a kernel that would silently fall back to loopback")
+        return 3
+
     ps("Start-ScheduledTask -TaskName 'TRM-Swarm-Supervisor'")
     time.sleep(5)
     ps("Start-ScheduledTask -TaskName 'TRM-Swarm-Supervisor-Watchdog'")
@@ -86,6 +100,11 @@ def main() -> int:
     print("== 5. running binary + listeners")
     print("   " + ps("(Get-Process host_council_server -ErrorAction SilentlyContinue | ForEach-Object { $_.Id.ToString() + ' ' + $_.Path }) -join \"`n   \"").strip())
     print("   " + ps("(Get-NetTCPConnection -State Listen -LocalPort 8022 -ErrorAction SilentlyContinue | ForEach-Object { $_.LocalAddress + ':8022' }) -join ', '").strip())
+
+    lis = ps("(Get-NetTCPConnection -State Listen -LocalPort 8022 -ErrorAction SilentlyContinue | ForEach-Object { $_.LocalAddress }) -join ','").strip()
+    print(f"   listeners: {lis}")
+    if "127.0.0.1" not in lis or lis.count(".") < 6:
+        print("   WARNING: the tailnet bind is missing - this node will be UNREACHABLE from its peers")
 
     print("== 6. this node's own ledger leg must name ITSELF")
     out = ps("(Invoke-RestMethod -TimeoutSec 40 -Uri 'http://127.0.0.1:8022/fabric/ledger').origins[0] | ConvertTo-Json -Depth 3 -Compress")

@@ -17,6 +17,20 @@ MAIN = KERNEL / "src" / "main.rs"
 
 MOD_ANCHOR = "mod council_expiry;"
 GATE_ANCHOR = "    // The unclaimed-path sentinel."
+MAIN_ANCHOR = "fn main() {"
+
+# Without this the ported node serves the fabric but never MONITORS it: the scorecard would only run when a human asked,
+# and a peer outage would go unrecorded. Third insertion, same rule - additive and idempotent.
+WATCH_CALL = """
+    // FABRIC WATCH (G358): re-measure the fabric scorecard on a clock and record what changed.
+    {
+        let secs = std::env::var("TRM_FABRIC_WATCH_SECS")
+            .ok()
+            .and_then(|v| v.trim().parse::<u64>().ok())
+            .unwrap_or(300);
+        crate::fabric_dispatch::spawn_watch(secs);
+    }
+"""
 
 BLOCK = '''    // FABRIC SURFACE (G356, ported from the desktop): one route to any node, signed envelopes, capability routing
     // and a ledger view. Handled here - after the auth gate, before the route chain - so the chain below is not
@@ -36,8 +50,8 @@ BLOCK = '''    // FABRIC SURFACE (G356, ported from the desktop): one route to a
 
 def main() -> int:
     text = MAIN.read_text(encoding="utf-8")
-    if "mod fabric_port;" in text and "fabric_port::handle" in text:
-        print("already applied - nothing to do")
+    if all(marker in text for marker in ("mod fabric_port;", "fabric_port::handle", "spawn_watch")):
+        print("already applied (modules, route block and watch start all present) - nothing to do")
         return 0
 
     for anchor in (MOD_ANCHOR, GATE_ANCHOR):
@@ -56,6 +70,13 @@ def main() -> int:
     if "fabric_port::handle" not in text:
         text = text.replace(GATE_ANCHOR, BLOCK + GATE_ANCHOR, 1)
         print("inserted the early-return block after the auth gate")
+
+    if "spawn_watch" not in text:
+        if text.count(MAIN_ANCHOR) != 1:
+            print(f"ABORT: {MAIN_ANCHOR!r} appears {text.count(MAIN_ANCHOR)} times; cannot place the watch start")
+            return 3
+        text = text.replace(MAIN_ANCHOR, MAIN_ANCHOR + WATCH_CALL, 1)
+        print("inserted the fabric watch start into main()")
 
     MAIN.write_text(text, encoding="utf-8")
     print("main.rs patched")

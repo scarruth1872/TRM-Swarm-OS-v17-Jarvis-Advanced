@@ -12,7 +12,8 @@ REM   write from the LAN with the token    -> 200
 REM   loopback writes are still exempt (TRM_LOOPBACK_TRUST=local); do NOT tighten that while Jarvis (:3000)
 REM   proxies /api to :8022, because it does not send the header.
 setlocal
-set "TRM_BIND_HOST=0.0.0.0"
+set "TRM_BIND_HOST=0.0.0.0"
+set "TRM_FABRIC_WATCH_SECS=120"
 set "TRM_CADENCE_WORKERS=8"
 set "TOKEN_FILE=C:\ProgramData\trm\council_token.txt"
 if not exist "%TOKEN_FILE%" (

@@ -955,6 +955,207 @@ pub fn scorecard() -> Value {
     v
 }
 
+
+// ============================================================================================
+// Drift watch: the scorecard re-measured on a clock, and the DIFFERENCE reported.
+// ============================================================================================
+//
+// A scorecard that only runs when a human asks is a diagnostic, not a monitor. This thread re-measures every
+// TRM_FABRIC_WATCH_SECS (default 300) and records what CHANGED - a capability that stopped being answered, a node that
+// went silent, a row that became broader than its declaration. Unchanged runs are still recorded (so "nothing changed"
+// is evidence, not silence) but produce no drift events.
+
+const DRIFT_HISTORY_REL: &str = "/../../data/fabric_scorecard_history.jsonl";
+const DRIFT_KEEP: usize = 200;
+
+#[derive(Clone)]
+struct WatchState {
+    interval_secs: u64,
+    runs: u64,
+    last_run: u64,
+    last: Value,
+    changes: Vec<Value>,
+}
+
+static WATCH: Mutex<Option<WatchState>> = Mutex::new(None);
+static WATCH_STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn answered_by_map(sc: &Value) -> std::collections::BTreeMap<String, std::collections::BTreeSet<String>> {
+    let mut m = std::collections::BTreeMap::new();
+    if let Some(rows) = sc.get("rows").and_then(|r| r.as_array()) {
+        for row in rows {
+            let cap = row.get("capability").and_then(|c| c.as_str()).unwrap_or("").to_string();
+            let set = m.entry(cap).or_insert_with(std::collections::BTreeSet::new);
+            if let Some(measured) = row.get("measured").and_then(|m| m.as_array()) {
+                for x in measured {
+                    if x.get("verdict").and_then(|v| v.as_str()) == Some("ANSWERED") {
+                        if let Some(n) = x.get("node").and_then(|n| n.as_str()) {
+                            set.insert(n.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    m
+}
+
+fn unreachable_counts(sc: &Value) -> std::collections::BTreeMap<String, u64> {
+    let mut m: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+    if let Some(rows) = sc.get("rows").and_then(|r| r.as_array()) {
+        for row in rows {
+            if let Some(measured) = row.get("measured").and_then(|m| m.as_array()) {
+                for x in measured {
+                    if x.get("verdict").and_then(|v| v.as_str()) == Some("UNREACHABLE") {
+                        if let Some(n) = x.get("node").and_then(|n| n.as_str()) {
+                            *m.entry(n.to_string()).or_insert(0) += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    m
+}
+
+/// Pure difference between two scorecards. Every event names the capability and the node it concerns, so a drift report
+/// reads as "NODE-004 stopped answering k3.retrieve", not "something changed".
+pub fn diff_scorecards(prev: &Value, cur: &Value) -> Vec<Value> {
+    let mut events = Vec::new();
+    let (pa, ca) = (answered_by_map(prev), answered_by_map(cur));
+    for (cap, now) in &ca {
+        let before = pa.get(cap).cloned().unwrap_or_default();
+        for node in before.difference(now) {
+            events.push(json!({"kind": "answer_lost", "capability": cap, "node": node}));
+        }
+        for node in now.difference(&before) {
+            events.push(json!({"kind": "answer_gained", "capability": cap, "node": node}));
+        }
+    }
+    for cap in pa.keys() {
+        if !ca.contains_key(cap) {
+            events.push(json!({"kind": "capability_removed", "capability": cap}));
+        }
+    }
+    let (pu, cu) = (unreachable_counts(prev), unreachable_counts(cur));
+    for (node, n) in &cu {
+        let before = pu.get(node).copied().unwrap_or(0);
+        if *n > before {
+            events.push(json!({"kind": "node_degraded", "node": node, "unreachable_checks": n, "was": before}));
+        }
+    }
+    let cur_broader: Vec<String> = cur
+        .get("broader_than_declared")
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .unwrap_or_default();
+    let prev_broader: Vec<String> = prev
+        .get("broader_than_declared")
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .unwrap_or_default();
+    for cap in cur_broader.iter().filter(|c| !prev_broader.contains(c)) {
+        events.push(json!({"kind": "broader_than_declared", "capability": cap}));
+    }
+    let d_prev = prev.get("disagreements").and_then(|d| d.as_u64()).unwrap_or(0);
+    let d_cur = cur.get("disagreements").and_then(|d| d.as_u64()).unwrap_or(0);
+    if d_cur > d_prev {
+        events.push(json!({"kind": "disagreements_rose", "was": d_prev, "now": d_cur}));
+    }
+    events
+}
+
+fn summary_of(sc: &Value) -> Value {
+    json!({
+        "checks": sc.get("checks"),
+        "tally": sc.get("tally"),
+        "broader_than_declared": sc.get("broader_than_declared"),
+        "disagreements": sc.get("disagreements"),
+    })
+}
+
+fn drift_record(run: u64, sc: &Value, changes: &[Value]) {
+    let row = json!({"at": now_unix(), "run": run, "summary": summary_of(sc), "changes": changes});
+    let path = format!("{}{DRIFT_HISTORY_REL}", env!("CARGO_MANIFEST_DIR"));
+    let _ = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .and_then(|mut f| f.write_all(format!("{row}\n").as_bytes()));
+}
+
+fn watch_once(interval_secs: u64) {
+    let cur = compute_scorecard();
+    let mut guard = match WATCH.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    let prev = guard.as_ref().map(|w: &WatchState| w.last.clone());
+    let changes = match &prev {
+        Some(p) => diff_scorecards(p, &cur),
+        None => Vec::new(),
+    };
+    let runs = guard.as_ref().map(|w| w.runs).unwrap_or(0) + 1;
+    drift_record(runs, &cur, &changes);
+    let mut kept: Vec<Value> = guard.as_ref().map(|w| w.changes.clone()).unwrap_or_default();
+    kept.extend(changes.iter().cloned());
+    if kept.len() > DRIFT_KEEP {
+        let excess = kept.len() - DRIFT_KEEP;
+        kept.drain(0..excess);
+    }
+    *guard = Some(WatchState {
+        interval_secs,
+        runs,
+        last_run: now_unix(),
+        last: cur,
+        changes: kept,
+    });
+}
+
+/// Start the watch thread once. Spawned at boot from `main`, so a node that is up is a node that is measuring.
+pub fn spawn_watch(interval_secs: u64) {
+    if WATCH_STARTED.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    let interval = interval_secs.max(30);
+    std::thread::spawn(move || {
+        // First pass 5 s after boot - enough for the server to be accepting its own loopback calls, which the scorecard
+        // uses for this node, and soon enough that a restart produces a baseline rather than an empty monitor.
+        std::thread::sleep(Duration::from_secs(5));
+        loop {
+            watch_once(interval);
+            std::thread::sleep(Duration::from_secs(interval));
+        }
+    });
+}
+
+/// `GET /fabric/drift` - is the fabric still the shape its table describes, and what changed since the last run?
+pub fn drift() -> Value {
+    let guard = match WATCH.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    match guard.as_ref() {
+        None => json!({
+            "watching": false,
+            "why": "the watch thread has not run yet (it starts 20 s after boot and then every interval)",
+        }),
+        Some(w) => json!({
+            "watching": true,
+            "interval_secs": w.interval_secs,
+            "runs": w.runs,
+            "last_run_unix": w.last_run,
+            "last": summary_of(&w.last),
+            "changes_recent": w.changes.iter().rev().take(20).collect::<Vec<_>>(),
+            "changes_total_kept": w.changes.len(),
+            "history": "data/fabric_scorecard_history.jsonl - one row per run, including runs with no changes, so \
+                        'nothing changed' is evidence rather than silence",
+            "basis": "each event names the capability and the node: answer_lost, answer_gained, node_degraded, \
+                      broader_than_declared, disagreements_rose",
+        }),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1079,5 +1280,36 @@ mod tests {
         assert_eq!(classify(404, r#"{"error":"not found"}"#), "NOT_SERVED");
         assert_eq!(classify(501, ""), "NOT_SERVED");
         assert_eq!(classify(401, r#"{"error":"unauthorized"}"#), "REFUSED");
+    }
+
+    fn sc(name: &str, node: &str, verdict: &str) -> serde_json::Value {
+        json!({
+            "checks": 1,
+            "tally": {"ANSWERED": if verdict == "ANSWERED" {1} else {0}},
+            "broader_than_declared": [],
+            "disagreements": 0,
+            "rows": [{"capability": name, "measured": [{"node": node, "verdict": verdict}]}],
+        })
+    }
+
+    #[test]
+    fn drift_names_the_capability_and_the_node() {
+        let before = sc("k3.retrieve", "NODE-004", "ANSWERED");
+        let after = sc("k3.retrieve", "NODE-004", "UNREACHABLE");
+        let events = diff_scorecards(&before, &after);
+        assert!(events.iter().any(|e| e["kind"] == json!("answer_lost")
+            && e["capability"] == json!("k3.retrieve") && e["node"] == json!("NODE-004")));
+        assert!(events.iter().any(|e| e["kind"] == json!("node_degraded") && e["node"] == json!("NODE-004")));
+
+        // unchanged scorecards must produce no events, or the monitor becomes noise
+        assert!(diff_scorecards(&before, &before).is_empty());
+    }
+
+    #[test]
+    fn recovery_is_reported_too() {
+        let down = sc("k3.retrieve", "NODE-004", "UNREACHABLE");
+        let up = sc("k3.retrieve", "NODE-004", "ANSWERED");
+        let events = diff_scorecards(&down, &up);
+        assert!(events.iter().any(|e| e["kind"] == json!("answer_gained")));
     }
 }

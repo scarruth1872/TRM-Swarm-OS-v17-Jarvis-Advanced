@@ -521,6 +521,25 @@ arm("35 scorecard: table measured per node, tallies self-consistent",
     f"rows={len(rows)} checks={sc.get('checks')} tally={json.dumps(tally)} "
     f"broader={sc.get('broader_than_declared')}")
 
+# ------------------------------------------------------------------ 36. DRIFT WATCH
+# G358: the scorecard re-measures on a clock and reports only what CHANGED. The arm waits for a baseline run (the watch
+# starts 5 s after boot), then asserts the monitor is real: a run count, a summary with checks, an interval, and a
+# history file that received a row. It does not require any change to have happened - "no drift" is a valid result and
+# is the normal one.
+drift = {}
+for _ in range(30):
+    c_dr, drift = call("/fabric/drift", method="GET", timeout=60)
+    if drift.get("runs", 0) >= 1:
+        break
+    time.sleep(2)
+last = drift.get("last") or {}
+arm("36 drift watch: the fabric re-measures itself on a clock",
+    c_dr == 200 and drift.get("watching") is True and drift.get("runs", 0) >= 1
+    and drift.get("interval_secs", 0) >= 30 and last.get("checks", 0) > 0
+    and isinstance(drift.get("changes_recent"), list),
+    f"runs={drift.get('runs')} interval={drift.get('interval_secs')}s checks={last.get('checks')} "
+    f"changes={len(drift.get('changes_recent') or [])}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

@@ -416,3 +416,70 @@ shape of this federation: one shared retrieval corpus on the field laptop, and f
 hardware truth. A capability call must therefore name the node it means for host-local data — the router reports which
 node answered, and `tiers.admission` / `ddr.stats` say so in their basis.
 
+---
+
+# The fabric watches itself (G358) — and caught a real outage within the hour
+
+`GET /fabric/drift` is backed by a thread that re-measures the scorecard **5 s after boot, then every
+`TRM_FABRIC_WATCH_SECS`** (default 300; this desktop sets 120 in `START_KERNEL_LAN.bat`). Each run is appended to
+`data/fabric_scorecard_history.jsonl` — including runs with no changes, so *"nothing changed"* is evidence rather than
+silence — and only the **differences** are reported:
+
+| event | meaning |
+|---|---|
+| `answer_lost` / `answer_gained` | a capability stopped / started being answered, naming the capability **and** the node |
+| `node_degraded` | a node's unreachable-check count rose |
+| `broader_than_declared` | a row grew past its declaration |
+| `disagreements_rose` | a declared candidate went silent |
+| `capability_removed` | a row disappeared from the scorecard |
+
+## What it caught, same session
+
+Run 1 (after a peer restart) recorded **18 ANSWERED → 10 ANSWERED, 8 UNREACHABLE, 8 disagreements**: NODE-004 was
+unreachable for every capability. That was not a synthetic test — the field laptop had come back **loopback-only**:
+
+```
+log: "Port 8022 for Native Rust Sovereign Kernel is already active, marking as ONLINE (adopted PID 18396)"
+listeners: 127.0.0.1          <- no tailnet address, so no peer could reach it
+```
+
+**Root cause:** a stale loopback-only kernel still held 8022, so the correctly-bound replacement never got the port and
+the supervisor adopted the stale process. The deploy now **refuses to start until 8022 is actually free** (kills the
+holder, re-checks up to 30 s) and asserts **both** listeners afterwards, because "health 200 on loopback" is exactly
+the false green this node produced.
+
+**Recovery, recorded by the same monitor:**
+
+```
+run 3: ANSWERED 18 · CATCH_ALL 5 · NOT_SERVED 9 · UNREACHABLE 0 · disagreements 0
+changes_recent: answer_gained NODE-004 × k3.retrieve, k3.status, rails.current, tiers.admission, node.health, fabric.status
+```
+
+Outage detected, cause found, fix applied, recovery logged — with no human query in between.
+
+## A port that serves but does not monitor
+
+The laptop answered `/fabric/drift` with `watching: false` because the port's **third insertion was missing**: the route
+glue and modules came across, but `spawn_watch` is called from `main()`, and the apply script only inserted mods and the
+request block. Fixed as a third idempotent insertion, and the script's "already applied" guard now requires all three
+markers — otherwise a partially applied port reports success.
+
+```
+laptop  /fabric/drift   watching true · runs 1 · interval 300 s · checks 32 · disagreements 0
+desktop /fabric/drift   watching true · runs 5 · interval 120 s · checks 32 · changes 8 → 0
+```
+
+## Where the fabric stands
+
+| capability | state |
+|---|---|
+| one route to any node, measured latency, catch-all labelled | live |
+| signed single-use envelope, verified reply, both directions | live |
+| capability routing by name | live |
+| scorecard: the table measured per node | live on both nodes |
+| drift watch: self-measuring on a clock, history on disk | **live on both nodes** |
+| ledger union with per-origin verification | two legs; merge still refused by measurement |
+
+The fabric now notices when it stops being the thing its own table describes, which is the difference between a
+federation that is unified and one that was unified the last time someone looked.
+
