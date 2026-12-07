@@ -2945,3 +2945,47 @@ mod sram_fourier_libm_parity {
         assert!(sim > 0.999, "exact unbind recovered only {sim}");
     }
 }
+
+// MEASURED 2026-12-06: gpu_infinity_computer.rs was eleven lines of `0 // TODO: complete 1:1 math` behind a live
+// LCARS panel call site (src/main.rs:3495-3497). The geometry is now ported and these assert the reference audit's
+// numbers (docs/INFINITY-CACHE-CLAIM-AUDIT.md §1), plus the two corrections the Python needed.
+#[cfg(test)]
+mod gpu_infinity_geometry_tests {
+    use trm_uefi_kernel::gpu_infinity_computer::{
+        compare_fabrics, gpu_pattern_cellular, gpu_pattern_fpga, gpu_pattern_k3_ternary,
+        gpu_pattern_neural, gpu_pattern_neural_synapses, CPU_L3_CELLS, IC_CELLS, IC_K3_TRITS,
+        IC_TRANSISTORS,
+    };
+
+    #[test]
+    fn die_geometry_matches_the_audit() {
+        assert_eq!(IC_CELLS, 805_306_368, "96 MiB x 8 bits");
+        assert_eq!(IC_TRANSISTORS, 4_831_838_208, "6T per cell");
+        assert_eq!(IC_K3_TRITS, 402_653_184, "2 cells per trit");
+        assert_eq!(gpu_pattern_k3_ternary(), IC_K3_TRITS);
+    }
+
+    #[test]
+    fn pathways_match_the_python_arithmetic() {
+        assert_eq!(gpu_pattern_fpga(8), 65_536, "8 MiB / 128 B lines - NOT the docstring's 131K");
+        assert_eq!(gpu_pattern_neural(64), 8_388_608);
+        assert_eq!(gpu_pattern_neural_synapses(64), 33_554_432);
+    }
+
+    #[test]
+    fn cellular_uses_the_grid_not_the_byte_count() {
+        // The Python returned 100,663,296 here, which is the BYTE count of the cache. 8192^2 = 67,108,864.
+        assert_eq!(gpu_pattern_cellular(96), 67_108_864);
+        assert_ne!(gpu_pattern_cellular(96), 100_663_296);
+    }
+
+    #[test]
+    fn cpu_row_uses_measured_l3_and_nothing_is_zero() {
+        assert_eq!(CPU_L3_CELLS, 536_870_912, "64 MiB measured, not the Python's 32 MiB per-CCD");
+        assert_eq!(compare_fabrics(), 1_342_177_280);
+        for v in [gpu_pattern_fpga(1), gpu_pattern_neural(1), gpu_pattern_cellular(1),
+                  gpu_pattern_k3_ternary(), compare_fabrics()] {
+            assert!(v > 0, "a pathway returned 0");
+        }
+    }
+}

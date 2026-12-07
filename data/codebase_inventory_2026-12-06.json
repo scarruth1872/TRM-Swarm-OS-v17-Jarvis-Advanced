@@ -137,20 +137,9 @@
   }
  },
  "remaining": {
-  "stub_occurrences": 33,
-  "stub_files": 20,
-  "stub_with_live_consumer": [
-   {
-    "module": "gpu_infinity_computer",
-    "loc": 100,
-    "callers": 3,
-    "caller_file": "trm_uefi_kernel/src/main.rs:3495-3497",
-    "python_original": "swarm_v2/core/gpu_infinity_computer.py",
-    "python_lines": 218,
-    "python_functions": 5,
-    "needs": "port 1:1; the LCARS panel currently renders gpu_pattern_fpga(8)=0"
-   }
-  ],
+  "stub_occurrences": 20,
+  "stub_files": 16,
+  "stub_with_live_consumer": [],
   "stub_without_callers": [
    "neuro_continuum",
    "hf_brain",
@@ -196,6 +185,14 @@
     8030
    ],
    "unverifiable_findings": 35
-  }
+  },
+  "completed_since_measurement": [
+   {
+    "module": "gpu_infinity_computer",
+    "commit": "G337",
+    "why": "only kernel stub with a live consumer (LCARS panel printed 0); geometry ported, throughput claim refused per docs/INFINITY-CACHE-CLAIM-AUDIT.md",
+    "verified": "197 kernel tests"
+   }
+  ]
  }
 }

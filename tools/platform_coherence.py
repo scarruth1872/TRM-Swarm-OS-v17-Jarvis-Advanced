@@ -118,6 +118,10 @@ def _classify(path_rel: str, line_text: str, kind: str = "") -> str:
         return "REPAIR_PROOF"
     if kind in CALL_KINDS and _is_comment(line_text):
         return "REPAIR_PROOF"
+    # A stub marker inside backticks or straight quotes is prose QUOTING the marker (a repair record), not a stub.
+    # Measured twice: my own G331 and G337 doc comments made their own fixed files into findings.
+    if kind == "stub_marker" and ("`" in line_text or '"' in line_text):
+        return "REPAIR_PROOF"
     return "ASSERTION"
 
 

@@ -108,13 +108,14 @@ REAL 117, PORTED 59, SKELETON 46, EXCLUDED 9**, with 5 name collisions.
 
 ## 4. What remains unfinished, and what each item needs
 
-### 4a. Stub bodies — 33 occurrences in 20 files
+### 4a. Stub bodies — 20 occurrences in 16 files
 
-Down from 60. The kernel ones, with the facts that decide priority:
+Down from 60, then 33 after G336 (the classifier stopped counting comments that quote a marker),
+then 20 after G337 ported `gpu_infinity_computer`. The kernel ones, with the facts that decide priority:
 
 | module | LOC | external callers | Python original | what it needs |
 |---|---:|---:|---|---|
-| `gpu_infinity_computer` | 100 | **3 (LCARS panel)** | `swarm_v2/core/gpu_infinity_computer.py`, 218 lines, 5 fns | **Port now.** Same defect class as the DRAM module: the panel renders `gpu_pattern_fpga(8)=0` as a computed figure. 5 stubs, one per function, with the Python body already in comments. |
+| ~~`gpu_infinity_computer`~~ | 100 → 137 | was 3 (LCARS panel, `main.rs:3495-97`) | `swarm_v2/core/gpu_infinity_computer.py`, 218 lines, 5 fns | **DONE — G337.** Geometry ported and asserted (197 kernel tests). Read `docs/INFINITY-CACHE-CLAIM-AUDIT.md` first, which changed what "port" could mean: the die geometry is real (805,306,368 cells, 4,831,838,208 transistors, 402,653,184 trits) but the mechanism is not — RDNA 2's Infinity Cache is **not software-addressable**, and `S_BITCMP_B32` exists in this repo only as a comment. So the port returns cell counts and deliberately does **not** port the Python's `throughput_tps` (trits × 2.1e12), which is a bandwidth figure multiplied by a trit count and called ops/s. |
 | `neuro_continuum` | 30 | 0 | `swarm_v2/core/neuro_continuum.py` | Port or label as unexposed. Nothing calls it; porting is writing maths nobody reads until a route exists. |
 | `hf_brain` | 25 | 0 | `swarm_v2/core/hf_brain.py` | Same decision. |
 | `persona_matrix` | 83 | 0 | `swarm_v2/core/persona_matrix.py` | Same; note this is the module that would bind agents to persona presets, so it is a candidate for *wiring* before porting. |
@@ -125,6 +126,7 @@ Down from 60. The kernel ones, with the facts that decide priority:
 | `reconnaissance_daemon` | 109 | 0 | `swarm_v2/core/reconnaissance_daemon.py` | Same. |
 | `resource_arbiter` | 19 | 0 | `swarm_v2/core/resource_arbiter.py` | Same. |
 | `persona_matrix` (host_tranche copy) | 83 | 0 (crate declares nothing) | — | File hygiene: dead copy, converge when the canonical is ported. |
+| `gpu_infinity_computer` (host_tranche copy) | 100 | 0 | — | Converged to the ported canonical in G337. |
 
 Non-kernel: 2 markers in `openfang/crates/openfang-cli/src/main.rs`, 2 in its TUI `hands.rs`,
 1 in `openfang-kernel/src/config.rs`, 1 in `pretrain.py`, 1 in a vendored `INSTALL.py`,
@@ -154,6 +156,18 @@ reason:
 - **`swarm_rust_kernel.dll` missing** (765,952 B) — 6 checks report `CHECK_DOWN`.
 - **35 findings remain UNVERIFIABLE** from the earlier audit (need sensors or peers that are not
   up), and **6 CHECK_DOWN** endpoints (`:8025/8027/8028/8030`).
+
+### 4d. Two reference figures corrected during the G337 port
+
+Both were in `swarm_v2/core/gpu_infinity_computer.py` and neither survives its own arithmetic:
+
+- `gpu_pattern_cellular(96)` returns **100,663,296** — which is exactly the **byte count** of the 96 MiB
+  cache, not the cell count of the 8192×8192 grid it names. The grid holds **67,108,864**. This is the
+  same reuse `docs/INFINITY-CACHE-CLAIM-AUDIT.md` §1 flagged in the paper; it was still in the code.
+- `compare_fabrics()` reported the CPU row as **"32MB L3"**; this host measures **64 MiB**
+  (`Win32_Processor` L3CacheSize = 65,536 KB). The 32 is per-CCD, so the combined total is
+  1,342,177,280 cells, not the "1.07B" the Python prints.
+- `gpu_pattern_fpga`'s docstring says "8MB = 131K LUTs" while its own arithmetic yields **65,536**.
 
 ---
 
