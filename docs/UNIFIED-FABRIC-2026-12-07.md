@@ -290,3 +290,71 @@ needs: a rows endpoint per node · a shared row identity (block index and counci
 | ledger union with per-origin provenance | **live (arm 34)** — one verified leg, three honest gaps |
 | a *merged* ledger | **not possible yet, by measurement** — needs rows endpoints on the peers |
 
+---
+
+# Porting the fabric to NODE-004 (G356) — the peer now speaks the same protocol
+
+Cross-node *reads* worked; cross-node *signed* work did not, because v20 had no fabric surface. This ports it: the same
+`fabric_dispatch.rs` and `fabric_ledger.rs` this desktop runs, plus a node-specific `fabric_crypto.rs` and a 40-line
+`fabric_port.rs` glue, wired into v20 with **two insertions** (four `mod` lines, one early-return block after the auth
+gate). The 5,000-line route chain is untouched.
+
+## What blocked it first, and what that cost
+
+| gate | measured | fix |
+|---|---|---|
+| `cargo` on the laptop | **every rustup shim 0 bytes** (`cargo.exe` 0 B) — "No application is associated" | quarantined the 0-byte shims, wrote `cargo.cmd`/`rustc.cmd`/`rustdoc.cmd` launchers at the intact toolchain (`cargo 1.98.0`, `rustc 1.98.0`) |
+| primitives | v20 has **no `ofp_wire`** — no `federation_secret`, no `hmac_sha256` | `fabric_crypto.rs` built on v20's own `council_expiry::sha256_hex`, pinned by the NIST `"abc"` vector and RFC 4231 case 2 |
+| peer config | v20 had **no `federation_peers.json` at all** | created it with the four real peers and `"self": "NODE-004"` |
+| deployment | supervisor verifies `bin/current.json` sha256 and falls back to the flat binary | built, staged to `bin/releases/<sha8>/`, rewrote `current.json` with `prev_path`/`prev_sha256` |
+
+## Two defects my own code shipped, found by running it on the other machine
+
+1. **`local()` hardcoded `"NODE-001"`.** The ported laptop published its own ledger under the desktop's name. Now it
+   calls `self_node()`, which reads `"self"` from the peer config.
+2. **A 5 s probe timeout downgraded a real ledger.** The desktop's union asked the laptop for `/fabric/ledger`; a cold
+   union on that node probes *its* peers and exceeded 5 s, so the desktop silently fell back to `block_header_only`.
+   Now `probe_with_timeout(…, 25)` for a ledger view, and the class is `peer_running_fabric_ledger`.
+
+Also fixed: routed journal rows said a capability ran without saying **who** asked — `route_as(cap, args, from)` now
+records the participant, and `token()` falls back to `~/.trm/council_token.txt` because the documented ProgramData file
+is unreadable to an unelevated kernel.
+
+## A deployment trap worth naming: the BOM
+
+`Set-Content -Encoding utf8` in PowerShell 5 writes a **UTF-8 BOM**. Both `bin/current.json` and
+`config/trm_binds.json` got one, and the supervisor refused both: *"unreadable (Unexpected UTF-8 BOM)… falling back to
+the flat deploy path"*. The build had succeeded, the release was staged, and `/fabric/*` still answered 404 — because
+the running binary was the **old flat one** and the tailnet bind had silently dropped to loopback. Fixed by rewriting
+both files with `UTF8Encoding($false)` (and, afterwards, by doing the deployment in Python where `json.dump` cannot
+emit a BOM).
+
+## Measured after the port
+
+```
+desktop -> NODE-004  signed send /k3/status     ANSWERED_VERIFIED  verified=True   32,386 us   peer executed_here=true
+NODE-004 -> desktop  signed send /fabric/status ANSWERED_VERIFIED  verified=True 1,913,636 us  (self-addressed via tailnet)
+fabric status        NODE-004 reachable, catch_all=False, identity "Native Rust Sovereign Kernel v20.0.0"  36,498 us
+capability route     k3.retrieve -> NODE-004    ROUTED  21,778 us / 57,210 us  top: k3_retrieval.rs#73
+ledger union         NODE-001 LOCAL (39,129 chained, 0 breaks) · NODE-004 peer_running_fabric_ledger (43,472 chained, 0 breaks)
+                     NODE-002 / NODE-003 no_ledger_route
+existing routes      /health 13 ms · /k3/status 76 ms · /council/ledger 67 ms · /federation/inbound 55 ms — unchanged
+supervisor           0 strikes since the deploy (last warnings 12:37, from that node's own rebuild)
+```
+
+## Rollback, because this is someone else's tree
+
+`main.rs.bak-fabric-20261207-125020` sits beside the patched file, `current.json` names the previous release
+(`prev_path`, `prev_sha256`), and the port is additive: reverting `current.json` alone returns the node to its previous
+kernel. The four new modules stay dormant if the two insertions are removed.
+
+## What "operate as one" now means, measured
+
+| capability | state |
+|---|---|
+| one route to any node, measured latency, catch-all labelled | live on both nodes |
+| signed, single-use envelope, verified reply | **live in both directions** |
+| capability routing by name | live; `k3.retrieve → NODE-004` |
+| ledger union with per-origin verification | two real legs (one LOCAL-verified, one PEER_REPORTED), two honest gaps |
+| a merged ledger | still not claimed — the two legs have different row identities and clocks |
+

@@ -58,6 +58,14 @@ fn token() -> String {
         .ok()
         .filter(|t| !t.trim().is_empty())
         .or_else(|| std::fs::read_to_string(TOKEN_FILE).ok())
+        // The documented ProgramData file is ACL'd SYSTEM-only; a kernel started by an unelevated supervisor runs as
+        // the user and cannot read it, while the user-scoped copy is readable. Same resolution order the peers'
+        // own launchers use, so a fabric call does not fail for a reason the token never had.
+        .or_else(|| {
+            std::env::var("USERPROFILE")
+                .ok()
+                .and_then(|h| std::fs::read_to_string(std::path::Path::new(&h).join(".trm").join("council_token.txt")).ok())
+        })
         .map(|t| t.trim().to_string())
         .unwrap_or_default()
 }
@@ -71,6 +79,11 @@ pub fn token_public() -> String {
 /// Shared with sibling fabric modules: one read-only GET against a peer.
 pub fn probe(host: &str, path: &str) -> Result<(u16, String), String> {
     request_once(host, "GET", path, &token(), "", &[])
+}
+
+/// A peer view that may take longer than a health check (a cold fabric union probes its own peers).
+pub fn probe_with_timeout(host: &str, path: &str, secs: u64) -> Result<(u16, String), String> {
+    request_once_timeout(host, "GET", path, &token(), "", &[], Duration::from_secs(secs))
 }
 
 /// The configured council peers, from the same file `/federation/peers` reads.
@@ -109,6 +122,18 @@ fn get_once(host: &str, path: &str, token: &str) -> Result<(u16, String), String
 
 /// One request over a fresh TCP connection, with optional body and extra headers.
 fn request_once(host: &str, method: &str, path: &str, token: &str, body: &str, extra: &[(&str, &str)]) -> Result<(u16, String), String> {
+    request_once_timeout(host, method, path, token, body, extra, IO_TIMEOUT)
+}
+
+fn request_once_timeout(
+    host: &str,
+    method: &str,
+    path: &str,
+    token: &str,
+    body: &str,
+    extra: &[(&str, &str)],
+    io_timeout: Duration,
+) -> Result<(u16, String), String> {
     let addr = format!("{host}:{PEER_PORT}");
     let sock = addr
         .to_socket_addrs()
@@ -116,8 +141,8 @@ fn request_once(host: &str, method: &str, path: &str, token: &str, body: &str, e
         .next()
         .ok_or_else(|| "resolve: no address".to_string())?;
     let mut stream = TcpStream::connect_timeout(&sock, CONNECT_TIMEOUT).map_err(|e| format!("connect: {e}"))?;
-    stream.set_read_timeout(Some(IO_TIMEOUT)).ok();
-    stream.set_write_timeout(Some(IO_TIMEOUT)).ok();
+    stream.set_read_timeout(Some(io_timeout)).ok();
+    stream.set_write_timeout(Some(io_timeout)).ok();
     let extra_hdr: String = extra.iter().map(|(k, v)| format!("{k}: {v}\r\n")).collect();
     let mut req = format!(
         "{method} {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nAccept: application/json\r\nX-Council-Token: {token}\r\n{extra_hdr}"
@@ -340,7 +365,7 @@ pub fn envelope_canonical(id: &str, from: &str, path: &str, deadline: u64) -> St
 }
 
 pub fn envelope_signature(secret: &str, id: &str, from: &str, path: &str, deadline: u64) -> String {
-    to_hex(&crate::ofp_wire::hmac_sha256(
+    to_hex(&crate::fabric_crypto::hmac_sha256(
         secret.as_bytes(),
         envelope_canonical(id, from, path, deadline).as_bytes(),
     ))
@@ -348,7 +373,7 @@ pub fn envelope_signature(secret: &str, id: &str, from: &str, path: &str, deadli
 
 fn new_envelope_id() -> String {
     let n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    to_hex(&crate::ofp_wire::hmac_sha256(
+    to_hex(&crate::fabric_crypto::hmac_sha256(
         format!("{n}:{}", std::process::id()).as_bytes(),
         b"fabric-envelope-id",
     ))[..32]
@@ -421,7 +446,7 @@ fn journal_append(row: Value) {
 
 /// `POST /fabric/inbound` - verify an envelope, then execute it locally and sign the answer.
 pub fn inbound(env: &Value) -> (Value, u16) {
-    let secret = match crate::ofp_wire::federation_secret() {
+    let secret = match crate::fabric_crypto::federation_secret() {
         Ok(s) => s,
         Err(e) => return (json!({"status": "NO_SECRET", "detail": e}), 503),
     };
@@ -451,7 +476,7 @@ pub fn inbound(env: &Value) -> (Value, u16) {
     };
     let latency_us = t0.elapsed().as_micros() as u64;
     let parsed: Value = serde_json::from_str(&body).unwrap_or_else(|_| json!({"raw": body.chars().take(300).collect::<String>()}));
-    let resp_sig = to_hex(&crate::ofp_wire::hmac_sha256(
+    let resp_sig = to_hex(&crate::fabric_crypto::hmac_sha256(
         secret.as_bytes(),
         format!("resp\n{id}\n{code}").as_bytes(),
     ));
@@ -479,7 +504,7 @@ pub fn inbound(env: &Value) -> (Value, u16) {
 
 /// `POST /fabric/send` - sign an envelope, POST it to a peer's /fabric/inbound, verify the peer's reply signature.
 pub fn send(node: &str, path: &str, from: &str) -> (Value, u16) {
-    let secret = match crate::ofp_wire::federation_secret() {
+    let secret = match crate::fabric_crypto::federation_secret() {
         Ok(s) => s,
         Err(e) => return (json!({"status": "NO_SECRET", "detail": e, "fails_closed": true}), 503),
     };
@@ -507,7 +532,7 @@ pub fn send(node: &str, path: &str, from: &str) -> (Value, u16) {
         .get("resp_sig")
         .and_then(|s| s.as_str())
         .map(|s| {
-            s == to_hex(&crate::ofp_wire::hmac_sha256(
+            s == to_hex(&crate::fabric_crypto::hmac_sha256(
                 secret.as_bytes(),
                 format!("resp\n{}\n{}", resp.get("id").and_then(|i| i.as_str()).unwrap_or(""), code).as_bytes(),
             ))
@@ -695,6 +720,11 @@ pub fn capabilities_json() -> Value {
 
 /// `POST /fabric/route {"capability":"k3.retrieve","args":{"q":"...","k":2}}`
 pub fn route(cap_name: &str, args: &Value) -> (Value, u16) {
+    route_as(cap_name, args, "unspecified")
+}
+
+/// Same router, but the journal row records WHO asked. Without it a routed row says a capability ran and not who ran it.
+pub fn route_as(cap_name: &str, args: &Value, from: &str) -> (Value, u16) {
     let Some(cap) = CAPABILITIES.iter().find(|c| c.name.eq_ignore_ascii_case(cap_name)) else {
         return (
             json!({
@@ -740,7 +770,7 @@ pub fn route(cap_name: &str, args: &Value) -> (Value, u16) {
                         .unwrap_or_else(|_| json!({"raw": body.chars().take(300).collect::<String>()}));
                     journal_append(json!({
                         "kind": "routed", "at": now_unix(), "capability": cap.name, "answered_by": peer.id,
-                        "path": path, "latency_us": latency,
+                        "path": path, "latency_us": latency, "from": from,
                     }));
                     return (
                         json!({
@@ -761,7 +791,7 @@ pub fn route(cap_name: &str, args: &Value) -> (Value, u16) {
             Err(e) => attempts.push(json!({"node": peer.id, "path": path, "verdict": "UNREACHABLE", "error": e})),
         }
     }
-    journal_append(json!({"kind": "routed_failed", "at": now_unix(), "capability": cap.name, "attempts": attempts}));
+    journal_append(json!({"kind": "routed_failed", "at": now_unix(), "capability": cap.name, "attempts": attempts, "from": from}));
     (
         json!({
             "status": "NO_CANDIDATE_ANSWERED",

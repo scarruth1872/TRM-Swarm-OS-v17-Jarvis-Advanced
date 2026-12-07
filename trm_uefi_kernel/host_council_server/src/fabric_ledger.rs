@@ -164,7 +164,9 @@ pub fn local() -> Value {
     let council = council_ledger();
     let audit = audit_artifact();
     json!({
-        "node": "NODE-001",
+        // Was hardcoded "NODE-001" - a node running this module on another machine would have published its own
+        // ledger under someone else's name. Found when the ported laptop reported its local leg as NODE-001.
+        "node": self_node(),
         "kind": "council_records + hash_chained_event_ledger",
         "rows_available": true,
         "council": council,
@@ -179,7 +181,9 @@ pub fn local() -> Value {
 fn peer_view(peer: &crate::fabric_dispatch::Peer) -> Value {
     let token = crate::fabric_dispatch::token_public();
     // First ask for the fabric view (a peer running this module can answer with its own summary).
-    if let Ok((200, body)) = crate::fabric_dispatch::probe(&peer.ip, "/fabric/ledger") {
+    // A peer's union may itself probe its peers on a cold cache: 5 s (a health budget) is not enough, and a timeout
+    // here silently downgraded the laptop's real ledger to "block_header_only".
+    if let Ok((200, body)) = crate::fabric_dispatch::probe_with_timeout(&peer.ip, "/fabric/ledger", 25) {
         if let Ok(v) = serde_json::from_str::<Value>(&body) {
             if v.get("origins").is_some() {
                 return json!({
@@ -302,7 +306,7 @@ pub fn rows(limit: usize, since: Option<i64>) -> Value {
         .take(limit.clamp(1, 500))
         .map(|r| {
             json!({
-                "origin": "NODE-001",
+                "origin": self_node(),
                 "id": r.get("id"),
                 "timestamp": r.get("timestamp"),
                 "category": r.get("category"),
@@ -315,7 +319,7 @@ pub fn rows(limit: usize, since: Option<i64>) -> Value {
         .collect();
     picked.reverse();
     json!({
-        "origin": "NODE-001",
+        "origin": self_node(),
         "count": picked.len(),
         "rows": picked,
         "basis": "tail of the council ledger with provenance; peers may implement the same route and then a union has \

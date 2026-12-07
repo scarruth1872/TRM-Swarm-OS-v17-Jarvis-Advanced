@@ -26,6 +26,7 @@ mod federation_probe;
 // copied from trm_uefi_kernel/src so the council can EXERCISE them rather than
 // only mentioning them in journal text.
 mod dead_paths;
+mod fabric_crypto;
 mod fabric_dispatch;
 mod fabric_ledger;
 mod motion_ledger;
@@ -5147,7 +5148,8 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 "detail": "POST {\"capability\": \"k3.retrieve\", \"args\": {\"q\": \"ternary\", \"k\": 2}}",
                 "known": fabric_dispatch::CAPABILITIES.iter().map(|c| c.name).collect::<Vec<_>>()});
         } else {
-            let (v, code) = fabric_dispatch::route(cap, &args);
+            let from = parsed.get("from").and_then(|f| f.as_str()).unwrap_or("unspecified");
+            let (v, code) = fabric_dispatch::route_as(cap, &args, from);
             status_code = code;
             response_json = v;
         }
