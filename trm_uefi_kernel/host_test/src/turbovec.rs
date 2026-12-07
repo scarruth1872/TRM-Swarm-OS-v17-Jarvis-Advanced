@@ -1,4 +1,4 @@
-//! TRM Swarm OS — TurboVec 16x quantizer + femtosecond SSM scanner (no_std Rust port).
+//! TRM Swarm OS - TurboVec 16x quantizer + femtosecond SSM scanner (no_std Rust port).
 //! 1:1 with swarm_v2/core/turbovec_16x_femto_engine.py:
 //!   - 2-bit scalar quantization (4 levels), 16.0x compression
 //!   - normalize (L2), quantize_16x, dequantize_16x
@@ -63,10 +63,92 @@ impl TurboVec16xQuantizer {
     }
 }
 
-/// TurboVec 1.58-Bit Balanced Ternary Quantizer:
-/// Quantizes float32 vectors/weights into {-1, 0, +1} trits packed at 4 trits/byte (2 bits/trit).
-/// Achieves 16.0x memory compression on weights and replaces FP32 multiply-accumulate with
-/// zero-multiply integer additions and subtractions.
+pub struct FemtosecondGenomicSSMScanner {
+    pub h_state: [f32; DIM],
+    pub alpha: f32,
+}
+
+impl FemtosecondGenomicSSMScanner {
+    pub fn new() -> Self {
+        FemtosecondGenomicSSMScanner {
+            h_state: [0.0f32; DIM],
+            alpha: 0.95,
+        }
+    }
+
+    /// h_t = alpha * h_{t-1} + (1-alpha) * dequant(input)
+    /// Returns (state_norm, step_latency_ns, quantized_bytes).
+    pub fn femto_step(&mut self, input_vector: &[f32]) -> (f32, u64, usize) {
+        let t0 = crate::time::now_ns();
+
+        let (codes, scale, v_min) = TurboVec16xQuantizer::quantize_16x(input_vector);
+        let v_rec = TurboVec16xQuantizer::dequantize_16x(&codes, scale, v_min);
+
+        let alpha = self.alpha;
+        let mut norm_sq = 0.0f32;
+        // Bound the state update by the ACTUAL input length. Hardcoding DIM here indexed v_rec[i] past its end
+        // whenever a caller passed a shorter vector, which panicked ("len is 64 but the index is 64") and killed the
+        // request. The served copy at host_council_server/src/turbovec.rs already carried this fix; the kernel copy
+        // did not, which is what the drift check surfaced on 2026-12-06.
+        let n = DIM.min(v_rec.len()).min(self.h_state.len());
+        for i in 0..n {
+            let next = alpha * self.h_state[i] + (1.0 - alpha) * v_rec[i];
+            self.h_state[i] = next;
+            norm_sq += next * next;
+        }
+
+        let lat_ns = crate::time::now_ns().wrapping_sub(t0);
+        (norm_sq.sqrt_approx(), lat_ns, codes.len() / 4)
+    }
+}
+
+/// no_std sqrt for f32 - Newton-Raphson on bit representation (no asm, no SSE).
+trait SqrtApprox {
+    fn sqrt_approx(self) -> f32;
+}
+impl SqrtApprox for f32 {
+    fn sqrt_approx(self) -> f32 {
+        if self <= 0.0 {
+            return 0.0;
+        }
+        // Fast inverse-ish seed via bit hack, then 2 Newton iterations.
+        let bits = self.to_bits();
+        let seed_bits = (bits.wrapping_add(127u32 << 23) >> 1) as u32;
+        let mut x = f32::from_bits(seed_bits);
+        for _ in 0..3 {
+            x = 0.5 * (x + self / x);
+        }
+        x
+    }
+}
+
+/// Round half-away-from-zero (matches np.round / rust f32::round semantics
+/// for the quantizer: values are in [0,3], so tie direction rarely matters).
+fn round_f32(x: f32) -> f32 {
+    if x >= 0.0 {
+        (x + 0.5).floor_hack()
+    } else {
+        (x - 0.5).ceil_hack()
+    }
+}
+
+trait FloorCeilHack {
+    fn floor_hack(self) -> f32;
+    fn ceil_hack(self) -> f32;
+}
+impl FloorCeilHack for f32 {
+    fn floor_hack(self) -> f32 {
+        let i = self as i32;
+        if self >= 0.0 || self == i as f32 { i as f32 } else { (i - 1) as f32 }
+    }
+    fn ceil_hack(self) -> f32 {
+        let i = self as i32;
+        if self <= 0.0 || self == i as f32 { i as f32 } else { (i + 1) as f32 }
+    }
+}
+
+/// TurboVec 1.58-Bit Balanced Ternary Quantizer (BitNet b1.58 doctrine).
+/// Encodes trits {-1, 0, +1} packed 4 trits per byte (2 bits/trit: 00->0, 01->+1, 10->-1).
 pub struct TurboVec158Quantizer;
 
 impl TurboVec158Quantizer {
@@ -162,81 +244,3 @@ fn quantize_single(val: f32, scale: f32) -> i8 {
     }
 }
 
-pub struct FemtosecondGenomicSSMScanner {
-    pub h_state: [f32; DIM],
-    pub alpha: f32,
-}
-
-impl FemtosecondGenomicSSMScanner {
-    pub fn new() -> Self {
-        FemtosecondGenomicSSMScanner {
-            h_state: [0.0f32; DIM],
-            alpha: 0.95,
-        }
-    }
-
-    /// h_t = alpha * h_{t-1} + (1-alpha) * dequant(input)
-    /// Returns (state_norm, step_latency_ns, quantized_bytes).
-    pub fn femto_step(&mut self, input_vector: &[f32]) -> (f32, u64, usize) {
-        let t0 = crate::time::now_ns();
-
-        let (codes, scale, v_min) = TurboVec16xQuantizer::quantize_16x(input_vector);
-        let v_rec = TurboVec16xQuantizer::dequantize_16x(&codes, scale, v_min);
-
-        let alpha = self.alpha;
-        let mut norm_sq = 0.0f32;
-        for i in 0..DIM {
-            let next = alpha * self.h_state[i] + (1.0 - alpha) * v_rec[i];
-            self.h_state[i] = next;
-            norm_sq += next * next;
-        }
-
-        let lat_ns = crate::time::now_ns().wrapping_sub(t0);
-        (norm_sq.sqrt_approx(), lat_ns, codes.len() / 4)
-    }
-}
-
-/// no_std sqrt for f32 — Newton-Raphson on bit representation (no asm, no SSE).
-trait SqrtApprox {
-    fn sqrt_approx(self) -> f32;
-}
-impl SqrtApprox for f32 {
-    fn sqrt_approx(self) -> f32 {
-        if self <= 0.0 {
-            return 0.0;
-        }
-        // Fast inverse-ish seed via bit hack, then 2 Newton iterations.
-        let bits = self.to_bits();
-        let seed_bits = (bits.wrapping_add(127u32 << 23) >> 1) as u32;
-        let mut x = f32::from_bits(seed_bits);
-        for _ in 0..3 {
-            x = 0.5 * (x + self / x);
-        }
-        x
-    }
-}
-
-/// Round half-away-from-zero (matches np.round / rust f32::round semantics
-/// for the quantizer: values are in [0,3], so tie direction rarely matters).
-fn round_f32(x: f32) -> f32 {
-    if x >= 0.0 {
-        (x + 0.5).floor_hack()
-    } else {
-        (x - 0.5).ceil_hack()
-    }
-}
-
-trait FloorCeilHack {
-    fn floor_hack(self) -> f32;
-    fn ceil_hack(self) -> f32;
-}
-impl FloorCeilHack for f32 {
-    fn floor_hack(self) -> f32 {
-        let i = self as i32;
-        if self >= 0.0 || self == i as f32 { i as f32 } else { (i - 1) as f32 }
-    }
-    fn ceil_hack(self) -> f32 {
-        let i = self as i32;
-        if self <= 0.0 || self == i as f32 { i as f32 } else { (i + 1) as f32 }
-    }
-}

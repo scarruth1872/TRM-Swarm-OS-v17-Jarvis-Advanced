@@ -396,6 +396,12 @@ def discover(root: str, respect_gitignore: bool = True) -> dict[str, list[str]]:
             if fn.endswith(".rs"):
                 rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
                 low = rel.lower()
+                # tests/ files are separate test BINARIES that happen to share a stem with a module. The same
+                # entry-point mistake as main.rs: host_council_server/tests/aura_spectrum.rs (291 lines) was being
+                # ranked as a "reduced copy" of src/aura_spectrum.rs (669) when it is a harness, not a module.
+                if "/tests/" in low or low.startswith("tests/"):
+                    skipped += 1
+                    continue
                 if any(low == i or low.startswith(i + "/") for i in ignored):
                     skipped += 1
                     continue
