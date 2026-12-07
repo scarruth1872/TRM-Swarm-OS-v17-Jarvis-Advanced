@@ -861,15 +861,19 @@ fn classify(code: u16, body: &str) -> &'static str {
     }
 }
 
+/// This node's own id, from the peer config. One definition, because a node that names itself twice will eventually
+/// name itself two different things.
+pub fn self_id() -> String {
+    let path = format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.get("self").and_then(|s| s.as_str()).map(|s| s.to_string()))
+        .unwrap_or_else(|| "NODE-001".to_string())
+}
+
 fn compute_scorecard() -> Value {
-    let me = {
-        let path = format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"));
-        std::fs::read_to_string(path)
-            .ok()
-            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-            .and_then(|v| v.get("self").and_then(|s| s.as_str()).map(|s| s.to_string()))
-            .unwrap_or_else(|| "NODE-001".to_string())
-    };
+    let me = self_id();
     let peers = peers();
     let token = token();
     let mut rows: Vec<Value> = Vec::new();
@@ -937,6 +941,19 @@ fn compute_scorecard() -> Value {
                   available on the nodes whose row reads ANSWERED right now",
         "checked_at": now_unix(),
     })
+}
+
+/// The scorecard as last measured, without measuring again. The self-filing loop uses this: a finding must not cost
+/// cross-node calls, and an unmeasured fabric must not produce invented findings.
+pub fn scorecard_cached() -> Option<Value> {
+    let guard = match SCORECARD_CACHE.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    match guard.as_ref() {
+        Some((at, v)) if at.elapsed() < SCORECARD_TTL => Some(v.clone()),
+        _ => None,
+    }
 }
 
 /// `GET /fabric/scorecard` - the fabric measuring its own table. Cached 30 s: it is (capabilities x nodes) requests.
@@ -1086,30 +1103,46 @@ fn drift_record(run: u64, sc: &Value, changes: &[Value]) {
 
 fn watch_once(interval_secs: u64) {
     let cur = compute_scorecard();
-    let mut guard = match WATCH.lock() {
-        Ok(g) => g,
-        Err(p) => p.into_inner(),
+    let (runs, changes) = {
+        let mut guard = match WATCH.lock() {
+            Ok(g) => g,
+            Err(p) => p.into_inner(),
+        };
+        let prev = guard.as_ref().map(|w: &WatchState| w.last.clone());
+        let changes = match &prev {
+            Some(p) => diff_scorecards(p, &cur),
+            None => Vec::new(),
+        };
+        let runs = guard.as_ref().map(|w| w.runs).unwrap_or(0) + 1;
+        let mut kept: Vec<Value> = guard.as_ref().map(|w| w.changes.clone()).unwrap_or_default();
+        kept.extend(changes.iter().cloned());
+        if kept.len() > DRIFT_KEEP {
+            let excess = kept.len() - DRIFT_KEEP;
+            kept.drain(0..excess);
+        }
+        // PUBLISH BEFORE ACTING. The self-filing loop derives its motions from this state, so it has to see the run it
+        // is reacting to: doing it in the other order filed nothing at the moment a real outage produced 8 events
+        // (measured: findings=0 at the same timestamp as answer_lost x6).
+        *guard = Some(WatchState {
+            interval_secs,
+            runs,
+            last_run: now_unix(),
+            last: cur.clone(),
+            changes: kept,
+        });
+        (runs, changes)
     };
-    let prev = guard.as_ref().map(|w: &WatchState| w.last.clone());
-    let changes = match &prev {
-        Some(p) => diff_scorecards(p, &cur),
-        None => Vec::new(),
-    };
-    let runs = guard.as_ref().map(|w| w.runs).unwrap_or(0) + 1;
     drift_record(runs, &cur, &changes);
-    let mut kept: Vec<Value> = guard.as_ref().map(|w| w.changes.clone()).unwrap_or_default();
-    kept.extend(changes.iter().cloned());
-    if kept.len() > DRIFT_KEEP {
-        let excess = kept.len() - DRIFT_KEEP;
-        kept.drain(0..excess);
+    if !changes.is_empty() {
+        // A change nobody files is a line in a file. Bounded to three passes so a burst of events files its motions
+        // without letting one bad minute flood the ledger.
+        for _ in 0..3 {
+            let t = crate::self_filing::tick(None);
+            if t.get("filed").and_then(|f| f.as_array()).map(|a| a.is_empty()).unwrap_or(true) {
+                break;
+            }
+        }
     }
-    *guard = Some(WatchState {
-        interval_secs,
-        runs,
-        last_run: now_unix(),
-        last: cur,
-        changes: kept,
-    });
 }
 
 /// Start the watch thread once. Spawned at boot from `main`, so a node that is up is a node that is measuring.
@@ -1127,6 +1160,25 @@ pub fn spawn_watch(interval_secs: u64) {
             std::thread::sleep(Duration::from_secs(interval));
         }
     });
+}
+
+/// `POST /fabric/drift/run` - measure now, on demand.
+///
+/// The watch runs on a clock, which makes an operator's question ("did anything change while I was looking?") and a
+/// test's need ("did the loop file a motion for a real change?") both depend on waiting. This runs exactly the same
+/// pass the clock runs and returns what that pass recorded.
+pub fn drift_run_now() -> Value {
+    let interval = match WATCH.lock() {
+        Ok(g) => g.as_ref().map(|w| w.interval_secs).unwrap_or(300),
+        Err(p) => p.into_inner().as_ref().map(|w| w.interval_secs).unwrap_or(300),
+    };
+    watch_once(interval);
+    let mut out = drift();
+    if let Some(o) = out.as_object_mut() {
+        o.insert("measured_now".to_string(), json!(true));
+        o.insert("basis".to_string(), json!("this response is the result of one explicit measurement pass, not the cache"));
+    }
+    out
 }
 
 /// `GET /fabric/drift` - is the fabric still the shape its table describes, and what changed since the last run?

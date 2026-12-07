@@ -386,17 +386,24 @@ arm("27 per-module reads, one source each",
 # G349: expiry is derived from the ledger's own timestamp and the clock, history is never edited, and a motion
 # with no snapshot row is `unrecorded`, never `open`. The round trip proves sweep writes and verify recomputes.
 c_mot, mot = call("/council/motions", method="GET")
-ledger_lines = sum(1 for ln in (ROOT / "swarm_v2_artifacts/council_proposals.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip())
+# The ledger is a SEQUENCE, not one row per motion: a seal appends a transition row for the same id (history is never
+# edited). So the honest identity is distinct ids, not raw lines - comparing lines would make every sealed motion count
+# twice and this arm would fail on correct behaviour.
+ledger_ids = {json.loads(ln)["id"] for ln in (ROOT / "swarm_v2_artifacts/council_proposals.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()}
 c_sweep, sweep = call("/council/motions/sweep", payload={}, method="POST", timeout=60)
 c_ver, ver = call("/council/motions/verify", payload={}, method="POST", timeout=60)
 allowed_states = {"open", "expired", "sealed", "rejected", "withdrawn", "blocked", "unrecorded"}
 arm("28 motion ledger: sweep then verify",
-    c_mot == 200 and mot.get("count") == ledger_lines
+    c_mot == 200 and mot.get("count") == len(ledger_ids)
     and all((m.get("state_at_now") in allowed_states) and m.get("deadline") == m.get("created_at", 0) + 86400
             for m in mot.get("motions") or [])
     and c_sweep == 200 and bool(sweep.get("snapshot"))
-    and c_ver == 200 and ver.get("ok") is True and ver.get("missing") == [] and ver.get("rows") == ledger_lines,
-    f"motions={mot.get('count')}/{ledger_lines} sweep={sweep.get('snapshot')} verify_ok={ver.get('ok')} rows={ver.get('rows')}")
+    # A motion filed after the sweep has no row yet - that is `unrecorded`, not a failure - so rows must equal the
+    # motions that existed at the snapshot's own clock.
+    and c_ver == 200 and ver.get("ok") is True and ver.get("missing") == []
+    and ver.get("rows") == ver.get("motions_at_snapshot"),
+    f"motions={mot.get('count')}/{len(ledger_ids)} sweep={sweep.get('snapshot')} verify_ok={ver.get('ok')} "
+    f"rows={ver.get('rows')}/{ver.get('motions_at_snapshot')}")
 
 # ------------------------------------------------------------------ 29. TIER ADMISSION
 # The laptop refuses tier2 on measured RAM. Here the same decision is made with this host's measurement - and the
@@ -539,6 +546,37 @@ arm("36 drift watch: the fabric re-measures itself on a clock",
     and isinstance(drift.get("changes_recent"), list),
     f"runs={drift.get('runs')} interval={drift.get('interval_secs')}s checks={last.get('checks')} "
     f"changes={len(drift.get('changes_recent') or [])}")
+
+# ------------------------------------------------------------------ 37. SELF-FILING + TERMINATION POLICY
+# G359: a measured finding becomes a filed motion, and a motion cannot be sealed while its own record names an open
+# boundary. The arm files one probe motion through the loop's own route, proves the seal is REFUSED with the boundary
+# quoted, proves it is ACCEPTED once a resolution is named, and proves a second seal is refused (one motion, one
+# verdict). Everything here is local, so it runs with the other machines asleep.
+probe_topic = f"E2E arm 37 probe {int(time.time())}: termination policy refuses a false seal"
+c_tick, tick = call("/autonomy/tick", payload={"topic": probe_topic, "category": "Verification",
+                                               "basis": "filed by tools/e2e_platform_test.py arm 37 through POST /autonomy/tick",
+                                               "boundary": "this probe settles the refusal path only; it measures nothing about a peer"},
+                    timeout=60)
+filed = (tick.get("filed") or [])
+probe_id = filed[0]["id"] if filed else None
+c_no, refuse = call("/council/motions/seal", payload={"id": probe_id}, timeout=60)
+c_yes, sealed = call("/council/motions/seal", payload={"id": probe_id,
+                                                       "resolves_boundary": "arm 37 measured the refusal: 409 with the boundary quoted"},
+                     timeout=60)
+c_again, again = call("/council/motions/seal", payload={"id": probe_id, "resolves_boundary": "second attempt"}, timeout=60)
+c_mv, mv = call("/council/motions", method="GET", timeout=60)
+rows = [m for m in (mv.get("motions") or []) if m.get("id") == probe_id]
+c_st, st = call("/autonomy/status", method="GET", timeout=60)
+refused_boundary = str(refuse.get("boundary") or "")
+arm("37 self-filing: filing, refused false seal, measured seal",
+    c_tick == 200 and probe_id is not None
+    and c_no == 409 and refuse.get("status") == "refused" and len(refused_boundary) > 20
+    and c_yes == 200 and sealed.get("status") == "sealed"
+    and c_again == 409 and again.get("status") == "refused"
+    and len(rows) == 1 and rows[0].get("state_at_now") == "sealed" and rows[0].get("boundary") is not None
+    and c_st == 200 and bool(st.get("durable_ledger")) and isinstance(st.get("would_file"), list),
+    f"filed=#{probe_id} refuse={c_no} sealed={c_yes} again={c_again} rows={len(rows)} "
+    f"ticks={st.get('ticks_recorded')} open={st.get('open_motions')}")
 
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")

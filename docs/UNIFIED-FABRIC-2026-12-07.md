@@ -483,3 +483,75 @@ desktop /fabric/drift   watching true · runs 5 · interval 120 s · checks 32 �
 The fabric now notices when it stops being the thing its own table describes, which is the difference between a
 federation that is unified and one that was unified the last time someone looked.
 
+---
+
+# The platform files its own work (G359) — self-filing loop + an enforced termination policy
+
+## The gap, measured before anything was built
+
+| what | before |
+|---|---|
+| `/kanban/board` on this desktop | 200 with **0 cards** |
+| `/autonomy/status`, `/autonomy/tick`, `/goals` | **404** — no loop in this kernel |
+| `/platform/cadence` | **17,086,668 jobs, 0 errors** — real measurement work, never a task |
+| `/evolution/proposals` | **1,660** proposals with no path to work |
+| the drift watch | detected a peer outage, recorded it, **stopped at a JSONL line** |
+
+Meanwhile the laptop (NODE-004) had a loop that filed 671 motions with real states (`expired 449 · sealed 165 ·
+rejected 25 · unrecorded 14 · blocked 12 · open 6`) from findings like `goals_overdue`, `isolated_domains`,
+`graph_static` — and its own receipts admitted the limits: remediation actions carry `"executed":false` with the note
+*"execution belongs to the target's own route"*. So the two halves were: **a mind with no hands here, hands with a
+narrow view there.**
+
+## What was built
+
+1. **Filing and sealing in the durable ledger** (`swarm_v2_artifacts/council_proposals.jsonl`). A seal is a *new row
+   for the same id* — history is never edited — and `load_ledger` now folds by id (first row fixes the filing time,
+   newest row fixes the phase), so a sealed motion appears once.
+2. **The termination policy, enforced by the store.** `motion_ledger::seal(id, evidence)` returns **409** when the
+   motion's own record names a non-empty `boundary` and the evidence does not name a `resolves_boundary`. A motion
+   closes by its stated gap being resolved, not by being worked on.
+3. **`self_filing`** — a pure derivation (`findings_from(drift, scorecard, me)`) plus `tick`. Every finding carries
+   the event that produced it as `basis` and the part it does not settle as `boundary`; filings are deduped **by topic**
+   against the ledger, bounded at 5 per pass, and recorded in `data/self_filing_ticks.jsonl`.
+4. **The loop is wired to the monitor**: after each drift pass with changes, `watch_once` files motions (up to 3
+   passes). Plus `POST /fabric/drift/run` to measure on demand instead of waiting for an interval.
+5. **The view stops hiding the claim**: `/council/motions` now exposes `proposer`, `basis`, `boundary` and
+   `can_seal_now` per motion.
+
+## The bug the first live run exposed
+
+The first wired run recorded `findings=0` at the **exact timestamp** that eight `answer_lost` events were produced.
+Cause: the watch published its new state *after* calling the loop, so the loop read the previous (empty) change list —
+a monitor that acts on stale evidence. Fixed by publishing first, then acting; the ordering is now commented in the
+code because it is not obvious and it silently produced nothing.
+
+## The live proof, on a real outage
+
+The peer was parked deliberately; the platform did the rest:
+
+```
+measure     tally ANSWERED 10 · UNREACHABLE 8 · disagreements 8  ->  9 events
+filed       #1016 Investigate NODE-004: its unreachable-check count rose …
+            #1017..#1019 Restore tiers.admission / rails.current / node.health on NODE-004 …
+            (proposer SelfFiling@NODE-001, each with its event as basis and its boundary written down)
+seal        POST /council/motions/seal {id}            -> 409, boundary quoted
+restore     peer restarted by its own supervisor; /fabric/drift/run -> ANSWERED 18, UNREACHABLE 0
+seal        {id, resolves_boundary: "…measured it ANSWERED again on the next pass…"}  -> 200 sealed
+again       {id, …}                                    -> 409 "already sealed; a second verdict on one motion"
+view        #1015 sealed · rows for the id = 1 · filing time unchanged · by_state {open 4, sealed 17}
+recovery    8 x answer_gained  ->  filed 0  (recovery is not work)
+```
+
+`can_seal_now=false` on every open self-filed motion is the honest state of the remaining four: NODE-004 is back, but
+the *cause* of its disappearance is still unread, so the motions stay open until someone names why.
+
+## What is still missing, stated rather than implied
+
+| gap | measured state |
+|---|---|
+| goal decomposition (a card becomes a plan) | not built; the loop files findings, it does not decompose goals |
+| 1,660 evolution proposals → work | still no path; converting them blindly would flood the ledger, so the gap is named, not papered over |
+| the laptop's loop and this one | not federated: its findings are its own, ours are the fabric's |
+| the four open restore-motions | need a cause from the peer's log, which is exactly why they cannot be sealed from here |
+

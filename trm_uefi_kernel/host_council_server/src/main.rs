@@ -30,6 +30,7 @@ mod fabric_crypto;
 mod fabric_dispatch;
 mod fabric_ledger;
 mod motion_ledger;
+mod self_filing;
 mod system_modules;
 mod k3_logic;
 mod ofp_wire;
@@ -5112,6 +5113,10 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
     } else if method == Method::Get && (url == "/fabric/drift" || url == "/fabric/drift/") {
         status_code = 200;
         response_json = fabric_dispatch::drift();
+    } else if method == Method::Post && (url == "/fabric/drift/run" || url.starts_with("/fabric/drift/run?")) {
+        // Measure now: the same pass the clock runs, so an operator or a test does not have to wait for an interval.
+        status_code = 200;
+        response_json = fabric_dispatch::drift_run_now();
 
     } else if method == Method::Get && (url == "/fabric/scorecard" || url == "/fabric/scorecard/") {
         // G357: the table measured, not declared - every node asked every capability path, classified by body shape.
@@ -8887,6 +8892,37 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         } else if bare == "/council/motions" {
             status_code = 200;
             response_json = motion_ledger::motions_view();
+        } else if method == Method::Get && (bare == "/autonomy/status" || url.starts_with("/autonomy/status?")) {
+            // The desktop's own self-filing loop: what it measured, what it filed, what it would file now.
+            status_code = 200;
+            response_json = self_filing::status();
+        } else if method == Method::Post && bare == "/autonomy/tick" {
+            let mut raw = String::new();
+            let _ = request.as_reader().take(1 << 20).read_to_string(&mut raw);
+            let body: serde_json::Value = serde_json::from_str(&raw).unwrap_or(json!({}));
+            let explicit = if body.get("topic").and_then(|t| t.as_str()).is_some() { Some(&body) } else { None };
+            status_code = 200;
+            response_json = self_filing::tick(explicit);
+        } else if method == Method::Post && bare == "/council/motions/seal" {
+            // The termination policy lives in the store: a motion whose record names an open boundary is refused here.
+            let mut raw = String::new();
+            let _ = request.as_reader().take(1 << 20).read_to_string(&mut raw);
+            let body: serde_json::Value = serde_json::from_str(&raw).unwrap_or(json!({}));
+            match body.get("id").and_then(|v| v.as_u64()) {
+                Some(id) => {
+                    let (v, code) = motion_ledger::seal(id, &body);
+                    status_code = code;
+                    response_json = v;
+                }
+                None => {
+                    status_code = 400;
+                    response_json = json!({
+                        "status": "bad_request",
+                        "why": "POST /council/motions/seal needs an id and, when the motion's boundary is still open, a resolves_boundary string",
+                        "shape": {"id": 1014, "resolves_boundary": "peer answered /health in 41 ms"}
+                    });
+                }
+            }
         } else if method == Method::Post && bare == "/council/motions/sweep" {
             let v = motion_ledger::sweep();
             status_code = if v.get("status") == Some(&json!("ok")) { 200 } else { 503 };
