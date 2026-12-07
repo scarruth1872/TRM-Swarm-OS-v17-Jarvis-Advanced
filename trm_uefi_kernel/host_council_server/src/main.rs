@@ -8134,7 +8134,8 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         for (node_idx, p) in peer_list.iter().enumerate() {
             // READ the cached probe; never re-probe here (100 in-loop probes at 80ms
             // cost 8s per request).
-            let reachable = federation_probe::peer_reachable(node_idx).unwrap_or(false);
+            let probed = federation_probe::peer_reachable(node_idx);
+            let reachable = probed.unwrap_or(false);
             peers.push(json!({
                 "id": p.id,
                 "node_id": p.id,
@@ -8145,10 +8146,15 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                 "host": p.host,
                 "port_quic": null,
                 "port_council": 8022,
-                "status": if reachable { "REACHABLE" } else { "CONFIGURED_UNREACHABLE" },
+                "status": match probed {
+                    Some(true) => "REACHABLE",
+                    Some(false) => "CONFIGURED_UNREACHABLE",
+                    None => "UNPROBED",
+                },
                 "latency_ms": null,
                 "is_active": reachable,
-                "reachable": reachable
+                // null when this peer was never in a probe set - distinct from "probed and refused"
+                "reachable": match probed { Some(b) => json!(b), None => serde_json::Value::Null }
             }));
         }
 

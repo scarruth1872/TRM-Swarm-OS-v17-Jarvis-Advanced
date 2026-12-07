@@ -98,3 +98,69 @@ Only worth doing if the laptop should deliberate or hold quorum. Requirements, i
   defect as the dispatch route, not yet fixed.
 - **The laptop is registered by Tailscale address.** The `lan_ip` field is informational; the probe uses the tailnet
   IP. If Tailscale is down, the LAN path is available but nothing probes it yet.
+
+---
+
+# 2026-12-07 — NODE-004 (the laptop) is connected
+
+## How it was reachable, and how it wasn't
+
+| path | result |
+|---|---|
+| LAN `192.168.1.148` ping / name | **up** — 0 % loss, `nspiredfitness.lan` resolves |
+| LAN `:8022` | closed (the kernel binds loopback only) |
+| Tailscale `100.123.215.119:22` | **open, key auth works** (`~/.ssh/id_ed25519`, user `shawn`, elevated session) |
+| Tailscale `:8022` before the bridge | closed |
+| WSL as a second host | not installed on the desktop (`HCS_E_HYPERV_NOT_INSTALLED`) |
+
+`known_hosts` already carried three entries for the laptop, so SSH had been used before; the key needed no setup.
+
+## What runs on the laptop
+
+`Native Rust Sovereign Kernel **v20.0.0**` — **newer than this desktop** (v19.1.0-sovereign) — from
+`C:\Users\shawn\Downloads\TRM-Swarm-OS-v19-Sovereign-Private-main\...\bin\releases\004fb9e1\`,
+listening on `127.0.0.1:8022` and `169.254.206.219:8022` (link-local) only. Ryzen 9 5900HX, 15.4 GB RAM,
+RTX 3070 Laptop. Its own `/health` reports:
+`tier2_admission.state = insufficient_ram` (free 3,471 MB RAM against 5,140 MB needed; VRAM fine at 6,923 MB free),
+and `route_contract.ok = false` because `/ready` answers 503.
+
+## What was done
+
+1. Copied `tools/tailnet_bridge.py` to `C:\Users\shawn\trm\tailnet_bridge.py` (the same relay this desktop uses:
+   binds the tailnet IP, forwards bytes to `127.0.0.1`, injects the token on writes).
+2. Registered the scheduled task **`TRM Tailnet Bridge`** on the laptop —
+   `Python313\python.exe` + `--listen 100.123.215.119 --target 127.0.0.1 --port 8022`, at logon, `RunLevel Highest`.
+   It survives this SSH session and reboots; no firewall rule for 8022 was needed (the bind is on the tailnet
+   interface).
+3. Promoted **NODE-004** from `companion_clients` to `peers` in
+   `trm_uefi_kernel/host_council_server/config/federation_peers.json` (backup: `federation_peers.json.bak-20261207`),
+   with the note corrected from ":8022 council server not running" to the measured v20.0.0 relay.
+
+Result: `GET /federation/stats` → **active_nodes 4, configured_nodes 4, offline_nodes 0**, every peer `REACHABLE`:
+
+```
+NODE-001 desktop-mep4vqn   100.93.191.43    v19.1.0-sovereign (this host)
+NODE-002 carruth-macpro5-1 100.76.102.6     v19.001
+NODE-003 desktop-vb1t79v   100.82.16.43     Enterprise bridge (v20-compatible surface)
+NODE-004 nspiredfitness    100.123.215.119  v20.0.0 via tailnet bridge
+```
+
+## The bug this exposed
+
+`federation_probe::init_probe` was guarded by a `OnceLock`, so the **first host list to arrive pinned the probe
+set for the life of the process** — and three routes call it with different lists (quorum, `/federation/peers`,
+telemetry). A peer added after startup was never contacted and was reported `CONFIGURED_UNREACHABLE`: measured
+against NODE-004, a TCP connect completed in **8–54 ms** while the endpoint said it was unreachable.
+
+Fixed: the probe is keyed on the host list and re-probes when the set changes; `peer_reachable` returns `None`
+for a peer that was never in a set, and the endpoint now says **UNPROBED** with `reachable: null` — three states
+that mean three different things. One test pins it (live listener must read `Some(true)` after a set change; an
+index outside the set must read `None`). 173 host tests.
+
+## Version skew, now measured across four nodes
+
+v19.001 (mac) · v19.1.0-sovereign (this desktop) · v20.0.0 (laptop) · an Enterprise bridge (station). The
+federation tolerates the spread because every peer answers `/health`, but a v20 peer holds routes this desktop
+does not have (`/tiers/admission`, `/agentq/*`, `/monad/experience`), so cross-node calls must be capability-checked
+rather than assumed.
+

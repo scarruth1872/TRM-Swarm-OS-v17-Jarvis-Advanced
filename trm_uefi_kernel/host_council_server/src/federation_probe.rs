@@ -23,7 +23,7 @@
 
 use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::OnceLock;
+use std::sync::Mutex;
 use std::time::Duration;
 
 pub struct ProbeResult {
@@ -36,12 +36,19 @@ pub struct ProbeResult {
 static VERIFIED: AtomicUsize = AtomicUsize::new(0);
 static PROBED: AtomicUsize = AtomicUsize::new(0);
 static CONFIGURED: AtomicUsize = AtomicUsize::new(0);
-static DONE: OnceLock<bool> = OnceLock::new();
+// MEASURED 2026-12-07: this was a OnceLock, so the FIRST list to arrive pinned the probe set for the life of the
+// process. Three routes call init_probe with different lists (quorum, /federation/peers, telemetry) and a peer
+// added to config/federation_peers.json afterwards was never probed - reported CONFIGURED_UNREACHABLE while a TCP
+// connect to it completed in 8-54 ms. The bridge is now keyed on the host list: a different set re-probes.
 /// Per-peer outcomes, index-aligned with the configured list, so request
 /// handlers can read reachability WITHOUT re-probing. Re-probing per request
 /// cost 100 x 80ms = 8s on every call - the cache must hold the detail, not
 /// just the totals.
-static PEER_OK: OnceLock<Vec<bool>> = OnceLock::new();
+struct ProbeState {
+    hosts: Vec<(String, u16)>,
+    ok: Vec<bool>,
+}
+static STATE: Mutex<Option<ProbeState>> = Mutex::new(None);
 
 /// Probe one address:port with a short timeout. Returns true only on a completed
 /// TCP handshake - i.e. something is listening AND routable.
@@ -60,30 +67,25 @@ pub fn probe(host: &str, port: u16, timeout_ms: u64) -> bool {
 /// Probe the whole configured peer set once, in parallel, and cache the counts.
 /// 100 sequential 150ms probes would cost 15s; one thread per peer costs ~150ms.
 pub fn init_probe(hosts: Vec<(String, u16)>) {
-    DONE.get_or_init(|| {
-        CONFIGURED.store(hosts.len(), Ordering::Relaxed);
-        let handles: Vec<_> = hosts
-            .into_iter()
-            .map(|(h, p)| {
-                std::thread::spawn(move || probe(&h, p, 150))
-            })
-            .collect();
-        let mut ok = 0usize;
-        let mut n = 0usize;
-        let mut flags: Vec<bool> = Vec::new();
-        for t in handles {
-            n += 1;
-            let hit = matches!(t.join(), Ok(true));
-            flags.push(hit);
-            if hit {
-                ok += 1;
-            }
+    let Ok(mut guard) = STATE.lock() else { return };
+    if let Some(existing) = guard.as_ref() {
+        if existing.hosts == hosts {
+            return; // same set already probed: keep the cache
         }
-        PROBED.store(n, Ordering::Relaxed);
-        VERIFIED.store(ok, Ordering::Relaxed);
-        let _ = PEER_OK.set(flags);
-        true
-    });
+    }
+    let handles: Vec<_> = hosts
+        .iter()
+        .cloned()
+        .map(|(h, p)| std::thread::spawn(move || probe(&h, p, 150)))
+        .collect();
+    let ok: Vec<bool> = handles
+        .into_iter()
+        .map(|t| matches!(t.join(), Ok(true)))
+        .collect();
+    CONFIGURED.store(hosts.len(), Ordering::Relaxed);
+    PROBED.store(ok.len(), Ordering::Relaxed);
+    VERIFIED.store(ok.iter().filter(|hit| **hit).count(), Ordering::Relaxed);
+    *guard = Some(ProbeState { hosts, ok });
 }
 
 pub fn result() -> ProbeResult {
@@ -99,14 +101,48 @@ pub fn result() -> ProbeResult {
 /// probe has run yet, so callers can distinguish "unprobed" from "unreachable"
 /// instead of silently reporting `false`.
 pub fn peer_reachable(index: usize) -> Option<bool> {
-    PEER_OK.get().and_then(|v| v.get(index).copied())
+    STATE
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().and_then(|s| s.ok.get(index).copied()))
 }
 
 /// Cached probe outcome, if a probe has been run.
 pub fn cached() -> Option<ProbeResult> {
-    if DONE.get().is_some() {
-        Some(result())
-    } else {
-        None
+    STATE
+        .lock()
+        .ok()
+        .and_then(|g| if g.is_some() { Some(result()) } else { None })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// One test on purpose: init_probe drives global state, so two tests calling it in parallel would race.
+    ///
+    /// The regression it pins: the probe used to be a OnceLock, so the FIRST host list pinned the set for the
+    /// process lifetime and a peer added afterwards read as CONFIGURED_UNREACHABLE. Measured 2026-12-07 against
+    /// the laptop, which answered a TCP connect in 8-54 ms while this function reported it unreachable.
+    #[test]
+    fn probe_tracks_the_current_host_set_and_never_invents_a_verdict() {
+        use std::net::TcpListener;
+
+        // A live listener we control, so "reachable" is a fact rather than a hope.
+        let live = TcpListener::bind("127.0.0.1:0").expect("bind a listener");
+        let live_port = live.local_addr().unwrap().port();
+
+        // First set: a port nothing listens on.
+        init_probe(vec![("127.0.0.1".to_string(), 1u16)]);
+        assert_eq!(peer_reachable(0), Some(false), "closed port must read as probed-and-false");
+        assert_eq!(peer_reachable(1), None, "an index outside the probe set was never probed, not unreachable");
+
+        // Second, different set: must re-probe, not reuse the first answer.
+        init_probe(vec![("127.0.0.1".to_string(), live_port)]);
+        assert_eq!(peer_reachable(0), Some(true), "a changed host set has to be re-probed");
+
+        // Same set again: the cache is kept (the thread spawn is skipped, the answer stands).
+        init_probe(vec![("127.0.0.1".to_string(), live_port)]);
+        assert_eq!(peer_reachable(0), Some(true));
     }
 }

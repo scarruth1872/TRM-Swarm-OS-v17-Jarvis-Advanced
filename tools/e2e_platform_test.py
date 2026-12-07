@@ -318,6 +318,23 @@ arm("24 agent coupling is measured, not asserted",
     and "measured" in (ent.get("basis") or ""),
     f"pairs={len(pairs)} top_kappa={pairs[0].get('kappa'):.3f} n={pairs[0].get('shared_proposals')}" if pairs else "no pairs")
 
+# ------------------------------------------------------------------ 25. FEDERATION HONESTY
+# G345: the peer probe was a OnceLock, so a peer added to config after startup was reported
+# CONFIGURED_UNREACHABLE without ever being contacted. Now a peer is REACHABLE, CONFIGURED_UNREACHABLE, or
+# UNPROBED, and `reachable` is true/false/null - three answers that mean three different things.
+code, fed = call("/federation/peers", method="GET")
+fpeers = fed.get("peers") or []
+allowed = {"REACHABLE", "CONFIGURED_UNREACHABLE", "UNPROBED"}
+cfg = json.loads((ROOT / "trm_uefi_kernel/host_council_server/config/federation_peers.json").read_text(encoding="utf-8"))
+cfg_ids = {p["id"] for p in cfg.get("peers", [])}
+arm("25 federation peers carry a probed verdict",
+    code == 200 and len(fpeers) >= 3
+    and all(p.get("status") in allowed for p in fpeers)
+    and all(p.get("reachable") is None or isinstance(p.get("reachable"), bool) for p in fpeers)
+    and cfg_ids.issubset({p.get("id") for p in fpeers}),
+    f"peers={len(fpeers)} reachable={sum(1 for p in fpeers if p.get('reachable') is True)} "
+    f"unprobed={sum(1 for p in fpeers if p.get('status') == 'UNPROBED')}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)
