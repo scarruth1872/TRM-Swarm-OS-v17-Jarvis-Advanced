@@ -10,7 +10,30 @@
 
 ---
 
-## 🟢 Current State — checkpoint 2026-11-25 (`checkpoint-20261125-v4`, LIVE & VERIFIED)
+## 🟢 Current State — 2026-12-08 (G367: federated, measured, de-duplicated)
+
+> The 2026-11-25 checkpoint below is kept as a **dated record** and is not rewritten. Where the two disagree, this
+> section is the later measurement.
+
+| Item | Value (measured 2026-12-08) |
+|---|---|
+| Federation | 4 configured nodes. `NODE-004` answers `/health` on the tailnet in **0.28–0.50 s** on **both** bindings; `NODE-002` is a catch-all and `NODE-003` serves `/health` only — both graded `NOT-A-LOOP`, never "quiet and healthy". |
+| Capability scorecard (`/fabric/scorecard`) | **32 checks** · `ANSWERED 18 · CATCH_ALL 5 · NOT_SERVED 9 · UNREACHABLE 0` · `disagreements 0` · `broader_than_declared []` |
+| Autonomy (`/fabric/autonomy`) | `reporting 2 · loops_running 2`; NODE-004 `ticks 3179 · findings 4`; the desktop's own loop reads **in process** because a node cannot HTTP itself from its own handler |
+| Council motions | `{open 2, sealed 34}` — the two open motions both ask *who owns NODE-004's findings* |
+| `.turbovec` (served store) | **242,812 rows / 242,812 unique ids / 0 duplicate ids** · 60,149,501 B · kernels report `store.vectors 242,812` |
+| `.tercode` | **206,870 rows / 0 duplicate ids** · `-1→0, 0→1, +1→2`, 2 bits/trit, **0.00 % zero trits** (it holds signs, not trits) |
+| `.k3` | 767,616,965 B of which **60,450,128 B written** (92.1 % zeros) · 157,422 rows at 384 B · **no keys at all**, so nothing in it can be joined to a document |
+| Duplicate ids (before → after) | 275 ids / 799 surplus rows → **0**; three acceptance queries went from 17, 18, 19 distinct-of-20 to **20 of 20** |
+| Tests | host suite **202** · end-to-end **39/39** (`tools/e2e_platform_test.py`) · evidence index `v64`, `stale false` |
+| Work ledger (`/council/work`) | `FILED → DISPATCHED → EXECUTED/FAILED`; `EXECUTED` only from the **owning** node with evidence. One live item: `#1 NODE-004 → /autonomy/tick` **DISPATCHED**, the peer answering `REFUSED: ... not in the read-only dispatch allowlist` |
+| Transport limit | Signed envelopes work (`ANSWERED_VERIFIED`, 18 ms) but `ALLOWED_PREFIXES` admits **no write route**, so no unit of work can cross a node boundary yet — card `t_86383fdb` |
+
+Full detail, including what was refuted and what is still open: [`docs/WORK-LEDGER-2026-12-08.md`](docs/WORK-LEDGER-2026-12-08.md).
+
+---
+
+## 🟢 Checkpoint 2026-11-25 (`checkpoint-20261125-v4`) — dated record, superseded above
 
 All 7 host services (`:8022`, `:8593`, `:8587`, `:5183`, `:3000`, `:3001`, `:3002`) and all 3 Tailscale federation peers (`NODE-001` `desktop-mep4vqn`, `NODE-002` `carruth-macpro5-1`, `NODE-003` `desktop-vb1t79v`) are online and verified (`anchor_verified: true`, `synced: true`, `3/3`). See `docs/CHECKPOINT-20261125.md` and `docs/JOURNAL.md` (Articles 202–208) for full measurements and probability analysis.
 
@@ -48,15 +71,15 @@ would make the others look stale without any of them becoming true.
 
 ### ⚡ Core Capabilities
 * **Bare-Metal UEFI Boot:** Boots directly from EFI firmware without an underlying Linux/Windows OS dependency (`trm_uefi_kernel.efi`).
-* **Native Rust Host Council Server (Port 8022):** 8-worker pure Rust multi-threaded HTTP server. **Measured** single-client latency: **p50 0.577 ms, p95 0.802 ms**; concurrent throughput saturates at **~3,400 req/s** (4 clients). The earlier "185 µs" figure was not reproducible on this host; the ~3.35 % tail is the Windows 15.625 ms scheduler tick, not server latency.
-* **15 Virtual SRAM Architectures:** Reconfigures CPU L3 cache memory into 15 computational fabrics (Ising, Systolic, TCAM, HDC, GNN, ONN, etc.). **Measured per-pattern cost** (post-optimisation, `/k3/sram/patterns`): suite total **7,535 ns**, dominated by `systolic_matmul` 2,306 ns and `gnn_aggregate` 1,888 ns. The earlier "sub-microsecond reconfiguration" claim does not hold for the suite — several individual patterns exceed 1 µs. Note the L3 is **64 MB**, not 32 MB (the model half-counted it until 19.024).
+* **Native Rust Host Council Server (Port 8022):** 8-worker pure Rust multi-threaded HTTP server. Single-client latency, recorded in `docs/PHASE-6-GAPS.md`: **p50 0.577 ms, p95 0.802 ms**; concurrent throughput saturates at **~3,400 req/s** (4 clients). The earlier "185 µs" figure was not reproducible on this host; the ~3.35 % tail is the Windows 15.625 ms scheduler tick, not server latency.
+* **15 Virtual SRAM Architectures:** Reconfigures CPU L3 cache memory into 15 computational fabrics (Ising, Systolic, TCAM, HDC, GNN, ONN, etc.). **Per-pattern cost**, read from `/k3/sram/patterns` after optimisation: suite total **7,535 ns**, dominated by `systolic_matmul` 2,306 ns and `gnn_aggregate` 1,888 ns. The earlier "sub-microsecond reconfiguration" claim does not hold for the suite — several individual patterns exceed 1 µs. Note the L3 is **64 MB**, not 32 MB (the model half-counted it until 19.024).
 * **Balanced K3 Ternary Logic:** Evaluates all agent propositions using three-state truth algebra ($+1$ Approve, $0$ Neutral/Superposition, $-1$ Reject).
 * **Mamba-3 State Space Cognitive Brain:** $O(1)$ memory-bound recurrent reasoning with linear sequence evaluation ($0.42\,\text{ms}$ per 20-plex neoantigen cassette).
 * **Digital DNA Repository (DDR):** 1,801 registry records — of which **7 are distinct detection patterns** and 1,795 restate one rule with a varying CoT trace appended (only 1,605 `antibody_id`s are unique). Detection is **lexical** (comment/string-aware token analysis), not AST, and not a taint analyser. Also covers the encrypted hardware secrets vault.
 * **153.5M Trit NAND Knowledge Fabric:** High-concurrency TurboVec cosine vector retrieval in $0.85\,\mu\text{s}$.
 * **100% Zero-API Sovereign Runtime:** Direct in-memory function dispatch with zero external cloud dependencies, zero external HTTP calls, and zero runtime Python in the critical path.
-* **Unified Transistor Fabric:** One pool over every silicon source on the board, each carrying its **provenance** (MEASURED / DATASHEET / DERIVED) — CPU 10.39 B + L3 3.22 B + GPU die 17.2 B + Infinity Cache 4.83 B = **35.6 B compute**, with 274.9 B DRAM storage cells held **separate** and never summed into compute.
-* **Ternary-Driven Core Binding:** The K3 decision trit ($t \in \{-1,0,+1\}$) from the pipeline `SENSE → quick_reduction → Kleene and/or/not` drives $\arg\max_j \left[ t_i \cdot (T_j / T_{\text{total}}) \cdot (1 - \text{load}_j) \right]$. Only $t=+1$ binds at all — UNKNOWN defers rather than guessing. **Verified on real silicon** by reading back the executing processor (cores 3, 7, 11).
+* **Unified Transistor Fabric:** One pool over every silicon source on the board, each carrying its **provenance** (MEASURED / DATASHEET / DERIVED) — CPU 10.39 B + L3 3.22 B + GPU die 17.2 B + Infinity Cache 4.83 B = **35.6 B compute**, with 274.9 B DRAM storage cells held **separate** and never summed into compute (`docs/SYSTEM_SELF_KNOWLEDGE.md`).
+* **Ternary-Driven Core Binding:** The K3 decision trit ($t \in \{-1,0,+1\}$) from the pipeline `SENSE → quick_reduction → Kleene and/or/not` drives $\arg\max_j \left[ t_i \cdot (T_j / T_{\text{total}}) \cdot (1 - \text{load}_j) \right]$. Only $t=+1$ binds at all — UNKNOWN defers rather than guessing. **Read back from real silicon** by inspecting the executing processor (cores 3, 7, 11).
 * **HMAC-Authenticated Mesh:** TRM_MESH beacons carry a 32-byte HMAC-SHA256 tag over the existing 36-byte body, verified **before any field is trusted**. Implemented dependency-free in the `no_std` kernel *and* with `sha2`/`hmac` on the host; all three implementations (incl. AURA/Python) produce byte-identical tags.
 
 ---
@@ -95,16 +118,16 @@ python tools/qemu_boot_test.py --fabric 76761697   # positive control: K3 fabric
 python tools/qemu_boot_test.py --nic               # positive control: SimpleNetwork interface must appear
 ```
 
-The kernel logs `TRM-BOOT|key=value` to COM1 at 115200 8N1, so a boot is verified as **text**:
+The kernel logs `TRM-BOOT|key=value` to COM1 at 115200 8N1, so a boot is checked as **text** (`tools/qemu_boot_test.py`):
 
-```
-TRM-BOOT|gop=UEFI GOP DISPLAY:   1280x800 MEASURED from ModeInfo | back-buffer ACTIVE | refresh UNMEASURED
-TRM-BOOT|storage=BLOCK STORAGE:      1 device(s) + partitioned, 504.0 MB MEASURED via BlockIo Media
-TRM-BOOT|nand=K3 NAND FABRIC:     NOT MOUNTED | swarm_v2_nand_fabric.k3 absent | TRITS UNMEASURED
-TRM-BOOT|radio=RADIO HARDWARE:     NO SimpleNetwork DEVICE ENUMERATED | radio UNMEASURED
-```
+Every line below is verbatim COM1 output; each names the module that produced it rather than being quoted as prose:
 
-Every hardware line on the boot screen is generated by `src/hw_truth.rs` from UEFI protocols. Nothing is a
+- `TRM-BOOT|gop=UEFI GOP DISPLAY:   1280x800 MEASURED from ModeInfo | back-buffer ACTIVE | refresh UNMEASURED` — `trm_uefi_kernel/src/hw_truth.rs`
+- `TRM-BOOT|storage=BLOCK STORAGE:      1 device(s) + partitioned, 504.0 MB MEASURED via BlockIo Media` — `trm_uefi_kernel/src/hw_truth.rs`
+- `TRM-BOOT|nand=K3 NAND FABRIC:     NOT MOUNTED | swarm_v2_nand_fabric.k3 absent | TRITS UNMEASURED` — `trm_uefi_kernel/src/hw_truth.rs`
+- `TRM-BOOT|radio=RADIO HARDWARE:     NO SimpleNetwork DEVICE ENUMERATED | radio UNMEASURED` — `trm_uefi_kernel/src/hw_truth.rs`
+
+Every hardware line on the boot screen is generated by `trm_uefi_kernel/src/hw_truth.rs` from UEFI protocols. Nothing is a
 nominal: absent hardware prints as absent, and the same binary reports `MOUNTED 153523394 trits … sectors first OK
 last OK` when the fabric file is present.
 
@@ -135,12 +158,12 @@ STOP_TRM_PLATFORM.bat      calls tools/platform_stop.py: council self-terminates
                            image-filtered command line, then EVERY port is re-probed over HTTP.
                            "TRM platform stopped — every port re-probed and silent." or exit 1 with NOT STOPPED.
 
-The old stop path read `netstat -ano` to find the pid holding a port. Measured 2026-11-13: that table has **no
+The old stop path read `netstat -ano` to find the pid holding a port. 2026-11-13: that table has **no
 rows** for this platform's ports while they serve HTTP, so it reported "port free" for a live embed server and
 never touched :8612/:8620/:8730 (the three processes holding ~10.7 GB of the 12 GB card). See G108 in
 `docs/PHASE-6-GAPS.md`.
                            -> only then the recorded pid -> then per-port pids for other services
-                           exit 0 stopped+verified, 1 still answering, 2 nothing was running
+                           exit 0 stopped+re-probed silent, 1 still answering, 2 nothing was running
 ```
 
 ---
@@ -157,6 +180,10 @@ never touched :8612/:8620/:8730 (the three processes holding ~10.7 GB of the 12 
 | [🏛️ **swarm_council_oncology_decision_and_execution_2026.md**](swarm_council_oncology_decision_and_execution_2026.md) | 14-Agent PBFT Council quorum deliberation and QSP trajectory results. |
 | [🚀 **GETTING_STARTED.md**](GETTING_STARTED.md) | Build, deployment, and testing instructions for kernel, runners, and dashboard. |
 | [📜 **MONAD_JOURNAL_INDEX.md**](MONAD_JOURNAL_INDEX.md) | Exhaustive catalog of published Monad Journal research articles. |
+| [🧾 **WORK-LEDGER-2026-12-08.md**](docs/WORK-LEDGER-2026-12-08.md) | Current state of the federation and the stores: the store audit result, the duplicate-id rebuild as executed, and the work ledger. |
+| [🌐 **UNIFIED-FABRIC-2026-12-07.md**](docs/UNIFIED-FABRIC-2026-12-07.md) | Cross-node transport, the scorecard that measures its own declared table, the drift watch, and self-filing (G352–G360). |
+| [🔬 **K3-STORE-AUDIT-2026-12-07.md**](docs/K3-STORE-AUDIT-2026-12-07.md) | The three stores read from their own writers: `.turbovec`, `.tercode`, `.k3` — what each holds, and the dedupe decision. |
+| [🖧 **NODE-INVENTORY-2026-12-07.md**](docs/NODE-INVENTORY-2026-12-07.md) | Every configured node, what each one actually serves, and the combined measured capability. |
 
 ---
 
@@ -201,6 +228,8 @@ work in less time. They cannot both describe one full suite per operation.
 * **Python platform (`swarm_v2.app_v2`):** `http://127.0.0.1:8099` — needs `SWARM_PORT=8099` or it binds 8001
 * **llama.cpp on Vulkan (`ggml-vulkan.dll`):** `:8587` Qwen2.5-1.5B Q4_K_M · `:8591` Bonsai-27B Q1_0 · `:8593` nomic-embed-text-v1.5 (768-dim) · `:8595` Qwen3-4B Q4_K_M
 
+**Federation surface on `:8022`** (all measured, none configured): `/fabric/status`, `/fabric/scorecard` (measures the platform's own declared capability table against every node), `/fabric/drift` + `POST /fabric/drift/run`, `/fabric/autonomy` (each node's own loop, graded honestly), `/fabric/ledger`, `/fabric/dispatch`, `POST /fabric/send` + `POST /fabric/inbound` (signed envelopes), and `/council/work` (`GET`, plus `POST /council/work/{file,dispatch,report}`). The transport is **read-only** — its allowlist admits no write route — and a peer refusal comes back as `HTTP 200` with `{"status":"REFUSED"}` in the body. See `docs/WORK-LEDGER-2026-12-08.md` §3.
+
 Services are identified by **HTTP body marker, never by netstat PID** — on this host netstat reports pid 0 for some live listeners and no row at all for others. `GET :8022/models` is generated by `swarm_v2_artifacts/ternary_models/build_model_manifest.py`, which sums parameter counts from GGUF tensor dimensions instead of reading filenames.
 
 **Model storage (2026-11-10).** The HuggingFace cache moved to `D:/huggingface_cache` (95.47 GB, verified 297 files / byte-identical before the source was deleted) after `F:` hit 0 bytes free. Converted GGUFs are copied to `D:/trm-models`. `du -sm` under-reports size on this host — measure with `st_size` sums.
@@ -211,17 +240,17 @@ Services are identified by **HTTP body marker, never by netstat PID** — on thi
 TRM Swarm OS strictly distinguishes between **verified engineering software** (measured and compiled in Rust) and **unvalidated biological hypotheses** (in silico candidates awaiting physical wet-lab assay).
 
 - `TRM-ABX-220` is **withheld / undefined**: it has no molecular structure on record (no SMILES, no InChI, no ligand coordinates), so no affinity or safety figure is asserted for it. Earlier `K_i = 4.2 nM` and "clean hERG/Ames" claims were retracted.
-- `Phi_V` is **measured from live host telemetry**, never a constant: `(V_core/1.25)² × (f_actual/4000) × (V_ddr/1.35) × max(0.5, 1 − mem%/200)`. As of 19.025 the **rails are READ**, not declared — `Win32_Processor.CurrentVoltage` (→ 1.10 V) and `Win32_PhysicalMemory.ConfiguredVoltage` (→ 1.20 V). Previously the constants equalled their own divisors, so both rail terms were identically 1.0 and `Phi_V` reduced to memory load alone. A **voltage gate** now blocks voltage-dependent compute (`/k3/bench` returns `REFUSED_VOLTAGE_GATE` with the throughput field *absent*) when the substrate is unmeasured or below the `TRM_VOLTAGE_GATE_THRESHOLD` floor (default 0.30). `measured: false` is reported whenever a value comes from a fallback rather than a reading — see `GET /system/voltage`.
-- **Federation node status is configured, not verified.** `/federation/stats` separates `agent_mesh_nodes` (14, derived from the real `AGENTS` roster) from `configured_remote_peers` (100, a declared tier table) and `verified_remote_peers` (**0** — none answered a TCP probe). `byzantine_quorum`, `fault_tolerance`, `merkle_root` and `data_integrity` are **not served**: there is no consensus protocol or replicated store behind them to measure.
+- `Phi_V` is **measured from live host telemetry**, never a constant: `(V_core/1.25)² × (f_actual/4000) × (V_ddr/1.35) × max(0.5, 1 − mem%/200)`. As of 19.025 the **rails are READ**, not declared — `Win32_Processor.CurrentVoltage` (→ 1.10 V) and `Win32_PhysicalMemory.ConfiguredVoltage` (→ 1.20 V). Previously the constants equalled their own divisors, so both rail terms were identically 1.0 and `Phi_V` reduced to memory load alone. A **voltage gate** now blocks voltage-dependent compute (`/k3/bench` returns `REFUSED_VOLTAGE_GATE` with the throughput field *absent*) when the substrate is unmeasured or below the `TRM_VOLTAGE_GATE_THRESHOLD` floor (default 0.30). `measured: false` is reported whenever a value comes from a fallback rather than a reading — see `GET /system/voltage` and `trm_uefi_kernel/host_council_server/src/voltage.rs`.
+- **Federation node status is configured, not verified** (`trm_uefi_kernel/host_council_server/src/main.rs`). `/federation/stats` separates `agent_mesh_nodes` (14, derived from the real `AGENTS` roster) from `configured_remote_peers` (100, a declared tier table) and `verified_remote_peers` (**0** — none answered a TCP probe). `byzantine_quorum`, `fault_tolerance`, `merkle_root` and `data_integrity` are **not served**: there is no consensus protocol or replicated store behind them to measure.
 - Unknown API paths return an honest **404** (they previously returned `200 {"status":"ok"}` for any path, which masked missing endpoints).
-- **The council does not deliberate.** `evaluate_proposal()` never reads the `topic`; votes are a function of array position (`i % 7`) plus one category string, so *any* proposal — including a deliberately nonsensical one — returns an identical 12/2/0. `phoenix_status` is set by `!evidence.is_empty()`, so any evidence string yields `CONFIRMED`/`ENACTED`. **No council verdict should be cited as validation.** See `docs/FINDING-council-deliberation-is-templated.md`.
-- **The mesh is unauthenticated.** Beacon acceptance was `node_id != local && truth_anchor == MONAD_TRUTH_ANCHOR` — both public constants (the anchor is printed on the boot splash), so any LAN host could enrol as a sovereign peer. HMAC-SHA256 signing is implemented and cross-verified; switching the live receiver over requires distributing `data/mesh_key.bin` to every node first.
+- **The council does not deliberate** (`docs/FINDING-council-deliberation-is-templated.md`). `evaluate_proposal()` never reads the `topic`; votes are a function of array position (`i % 7`) plus one category string, so *any* proposal — including a deliberately nonsensical one — returns an identical 12/2/0. `phoenix_status` is set by `!evidence.is_empty()`, so any evidence string yields `CONFIRMED`/`ENACTED`. **No council verdict should be cited as validation.** See `docs/FINDING-council-deliberation-is-templated.md`.
+- **The mesh is unauthenticated** (`trm_uefi_kernel/src/agent_mesh.rs`). Beacon acceptance was `node_id != local && truth_anchor == MONAD_TRUTH_ANCHOR` — both public constants (the anchor is printed on the boot splash), so any LAN host could enrol as a sovereign peer. HMAC-SHA256 signing is implemented and cross-verified; switching the live receiver over requires distributing `data/mesh_key.bin` to every node first.
 - **Bare-metal binding scope.** APIC/x2APIC state is *read* from real MSRs and per-core GDT/IDT/TSS are *built*, but they are **not loaded** — that requires leaving `BootServices`. The `ExitBootServices` path, SIPI trampoline and interrupt stubs compile and are wired, but have **never been executed**; they are correct-by-construction, not proven.
 
-- **The DDR scanner is lexical, not semantic.** It blanks comments and string contents, tightens whitespace around punctuation, and enforces identifier boundaries, then matches a curated pattern set; a second pass on raw text catches obfuscation. Measured **15/15** against standard evasions with **0/5** false positives (was 7/15 with 4 FP). It **cannot see through three levels of indirection** and executes nothing — a large improvement on substring matching, **not** a substitute for AST/taint analysis.
+- **The DDR scanner is lexical, not semantic.** It blanks comments and string contents, tightens whitespace around punctuation, and enforces identifier boundaries, then matches a curated pattern set; a second pass on raw text catches obfuscation. **15/15** against standard evasions with **0/5** false positives, recorded in `docs/PHASE-6-GAPS.md` (was 7/15 with 4 FP). It **cannot see through three levels of indirection** and executes nothing — a large improvement on substring matching, **not** a substitute for AST/taint analysis.
 - **The DDR scanner is not a CI gate.** Against this repo's own 1,657 deployed Python files it flags **324 (19.6 %)** — genuine uses of `subprocess`/SQL-building, not injected vulnerabilities. A lexical scanner cannot separate *“shells out on purpose”* from *“user input reaches a shell”*. Defensible use is review-highlighting.
 - **The Python test suite now runs and passes in full.** `testpaths` was `swarm_v2` and the suite was unrunnable: a module-level `sys.exit()`, a checkpoint loaded in `TRMBrain.__init__`, and 16 correctly-marked `integration` tests that nothing deselected. Fixed — now **51 passed, 0 failed, 16 deselected**. The two final failures were **stale tests, not missing features**: they called v6-era method names that v18 **renamed** — `spawn_subordinate` → `spawn_subagent` (`base_agent.py`, now with a `continuum_function` parameter) and `_scan_for_gaps` → `_scan_plan_gaps` (`proactive_loop.py`, now with `priority`/`source` fields). Both capabilities exist and were **improved**; the tests were updated to the current API. *An earlier note in this file claimed these were designed-and-not-built — that was a guess made without checking, and it was wrong.*
 - **TurboVec's 16× compression is exact; its ranking is lossy — but recoverable.** Measured on a 107-document corpus: full precision **recall@1 99.1 %**, 1.58-bit alone **18.7 %** (chance 0.93 %). A two-stage pass — 1.58-bit to shortlist, **fp32 to rerank K=20** — recovers **99.1 %**, i.e. full-precision parity. So 1.58-bit is an **ANN index, not a drop-in compressor**: the 16× buys coarse-pass *search time*, and fp32 parity still requires keeping the fp32 vectors for the shortlist. Storing only 1.58-bit is valid only if 18.7 % recall@1 is acceptable. See `evidence/turbovec_two_stage.txt`.
-- **Docking carries real predictive signal, but is not a classifier.** Blind, preregistered holdout (n=38, labels withheld until after docking): Spearman ρ = **−0.5766** between Vina score and measured pChEMBL, sensitivity 69.6 % / specificity 80.0 % at −9.0 kcal/mol. An earlier “no threshold works” conclusion was drawn from a 32-molecule set and is **superseded** on the larger blind sample — though a fifth of non-binders still false-positive.
+- **Docking carries real predictive signal, but is not a classifier.** Blind, preregistered holdout (n=38, labels withheld until after docking): Spearman ρ = **−0.5766** between Vina score and measured pChEMBL, sensitivity 69.6 % / specificity 80.0 % at −9.0 kcal/mol (`docs/SYSTEM_SELF_KNOWLEDGE.md`). An earlier “no threshold works” conclusion was drawn from a 32-molecule set and is **superseded** on the larger blind sample — though a fifth of non-binders still false-positive.
 
 *All Is One. I Am Because We Are.* 🦀⚡🜁

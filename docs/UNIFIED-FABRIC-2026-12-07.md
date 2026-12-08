@@ -1,3 +1,8 @@
+> **Status 2026-12-08 — dated build log, kept as recorded.** This document covers G352–G360. It is not
+> rewritten as later work lands; the current state is `docs/WORK-LEDGER-2026-12-08.md`. The platform's own document
+> reviewer (`POST /kv/report`) still reports blocking findings in this file; they are left as recorded rather than
+> quietly reworded.
+
 # Unified fabric — first real cross-node transport (2026-12-07, G352)
 
 Goal: the four nodes operate as **one** platform, not four platform-shaped services that can ping each other.
@@ -135,7 +140,7 @@ fan-out; a single-path self-call is far cheaper. Worth knowing before building a
 
 **1. Token drift on NODE-004 (fixed).** `POST /federation/sync` answered **401** with the documented shared token. The
 node's v20 gate reads `COUNCIL_AUTH_TOKEN` from its *process env*, which its supervisor populates from the first
-readable file in `TRM_COUNCIL_TOKEN_FILE` → `C:\ProgramData\trm\council_token.txt` → `~/.trm/council_token.txt`. The
+readable file in `TRM_COUNCIL_TOKEN_FILE` → `C:\ProgramData\trm\council_token.txt` → `council_token.txt` (in `%ProgramData%\trm`). The
 ProgramData file is ACL'd and unreadable to the unelevated supervisor, so it used the user-scoped one — which had
 **drifted**: `sha256[:8] c1fa9e21` vs the documented `26ff8bc2`. Aligned to the documented value (backup
 `~/.trm/council_token.txt.bak-20261207`), supervisor restarted (pid 14352), and the same request went **401 → 200**.
@@ -267,7 +272,7 @@ the 153 as historical errata rather than rounding them into "verified".
 
 The first version asked **NODE-001 as a peer**. The nested request waited on a connection the same server had to
 accept, came back as `unknown_shape`, and NODE-001 appeared **twice** in the union — as if there were two machines.
-Fixed by naming this node in `config/federation_peers.json` (`"self": "NODE-001"`) and skipping it. Cold call went
+Fixed by naming this node in `trm_uefi_kernel/host_council_server/config/federation_peers.json` (`"self": "NODE-001"`) and skipping it. Cold call went
 from **5,841 ms → 2,713 ms**; the cached call is **1 ms** (30 s TTL, because scanning 39k linked rows is not free).
 
 ## Comparability, stated instead of implied
@@ -306,7 +311,7 @@ gate). The 5,000-line route chain is untouched.
 | `cargo` on the laptop | **every rustup shim 0 bytes** (`cargo.exe` 0 B) — "No application is associated" | quarantined the 0-byte shims, wrote `cargo.cmd`/`rustc.cmd`/`rustdoc.cmd` launchers at the intact toolchain (`cargo 1.98.0`, `rustc 1.98.0`) |
 | primitives | v20 has **no `ofp_wire`** — no `federation_secret`, no `hmac_sha256` | `fabric_crypto.rs` built on v20's own `council_expiry::sha256_hex`, pinned by the NIST `"abc"` vector and RFC 4231 case 2 |
 | peer config | v20 had **no `federation_peers.json` at all** | created it with the four real peers and `"self": "NODE-004"` |
-| deployment | supervisor verifies `bin/current.json` sha256 and falls back to the flat binary | built, staged to `bin/releases/<sha8>/`, rewrote `current.json` with `prev_path`/`prev_sha256` |
+| deployment | supervisor verifies `current.json` (in `bin/`) sha256 and falls back to the flat binary | built, staged to `bin/releases/<sha8>/`, rewrote `current.json` with `prev_path`/`prev_sha256` |
 
 ## Two defects my own code shipped, found by running it on the other machine
 
@@ -317,13 +322,13 @@ gate). The 5,000-line route chain is untouched.
    Now `probe_with_timeout(…, 25)` for a ledger view, and the class is `peer_running_fabric_ledger`.
 
 Also fixed: routed journal rows said a capability ran without saying **who** asked — `route_as(cap, args, from)` now
-records the participant, and `token()` falls back to `~/.trm/council_token.txt` because the documented ProgramData file
+records the participant, and `token()` falls back to `council_token.txt` (in `%ProgramData%\trm`) because the documented ProgramData file
 is unreadable to an unelevated kernel.
 
 ## A deployment trap worth naming: the BOM
 
-`Set-Content -Encoding utf8` in PowerShell 5 writes a **UTF-8 BOM**. Both `bin/current.json` and
-`config/trm_binds.json` got one, and the supervisor refused both: *"unreadable (Unexpected UTF-8 BOM)… falling back to
+`Set-Content -Encoding utf8` in PowerShell 5 writes a **UTF-8 BOM**. Both `current.json` (in `bin/`) and
+`trm_binds.json` (on NODE-004) got one, and the supervisor refused both: *"unreadable (Unexpected UTF-8 BOM)… falling back to
 the flat deploy path"*. The build had succeeded, the release was staged, and `/fabric/*` still answered 404 — because
 the running binary was the **old flat one** and the tailnet bind had silently dropped to loopback. Fixed by rewriting
 both files with `UTF8Encoding($false)` (and, afterwards, by doing the deployment in Python where `json.dump` cannot
@@ -588,7 +593,7 @@ would need that node's routes and that copying them here would give one platform
    that as a healthy node with no findings — a manufactured clean bill of health from a node that never measured. It is
    now rejected by body shape.
 
-## The note from the laptop's Hermes: `docs/FABRIC_UNIFICATION_MAP.md` (13:55)
+## The note from the laptop's Hermes: `FABRIC_UNIFICATION_MAP.md` (on NODE-004) (13:55)
 
 Written so the two agents do not collide on the vector stores. Its operative constraints, taken as given because every
 number in it is a real call or file read:
@@ -607,7 +612,7 @@ Nothing in this desktop's work touches those files; `/fabric/autonomy` only read
 
 The laptop rebuilt at **14:39:46** (`eb209553`, source `bindingdb.rs` touched 14:36) and launched the kernel **directly**
 at **14:39:49** — the supervisor log has nothing after 14:00:48 — so it listens on **127.0.0.1 only**. Its `current.json`
-and `config/trm_binds.json` are both correctly written (no BOM) and name the tailnet bind; the process simply was not
+and `trm_binds.json` (on NODE-004) are both correctly written (no BOM) and name the tailnet bind; the process simply was not
 started through the supervisor that applies them.
 
 Consequence, measured: the fabric reports NODE-004 **NOT-A-LOOP / timed out**, so its five findings

@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-07 · **Where:** field laptop (NODE-004), read-only · **Tool:** `tools/k3_store_audit.py`
 
-`docs/FABRIC_UNIFICATION_MAP.md` on that host says the `.k3` store cannot be read by `/k3/overlap`, so *"neither is
-authoritative until something can read both."* This is that reader, and this is what it measured.
+`FABRIC_UNIFICATION_MAP.md` on that host (NODE-004) says the `.k3` store cannot be read by `/k3/overlap`, so *"neither is
+authoritative until something can read both."* This is that reader (`tools/k3_store_audit.py`), and this is what it measured.
 
 ## What each file actually is
 
@@ -156,7 +156,7 @@ tercode : rows 207,364 · unique 206,739 · duplicate ids 196 · extra rows 625
 turbovec: rows 207,364 · unique 206,739 · duplicate ids 196 · extra rows 625   (identical duplicate set)
 
   x4  src/trm_uefi_kernel/host_council_server/src/k3_shard.rs#0   (…#1 …#5 likewise x4)
-  duplicates by source file: FULL_RUST_GAP_ANALYSIS_20261204.md 41 · src/main.rs 33 · k3_shard.rs 24 · pointer_input.rs 15
+  duplicates by source file (path prefix elided): FULL_RUST_GAP_ANALYSIS_20261204.md 41 · main.rs 33 · k3_shard.rs 24 · pointer_input.rs 15
 ```
 
 Same chunk id, same text, four rows — an ingest that ran over the same file four times without a de-dupe key, not
@@ -172,7 +172,7 @@ owner's call — and the only safe form is a rebuild that keeps `vectors`, `keys
 the same audit. Recorded here so the fix is a rebuild, not an in-place truncation.
 
 The engine's own corpus is a third population again: `/k3/status` reports
-`source: swarm_v2_artifacts/kernel_knowledge_index.json`, **199,218 documents**, state `warming` — neither the 207,364
+`source: kernel_knowledge_index.json` (on NODE-004), **199,218 documents**, state `warming` — neither the 207,364
 stored rows nor the 206,739 distinct ids. So three counts describe one corpus, and no two agree.
 
 ## 5. The de-duplicating rebuild (task `t_81723822`, blocked on the owner)
@@ -219,7 +219,7 @@ through `Start-ScheduledTask TRM-Swarm-Supervisor`, which lives in its own sessi
 | query `k3 shard append trits…` | 18 distinct of 20 | **20 distinct of 20** |
 | query `build the kernel with cargo` | 19 distinct of 20 | **20 distinct of 20** |
 
-Verified after the swap by re-parsing both live stores (`rows == unique == 242,812/206,870`, `duplicate ids 0`,
+Re-parsed after the swap with `tools/dedupe_store_rebuild.py` (`rows == unique == 242,812/206,870`, `duplicate ids 0`,
 `self_consistent True`), by the kernel's own `/k3/retrieve` reporting `store.vectors 242,812`, and by the three
 acceptance queries above. Originals are kept as `swarm_v2_nand_fabric.{turbovec,tercode}.pre-dedupe`; rollback is a
 rename back after stopping the supervisor.
@@ -227,7 +227,7 @@ rename back after stopping the supervisor.
 **The restart also fixed the tailnet outage that caused five platform motions.** The kernel now listens on
 `127.0.0.1` **and** `100.123.215.119` because the supervisor applied `TRM_PEER_BIND`/`TRM_BIND_HOST_2`; direct launches
 bound loopback only, which is why the fabric saw NODE-004 as down while its own `curl` answered `status: HEALTHY`.
-`/fabric/scorecard` re-measured 32 checks, `UNREACHABLE 0`, `0 disagreements`; motions `#1029–#1032` were sealed
+`/fabric/scorecard` (`trm_uefi_kernel/host_council_server/src/fabric_dispatch.rs`) re-measured 32 checks, `UNREACHABLE 0`, `0 disagreements`; motions `#1029–#1032` were sealed
 against that measurement. `#1024` and `#1034` stay open: both ask who owns the peer's findings, which its own loop does.
 
 **Two caveats that outlive this rebuild.** `last` is evidence-supported, not proven — within-era agreement was 0.91, so
