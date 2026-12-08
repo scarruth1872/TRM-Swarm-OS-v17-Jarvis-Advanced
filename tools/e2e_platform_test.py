@@ -596,6 +596,46 @@ arm("38 federation autonomy: every node's own loop, honestly graded",
     f"reporting={ag.get('reporting')} loops={ag.get('loops_running')} "
     f"findings={ag.get('nodes_with_findings')} knt={list((ag.get('finding_kinds') or {}).keys())}")
 
+# ------------------------------------------------------------------ 39. WORK LEDGER
+# G367: /council/federation/tasks used to serve a canned table - COORD-TASK-001 "Distributed 25k Cruzain/KRAS Docking",
+# a NODE-002-LAPTOP-3070 that is not in the peer config, and a work_stealing block claiming desktop_queue 14 /
+# laptop_queue 6 / delta 8.0%. It now serves the work ledger. This arm asserts: the invented fields are gone; a work item
+# can be filed against a motion; another node may NOT report it done; a report with no evidence is refused; and a
+# dispatch records the peer's answer WITHOUT flipping the item to EXECUTED - a 200 is not execution.
+c_tasks, tasks = call("/council/federation/tasks", method="GET", timeout=90)
+raw_tasks = json.dumps(tasks)
+c_file, filed = call("/council/work/file",
+                     {"motion_id": 1024, "node": "NODE-004", "path": "/autonomy/tick", "by": "e2e", "basis": "arm 39"},
+                     timeout=90)
+wid = None
+if c_file == 200:
+    wid = filed.get("id")
+elif c_file == 400 and "already filed" in str(filed.get("why")):
+    _, wl0 = call("/council/work", method="GET", timeout=60)
+    item0 = next((i for i in (wl0.get("items") or [])
+                  if i.get("node") == "NODE-004" and i.get("path") == "/autonomy/tick"
+                  and i.get("motion_id") == 1024 and i.get("state") != "EXECUTED"), None)
+    wid = (item0 or {}).get("id")
+
+c_foreign, _ = call("/council/work/report",
+                    {"id": wid, "executed": True, "by": "NODE-001", "evidence": {"x": 1}}, timeout=60) if wid else (0, {})
+c_noev, _ = call("/council/work/report",
+                 {"id": wid, "executed": True, "by": "NODE-004", "evidence": {}}, timeout=60) if wid else (0, {})
+c_disp, disp = call("/council/work/dispatch", {"id": wid}, timeout=200) if wid else (0, {})
+_, wl1 = call("/council/work", method="GET", timeout=60)
+item1 = next((i for i in (wl1.get("items") or []) if i.get("id") == wid), {})
+arm("39 work ledger: filed work, owner-only report, a dispatch is not execution",
+    c_tasks == 200
+    and "COORD-TASK" not in raw_tasks and "NODE-002-LAPTOP-3070" not in raw_tasks
+    and "work_items.jsonl" in raw_tasks
+    and wid is not None
+    and c_foreign == 403          # a node vouching for another node's work is refused
+    and c_noev == 400             # "executed" with no evidence is refused
+    and c_disp in (200, 404, 502, 503) and disp.get("recorded") is True
+    and item1.get("state") == "DISPATCHED",   # the peer answered; the work is not claimed as done
+    f"tasks={c_tasks} canned={'COORD-TASK' in raw_tasks} filed={c_file} id={wid} "
+    f"foreign={c_foreign} no_evidence={c_noev} dispatch={c_disp}/{disp.get('status')} state={item1.get('state')}")
+
 # ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)

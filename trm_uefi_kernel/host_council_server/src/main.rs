@@ -31,6 +31,7 @@ mod fabric_dispatch;
 mod fabric_ledger;
 mod motion_ledger;
 mod self_filing;
+mod work_ledger;
 mod system_modules;
 mod k3_logic;
 mod ofp_wire;
@@ -4949,35 +4950,13 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             response_json = json!({"error": "Invalid proposal ID"});
         }
             } else if method == Method::Get && (url == "/council/federation/tasks" || url == "/council/federation/tasks/") {
-        response_json = json!({
-            "status": "ONLINE_COORDINATING",
-            "protocol": "TRM_SWARM_FEDERATION_TASK_COORDINATION",
-            "proposal_id": "CP-COORD-001",
-            "monad_anchor": "0x4D4F4E4144000001",
-            "laptop_node": {
-                "id": "NODE-002-LAPTOP-3070",
-                "endpoint": "100.123.215.119:8022",
-                "status": "ONLINE_COUNCIL_ACTIVE",
-                "assigned_tasks": [
-                    { "task_id": "COORD-TASK-001", "name": "Distributed 25k Cruzain/KRAS Docking", "engine": "CUDA Tensor Core", "status": "ACTIVE" },
-                    { "task_id": "COORD-TASK-002", "name": "Regional AMR EUCAST Breakpoint Ingestion", "engine": "Tailscale Stream", "status": "ACTIVE" },
-                    { "task_id": "COORD-TASK-003", "name": "Secondary Phoenix WAL State Mirror", "engine": "Zero-Loss NVMe", "status": "SYNCHRONIZED" }
-                ]
-            },
-            "federation_mesh_tasks": [
-                { "tier": 2, "target": "16 Skywave Stations", "task": "Planetary F2 Skywave Dispersion Matrix Recalculation", "status": "ACTIVE" },
-                { "tier": 4, "target": "20 Radiation Sentinels", "task": "6s SEU Memory Scrubbing & Coincidence Verification", "status": "ACTIVE" },
-                { "tier": 5, "target": "25 Compute Workers", "task": "Rayon Work-Stealing Benchmark Regression & Fuzzing Pool", "status": "ACTIVE" },
-                { "tier": 6, "target": "5 Public Gateways", "task": "Static Monad Journal Article 188 Dissemination", "status": "ACTIVE" }
-            ],
-            "work_stealing": {
-                "desktop_queue": 14,
-                "laptop_queue": 6,
-                "delta_pct": 8.0,
-                "threshold_pct": 15.0,
-                "rebalance_state": "OPTIMAL_BALANCED"
-            }
-        });
+        // G367: this route answered with a canned table - COORD-TASK-001 "Distributed 25k Cruzain/KRAS Docking", a
+        // NODE-002-LAPTOP-3070 that is not in the peer config (the laptop is NODE-004 and has no 3070), and a
+        // work_stealing block claiming desktop_queue 14 / laptop_queue 6 / delta 8.0%. Every field was a literal, so
+        // the platform reported coordination it was not doing. It now serves the work ledger, which is empty until
+        // something is filed and says so with NO_WORK_FILED rather than inventing ids.
+        status_code = 200;
+        response_json = work_ledger::federation_view();
     } else if method == Method::Get && (url == "/council/federation/nodes" || url == "/council/federation/nodes/") {
         let cfg_path = std::env::var("TRM_FEDERATION_PEERS").unwrap_or_else(|_| {
             format!("{}/config/federation_peers.json", env!("CARGO_MANIFEST_DIR"))
@@ -8935,6 +8914,74 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             let v = motion_ledger::verify();
             status_code = if v.get("ok") == Some(&json!(true)) { 200 } else { 409 };
             response_json = v;
+        } else if method == Method::Get && bare == "/council/work" {
+            status_code = 200;
+            response_json = work_ledger::view();
+        } else if method == Method::Post && bare == "/council/work/file" {
+            let mut raw = String::new();
+            let _ = request.as_reader().take(1 << 20).read_to_string(&mut raw);
+            let body: serde_json::Value = serde_json::from_str(&raw).unwrap_or(json!({}));
+            let node = body.get("node").and_then(|v| v.as_str()).unwrap_or("");
+            let path = body.get("path").and_then(|v| v.as_str()).unwrap_or("");
+            let basis = body.get("basis").and_then(|v| v.as_str()).unwrap_or("filed through /council/work/file");
+            let by = body.get("by").and_then(|v| v.as_str()).unwrap_or("agent");
+            match work_ledger::file(body.get("motion_id").and_then(|v| v.as_u64()), node, path, by, basis) {
+                Ok(id) => { status_code = 200; response_json = json!({"status": "FILED", "id": id, "node": node, "path": path}); }
+                Err(e) => { status_code = 400; response_json = json!({"status": "refused", "why": e}); }
+            }
+        } else if method == Method::Post && bare == "/council/work/dispatch" {
+            // Dispatch RECORDS what the peer answered. It does not, and cannot, mark work done.
+            let mut raw = String::new();
+            let _ = request.as_reader().take(1 << 20).read_to_string(&mut raw);
+            let body: serde_json::Value = serde_json::from_str(&raw).unwrap_or(json!({}));
+            match body.get("id").and_then(|v| v.as_u64()) {
+                Some(id) => match work_ledger::items().into_iter().find(|i| i.get("id").and_then(|x| x.as_u64()) == Some(id)) {
+                    None => { status_code = 404; response_json = json!({"status": "not_found", "id": id}); }
+                    Some(item) => {
+                        let node = item.get("node").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                        let path = item.get("path").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                        let from = format!("agent@{}", fabric_dispatch::self_id());
+                        let (sent, code) = fabric_dispatch::send(&node, &path, &from);
+                        let answer = sent.get("status").and_then(|v| v.as_str()).unwrap_or("UNKNOWN").to_string();
+                        let ticket = sent.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                        let latency = sent.get("latency_us").and_then(|v| v.as_u64()).unwrap_or(0);
+                        let reply = sent.get("reply").cloned().unwrap_or(json!(null));
+                        let peer_said = {
+                            let s = reply.get("status").and_then(|v| v.as_str()).unwrap_or("");
+                            let why = reply.get("why").and_then(|v| v.as_str()).unwrap_or("");
+                            if why.is_empty() { s.to_string() } else { format!("{s}: {why}") }
+                        };
+                        let recorded = work_ledger::record_dispatch(id, &ticket, &answer, code, latency, &peer_said);
+                        status_code = code;
+                        response_json = json!({
+                            "status": answer, "id": id, "node": node, "path": path, "transport_code": code,
+                            "latency_us": latency, "recorded": recorded.is_ok(),
+                            "basis": "the peer answered; execution is still the owner's claim to make through /council/work/report",
+                            "reply": sent.get("reply").cloned().unwrap_or(json!(null)),
+                        });
+                    }
+                },
+                None => { status_code = 400; response_json = json!({"status": "bad_request", "why": "needs {\"id\": 1}"}); }
+            }
+        } else if method == Method::Post && bare == "/council/work/report" {
+            let mut raw = String::new();
+            let _ = request.as_reader().take(1 << 20).read_to_string(&mut raw);
+            let body: serde_json::Value = serde_json::from_str(&raw).unwrap_or(json!({}));
+            let id = body.get("id").and_then(|v| v.as_u64());
+            let executed = body.get("executed").and_then(|v| v.as_bool());
+            let by = body.get("by").and_then(|v| v.as_str()).unwrap_or("");
+            let evidence = body.get("evidence").cloned().unwrap_or(json!({}));
+            match (id, executed) {
+                (Some(id), Some(executed)) => {
+                    let (v, code) = work_ledger::report(id, executed, &evidence, by);
+                    status_code = code;
+                    response_json = v;
+                }
+                _ => { status_code = 400; response_json = json!({
+                    "status": "bad_request",
+                    "why": "needs {\"id\": 1, \"executed\": true|false, \"by\": \"NODE-004\", \"evidence\": {...}}; only the owning node may report and evidence cannot be empty",
+                }); }
+            }
         } else if method == Method::Get && bare == "/tiers/admission" {
             status_code = 200;
             response_json = motion_ledger::admission_view();
