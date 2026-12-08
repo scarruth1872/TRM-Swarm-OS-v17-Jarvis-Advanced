@@ -219,3 +219,46 @@ and the peer has no route back to file one — named in §7.5, not hidden.
   previous release named in its `current.json` under `bin\`, first bytes `123,13,10` (no BOM)
 - `/fabric/scorecard` 32 checks, `disagreements 0`, `broader_than_declared []`
 - `/fabric/autonomy` `reporting 2, loops_running 2`; NODE-004 `ticks 3266, findings 2`; NODE-001 `ticks 45, filed 31`
+
+---
+
+## 8. G370 — the DDR gate was blocking the platform's own sources
+
+`cargo test --test ddr_gate` failed at HEAD before any of this work: `own sources must not block, got 2`.
+
+```
+SRC-HIT src\council_personas.rs [dangerous_execution_primitive] compile
+SRC-HIT src\main.rs [dangerous_execution_primitive] compile
+```
+
+Both hits were the word `compile` in shapes that execute nothing: `pub fn compile(name: &str)` (a declaration) in
+`council_personas.rs:60`, and `crate::council_personas::compile(agent)` (a namespaced Rust call) in `main.rs:4364`. The
+detector's bare-builtin needle matched `compile(` wherever the preceding character was not an identifier character — so a
+Rust path separator and a `fn` keyword both passed the test.
+
+`has_call` now excludes three shapes, each measured (trm_uefi_kernel/src/ddr_scan.rs):
+
+| shape | example | why it is not a sink |
+|---|---|---|
+| `.` (already there) | `re.compile(p)` | a method on another object; 271 of 571 flagged files in an earlier sweep were this |
+| `::` | `crate::council_personas::compile(agent)` | a Rust path, not Python's builtin |
+| `fn` / `def` preceding the name | `pub fn compile(...)`, `def compile(...)` | a declaration executes nothing |
+
+**Proven through the platform's own route** (`POST /ddr/scan`, after a rebuild and restart):
+
+| input | result |
+|---|---|
+| `co = compile(payload, "<f>", "exec")` | **blocked**, `dangerous_execution_primitive` |
+| `out = eval(request.body)` | **blocked**, `CWE-95` |
+| `pub fn compile(name: &str) -> Option<String> {` | not blocked |
+| `let prompt = crate::council_personas::compile(agent);` | not blocked |
+
+**Tests.** `cargo test --test ddr_gate` (`trm_uefi_kernel/host_council_server/tests/ddr_gate.rs`) now passes: `attacks caught 14/15`, `sources: 0 blocking findings across 55 files`,
+`prose: 0 blocking findings over 512 directives`, `antibody 7/7 caught · 0/9 safe flagged`,
+`sql 2/2 interpolation caught · 0/3 bound forms flagged`. The one miss is `subprocess.run(["ls", "-la"])`, which the gate
+misses **on purpose** — list-args with `shell=False` is the correct pattern, and that is documented in the matcher. Three
+new unit tests pin the narrowing and keep a true positive: `a_declaration_named_compile_is_not_a_sink`,
+`a_namespaced_rust_call_is_not_the_python_builtin`, `the_python_builtin_is_still_caught`.
+
+**Limit, unchanged and disclosed where the code lives:** DDR still has no rules for Rust-shaped dangers
+(`Command::new`, `std::fs` writes). This fix narrows a Python-shaped rule; it does not add Rust coverage.

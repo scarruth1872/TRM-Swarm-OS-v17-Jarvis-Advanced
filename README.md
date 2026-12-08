@@ -25,7 +25,7 @@
 | `.tercode` | **206,870 rows / 0 duplicate ids** · `-1→0, 0→1, +1→2`, 2 bits/trit, **0.00 % zero trits** (it holds signs, not trits) |
 | `.k3` | 767,616,965 B of which **60,450,128 B written** (92.1 % zeros) · 157,422 rows at 384 B · **no keys at all**, so nothing in it can be joined to a document |
 | Duplicate ids (before → after) | 275 ids / 799 surplus rows → **0**; three acceptance queries went from 17, 18, 19 distinct-of-20 to **20 of 20** |
-| Tests | host suite **203** · end-to-end **40/40** (`tools/e2e_platform_test.py`) · evidence index `v65`, `stale false` |
+| Tests | host suite **203** · kernel lib **23** · `ddr_gate` passes (14/15 attacks, the one miss is intentional: `subprocess.run(["ls","-la"])`) · end-to-end **40/40** · evidence index `v65`, `stale false` |
 | Work ledger (`/council/work`) | `FILED → DISPATCHED → EXECUTED/FAILED`; `EXECUTED` only from the **owning** node with evidence. Live: `#2 NODE-004 → /autonomy/tick` **DISPATCHED** with the peer's signed `EXECUTED_VERIFIED` (4.51 s, its own `ticks_recorded` 3264 → 3265); `#3` a signed `POST` to a read path **REFUSED_VERIFIED** (400). Ledger stays `{DISPATCHED 3, EXECUTED 0}` — a dispatcher cannot close its own work |
 | Write transport | Envelopes are **v2**: method and payload are inside the signature, and a payload edit fails with `401` before any allowlist is read. Writes are limited to `ALLOWED_WRITE_PREFIXES` (`/autonomy/tick` only) — a signed `POST` to a read path is refused **400**, and the refusal is itself signed. `POST /fabric/sign` signs without sending. What is still missing: the peer has no route to **report** execution back, so items stop at `DISPATCHED` (card filed) |
 

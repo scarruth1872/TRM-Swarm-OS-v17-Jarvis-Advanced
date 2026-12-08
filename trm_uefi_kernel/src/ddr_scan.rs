@@ -145,27 +145,39 @@ pub fn tighten(s: &str) -> String {
     out
 }
 
-/// `name(` where the preceding char is not an identifier char.
+/// `name(` where the preceding char is not an identifier char — and where the occurrence is a CALL, not a declaration
+/// or a Rust path. Three exclusions, each measured:
+///
+/// * `.` — the whole point for BARE builtins. The first version rejected only alphanumerics and underscore, so
+///   `re.compile(...)` matched the bare `compile` needle - and re.compile is one of the most common calls in Python.
+///   Measured on the platform's own tree: of 571 flagged files, 271 were flagged for `compile`, overwhelmingly
+///   re.compile. `re.compile` is not `compile`, and a gate that cannot tell them apart is worse than useless.
+/// * `::` — a Rust path. `crate::council_personas::compile(agent)` is not Python's `compile()` builtin; it is a call to
+///   a namespaced function. Measured 2026-12-08: this shape in `host_council_server/src/main.rs:4364`.
+/// * `fn` / `def` — a DECLARATION. `pub fn compile(name: &str)` declares a builder; it executes nothing. Measured
+///   2026-12-08: this shape in `host_council_server/src/council_personas.rs:60`. Those two shapes were the only reason
+///   the gate blocked the platform's own sources (`own sources must not block, got 2`).
+///
+/// Dotted names (subprocess.run) are passed WITH the dot, so the char before the whole needle is what gets tested and
+/// the dot exclusion still behaves correctly.
 pub fn has_call(hay: &str, name: &str) -> bool {
-    // The dot exclusion is the whole point for BARE builtins. The first version
-    // rejected only alphanumerics and underscore, so `re.compile(...)` matched the
-    // bare `compile` needle - and re.compile is one of the most common calls in
-    // Python. Measured on the platform's own tree: of 571 flagged files, 271 were
-    // flagged for `compile`, overwhelmingly re.compile. `re.compile` is not
-    // `compile`, and a gate that cannot tell them apart is worse than useless.
-    //
-    // Dotted names (subprocess.run) are passed WITH the dot, so the char before the
-    // whole needle is what gets tested and this exclusion still behaves correctly.
-    let needle = format!("{}(", name);
+    let needle = format!("{name}(");
     let mut from = 0usize;
     while let Some(pos) = hay[from..].find(&needle) {
         let at = from + pos;
-        let before_ok = hay[..at]
-            .chars()
-            .last()
+        let prefix = &hay[..at];
+        let prev = prefix.chars().last();
+        let not_identifier = prev
             .map(|c| !(c.is_alphanumeric() || c == '_' || c == '.'))
             .unwrap_or(true);
-        if before_ok {
+        let namespaced_rust = prev == Some(':');
+        let prev_word = prefix
+            .trim_end()
+            .rsplit(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .next()
+            .unwrap_or("");
+        let declaration = prev_word == "fn" || prev_word == "def";
+        if not_identifier && !namespaced_rust && !declaration {
             return true;
         }
         from = at + 1;
@@ -453,3 +465,46 @@ pub fn is_suspicious(code: &str) -> bool {
     !scan(code).is_empty()
 }
 
+#[cfg(test)]
+mod matcher_tests {
+    use super::*;
+
+    /// The platform's own sources must not block. Measured 2026-12-08: `own sources must not block, got 2`, both of
+    /// them the word `compile` in a shape that executes nothing.
+    #[test]
+    fn a_declaration_named_compile_is_not_a_sink() {
+        let rust = "pub fn compile(name: &str) -> Option<String> {";
+        assert!(scan(rust).is_empty(), "a Rust declaration must not block: {:?}", scan(rust));
+        let python = "def compile(src, filename, mode):";
+        assert!(scan(python).is_empty(), "a Python def is also a declaration: {:?}", scan(python));
+    }
+
+    #[test]
+    fn a_namespaced_rust_call_is_not_the_python_builtin() {
+        let src = "let prompt = crate::council_personas::compile(agent);";
+        assert!(scan(src).is_empty(), "a `::compile` path is not `compile()`: {:?}", scan(src));
+    }
+
+    /// Narrowing the matcher must not cost a true positive: the Python builtin is still a code-object sink.
+    #[test]
+    fn the_python_builtin_is_still_caught() {
+        for code in [
+            "compile(src, '<string>', 'exec')",
+            "co = compile(payload, 'f', 'eval')",
+            "result = eval(user_input)",
+            "exec(open(path).read())",
+        ] {
+            let found = scan(code);
+            assert!(!found.is_empty(), "must still block: {code}");
+            assert!(
+                found.iter().any(|f| f.error_type == "dangerous_execution_primitive"),
+                "must be classified as a code-injection primitive: {code} -> {:?}",
+                found.iter().map(|f| &f.detail).collect::<Vec<_>>()
+            );
+        }
+        assert!(has_call("compile(src, 'f', 'exec')", "compile"));
+        assert!(!has_call("pub fn compile(name: &str)", "compile"));
+        assert!(!has_call("a::compile(x)", "compile"));
+        assert!(!has_call("re.compile(pattern)", "compile"));
+    }
+}
