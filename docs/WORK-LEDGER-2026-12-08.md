@@ -32,7 +32,7 @@ Four findings, each a measurement rather than an inference:
    sweep at 0, ±1, ±10, ±1,000 and ±49,942 never beat chance.
 4. **The surplus rows were duplicate ids, not duplicate chunks.** 207,364 rows for 206,739 ids = 275 duplicate ids and
    799 surplus rows, of which **217 were byte-identical copies** and **582 were not** — one document id naming two
-   different vectors, median agreement 0.755 (+0.25 over chance). Measured with
+   different vectors, median agreement 0.755 (+0.25 over chance) —
    `tools/dedupe_store_rebuild.py --conflict-policy refuse`.
 
 ## 2. The rebuild, executed in a quiesced window
@@ -130,3 +130,92 @@ instead of looking like progress. Filed as card `t_86383fdb`.
   than resolved id by id.
 - The `.k3` "only copy of pre-rewrite vectors" question is **not settled**: its content is unique against both keyed
   stores, but it has no keys, so nothing in it can be cited or joined.
+
+---
+
+## 7. G369 — a unit of work now crosses the boundary (and a refusal is signed)
+
+This section was added the same day. The sections above record G361–G367; this one records what changed after them and
+supersedes their "no write route is reachable" claim, which was true of the v1 transport (`trm_uefi_kernel/host_council_server/src/fabric_dispatch.rs`).
+
+### 7.1 The reboot put the peer back on loopback — the documented failure, reproduced
+
+The field laptop rebooted at 17:54. Its supervisor came up at 17:54:28 and logged
+`Port 8022 ... already active, marking as ONLINE (adopted PID 23204)` — something had started the kernel directly,
+13 seconds earlier, so the supervisor inherited a process that never received `TRM_PEER_BIND`. From here, 17:54–18:00:
+
+
+```
+ping 100.123.215.119            4–11 ms
+GET http://100.123.215.119:8022/health    http=000 after 8.0 s
+GET http://127.0.0.1:8022/health (on the laptop)   200
+```
+
+A kernel that is running, healthy on loopback, and unreachable on the tailnet. The repair was not a kill and a re-run:
+stop the **supervisor** (it respawns the kernel), stop the kernel, prove port 8022 free, then `Start-ScheduledTask
+TRM-Swarm-Supervisor` so the launch carries the binds. Tailnet health answered **200 after 14 s**, listeners on
+`127.0.0.1:8022` **and** `100.123.215.119:8022` from one pid, exactly one supervisor.
+
+### 7.2 The transport: method and payload inside the signature
+
+v1 signed `(id, from, path, deadline)` and always executed `GET`. v2 signs
+`(id, from, path, deadline, method, body_tag)`, where `body_tag` is an HMAC of the payload under the federation secret —
+so a payload edit invalidates the envelope (`401`) before any allowlist is consulted. `method` is taken from the signed
+canonical string, never from the request line: a v1 envelope with `method`/`body` added is still a `GET` (unit-tested).
+
+Two allowlists, deliberately different:
+
+| list | contents | what it means |
+|---|---|---|
+| `ALLOWED_PREFIXES` | health, system, k3, tiers, motions, council status, federation, fabric, selfcheck, ready | a peer may **read** this |
+| `ALLOWED_WRITE_PREFIXES` | `/autonomy/tick` | a peer may ask this node to **run its own loop now** |
+
+The write list holds one entry on purpose: `/autonomy/tick` acts on the node's own state and nothing else. Signature is
+authenticity, not authority — a signed `POST` to a read path is refused `400` naming the list it checked.
+
+### 7.3 Measured, end to end
+
+| item | what happened | classification |
+|---|---|---|
+| `#2 NODE-004 /autonomy/tick` | peer executed the tick | **`EXECUTED_VERIFIED`**, transport `200`, **4.51 s**, `method POST`, `executed_here true`, reply `resp_v 2` |
+| peer's own loop afterwards | `ticks_recorded 3264 → 3265`, `last_tick_iso 23:26:47Z`, body `action: recorded`, `findings: 2` | the work ran on that machine |
+| `#3 NODE-004 /k3/status` as a signed `POST` | refused by the peer | **`REFUSED_VERIFIED`**, transport **400**, `why: path /k3/status is not in the write allowlist ["/autonomy/tick"]` |
+| `#1` (dispatched before the signing work) | refused, reply unsigned | `REPLY_UNVERIFIED` — kept as recorded, not retro-fitted |
+
+The ledger stayed at `{DISPATCHED 3, EXECUTED 0}` throughout. That is the invariant working: a dispatcher can record
+what the peer answered and cannot close the item. `EXECUTED` requires a report from the **owning** node with evidence,
+and the peer has no route back to file one — named in §7.5, not hidden.
+
+### 7.4 Three defects found while doing it
+
+1. **A refusal carried no signature** (`trm_uefi_kernel/host_council_server/src/fabric_dispatch.rs`), so `REFUSED_VERIFIED` was unreachable and a correct refusal
+   arrived as `REPLY_UNVERIFIED`/`502`. Fixed by signing the refusal with the same key and shape as any other answer;
+   the arm now proves the refusal carries `resp_v 2` and a 64-hex `resp_sig`.
+2. **The reply signature covered only `(id, code)`** (`trm_uefi_kernel/host_council_server/src/fabric_dispatch.rs`), so a swapped body under the same code would have
+   passed. It now covers the reply's own content: the sender strips the three signature fields, re-serialises,
+   recomputes the tag, and compares. Unit test: editing `why`, editing `status`, changing the code, or using another
+   secret each fail. Residual
+   limit stated honestly: this relies on both sides serialising maps in the same order; a build with `preserve_order`
+   would fail **closed** (`REPLY_UNVERIFIED`), not open (`trm_uefi_kernel/host_council_server/src/fabric_dispatch.rs::reply_verifies`).
+3. **`/fabric/status` asked itself.** It iterated every configured peer including this node, probing its own tailnet
+   address: **2,030,037 µs** spent waiting on a connection the same server had to accept, and the host reported as a
+   peer of itself. Self is now composed in process (`self: true`, `source: in-process`, `latency_us: null`), and the
+   peers answer at 25 ms – 333 ms on the same call (`tools/e2e_platform_test.py` arm 30).
+
+### 7.5 What this does not settle
+
+- **Closing the item.** The peer needs a signed way to report execution back (`POST /council/work/report` is not in its
+  firmware). Until then every dispatched item ends at `DISPATCHED` with `EXECUTED_VERIFIED` recorded — true, and
+  incomplete. Card filed for the report-back leg.
+- **One write path.** `/autonomy/tick` is the only thing a peer may ask for, and the list is one line long (`trm_uefi_kernel/host_council_server/src/fabric_dispatch.rs::ALLOWED_WRITE_PREFIXES`). That is a need with a measurement behind it, not a design.
+- **Replay across nodes.** Each node remembers envelope ids it executed; there is no shared id store, so a captured
+  envelope replayed to a *different* node is a fresh request for that node.
+
+### 7.6 Test and deploy state
+
+- host unit tests **203** (one new: `a_reply_signature_covers_its_content_not_just_its_code`)
+- end-to-end **40/40** (`tools/e2e_platform_test.py`, arm 34 added; arm 30 updated for the in-process self entry)
+- desktop kernel rebuilt and restarted in the documented order; peer deployed as a pinned release `725b5114` with the
+  previous release named in its `current.json` under `bin\`, first bytes `123,13,10` (no BOM)
+- `/fabric/scorecard` 32 checks, `disagreements 0`, `broader_than_declared []`
+- `/fabric/autonomy` `reporting 2, loops_running 2`; NODE-004 `ticks 3266, findings 2`; NODE-001 `ticks 45, filed 31`

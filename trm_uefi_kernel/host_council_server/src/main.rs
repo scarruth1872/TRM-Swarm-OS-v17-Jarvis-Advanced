@@ -5070,6 +5070,29 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
         status_code = code;
         response_json = v;
 
+    } else if method == Method::Post && url.starts_with("/fabric/sign") {
+        // Sign without sending: the envelope a caller would deliver itself, and the primitive the local arms use.
+        let mut raw = String::new();
+        let _ = request.as_reader().take(1 << 20).read_to_string(&mut raw);
+        let body: serde_json::Value = serde_json::from_str(&raw).unwrap_or(json!({}));
+        let path = body.get("path").and_then(|v| v.as_str()).unwrap_or("");
+        let from = body.get("from").and_then(|v| v.as_str()).unwrap_or("agent@unknown");
+        let meth = body.get("method").and_then(|v| v.as_str()).unwrap_or("GET");
+        let payload = match body.get("body") {
+            Some(serde_json::Value::String(s)) => s.clone(),
+            Some(v) => v.to_string(),
+            None => String::new(),
+        };
+        match fabric_dispatch::sign_envelope(from, path, meth, &payload) {
+            Ok(env) => {
+                status_code = 200;
+                response_json = json!({
+                    "status": "SIGNED", "sent": false, "envelope": env,
+                    "basis": "signed here, delivered by the caller; this route does no network I/O",
+                });
+            }
+            Err(e) => { status_code = 400; response_json = json!({"status": "refused", "why": e}); }
+        }
     } else if method == Method::Post && url.starts_with("/fabric/send") {
         // G353: sign an envelope, POST it to a peer, verify the peer's reply signature. `from` names the participant
         // asking - Hermes is a participant of this platform, so it is signed as one.
@@ -8925,7 +8948,20 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
             let path = body.get("path").and_then(|v| v.as_str()).unwrap_or("");
             let basis = body.get("basis").and_then(|v| v.as_str()).unwrap_or("filed through /council/work/file");
             let by = body.get("by").and_then(|v| v.as_str()).unwrap_or("agent");
-            match work_ledger::file(body.get("motion_id").and_then(|v| v.as_u64()), node, path, by, basis) {
+            let payload = body.get("body").map(|v| match v {
+                serde_json::Value::String(s) => s.clone(),
+                other => other.to_string(),
+            });
+            let method = body.get("method").and_then(|v| v.as_str()).map(|s| s.to_uppercase());
+            match work_ledger::file_with(
+                body.get("motion_id").and_then(|v| v.as_u64()),
+                node,
+                path,
+                payload.as_deref(),
+                method.as_deref(),
+                by,
+                basis,
+            ) {
                 Ok(id) => { status_code = 200; response_json = json!({"status": "FILED", "id": id, "node": node, "path": path}); }
                 Err(e) => { status_code = 400; response_json = json!({"status": "refused", "why": e}); }
             }
@@ -8941,7 +8977,27 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                         let node = item.get("node").and_then(|v| v.as_str()).unwrap_or("").to_string();
                         let path = item.get("path").and_then(|v| v.as_str()).unwrap_or("").to_string();
                         let from = format!("agent@{}", fabric_dispatch::self_id());
-                        let (sent, code) = fabric_dispatch::send(&node, &path, &from);
+                        // A work item naming a write path travels as a signed v2 envelope with the method and payload
+                        // inside the signature; everything else stays a read. The class the transport returns is the
+                        // peer's answer - EXECUTED_VERIFIED only when the peer signed a 200 for a POST it ran.
+                        let payload = match item.get("body") {
+                            Some(serde_json::Value::String(s)) => s.clone(),
+                            Some(v) => v.to_string(),
+                            None => "{}".to_string(),
+                        };
+                        let is_write = fabric_dispatch::ALLOWED_WRITE_PREFIXES
+                            .iter()
+                            .any(|p| path.starts_with(p));
+                        // The item may declare its own verb; otherwise the path decides. A declared POST on a read path
+                        // is allowed to travel precisely so the peer can refuse it and say why - signature is
+                        // authenticity, not authority, and that refusal must be observable rather than prevented here.
+                        let method = item
+                            .get("method")
+                            .and_then(|v| v.as_str())
+                            .map(|m| m.to_uppercase())
+                            .unwrap_or_else(|| if is_write { "POST".into() } else { "GET".into() });
+                        let body_out = if method == "POST" { payload.as_str() } else { "" };
+                        let (sent, code) = fabric_dispatch::send_v2(&node, &path, &method, body_out, &from);
                         let answer = sent.get("status").and_then(|v| v.as_str()).unwrap_or("UNKNOWN").to_string();
                         let ticket = sent.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
                         let latency = sent.get("latency_us").and_then(|v| v.as_u64()).unwrap_or(0);

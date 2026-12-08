@@ -423,14 +423,21 @@ arm("29 tier admission is measured, and VRAM is null with a reason",
 # path that cannot exist, because /health can be real while every other path is a catch-all (measured on NODE-002).
 c_fab, fab = call("/fabric/status", method="GET", timeout=60)
 nodes = fab.get("nodes") or []
+# This node's own entry is composed IN PROCESS (G369): asking yourself over your own tailnet address waits ~2 s on a
+# connection the same server has to accept, so self carries no wire latency and says where it came from.
+self_nodes = [n for n in nodes if n.get("self")]
+peer_nodes = [n for n in nodes if not n.get("self")]
 arm("30 fabric status: identity, latency, catch-all class per node",
     c_fab == 200 and len(nodes) == fab.get("configured")
+    and len(self_nodes) == 1 and self_nodes[0].get("node") == fab.get("self")
+    and self_nodes[0].get("latency_us") is None and self_nodes[0].get("source") == "in-process"
     and all(isinstance(n.get("latency_us"), int) and n.get("latency_us") > 0
             and isinstance(n.get("reachable"), bool) and isinstance(n.get("catch_all"), bool)
-            and (n.get("identity") is None or isinstance(n.get("identity"), str)) for n in nodes)
+            and (n.get("identity") is None or isinstance(n.get("identity"), str)) for n in peer_nodes)
     and fab.get("catch_all_nodes") == sum(1 for n in nodes if n.get("catch_all"))
     and fab.get("answerable") == sum(1 for n in nodes if n.get("reachable")),
-    f"configured={fab.get('configured')} answerable={fab.get('answerable')} catch_all={fab.get('catch_all_nodes')}")
+    f"configured={fab.get('configured')} answerable={fab.get('answerable')} self={len(self_nodes)} in-process "
+    f"catch_all={fab.get('catch_all_nodes')}")
 
 # ------------------------------------------------------------------ 31. DISPATCH CONTRACT
 # Three things must hold: writes are refused without an envelope, an unknown node is a 404, and a real dispatch to a
@@ -464,6 +471,29 @@ arm("32 signed envelope: verified reply, replay and tamper refused, writes still
     and c_tam == 401 and "signature does not verify" in (tam.get("why") or "")
     and (bad2.get("reply") or {}).get("status") == "REFUSED",
     f"verified={snd.get('reply_signature_verified')} replay={c_rep} tamper={c_tam} write={(bad2.get('reply') or {}).get('status')}")
+
+# ------------------------------------------------------------------ 34. SIGNED WRITE CHANNEL
+# G369: a write travels inside a signature AND on a path someone deliberately opened for work. This arm signs a POST to
+# a READ path and presents it to this node's own inbound route. The refusal must name the write allowlist it checked and
+# must itself be signed - an unsigned refusal is indistinguishable from a substituted reply. Editing the payload must
+# break the envelope before any allowlist is consulted. Loopback only: no other machine needs to be awake.
+c_sg, sg = call("/fabric/sign", payload={"path": "/k3/status", "method": "POST", "body": {"probe": 1},
+                                         "from": "agent:hermes@NODE-001"}, method="POST", timeout=30)
+wenv = sg.get("envelope") or {}
+c_win, win = call("/fabric/inbound", payload=wenv, method="POST", timeout=60)
+edit = dict(wenv)
+edit["body"] = '{"probe": 2}'
+c_wed, wed = call("/fabric/inbound", payload=edit, method="POST", timeout=60)
+c_wo, wo = call("/fabric/sign", payload={"path": "/autonomy/tick", "method": "DELETE",
+                                         "from": "agent:hermes@NODE-001"}, method="POST", timeout=30)
+arm("34 signed write: allowlist named, refusal signed, edited payload refused",
+    c_sg == 200 and sg.get("status") == "SIGNED" and sg.get("sent") is False
+    and wenv.get("v") == 2 and wenv.get("method") == "POST" and len(wenv.get("sig") or "") == 64
+    and c_win == 400 and "write allowlist" in (win.get("why") or "")
+    and win.get("resp_v") == 2 and len(win.get("resp_sig") or "") == 64
+    and c_wed == 401 and "signature does not verify" in (wed.get("why") or "")
+    and c_wo == 400,
+    f"signed={c_sg} refused={c_win} signed_refusal={bool(win.get('resp_sig'))} edited={c_wed} bad_method={c_wo}")
 
 # ------------------------------------------------------------------ 33. CAPABILITY ROUTING
 # G354: a caller names the capability, not the node. The table must justify every row, a catch-all 200 must not

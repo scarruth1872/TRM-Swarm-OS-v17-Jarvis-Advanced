@@ -46,6 +46,12 @@ pub const ALLOWED_PREFIXES: &[&str] = &[
     "/ready",
 ];
 
+/// Paths a peer may be asked to EXECUTE, not just read. Deliberately tiny: an allowlist that grows without a measured
+/// need is how a read channel quietly becomes a remote shell. `/autonomy/tick` is here because it is the one route whose
+/// whole meaning is "run your own loop now" - the peer acts on itself, on its own data, and reports its own receipt.
+/// A write is only reachable inside a signed v2 envelope; there is no unauthenticated write path.
+pub const ALLOWED_WRITE_PREFIXES: &[&str] = &["/autonomy/tick"];
+
 #[derive(Debug, Clone)]
 pub struct Peer {
     pub id: String,
@@ -294,49 +300,71 @@ pub fn dispatch(path: &str, node: Option<&str>) -> (Value, u16) {
 }
 
 /// `GET /fabric/status` - one view of every configured node: identity, measured latency, catch-all class.
+///
+/// This node is composed **in process** and never asked over the wire. Measured 2026-12-08: including self made the
+/// route probe its own tailnet address, which waited 2,030,037 us on a connection the same server had to accept, and
+/// reported the host as a peer of itself. A node cannot measure itself through its own front door.
 pub fn status() -> Value {
     let token = token();
-    let nodes: Vec<Value> = peers()
-        .iter()
-        .map(|p| {
-            let t0 = Instant::now();
-            let (identity, reachable) = match get_once(&p.ip, "/health", &token) {
-                Ok((code, body)) => {
-                    let kernel = serde_json::from_str::<Value>(&body)
-                        .ok()
-                        .and_then(|v| v.get("kernel").and_then(|k| k.as_str()).map(|s| s.to_string()));
-                    (kernel, code == 200)
-                }
-                Err(_) => (None, false),
-            };
-            // A node's /health can be a real payload while every OTHER path is a catch-all (measured on NODE-002: its
-            // /health is structured, but /definitely-not-a-route also returns 200 {"status":"ok"}). So the catch-all
-            // class is tested with a path that cannot exist, not with /health.
-            let catch_all = match get_once(&p.ip, "/__fabric_catchall_probe__", &token) {
-                Ok((code, body)) => code == 200 && is_catch_all(&body),
-                Err(_) => false,
-            };
-            json!({
-                "node": p.id,
-                "name": p.name,
-                "ip": p.ip,
-                "reachable": reachable,
-                "catch_all": catch_all,
-                "identity": identity,
-                "latency_us": t0.elapsed().as_micros() as u64,
-            })
-        })
-        .collect();
+    let me = self_id();
+    let self_name = peers()
+        .into_iter()
+        .find(|p| p.id == me)
+        .map(|p| p.name)
+        .unwrap_or_else(|| "this host".to_string());
+    let mut nodes: Vec<Value> = vec![json!({
+        "node": me,
+        "name": self_name,
+        "ip": "127.0.0.1",
+        "self": true,
+        "reachable": true,
+        "catch_all": false,
+        "identity": format!("Native Rust Sovereign Kernel {}", crate::KERNEL_VERSION),
+        "latency_us": Value::Null,
+        "source": "in-process",
+        "why": "composed in process, not asked over HTTP: a node cannot dispatch to itself as a peer",
+    })];
+    for p in peers().into_iter().filter(|p| p.id != me) {
+        let t0 = Instant::now();
+        let (identity, reachable) = match get_once(&p.ip, "/health", &token) {
+            Ok((code, body)) => {
+                let kernel = serde_json::from_str::<Value>(&body)
+                    .ok()
+                    .and_then(|v| v.get("kernel").and_then(|k| k.as_str()).map(|s| s.to_string()));
+                (kernel, code == 200)
+            }
+            Err(_) => (None, false),
+        };
+        // A node's /health can be a real payload while every OTHER path is a catch-all (measured on NODE-002: its
+        // /health is structured, but /definitely-not-a-route also returns 200 {"status":"ok"}). So the catch-all
+        // class is tested with a path that cannot exist, not with /health.
+        let catch_all = match get_once(&p.ip, "/__fabric_catchall_probe__", &token) {
+            Ok((code, body)) => code == 200 && is_catch_all(&body),
+            Err(_) => false,
+        };
+        nodes.push(json!({
+            "node": p.id,
+            "name": p.name,
+            "ip": p.ip,
+            "self": false,
+            "reachable": reachable,
+            "catch_all": catch_all,
+            "identity": identity,
+            "latency_us": t0.elapsed().as_micros() as u64,
+            "source": "over the wire",
+        }));
+    }
     let live = nodes.iter().filter(|n| n["reachable"] == json!(true)).count();
     json!({
         "nodes": nodes,
+        "self": me,
         "configured": nodes.len(),
         "answerable": live,
         "catch_all_nodes": nodes.iter().filter(|n| n["catch_all"] == json!(true)).count(),
         "participants": participants(),
         "monad_anchor": "0x4D4F4E4144000001",
-        "basis": "one GET /health per configured peer, measured per call; identity is the peer's own kernel string, \
-                  never a label from this config file"
+        "basis": "this node composed in process; one GET /health per configured peer, measured per call. Identity is \
+                  the peer's own kernel string, never a label from this config file"
     })
 }
 
@@ -371,6 +399,84 @@ pub fn envelope_signature(secret: &str, id: &str, from: &str, path: &str, deadli
     ))
 }
 
+/// A body travels with the envelope only in v2. It is signed by tag, not by a plain digest: the tag is an HMAC under
+/// the federation secret, so an intermediary that can read the envelope still cannot swap the payload and re-sign it.
+/// The canonical string carries the tag, which means method and payload are covered by exactly one signature.
+pub fn envelope_canonical_v2(id: &str, from: &str, path: &str, deadline: u64, method: &str, body_tag: &str) -> String {
+    format!("v2\n{id}\n{from}\n{path}\n{deadline}\n{method}\n{body_tag}")
+}
+
+pub fn body_tag(secret: &str, body: &str) -> String {
+    to_hex(&crate::fabric_crypto::hmac_sha256(
+        secret.as_bytes(),
+        format!("body\n{body}").as_bytes(),
+    ))
+}
+
+pub fn envelope_signature_v2(
+    secret: &str,
+    id: &str,
+    from: &str,
+    path: &str,
+    deadline: u64,
+    method: &str,
+    body_tag: &str,
+) -> String {
+    to_hex(&crate::fabric_crypto::hmac_sha256(
+        secret.as_bytes(),
+        envelope_canonical_v2(id, from, path, deadline, method, body_tag).as_bytes(),
+    ))
+}
+
+/// The reply signature covers the payload too, so a peer cannot answer `200 REFUSED` and have it read as success:
+/// the answer's own body is inside the signature and `send_v2` verifies the class it reports.
+pub fn response_signature_v2(secret: &str, id: &str, code: u16, body_tag: &str) -> String {
+    to_hex(&crate::fabric_crypto::hmac_sha256(
+        secret.as_bytes(),
+        format!("resp2\n{id}\n{code}\n{body_tag}").as_bytes(),
+    ))
+}
+
+/// Sign a reply over its own content. The tag is taken from the object *without* the three signature fields, so a
+/// sender can strip them, re-serialise and recompute - which makes a substituted payload detectable, not just a
+/// substituted status code. Both sides serialise with `serde_json`'s ordered map, so the bytes agree.
+pub fn sign_reply(secret: &str, id: &str, code: u16, mut obj: Value) -> Value {
+    let tag = body_tag(secret, &obj.to_string());
+    let sig = response_signature_v2(secret, id, code, &tag);
+    if let Some(m) = obj.as_object_mut() {
+        m.insert("resp_v".into(), json!(2));
+        m.insert("resp_body_tag".into(), json!(tag));
+        m.insert("resp_sig".into(), json!(sig));
+    }
+    obj
+}
+
+/// True when a reply's own fields carry the peer's signature over exactly this content.
+pub fn reply_verifies(secret: &str, id: &str, code: u16, reply: &Value) -> bool {
+    let tag = reply.get("resp_body_tag").and_then(|t| t.as_str()).unwrap_or("");
+    let sig = reply.get("resp_sig").and_then(|t| t.as_str()).unwrap_or("");
+    if tag.is_empty() || sig.is_empty() {
+        return false;
+    }
+    let mut probe = reply.clone();
+    if let Some(m) = probe.as_object_mut() {
+        m.remove("resp_v");
+        m.remove("resp_body_tag");
+        m.remove("resp_sig");
+    }
+    let recomputed = body_tag(secret, &probe.to_string());
+    recomputed == tag && sig == response_signature_v2(secret, id, code, &recomputed)
+}
+
+/// What an envelope asks this node to do, after the signature verified. `method` is never taken from the caller's
+/// request line: it comes from the signed canonical string, so a GET cannot be upgraded to a POST in flight.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Checked {
+    pub path: String,
+    pub method: String,
+    pub body: String,
+}
+
 fn new_envelope_id() -> String {
     let n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     to_hex(&crate::fabric_crypto::hmac_sha256(
@@ -396,9 +502,9 @@ fn remember_envelope(id: &str) -> bool {
 }
 
 /// Pure verification, so it can be tested without a live socket. Returns Ok(path) when the envelope is acceptable.
-pub fn check_envelope(env: &Value, secret: &str, now: u64) -> Result<String, (u16, String)> {
+pub fn check_envelope(env: &Value, secret: &str, now: u64) -> Result<Checked, (u16, String)> {
     let v = env.get("v").and_then(|x| x.as_u64()).unwrap_or(0);
-    if v != 1 {
+    if v != 1 && v != 2 {
         return Err((400, format!("unsupported envelope version {v}")));
     }
     let id = env.get("id").and_then(|x| x.as_str()).unwrap_or("");
@@ -409,7 +515,25 @@ pub fn check_envelope(env: &Value, secret: &str, now: u64) -> Result<String, (u1
     if id.is_empty() || from.is_empty() || path.is_empty() || sig.is_empty() || deadline == 0 {
         return Err((400, "envelope missing id, from, path, deadline_unix or sig".to_string()));
     }
-    let want = envelope_signature(secret, id, from, path, deadline);
+    // v2 carries a method and a payload; v1 is a read by definition and cannot be talked into one.
+    let (method, body) = if v == 2 {
+        let m = env.get("method").and_then(|x| x.as_str()).unwrap_or("");
+        if m != "GET" && m != "POST" {
+            return Err((400, format!("envelope method {m:?} is not GET or POST")));
+        }
+        (
+            m.to_string(),
+            env.get("body").and_then(|x| x.as_str()).unwrap_or("").to_string(),
+        )
+    } else {
+        ("GET".to_string(), String::new())
+    };
+    let tag = body_tag(secret, &body);
+    let want = if v == 2 {
+        envelope_signature_v2(secret, id, from, path, deadline, &method, &tag)
+    } else {
+        envelope_signature(secret, id, from, path, deadline)
+    };
     if want != sig {
         return Err((401, "signature does not verify against the federation secret".to_string()));
     }
@@ -423,10 +547,29 @@ pub fn check_envelope(env: &Value, secret: &str, now: u64) -> Result<String, (u1
         ));
     }
     let bare = path.split('?').next().unwrap_or(path);
-    if !bare.starts_with('/') || !ALLOWED_PREFIXES.iter().any(|p| bare.starts_with(p)) {
+    if !bare.starts_with('/') {
+        return Err((400, format!("path {bare:?} is not a path")));
+    }
+    // Two allowlists, and they are not the same list: a write is only reachable on a path someone deliberately added
+    // to the write set, with the reason recorded next to it.
+    if method == "POST" {
+        if !ALLOWED_WRITE_PREFIXES.iter().any(|p| bare.starts_with(p)) {
+            return Err((
+                400,
+                format!(
+                    "path {bare} is not in the write allowlist {ALLOWED_WRITE_PREFIXES:?}; a signed envelope still \
+                     cannot reach a route nobody opened for work"
+                ),
+            ));
+        }
+    } else if !ALLOWED_PREFIXES.iter().any(|p| bare.starts_with(p)) {
         return Err((400, format!("path {bare} is not in the read-only dispatch allowlist")));
     }
-    Ok(path.to_string())
+    Ok(Checked {
+        path: path.to_string(),
+        method,
+        body,
+    })
 }
 
 fn journal_path() -> String {
@@ -451,59 +594,98 @@ pub fn inbound(env: &Value) -> (Value, u16) {
         Err(e) => return (json!({"status": "NO_SECRET", "detail": e}), 503),
     };
     let now = now_unix();
-    let path = match check_envelope(env, &secret, now) {
-        Ok(p) => p,
+    let checked = match check_envelope(env, &secret, now) {
+        Ok(c) => c,
         Err((code, why)) => {
             journal_append(json!({
                 "kind": "inbound_refused", "at": now, "code": code, "why": why,
                 "from": env.get("from").cloned().unwrap_or(Value::Null),
                 "declared_path": env.get("path").cloned().unwrap_or(Value::Null),
             }));
-            return (json!({"status": "REFUSED", "code": code, "why": why}), code);
+            // A refusal is an answer, so this node signs it like one. Unsigned, a refusal is indistinguishable from a
+            // substituted reply, and the sender can only say REPLY_UNVERIFIED - measured 2026-12-08: a signed POST to
+            // /k3/status was correctly refused here (400, naming the write allowlist) and still arrived at the sender
+            // as unverified, because the refusal itself carried no signature.
+            let rid = env.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+            let refusal = json!({"status": "REFUSED", "id": rid, "code": code, "why": why});
+            return (sign_reply(&secret, &rid, code, refusal), code);
         }
     };
+    let path = checked.path.clone();
     let id = env.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
     let from = env.get("from").and_then(|x| x.as_str()).unwrap_or("").to_string();
     if !remember_envelope(&id) {
         return (json!({"status": "REFUSED", "code": 409, "why": "envelope id already executed here (replay)"}), 409);
     }
 
-    // Execute the allowed read locally, through the same front door every other caller uses.
+    // Execute the signed instruction locally, through the same front door every other caller uses. The method came out
+    // of the signed canonical string, not off the request line, and the write allowlist has already been enforced.
     let t0 = Instant::now();
-    let (code, body) = match request_once("127.0.0.1", "GET", &path, &token(), "", &[]) {
+    let extra: Vec<(&str, &str)> = if checked.method == "POST" {
+        vec![("Content-Type", "application/json")]
+    } else {
+        vec![]
+    };
+    let (code, body) = match request_once("127.0.0.1", &checked.method, &path, &token(), &checked.body, &extra) {
         Ok(x) => x,
         Err(e) => (0u16, json!({"error": e}).to_string()),
     };
     let latency_us = t0.elapsed().as_micros() as u64;
     let parsed: Value = serde_json::from_str(&body).unwrap_or_else(|_| json!({"raw": body.chars().take(300).collect::<String>()}));
-    let resp_sig = to_hex(&crate::fabric_crypto::hmac_sha256(
-        secret.as_bytes(),
-        format!("resp\n{id}\n{code}").as_bytes(),
-    ));
     journal_append(json!({
         "kind": "inbound_executed", "at": now, "id": id, "from": from, "path": path,
-        "status_code": code, "latency_us": latency_us, "executed_here": true,
+        "method": checked.method, "status_code": code, "latency_us": latency_us, "executed_here": true,
     }));
-    (
-        json!({
-            "status": if code == 200 { "ANSWERED" } else { "EXECUTED_NON_200" },
-            "id": id,
-            "path": path,
-            "executed_here": true,
-            "status_code": code,
-            "latency_us": latency_us,
-            "body": parsed,
-            "resp_sig": resp_sig,
-            "basis": "signature verified against the federation secret, deadline enforced, id single-use; the path ran \
-                      on this node and the answer is signed over (id, status_code) so the sender can tell a real reply \
-                      from a substituted one",
-        }),
-        200,
-    )
+    let reply = json!({
+        "status": if code == 200 { "ANSWERED" } else { "EXECUTED_NON_200" },
+        "id": id.clone(),
+        "path": path,
+        "method": checked.method,
+        "executed_here": true,
+        "status_code": code,
+        "latency_us": latency_us,
+        "body": parsed,
+        "basis": "signature verified against the federation secret, deadline enforced, id single-use; the path ran \
+                  on this node with the method and payload that were signed, and the whole reply is signed, so a \
+                  sender can recompute the tag over the content it received and tell a real reply from an edited one",
+    });
+    let signed = sign_reply(&secret, &id, code, reply);
+    (signed, 200)
+}
+
+/// Build a signed v2 envelope without sending it. This exists because a signature is a claim about a request, and a
+/// caller may need to make that claim where it will be delivered out of band - and because a test must be able to
+/// present a signed write to its own inbound route without asking another machine to be awake.
+pub fn sign_envelope(from: &str, path: &str, method: &str, payload: &str) -> Result<Value, String> {
+    let secret = crate::fabric_crypto::federation_secret()?;
+    let method = method.to_uppercase();
+    if method != "GET" && method != "POST" {
+        return Err(format!("method {method:?} is not GET or POST"));
+    }
+    let id = new_envelope_id();
+    let deadline = now_unix() + 60;
+    let tag = body_tag(&secret, payload);
+    let sig = envelope_signature_v2(&secret, &id, from, path, deadline, &method, &tag);
+    Ok(json!({
+        "v": 2, "id": id, "from": from, "path": path, "deadline_unix": deadline,
+        "method": method, "body": payload, "body_tag": tag, "sig": sig,
+    }))
 }
 
 /// `POST /fabric/send` - sign an envelope, POST it to a peer's /fabric/inbound, verify the peer's reply signature.
+/// A read delegates to v2 with a GET, so there is one transport and one canonical string rather than two.
 pub fn send(node: &str, path: &str, from: &str) -> (Value, u16) {
+    send_v2(node, path, "GET", "", from)
+}
+
+/// The v2 transport: method and payload are inside the signature, so the peer executes exactly what was signed.
+///
+/// The status this returns is the peer's answer, not this node's hope. Measured failure this replaces: the v1 sender
+/// returned `(json, 200)` for every outcome, so a peer refusing with `400 REFUSED` arrived as `HTTP 200` and read as
+/// success in any report that quoted only the code. Here a signed refusal keeps the peer's code and is named
+/// `REFUSED_VERIFIED`; an unsigned or substituted reply is `REPLY_UNVERIFIED` with `502`, because a reply this node
+/// cannot authenticate is not an answer from the peer at all.
+pub fn send_v2(node: &str, path: &str, method: &str, payload: &str, from: &str) -> (Value, u16) {
     let secret = match crate::fabric_crypto::federation_secret() {
         Ok(s) => s,
         Err(e) => return (json!({"status": "NO_SECRET", "detail": e, "fails_closed": true}), 503),
@@ -512,51 +694,70 @@ pub fn send(node: &str, path: &str, from: &str) -> (Value, u16) {
         Some(p) => p,
         None => return (json!({"status": "UNKNOWN_NODE", "requested": node}), 404),
     };
+    let method = method.to_uppercase();
+    if method != "GET" && method != "POST" {
+        return (json!({"status": "BAD_METHOD", "method": method, "why": "only GET and POST are signed for"}), 400);
+    }
     let id = new_envelope_id();
     let deadline = now_unix() + 60;
-    let sig = envelope_signature(&secret, &id, from, path, deadline);
-    let env = json!({"v": 1, "id": id, "from": from, "path": path, "deadline_unix": deadline, "sig": sig});
-    let body = env.to_string();
+    let tag = body_tag(&secret, payload);
+    let sig = envelope_signature_v2(&secret, &id, from, path, deadline, &method, &tag);
+    let env = json!({
+        "v": 2, "id": id, "from": from, "path": path, "deadline_unix": deadline,
+        "method": method, "body": payload, "body_tag": tag, "sig": sig,
+    });
+    let out = env.to_string();
 
     let t0 = Instant::now();
-    let (code, resp_body) = match request_once(&peer.ip, "POST", "/fabric/inbound", &token(), &body, &[("X-TRM-Signature", &sig)]) {
+    let (code, resp_body) = match request_once(&peer.ip, "POST", "/fabric/inbound", &token(), &out, &[("X-TRM-Signature", &sig)]) {
         Ok(x) => x,
         Err(e) => {
             journal_append(json!({"kind": "outbound_failed", "at": now_unix(), "to": peer.id, "path": path, "error": e}));
-            return (json!({"status": "UNREACHABLE", "node": peer.id, "error": e}), 502);
+            return (json!({"status": "UNREACHABLE", "node": peer.id, "error": e, "method": method}), 502);
         }
     };
     let latency_us = t0.elapsed().as_micros() as u64;
     let resp: Value = serde_json::from_str(&resp_body).unwrap_or_else(|_| json!({"raw": resp_body}));
-    let verified = resp
-        .get("resp_sig")
-        .and_then(|s| s.as_str())
-        .map(|s| {
-            s == to_hex(&crate::fabric_crypto::hmac_sha256(
-                secret.as_bytes(),
-                format!("resp\n{}\n{}", resp.get("id").and_then(|i| i.as_str()).unwrap_or(""), code).as_bytes(),
-            ))
-        })
-        .unwrap_or(false);
+    let resp_id = resp.get("id").and_then(|i| i.as_str()).unwrap_or("");
+    // The reply must be signed over the content this node actually received; a swapped body fails the recomputed tag.
+    let verified = resp_id == id && reply_verifies(&secret, &id, code, &resp);
+    let class = if !verified {
+        "REPLY_UNVERIFIED"
+    } else if code == 200 && method == "POST" {
+        "EXECUTED_VERIFIED"
+    } else if code == 200 {
+        "ANSWERED_VERIFIED"
+    } else {
+        "REFUSED_VERIFIED"
+    };
     journal_append(json!({
         "kind": "outbound", "at": now_unix(), "id": env["id"], "from": from, "to": peer.id, "path": path,
-        "status_code": code, "latency_us": latency_us, "reply_verified": verified,
+        "method": method, "status_code": code, "latency_us": latency_us, "reply_verified": verified,
+        "class": class,
     }));
+    let http = match class {
+        "REPLY_UNVERIFIED" => 502u16,
+        "REFUSED_VERIFIED" => code,
+        _ => 200,
+    };
     (
         json!({
-            "status": if verified && code == 200 { "ANSWERED_VERIFIED" } else { "REPLY_UNVERIFIED" },
+            "status": class,
             "node": peer.id,
             "id": env["id"],
+            "method": method,
             "status_code": code,
             "latency_us": latency_us,
             "reply_signature_verified": verified,
+            "executed_here": false,
             "envelope": env,
             "reply": resp,
-            "basis": "envelope signed with the federation secret and executed by the peer; the reply is accepted only \
-                      with a matching signature over (id, status_code) - an unsigned or substituted reply is \
-                      reported as REPLY_UNVERIFIED rather than trusted",
+            "basis": "envelope signed with the federation secret over (id, from, path, deadline, method, payload tag) \
+                      and executed by the peer on itself; the reply is accepted only with a matching signature over \
+                      (id, status_code, payload) - a refused request keeps the peer's code, and an unsigned or \
+                      substituted reply is REPLY_UNVERIFIED rather than trusted",
         }),
-        200,
+        http,
     )
 }
 
@@ -1264,6 +1465,25 @@ mod tests {
         assert_ne!(body2["status"], "REFUSED");
     }
 
+    #[test]
+    fn a_reply_signature_covers_its_content_not_just_its_code() {
+        let secret = "g369-reply-test-secret";
+        let id = "b".repeat(32);
+        let reply = sign_reply(secret, &id, 400, json!({"status": "REFUSED", "id": id, "code": 400, "why": "no"}));
+        assert!(reply_verifies(secret, &id, 400, &reply), "a signed refusal must verify");
+
+        let mut edited = reply.clone();
+        edited["why"] = json!("yes");
+        assert!(!reply_verifies(secret, &id, 400, &edited), "editing the reason must break the signature");
+
+        let mut edited_code = reply.clone();
+        edited_code["status"] = json!("EXECUTED");
+        assert!(!reply_verifies(secret, &id, 400, &edited_code), "editing the status text must break it");
+
+        assert!(!reply_verifies(secret, &id, 200, &reply), "the same body under another code is not this reply");
+        assert!(!reply_verifies("a-different-secret", &id, 400, &reply), "another key must not verify");
+    }
+
     fn signed_env(id: &str, secret: &str, path: &str, deadline: u64) -> serde_json::Value {
         json!({"v": 1, "id": id, "from": "agent:hermes@NODE-001", "path": path,
                "deadline_unix": deadline, "sig": envelope_signature(secret, id, "agent:hermes@NODE-001", path, deadline)})
@@ -1274,7 +1494,7 @@ mod tests {
         let secret = "x".repeat(48);
         let now = 1_000_000u64;
         let good = signed_env("abc123", &secret, "/k3/status", now + 30);
-        assert_eq!(check_envelope(&good, &secret, now).unwrap(), "/k3/status");
+        assert_eq!(check_envelope(&good, &secret, now).unwrap().path, "/k3/status");
 
         // wrong secret
         let other = "y".repeat(48);
@@ -1296,6 +1516,45 @@ mod tests {
         // a signed envelope still cannot reach a write path
         let write = signed_env("w1", &secret, "/platform/shutdown", now + 30);
         assert_eq!(check_envelope(&write, &secret, now).unwrap_err().0, 400);
+
+        // ---- v2: a write travels only inside a signature, and only on a path someone opened for work ----
+        let id = "a".repeat(32);
+        let deadline = now + 20;
+        let body = r#"{"reason":"nightly"}"#;
+        let tag = body_tag(&secret, body);
+        let sig2 = envelope_signature_v2(&secret, &id, "agent@NODE-001", "/autonomy/tick", deadline, "POST", &tag);
+        let w2 = json!({"v": 2, "id": id, "from": "agent@NODE-001", "path": "/autonomy/tick",
+                        "deadline_unix": deadline, "method": "POST", "body": body, "sig": sig2});
+        let ok = check_envelope(&w2, &secret, now).expect("signed write on an allowed path must verify");
+        assert_eq!(ok.method, "POST");
+        assert_eq!(ok.body, body, "the payload the peer executes is the payload that was signed");
+
+        // a signed POST to a read path is still refused: signature is authenticity, not authority
+        let sig3 = envelope_signature_v2(&secret, &id, "agent@NODE-001", "/k3/status", deadline, "POST",
+                                         &body_tag(&secret, ""));
+        let w3 = json!({"v": 2, "id": id, "from": "agent@NODE-001", "path": "/k3/status",
+                        "deadline_unix": deadline, "method": "POST", "body": "", "sig": sig3});
+        let (code, why) = check_envelope(&w3, &secret, now).unwrap_err();
+        assert_eq!(code, 400);
+        assert!(why.contains("write allowlist"), "the refusal must name the list it checked: {why}");
+
+        // editing the payload invalidates the envelope, because the body tag is inside the canonical string
+        let mut tampered_body = w2.clone();
+        tampered_body["body"] = json!("{\"reason\":\"exfiltrate\"}");
+        assert_eq!(check_envelope(&tampered_body, &secret, now).unwrap_err().0, 401);
+
+        // a method the fabric does not sign for
+        let mut bad_method = w2.clone();
+        bad_method["method"] = json!("DELETE");
+        assert_eq!(check_envelope(&bad_method, &secret, now).unwrap_err().0, 400);
+
+        // and v1 cannot smuggle a payload or a method: it is a read by definition
+        let mut v1_smuggling = good.clone();
+        v1_smuggling["method"] = json!("POST");
+        v1_smuggling["body"] = json!("{}");
+        let ok1 = check_envelope(&v1_smuggling, &secret, now).expect("v1 still verifies as a read");
+        assert_eq!(ok1.method, "GET", "a v1 envelope cannot be upgraded to a write by adding fields");
+        assert!(ok1.body.is_empty());
     }
 
     #[test]

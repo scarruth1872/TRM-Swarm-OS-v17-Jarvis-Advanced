@@ -96,11 +96,30 @@ pub fn next_id() -> u64 {
 /// File work against a motion and the node+route that would execute it. The route is a claim the dispatcher must be
 /// able to act on, so it is required.
 pub fn file(motion_id: Option<u64>, node: &str, path: &str, filed_by: &str, basis: &str) -> Result<u64, String> {
+    file_with(motion_id, node, path, None, None, filed_by, basis)
+}
+
+/// File work that carries an instruction. `payload` is the body the owning node will execute; `method` is the verb it
+/// will be asked with. Both are recorded at file time so the item says what was asked for, not just where.
+pub fn file_with(
+    motion_id: Option<u64>,
+    node: &str,
+    path: &str,
+    payload: Option<&str>,
+    method: Option<&str>,
+    filed_by: &str,
+    basis: &str,
+) -> Result<u64, String> {
     if node.trim().is_empty() {
         return Err("work needs an owning node".into());
     }
     if !path.starts_with('/') {
         return Err("work needs the route that would do it, as an absolute path".into());
+    }
+    if let Some(m) = method {
+        if m != "GET" && m != "POST" {
+            return Err(format!("method {m:?} is not GET or POST"));
+        }
     }
     for it in items() {
         let same = it.get("node").and_then(|v| v.as_str()) == Some(node)
@@ -116,6 +135,7 @@ pub fn file(motion_id: Option<u64>, node: &str, path: &str, filed_by: &str, basi
     append(&json!({
         "id": id, "state": "FILED", "phase": "FILED", "timestamp": now(),
         "motion_id": motion_id, "node": node, "path": path,
+        "body": payload, "method": method,
         "filed_by": filed_by, "basis": basis,
     }))?;
     Ok(id)
