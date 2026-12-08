@@ -202,3 +202,36 @@ The task holds the acceptance criteria (quiesced rebuild, `duplicate ids == 0`, 
 returning 4 distinct ids, original kept as `.pre-dedupe` for rollback). It is a **blocked** card: nothing runs it until a
 human names the policy.
 
+## 6. Executed: the rebuild landed, in a quiesced window, on the owner's instruction
+
+Policy **`last`** (keep the newest append), approved by the store's owner. The window was confirmed idle first — store
+size unchanged across 15 s — then the supervisor was stopped **before** the kernel, because `swarm_supervisor.py`
+respawns it: killing the kernel alone brought it back as pid 2912 within seconds and the swap's precondition check
+refused, correctly. A kernel launched from `start_platform.bat` over SSH also died with the session, so the restart went
+through `Start-ScheduledTask TRM-Swarm-Supervisor`, which lives in its own session.
+
+| | before | after |
+|---|---|---|
+| `.turbovec` served by the kernel | 243,611 rows · 60,592,008 B | **242,812 rows · 60,149,501 B** |
+| `.tercode` | 207,669 rows · 49,798,830 B | **206,870 rows · 49,398,845 B** |
+| duplicate ids | 275 (799 surplus rows) | **0** |
+| query `duplicate ids in the store` | 17 distinct of 20 | **20 distinct of 20** |
+| query `k3 shard append trits…` | 18 distinct of 20 | **20 distinct of 20** |
+| query `build the kernel with cargo` | 19 distinct of 20 | **20 distinct of 20** |
+
+Verified after the swap by re-parsing both live stores (`rows == unique == 242,812/206,870`, `duplicate ids 0`,
+`self_consistent True`), by the kernel's own `/k3/retrieve` reporting `store.vectors 242,812`, and by the three
+acceptance queries above. Originals are kept as `swarm_v2_nand_fabric.{turbovec,tercode}.pre-dedupe`; rollback is a
+rename back after stopping the supervisor.
+
+**The restart also fixed the tailnet outage that caused five platform motions.** The kernel now listens on
+`127.0.0.1` **and** `100.123.215.119` because the supervisor applied `TRM_PEER_BIND`/`TRM_BIND_HOST_2`; direct launches
+bound loopback only, which is why the fabric saw NODE-004 as down while its own `curl` answered `status: HEALTHY`.
+`/fabric/scorecard` re-measured 32 checks, `UNREACHABLE 0`, `0 disagreements`; motions `#1029–#1032` were sealed
+against that measurement. `#1024` and `#1034` stay open: both ask who owns the peer's findings, which its own loop does.
+
+**Two caveats that outlive this rebuild.** `last` is evidence-supported, not proven — within-era agreement was 0.91, so
+the copies were not deterministic re-encodes and an earlier build embedded by a *different encoder* would need dropping
+wholesale rather than resolving id by id. And `.tercode` is a 03:02 snapshot while `.turbovec` was live until 09:29, so
+the two stores now differ by ~36k rows; if `.tercode` is meant to mirror the corpus, it needs the ingest run again.
+
