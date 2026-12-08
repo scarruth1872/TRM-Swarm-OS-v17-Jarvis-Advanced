@@ -662,6 +662,10 @@ arm("39 work ledger: filed work, owner-only report, a dispatch is not execution"
     and c_foreign == 403          # a node vouching for another node's work is refused
     and c_noev == 400             # "executed" with no evidence is refused
     and c_disp in (200, 404, 502, 503) and disp.get("recorded") is True
+    # The peer's answer is one of the transport's named classes - a signed execution, a signed refusal, or an
+    # unreachable peer. None of them is the item's state: a dispatch is not execution.
+    and disp.get("status") in ("EXECUTED_VERIFIED", "REFUSED_VERIFIED", "ANSWERED_VERIFIED",
+                               "REPLY_UNVERIFIED", "UNREACHABLE", "UNKNOWN_NODE", "NO_SECRET")
     and item1.get("state") == "DISPATCHED",   # the peer answered; the work is not claimed as done
     f"tasks={c_tasks} canned={'COORD-TASK' in raw_tasks} filed={c_file} id={wid} "
     f"foreign={c_foreign} no_evidence={c_noev} dispatch={c_disp}/{disp.get('status')} state={item1.get('state')}")

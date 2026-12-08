@@ -180,7 +180,7 @@ authenticity, not authority — a signed `POST` to a read path is refused `400` 
 | `#2 NODE-004 /autonomy/tick` | peer executed the tick | **`EXECUTED_VERIFIED`**, transport `200`, **4.51 s**, `method POST`, `executed_here true`, reply `resp_v 2` |
 | peer's own loop afterwards | `ticks_recorded 3264 → 3265`, `last_tick_iso 23:26:47Z`, body `action: recorded`, `findings: 2` | the work ran on that machine |
 | `#3 NODE-004 /k3/status` as a signed `POST` | refused by the peer | **`REFUSED_VERIFIED`**, transport **400**, `why: path /k3/status is not in the write allowlist ["/autonomy/tick"]` |
-| `#1` (dispatched before the signing work) | refused, reply unsigned | `REPLY_UNVERIFIED` — kept as recorded, not retro-fitted |
+| `#1` (first dispatched under v1) | its first row is `REPLY_UNVERIFIED` with the peer's refusal text; the same item was dispatched again after v2 and its **newest** row is `EXECUTED_VERIFIED` | both rows are kept — the ledger folds to the latest and never rewrites the earlier one |
 
 The ledger stayed at `{DISPATCHED 3, EXECUTED 0}` throughout. That is the invariant working: a dispatcher can record
 what the peer answered and cannot close the item. `EXECUTED` requires a report from the **owning** node with evidence,
