@@ -175,3 +175,30 @@ The engine's own corpus is a third population again: `/k3/status` reports
 `source: swarm_v2_artifacts/kernel_knowledge_index.json`, **199,218 documents**, state `warming` — neither the 207,364
 stored rows nor the 206,739 distinct ids. So three counts describe one corpus, and no two agree.
 
+## 5. The de-duplicating rebuild (task `t_81723822`, blocked on the owner)
+
+`tools/dedupe_store_rebuild.py` collapses duplicate ids into a **new** file, never in place, and refuses to run without a
+named approver. It was proven under `--conflict-policy last` (16.99 s): 207,669 rows -> 206,870, `self_consistent True`,
+header FNV recomputed and matching, `sampled 301 · identical 301 · problems []`.
+
+Two things it established that matter more than the rebuild itself:
+
+1. **The store grew while it was being audited** — 207,364 rows / 49,721,774 B / FNV `0xbfd7290e…` at the first audit,
+   207,669 / 49,798,830 B / `0xe743de62…` twenty-five minutes later. Every count in this document is a snapshot, and a
+   real rebuild needs the writing kernel quiesced, because a candidate taken from a moving store is a candidate of a
+   different store.
+2. **The duplicates are not all duplicates.** 217 surplus rows are byte-identical copies (safe to collapse); **582 are
+   not** — one document id naming two different vectors, median agreement 0.755 (+0.25 over chance), i.e. the chunk was
+   re-embedded rather than re-encoded. Collapsing those means choosing which embedding survives, which is the store
+   owner's decision, so the tool's default is `refuse` and it says exactly why:
+
+```
+refusing: 582 duplicate rows carry DIFFERENT bytes than their first copy, i.e. one document id names more than
+one vector. Collapsing those silently picks a vector. Name a policy (--conflict-policy first|last) in the rebuild
+record, or resolve those ids first.
+```
+
+The task holds the acceptance criteria (quiesced rebuild, `duplicate ids == 0`, a query that used to return 4 copies
+returning 4 distinct ids, original kept as `.pre-dedupe` for rollback). It is a **blocked** card: nothing runs it until a
+human names the policy.
+
