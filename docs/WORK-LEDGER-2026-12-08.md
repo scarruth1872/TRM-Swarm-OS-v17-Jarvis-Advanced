@@ -316,7 +316,7 @@ the owner's. That was the whole point of refusing to let the dispatcher close it
 
 ### 9.4 The fold stopped burying an execution
 
-Measured on the live ledger (`/council/work`, rows in `data/work_items.jsonl`): item `#7` reached **`EXECUTED`** (the owner reported it) while its only dispatch answer read
+Measured on the live ledger (`/council/work`; rows in `data/work_items.jsonl`, folded by `trm_uefi_kernel/host_council_server/src/work_ledger.rs::fold_rows`): item `#7` reached **`EXECUTED`** (the owner reported it) while its only dispatch answer read
 `REPLY_UNVERIFIED` — the peer had answered before it was ready. The fold keeps the last try's answer, which is honest
 about the last try and misleading about the item, because an earlier successful row is still in the history.
 
