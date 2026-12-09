@@ -50,7 +50,10 @@ pub const ALLOWED_PREFIXES: &[&str] = &[
 /// need is how a read channel quietly becomes a remote shell. `/autonomy/tick` is here because it is the one route whose
 /// whole meaning is "run your own loop now" - the peer acts on itself, on its own data, and reports its own receipt.
 /// A write is only reachable inside a signed v2 envelope; there is no unauthenticated write path.
-pub const ALLOWED_WRITE_PREFIXES: &[&str] = &["/autonomy/tick"];
+/// `/council/work/report` is here so the node that EXECUTED work can file the report that closes it: the dispatcher may
+/// not close its own item, so the owner needs a way to say so. The route itself still refuses a report that does not
+/// name the item's owner.
+pub const ALLOWED_WRITE_PREFIXES: &[&str] = &["/autonomy/tick", "/council/work/report"];
 
 #[derive(Debug, Clone)]
 pub struct Peer {
@@ -580,11 +583,27 @@ fn journal_path() -> String {
 /// participant in it, not an operator outside it.
 fn journal_append(row: Value) {
     let line = format!("{row}\n");
-    let _ = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(journal_path())
-        .and_then(|mut f| f.write_all(line.as_bytes()));
+    let path = journal_path();
+    // Never discard a journal write silently. Measured 2026-12-08 on NODE-004: its tree had no `data/` directory, so
+    // every `let _ = open(...)` failed and that node had recorded NO fabric action at all while answering normally -
+    // a node whose journal is empty looks exactly like a node with nothing to report. Create the parent once, then say
+    // so on stderr if the write still fails; an unwritable journal is a fault, not a quiet success.
+    let write = |p: &str| {
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(p)
+            .and_then(|mut f| f.write_all(line.as_bytes()))
+    };
+    if write(&path).is_ok() {
+        return;
+    }
+    if let Some(parent) = std::path::Path::new(&path).parent() {
+        if std::fs::create_dir_all(parent).is_ok() && write(&path).is_ok() {
+            return;
+        }
+    }
+    eprintln!("FABRIC JOURNAL UNWRITABLE: {path} — the action happened but is not on disk");
 }
 
 /// `POST /fabric/inbound` - verify an envelope, then execute it locally and sign the answer.
@@ -626,7 +645,20 @@ pub fn inbound(env: &Value) -> (Value, u16) {
     } else {
         vec![]
     };
-    let (code, body) = match request_once("127.0.0.1", &checked.method, &path, &token(), &checked.body, &extra) {
+    // A report speaks for the signer, never for a name it typed. Without this, the write allowlist would let any peer
+    // close any node's work by writing that node's id into `by` - the signature proves who sent the envelope, and that
+    // is the only identity the ledger may hear.
+    let mut exec_body = checked.body.clone();
+    if checked.method == "POST" && path == "/council/work/report" {
+        if let Ok(mut v) = serde_json::from_str::<Value>(&exec_body) {
+            let sender = from.rsplit('@').next().unwrap_or("").to_string();
+            if let Some(m) = v.as_object_mut() {
+                m.insert("by".into(), json!(sender));
+            }
+            exec_body = v.to_string();
+        }
+    }
+    let (code, body) = match request_once("127.0.0.1", &checked.method, &path, &token(), &exec_body, &extra) {
         Ok(x) => x,
         Err(e) => (0u16, json!({"error": e}).to_string()),
     };
@@ -636,6 +668,35 @@ pub fn inbound(env: &Value) -> (Value, u16) {
         "kind": "inbound_executed", "at": now, "id": id, "from": from, "path": path,
         "method": checked.method, "status_code": code, "latency_us": latency_us, "executed_here": true,
     }));
+
+    // A signed write may carry `work_id` + `report_to`. When it does, this node just did someone's work and must say so
+    // to the node that filed it - with what it measured, not with what the dispatcher hoped. On its own thread, so the
+    // peer's answer never waits on a callback. A report carries `id`, not `work_id`, so this cannot recurse.
+    if checked.method == "POST" && code == 200 {
+        if let Ok(v) = serde_json::from_str::<Value>(&exec_body) {
+            if let (Some(wid), Some(to)) = (
+                v.get("work_id").and_then(|x| x.as_u64()),
+                v.get("report_to").and_then(|x| x.as_str()),
+            ) {
+                let ev = json!({
+                    "route": path, "status_code": code, "latency_us": latency_us,
+                    "reply": parsed.clone(), "reported_by_node": self_id(),
+                    "basis": "measured on the node that executed the work, from the route's own answer",
+                });
+                let to = to.to_string();
+                let me = self_id();
+                std::thread::spawn(move || {
+                    let (v, _c) = report_back(&to, wid, ev, &format!("agent@{me}"));
+                    journal_append(json!({
+                        "kind": "report_back", "at": now_unix(), "to": to, "work_id": wid,
+                        "status": v.get("status").cloned().unwrap_or(Value::Null),
+                        "transport_code": v.get("status_code").cloned().unwrap_or(Value::Null),
+                    }));
+                });
+            }
+        }
+    }
+
     let reply = json!({
         "status": if code == 200 { "ANSWERED" } else { "EXECUTED_NON_200" },
         "id": id.clone(),
@@ -670,6 +731,20 @@ pub fn sign_envelope(from: &str, path: &str, method: &str, payload: &str) -> Res
         "v": 2, "id": id, "from": from, "path": path, "deadline_unix": deadline,
         "method": method, "body": payload, "body_tag": tag, "sig": sig,
     }))
+}
+
+/// Close the loop: the node that executed the work reports it to the node that filed it, with the evidence it measured
+/// itself. This is the only way an item becomes `EXECUTED` - the dispatcher records what the peer answered and stops
+/// there, because a ledger that a dispatcher can close is a ledger that lies.
+pub fn report_back(target: &str, work_id: u64, evidence: Value, from: &str) -> (Value, u16) {
+    let body = json!({
+        "id": work_id,
+        "executed": true,
+        "by": self_id(),
+        "evidence": evidence,
+    })
+    .to_string();
+    send_v2(target, "/council/work/report", "POST", &body, from)
 }
 
 /// `POST /fabric/send` - sign an envelope, POST it to a peer's /fabric/inbound, verify the peer's reply signature.

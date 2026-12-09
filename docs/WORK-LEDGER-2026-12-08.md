@@ -262,3 +262,54 @@ new unit tests pin the narrowing and keep a true positive: `a_declaration_named_
 
 **Limit, unchanged and disclosed where the code lives:** DDR still has no rules for Rust-shaped dangers
 (`Command::new`, `std::fs` writes). This fix narrows a Python-shaped rule; it does not add Rust coverage.
+
+---
+
+## 9. G371 — the owner closes its own work
+
+§7 left every item at `DISPATCHED` and said why: `EXECUTED` may only be set by the owning node, and the peer had no way
+to say it. That leg is built.
+
+### 9.1 The loop, measured
+
+A work item naming a write route now travels with `work_id` and `report_to` **inside the signature**. After the peer
+executes it, the peer signs a report of its own and posts it to `/council/work/report` on the node that filed the item —
+on its own thread, so the peer's answer never waits on a callback.
+
+| step | measurement |
+|---|---|
+| dispatch `#2 NODE-004 → /autonomy/tick` | `EXECUTED_VERIFIED`, transport 200, **4.56 s** |
+| the peer's own report arrives | `inbound_executed /council/work/report POST code 200` from **`agent@NODE-004`**, 5 s later |
+| the item afterwards | **`state: EXECUTED`**, `reported_by: NODE-004` |
+| its evidence | `latency_us 4,509,908`, `reply.at_iso 2026-12-08T23:51:08Z`, `reply.action recorded`, `findings[]` — measured on that node, not here |
+| a second report for the same item | `ALREADY_EXECUTED`, `appended: false` |
+| rows for item 2 in `data/work_items.jsonl` | **exactly one** `EXECUTED` row, `reported_by NODE-004` |
+
+The ledger moved from `{DISPATCHED 3, EXECUTED 0}` to `EXECUTED` on the item the peer actually ran, and the pass word is
+the owner's. That was the whole point of refusing to let the dispatcher close it in §7.
+
+### 9.2 Two defects found while building it
+
+1. **A report could speak for any node.** The report body carried `by`, and the route trusted it — so any peer holding
+   the federation secret could close another node's work by typing that node's id. `inbound` now rewrites `by` to the
+   **signer's** identity, taken from the envelope's `from`, before the route runs (`trm_uefi_kernel/host_council_server/src/fabric_dispatch.rs`, `inbound`). Measured by arm 41 (`tools/e2e_platform_test.py`): a signed report
+   claiming `by: NODE-004` while sent by `agent:hermes@NODE-001` is refused `403` naming `NODE-001`, and the same
+   report sent unsigned is `403` too.
+2. **NODE-004 had never journalled a thing.** Its tree has no `data/` directory, so every `let _ = open(...)` in
+   `journal_append` failed and the error was discarded: a node answering normally while recording nothing, which reads
+   exactly like a node with nothing to report. `journal_append` now creates the parent directory, retries once, and
+   **prints** `FABRIC JOURNAL UNWRITABLE` if it still cannot write. The peer's earlier fabric history is genuinely
+   absent — that is a loss, not a gap to backfill.
+
+### 9.3 What is still not settled
+
+- **One route.** The peer may be asked for `/autonomy/tick` and may report to `/council/work/report`. Nothing else.
+- **No retry.** If the report is lost in flight the item stays `DISPATCHED`; the owner can re-report (idempotent) but
+  nothing re-drives it automatically.
+- **Trust in the report's content.** The evidence object is the peer's word, signed by it. This platform does not
+  re-derive a tick from another node's receipt.
+- **Attribution is a claim, not proof.** The federation secret is **one shared key**, so a node can set the
+  envelope's `from` to another node's id and the signature still verifies. Rebinding `by` to `from` removes the
+  second, easier place to spoof and leaves the claim in exactly one field — it does not make the claim
+  cryptographic. Per-node keys (each node signs with its own, the receiver verifies against that node's public
+  key) are what would. Filed as a card rather than described as done.

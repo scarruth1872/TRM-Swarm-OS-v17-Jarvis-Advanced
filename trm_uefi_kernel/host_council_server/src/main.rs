@@ -8980,14 +8980,26 @@ fn handle_request(mut request: tiny_http::Request, state: &Arc<Mutex<CouncilStat
                         // A work item naming a write path travels as a signed v2 envelope with the method and payload
                         // inside the signature; everything else stays a read. The class the transport returns is the
                         // peer's answer - EXECUTED_VERIFIED only when the peer signed a 200 for a POST it ran.
-                        let payload = match item.get("body") {
-                            Some(serde_json::Value::String(s)) => s.clone(),
-                            Some(v) => v.to_string(),
-                            None => "{}".to_string(),
-                        };
                         let is_write = fabric_dispatch::ALLOWED_WRITE_PREFIXES
                             .iter()
                             .any(|p| path.starts_with(p));
+                        // The work id and the node to report back to travel INSIDE the signature, so the owner can close
+                        // this exact item with a report of its own. Never injected into a report item: that would ask the
+                        // receiver to report on the act of reporting.
+                        let mut payload_obj = match item.get("body") {
+                            Some(serde_json::Value::String(s)) => {
+                                serde_json::from_str::<serde_json::Value>(s).unwrap_or(json!({ "value": s }))
+                            }
+                            Some(v) => v.clone(),
+                            None => json!({}),
+                        };
+                        if is_write && path != "/council/work/report" {
+                            if let Some(m) = payload_obj.as_object_mut() {
+                                m.insert("work_id".into(), json!(id));
+                                m.insert("report_to".into(), json!(fabric_dispatch::self_id()));
+                            }
+                        }
+                        let payload = payload_obj.to_string();
                         // The item may declare its own verb; otherwise the path decides. A declared POST on a read path
                         // is allowed to travel precisely so the peer can refuse it and say why - signature is
                         // authenticity, not authority, and that refusal must be observable rather than prevented here.

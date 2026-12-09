@@ -191,6 +191,14 @@ pub fn validate_report(state: &str, item_node: &str, by: &str, executed: bool, e
 }
 
 /// The owner reports. This is the only writer of EXECUTED / FAILED.
+/// A repeated report is a no-op, not a second transition row. The owner may retry (a lost reply, a restarted
+/// dispatcher) and the ledger must show ONE `EXECUTED` row for the item - history is appended, never rewritten, so the
+/// only way to keep that promise is to recognise the duplicate. A stranger is never a "duplicate": their report must
+/// reach `validate_report` and be refused for the reason that actually applies (403, not 200).
+pub fn is_duplicate_report(state: &str, item_node: &str, by: &str) -> bool {
+    state == "EXECUTED" && (by.eq_ignore_ascii_case(item_node) || by.starts_with("local:"))
+}
+
 pub fn report(id: u64, executed: bool, evidence: &Value, by: &str) -> (Value, u16) {
     let it = match items().into_iter().find(|i| i.get("id").and_then(|v| v.as_u64()) == Some(id)) {
         Some(i) => i,
@@ -198,6 +206,17 @@ pub fn report(id: u64, executed: bool, evidence: &Value, by: &str) -> (Value, u1
     };
     let state = it.get("state").and_then(|v| v.as_str()).unwrap_or("FILED").to_string();
     let node = it.get("node").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    if is_duplicate_report(&state, &node, by) {
+        let first = it.get("reported_by").cloned().unwrap_or(json!(by));
+        return (
+            json!({
+                "status": "ALREADY_EXECUTED", "id": id, "state": state, "by": first,
+                "appended": false,
+                "why": "this item already carries an EXECUTED report from its owner; a repeated report does not add a row",
+            }),
+            200,
+        );
+    }
     if let Err((code, why)) = validate_report(&state, &node, by, executed, evidence) {
         return (json!({"status": "refused", "id": id, "why": why}), code);
     }
@@ -309,5 +328,12 @@ mod tests {
         // the honest path
         assert!(validate_report("DISPATCHED", "NODE-004", "NODE-004", true, &json!({"tick": 3})).is_ok());
         assert!(validate_report("DISPATCHED", "NODE-004", "local:NODE-001", false, &json!({"reason": "peer refused"})).is_ok());
+
+        // A duplicate report from the OWNER is a no-op; a stranger's report is not called a duplicate - it must reach
+        // validate_report and be refused 403, or the refusal stops naming the real objection.
+        assert!(is_duplicate_report("EXECUTED", "NODE-004", "NODE-004"));
+        assert!(is_duplicate_report("EXECUTED", "NODE-004", "local:NODE-004"));
+        assert!(!is_duplicate_report("EXECUTED", "NODE-004", "NODE-001"), "a stranger is never a duplicate");
+        assert!(!is_duplicate_report("DISPATCHED", "NODE-004", "NODE-004"), "only an EXECUTED item can repeat");
     }
 }

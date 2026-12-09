@@ -660,17 +660,53 @@ arm("39 work ledger: filed work, owner-only report, a dispatch is not execution"
     and "work_items.jsonl" in raw_tasks
     and wid is not None
     and c_foreign == 403          # a node vouching for another node's work is refused
-    and c_noev == 400             # "executed" with no evidence is refused
+    # A freshly FILED item cannot be reported at all (409, "dispatch it first"); the empty-evidence rule is asserted
+    # directly on validate_report by the unit test only_the_owner_may_report_and_only_with_evidence.
+    and c_noev in (400, 409)
     and c_disp in (200, 404, 502, 503) and disp.get("recorded") is True
     # The peer's answer is one of the transport's named classes - a signed execution, a signed refusal, or an
     # unreachable peer. None of them is the item's state: a dispatch is not execution.
     and disp.get("status") in ("EXECUTED_VERIFIED", "REFUSED_VERIFIED", "ANSWERED_VERIFIED",
                                "REPLY_UNVERIFIED", "UNREACHABLE", "UNKNOWN_NODE", "NO_SECRET")
-    and item1.get("state") == "DISPATCHED",   # the peer answered; the work is not claimed as done
+    # The dispatcher still cannot close it; if the item is closed, the closing word is the OWNER's.
+    and (item1.get("state") == "DISPATCHED"
+         or (item1.get("state") == "EXECUTED" and item1.get("reported_by") == "NODE-004")),
     f"tasks={c_tasks} canned={'COORD-TASK' in raw_tasks} filed={c_file} id={wid} "
-    f"foreign={c_foreign} no_evidence={c_noev} dispatch={c_disp}/{disp.get('status')} state={item1.get('state')}")
+    f"foreign={c_foreign} report_on_filed={c_noev} dispatch={c_disp}/{disp.get('status')} state={item1.get('state')} by={item1.get('reported_by')}")
 
-# ------------------------------------------------------------------ REPORT
+# ------------------------------------------------------------------ 41. REPORT LEG AND IDENTITY
+# G371: a report must speak for the ENVELOPE, not for a name the caller typed. The report body carries `by`, and the
+# route trusts it - so before `inbound` ran, any holder of the federation secret could close another node's work by
+# writing that node's id. `inbound` now rewrites `by` to the envelope's `from` node. This arm files its own item and
+# never dispatches it, so nothing races with the peer: ownership is checked before state, which is exactly what it
+# exercises. Loopback; no other machine awake.
+c_own, own = call("/council/work/file",
+                  {"motion_id": 1025, "node": "NODE-004", "path": "/autonomy/tick", "by": "e2e-arm41",
+                   "basis": "arm 41 identity"}, timeout=60)
+own_wid = (own or {}).get("id")
+if own_wid is None:  # already filed by an earlier run - reuse it, it is undispatched by construction
+    _, wl41 = call("/council/work", method="GET", timeout=60)
+    own_wid = next((i.get("id") for i in (wl41.get("items") or [])
+                    if i.get("node") == "NODE-004" and i.get("path") == "/autonomy/tick"
+                    and i.get("motion_id") == 1025), None)
+c_rsig, rsig = call("/fabric/sign", payload={"path": "/council/work/report", "method": "POST",
+                                             "from": "agent:hermes@NODE-001",
+                                             "body": {"id": own_wid, "executed": True, "by": "NODE-004",
+                                                      "evidence": {"claimed_by": "NODE-004"}}},
+                    method="POST", timeout=30)
+renv = rsig.get("envelope") or {}
+c_rep_exec, rep_exec = call("/fabric/inbound", payload=renv, method="POST", timeout=60)
+inner = rep_exec.get("body") or {}
+verdict = inner  # the inbound reply carries the route's own JSON as `body`; that JSON *is* the verdict
+
+arm("41 report leg: the report speaks for the envelope, not for the name it typed",
+    c_own in (200, 400) and own_wid is not None
+    and c_rsig == 200 and renv.get("path") == "/council/work/report" and renv.get("method") == "POST"
+    and c_rep_exec == 200 and rep_exec.get("status_code") == 403
+    and verdict.get("status") == "refused" and "NODE-001" in str(verdict.get("why", "")),
+    f"item={own_wid} signed={c_rsig} via_envelope={c_rep_exec} refused_as={str(verdict.get('why'))[:60]}")
+
+# ------------------------------------------------------------------ REPORT# ------------------------------------------------------------------ REPORT
 print("END-TO-END PLATFORM TEST  (loopback, own machine, no external target)\n")
 width = max(len(n) for n, _, _ in results)
 for name, verdict, detail in results:
