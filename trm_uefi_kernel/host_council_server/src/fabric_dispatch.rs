@@ -607,14 +607,99 @@ fn journal_append(row: Value) {
 }
 
 /// `POST /fabric/inbound` - verify an envelope, then execute it locally and sign the answer.
+/// Which key an inbound envelope must verify under.
+///
+/// A single shared secret makes "who sent this" a claim: every holder can sign as any node, so the ledger can only
+/// repeat what the envelope typed. A per-node key makes it a fact. The rule is deliberately fail-closed per node:
+/// once a key is registered for `NODE-004`, a shared-secret signature claiming to be `NODE-004` is NOT accepted -
+/// accepting it would make the registered key decorative.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum KeyChoice {
+    PerNode,
+    LegacyShared,
+    RefuseNoSender,
+}
+
+pub fn key_choice(claimed_node: Option<&str>, node_key_present: bool) -> KeyChoice {
+    match (claimed_node, node_key_present) {
+        (None, _) => KeyChoice::RefuseNoSender,
+        (Some(_), true) => KeyChoice::PerNode,
+        (Some(_), false) => KeyChoice::LegacyShared,
+    }
+}
+
+/// "agent@NODE-004" / "agent:hermes@NODE-001" -> the node id. The part before '@' is who inside the node; the part
+/// after is the node. An envelope that names no node cannot be attributed and is refused rather than defaulted.
+pub fn sender_node(from: &str) -> Option<String> {
+    if !from.contains('@') {
+        return None; // "agent" alone names no node; the shape is 'agent@NODE-ID'
+    }
+    let node = from.rsplit('@').next().unwrap_or("").trim();
+    if node.is_empty() || !node.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return None;
+    }
+    Some(node.to_string())
+}
+
+fn node_secret_env_name(node: &str) -> String {
+    let mut s = String::from("TRM_FED_SECRET_");
+    for c in node.chars() {
+        s.push(if c.is_ascii_alphanumeric() { c.to_ascii_uppercase() } else { '_' });
+    }
+    s
+}
+
+/// The key registered FOR a node, if any. Env first (so a node can be migrated without touching a file), then
+/// `config/federation_keys.json` as `{"NODE-004": "<secret>"}`. Absent means "not migrated", never "trust everything".
+pub fn node_secret(node: &str) -> Option<String> {
+    if let Ok(v) = std::env::var(node_secret_env_name(node)) {
+        let t = v.trim();
+        if !t.is_empty() {
+            return Some(t.to_string());
+        }
+    }
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/config/federation_keys.json");
+    let bytes = std::fs::read(path).ok()?;
+    let v: Value = serde_json::from_slice(&bytes).ok()?;
+    v.get(node).and_then(|x| x.as_str()).map(|x| x.trim().to_string()).filter(|x| !x.is_empty())
+}
+
+/// Verify an envelope under the key its CLAIMED node is registered with, falling back to the shared secret only for
+/// nodes that have not been migrated. Returns the class that actually verified, so callers can label the row instead
+/// of implying attribution the cryptography did not provide.
+pub fn verify_envelope(env: &Value, now: u64) -> Result<(Checked, String), (u16, String)> {
+    let from = env.get("from").and_then(|x| x.as_str()).unwrap_or("");
+    let claimed = sender_node(from);
+    let per_node = claimed.as_deref().and_then(node_secret);
+    match key_choice(claimed.as_deref(), per_node.is_some()) {
+        KeyChoice::RefuseNoSender => Err((400, "envelope names no sender node (from must be 'agent@NODE-ID')".into())),
+        KeyChoice::PerNode => {
+            let node = claimed.unwrap_or_default();
+            let key = per_node.unwrap_or_default();
+            match check_envelope(env, &key, now) {
+                Ok(c) => Ok((c, format!("per_node:{node}"))),
+                Err((code, why)) => Err((
+                    code,
+                    format!("{why}; a per-node key is registered for {node}, so a shared-secret signature is not accepted for it"),
+                )),
+            }
+        }
+        KeyChoice::LegacyShared => {
+            let shared = crate::fabric_crypto::federation_secret()
+                .map_err(|e| (503u16, format!("NO_SECRET: {e}")))?;
+            check_envelope(env, &shared, now).map(|c| (c, "legacy_shared".to_string()))
+        }
+    }
+}
+
 pub fn inbound(env: &Value) -> (Value, u16) {
     let secret = match crate::fabric_crypto::federation_secret() {
         Ok(s) => s,
         Err(e) => return (json!({"status": "NO_SECRET", "detail": e}), 503),
     };
     let now = now_unix();
-    let checked = match check_envelope(env, &secret, now) {
-        Ok(c) => c,
+    let (checked, sig_class) = match verify_envelope(env, now) {
+        Ok((c, class)) => (c, class),
         Err((code, why)) => {
             journal_append(json!({
                 "kind": "inbound_refused", "at": now, "code": code, "why": why,
@@ -667,6 +752,7 @@ pub fn inbound(env: &Value) -> (Value, u16) {
     journal_append(json!({
         "kind": "inbound_executed", "at": now, "id": id, "from": from, "path": path,
         "method": checked.method, "status_code": code, "latency_us": latency_us, "executed_here": true,
+        "sig_class": sig_class,
     }));
 
     // A signed write may carry `work_id` + `report_to`. When it does, this node just did someone's work and must say so
@@ -705,6 +791,9 @@ pub fn inbound(env: &Value) -> (Value, u16) {
         "executed_here": true,
         "status_code": code,
         "latency_us": latency_us,
+        // Which key this envelope verified under, named rather than implied: `per_node:NODE-004` is attribution,
+        // `legacy_shared` means the sender is authenticated as "some holder of the shared secret" and nothing more.
+        "sig_class": sig_class.clone(),
         "body": parsed,
         "basis": "signature verified against the federation secret, deadline enforced, id single-use; the path ran \
                   on this node with the method and payload that were signed, and the whole reply is signed, so a \
@@ -1729,5 +1818,30 @@ mod tests {
         let up = sc("k3.retrieve", "NODE-004", "ANSWERED");
         let events = diff_scorecards(&down, &up);
         assert!(events.iter().any(|e| e["kind"] == json!("answer_gained")));
+    }
+}
+
+#[cfg(test)]
+mod key_choice_tests {
+    use super::*;
+
+    #[test]
+    fn a_registered_key_makes_the_shared_secret_unusable_for_that_node() {
+        assert_eq!(key_choice(Some("NODE-004"), true), KeyChoice::PerNode);
+    }
+
+    #[test]
+    fn an_unmigrated_node_still_works_and_says_it_is_legacy() {
+        assert_eq!(key_choice(Some("NODE-009"), false), KeyChoice::LegacyShared);
+    }
+
+    #[test]
+    fn an_envelope_with_no_sender_node_is_refused_not_defaulted() {
+        assert_eq!(key_choice(None, false), KeyChoice::RefuseNoSender);
+        assert_eq!(key_choice(None, true), KeyChoice::RefuseNoSender);
+        assert_eq!(sender_node("agent@"), None);
+        assert_eq!(sender_node("agent"), None);
+        assert_eq!(sender_node("agent@NODE-004"), Some("NODE-004".to_string()));
+        assert_eq!(sender_node("agent:hermes@NODE-001"), Some("NODE-001".to_string()));
     }
 }

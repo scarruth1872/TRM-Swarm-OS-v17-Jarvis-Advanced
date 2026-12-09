@@ -387,3 +387,38 @@ so no existing series changes meaning, and the effective-clock value sits beside
 The rails half is unchanged and still says so: `v_core_svi2: null`, `phi_v_basis: "wmi_current_voltage (no third-party
 feed)"` - HWiNFO64 is running, but `TRM_HWINFO_CSV` is unset and its CSV logging was never configured, so
 `voltage::hwinfo_csv_path()` (`voltage.rs:891`) finds nothing.
+
+### 9.7 Per-node keys: attribution stops being a claim
+
+One shared HMAC secret authenticates every node, so "NODE-004 reported this" meant "some holder of the shared secret
+said so". `fabric_dispatch::verify_envelope` now resolves a key **per claimed sender** and refuses to fall back:
+
+| step | rule |
+|---|---|
+| resolve | `TRM_FED_SECRET_<NODE>` env, else `trm_uefi_kernel/host_council_server/config/federation_keys.json` `{"NODE-004": "<secret>"}` |
+| registered | only that node's key verifies it; a shared-secret signature claiming that node is **refused** |
+| not registered | the shared secret still works, and the reply says `sig_class: "legacy_shared"` |
+| no node in `from` | `400`, refused - never defaulted |
+
+Measured through `POST /fabric/inbound` on the rebuilt kernel, with a throwaway node registered and then removed:
+
+| envelope | result |
+|---|---|
+| `agent@NODE-099` signed with NODE-099's registered key | `200 ANSWERED`, `sig_class: per_node:NODE-099` |
+| `agent@NODE-099` signed with the SHARED secret | `401 REFUSED` |
+| `agent@NODE-004` signed with the shared secret (not migrated) | `200 ANSWERED`, `sig_class: legacy_shared` |
+| `from: "agent"` (no node) | `400 REFUSED` |
+| NODE-099 after its key file was deleted, signing with the old key | `401 REFUSED` |
+| NODE-099 after deletion, signing with the shared secret | `200`, `sig_class: legacy_shared` |
+
+The last two rows are the important ones: the keyring is read per call, not cached at boot, so removing a registration
+takes effect immediately - **and that is also the limit**: deleting the file silently downgrades a migrated node to
+`legacy_shared` rather than failing closed at the node level. File access is local-admin on the platform, but a
+`require_per_node` pin would be the stronger form and is not implemented.
+
+Reply signing is unchanged: replies and refusals still verify under the shared secret, so the sender's view of a reply
+does not yet distinguish a per-node-signed answer from a legacy one. Requests are attributable; answers are
+authenticated but not attributable. That asymmetry is stated rather than papered over.
+
+Nothing is migrated yet: NODE-004 still signs with the shared secret, which is why every live row reads
+`legacy_shared`. Rolling it over means giving that node its key and deploying one release to both ends together.
