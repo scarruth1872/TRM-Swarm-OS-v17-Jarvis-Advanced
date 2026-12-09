@@ -348,3 +348,42 @@ The spaced form still blocked, which is why the change looked correct: the hole 
 the rebuilt kernel: the two bypass forms return `blocked: true, dangerous_execution_primitive`, and `re.compile` /
 `a::compile` / `x = 1 + 2` stay open. Gate test still passes: 15 attacks, >=14 caught, 0 benign flags, 0 own-source
 hits.
+
+### 9.6 The CPU is the model, and its operating point was being read as "no signal"
+
+The 584-agent bitboard runs on the CPU, so the clock term in Phi_V is not decoration - it is the operating point of
+the thing doing the work. Two sources disagree, and the platform had been resolving that disagreement the wrong way.
+
+| source | reading | what it is |
+|---|---|---|
+| WMI `CurrentClockSpeed` = `MaxClockSpeed` | **3800 MHz** | the BIOS nominal; static by construction |
+| PDH `% Processor Performance` | **105.0 %**, flat | a LEVEL, not a range: 1.05 x nominal |
+
+`voltage::probe_clock_sources` treated the counter as informative only when its RANGE moved more than 5 %, an
+inference from 2026-11-12 when the level sat at 99-100 % against a 4000 MHz nominal (ratio 1.00 - nothing to learn).
+On this machine the level is 105 %, so the cores run **3990 MHz** and a range test discards exactly the number that
+answers the question. `frequency_signal` therefore read `false` and `clock_static` read `true`: "static, therefore
+uninformative" about a clock that is 5 % off its nominal.
+
+`voltage::effective_clock_mhz(nominal, level)` now derives the operating point from the LEVEL (inside 2 % of nominal
+claims nothing), `ClockProbe` carries `effective_clock_mhz` + `effective_basis`, and `voltage_block()` in
+`trm_uefi_kernel/host_council_server/src/main.rs` publishes it beside the nominal term instead of replacing it.
+
+Measured live after rebuild and restart (`GET /aura/spectrum`, `voltage`):
+
+```
+clock_mhz               3800.0   clock_term              0.95
+clock_effective_mhz     3990.0   clock_term_effective    0.9975
+phi_v                   0.7157   phi_v_at_effective_clock 0.7515
+frequency_signal        true     perf_percent_samples    [105.0]
+basis  "wmi nominal 3800 MHz x pdh %ProcessorPerformance 105% = 3990 MHz (the counter is a level, not a range)"
+```
+
+So the dated claim "pinned 40x / 4000 MHz" was **right about the operating point and wrong about its source**: the
+machine is not pinned at 40x any more, it boosts to 3990 MHz against a 3800 nominal, and the WMI field that read 4000
+on 2026-11-12 now reads the nominal. Both numbers are published with their basis; `phi_v` keeps using the nominal term
+so no existing series changes meaning, and the effective-clock value sits beside it.
+
+The rails half is unchanged and still says so: `v_core_svi2: null`, `phi_v_basis: "wmi_current_voltage (no third-party
+feed)"` - HWiNFO64 is running, but `TRM_HWINFO_CSV` is unset and its CSV logging was never configured, so
+`voltage::hwinfo_csv_path()` (`voltage.rs:891`) finds nothing.

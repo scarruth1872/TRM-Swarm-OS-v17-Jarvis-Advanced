@@ -411,10 +411,12 @@ mod agent_charge_tests {
 fn voltage_block() -> serde_json::Value {
     let v = voltage::snapshot();
     let max = voltage::max_clock_mhz();
-    // The clock term is `v.clock_mhz / F_BASE_MHZ`. On this 3900X the ratio is pinned at 40x, so the
-    // WMI clock is 4000 == max and the term is 1.0 — a TRUE reading of a clock that does not move, not
-    // a dead sensor (G79 erratum corrected the earlier claim).
+    // The clock term is `v.clock_mhz / F_BASE_MHZ`, and `v.clock_mhz` is WMI's NOMINAL, which is static by
+    // construction. Measured 2026-12-08: nominal 3800 while the PDH counter sits flat at 105 %, i.e. the cores run
+    // ~3990 MHz. The nominal-only term therefore understates by ~5 % and says "static" about a clock that is not at
+    // its nominal at all. The probe's level-derived effective clock is published beside it, with its basis.
     let clock_static = matches!(max, Some(m) if (m - v.clock_mhz).abs() < 1.0);
+    let probe = voltage::probe_clock_sources(1);
 
     // G79: WMI's CurrentVoltage reports 1.1 V on rails that SVI2 telemetry measures at 1.26-1.30 V.
     // Because Phi_V squares the core term, the WMI figure understates it by ~1.385x. When the HWiNFO
@@ -439,6 +441,14 @@ fn voltage_block() -> serde_json::Value {
         "clock_max_mhz": max,
         "clock_static": clock_static,
         "clock_term": v.clock_mhz / voltage::F_BASE_MHZ,
+        // The nominal term above is a true statement about WMI's nominal field and nothing more. These carry the
+        // measured operating point: nominal x the PDH level, when that level is off nominal by more than 2 %.
+        "clock_effective_mhz": probe.effective_clock_mhz,
+        "clock_effective_basis": probe.effective_basis,
+        "clock_term_effective": probe.effective_clock_mhz.map(|c| c / voltage::F_BASE_MHZ),
+        "phi_v_at_effective_clock": probe.effective_clock_mhz.map(|c| voltage::phi_v_at_clock(c)),
+        "perf_percent_samples": probe.perf_percent_samples,
+        "frequency_signal": probe.frequency_signal,
         "memory_percent": v.memory_percent,
         "v_core": v_core_used,
         "v_core_wmi": v.v_core,

@@ -173,6 +173,27 @@ pub fn evaluate_directive_with_persist(input: &str, persist_arena: bool) -> Valu
     evaluate_directive_inner(input, persist_arena, false)
 }
 
+/// The kernel touches a model in TWO different ways, and the response used to report only one of them.
+/// `model_consulted` is the stage-1 ANSWER call; a stage-2 VERIFICATION on :8587 is a separate consult that can cost
+/// seconds. Measured 2026-12-08: `/agents/584/eval` returned `model_consulted:false`, `model_elapsed_ns:0` and
+/// `answer:null` while `semantic_signal.stage2_elapsed_ns` was 12,107,101,100 - both true, but a reader is told no
+/// model was involved while the response quotes 12 s of model time. This block makes both touchpoints explicit and
+/// publishes their sum, so "no model" cannot coexist with nonzero model time in the same reply.
+fn model_touchpoints(model_consulted: bool, answer_ns: u128, verify_ran: bool, verify_ns: u128) -> Value {
+    let total = answer_ns.saturating_add(verify_ns);
+    json!({
+        // named for what it is; the flat `model_consulted` above stays for the tools that already read it
+        "model_answer": { "consulted": model_consulted, "elapsed_ns": answer_ns },
+        "model_verification": {
+            "consulted": verify_ran,
+            "elapsed_ns": verify_ns,
+            "endpoint": "127.0.0.1:8587",
+        },
+        "model_time_total_ns": total,
+        "any_model_consulted": model_consulted || verify_ran,
+    })
+}
+
 fn evaluate_directive_inner(input: &str, persist_arena: bool, use_semantic: bool) -> Value {
     let t0 = Instant::now();
     let blocking = trm_uefi_kernel::ddr_scan::blocking_finding(input);
@@ -358,6 +379,12 @@ fn evaluate_directive_inner(input: &str, persist_arena: bool, use_semantic: bool
             }),
             None => json!({ "used": false }),
         },
+        "model_touchpoints": model_touchpoints(
+            model_consulted,
+            model_elapsed_ns,
+            sem.as_ref().map(|s| s.escalated_8587).unwrap_or(false),
+            sem.as_ref().map(|s| s.stage2_elapsed_ns).unwrap_or(0),
+        ),
     })
 }
 
@@ -784,5 +811,36 @@ mod tests {
         assert_eq!(res["semantic_signal"]["used"], false);
         assert_eq!(res["answer"]["kind"], "heading");
         assert!(res["answer"]["level"].as_u64().unwrap() >= 3);
+    }
+}
+
+#[cfg(test)]
+mod touchpoint_tests {
+    use super::*;
+
+    /// The live defect: a reply can say "no model" while quoting seconds of model time. Both must be visible.
+    #[test]
+    fn a_verification_alone_is_still_model_time() {
+        let v = model_touchpoints(false, 0, true, 12_107_101_100);
+        assert_eq!(v["model_answer"]["consulted"], false);
+        assert_eq!(v["model_verification"]["consulted"], true);
+        assert_eq!(v["model_time_total_ns"], 12_107_101_100u64);
+        assert_eq!(v["any_model_consulted"], true, "a stage-2 verify IS a consult");
+    }
+
+    #[test]
+    fn no_model_at_all_is_zero_everywhere() {
+        let v = model_touchpoints(false, 0, false, 0);
+        assert_eq!(v["model_time_total_ns"], 0u64);
+        assert_eq!(v["any_model_consulted"], false);
+    }
+
+    /// The other half: a real stage-1 answer is never reported with zero elapsed time.
+    #[test]
+    fn an_answer_carries_its_own_time() {
+        let v = model_touchpoints(true, 640_000_000, false, 0);
+        assert_eq!(v["model_answer"]["elapsed_ns"], 640_000_000u64);
+        assert_eq!(v["model_time_total_ns"], 640_000_000u64);
+        assert_eq!(v["any_model_consulted"], true);
     }
 }

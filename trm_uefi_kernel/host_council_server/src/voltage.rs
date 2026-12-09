@@ -593,6 +593,11 @@ pub struct ClockProbe {
     /// True only when some source shows real variation — the condition under which the clock term
     /// of Phi_V means anything.
     pub frequency_signal: bool,
+    /// Nominal clock x the PDH level, when the counter reports a level away from nominal. A flat counter is
+    /// not an uninformative one: its LEVEL is the ratio.
+    pub effective_clock_mhz: Option<f64>,
+    /// How that number was obtained, or why there is none. Never left implicit.
+    pub effective_basis: String,
     pub power_plan: PowerPlan,
     /// Why the clock term does or does not carry information, in one string, so the route answers
     /// the question instead of leaving it to the reader.
@@ -606,6 +611,23 @@ pub struct ClockProbe {
 /// Neither source tracks frequency here, so the `f_actual / 4000` term in Phi_V is 1.0 on this host
 /// by coincidence — a decorative multiplier, not a measurement. This probe exists so that statement
 /// is reproducible instead of being a docstring claim.
+/// Effective clock from a NOMINAL clock and the PDH `% Processor Performance` LEVEL.
+///
+/// The counter was written off on 2026-11-12 because it read a flat 99-100 % while WMI said 4000 == 4000, so
+/// `f_actual / f_base` was 1.0 by coincidence and nothing could be learned. That reasoning used the RANGE only.
+/// On 2026-12-08 the same counter reads a flat **105 %** against a nominal of **3800 MHz**: the processor runs
+/// ~3990 MHz - the recorded ~4 GHz - and a range test throws that away as "flat". A flat counter is not an
+/// uninformative counter: its level IS the ratio. Inside 2 % of nominal is noise; outside it is an operating point.
+pub fn effective_clock_mhz(nominal_mhz: f64, perf_percent: f64) -> Option<f64> {
+    if nominal_mhz <= 0.0 || perf_percent <= 0.0 {
+        return None;
+    }
+    if (perf_percent - 100.0).abs() <= 2.0 {
+        return None;
+    }
+    Some((nominal_mhz * perf_percent / 100.0 * 10.0).round() / 10.0)
+}
+
 pub fn probe_clock_sources(samples: usize) -> ClockProbe {
     let samples = samples.clamp(1, 10);
     let current = read_clock_mhz();
@@ -629,8 +651,32 @@ pub fn probe_clock_sources(samples: usize) -> ClockProbe {
     let perf_varies = perf_range > 5.0;
     let clock_static = matches!((current, max), (Some(c), Some(m)) if (c - m).abs() < 1.0);
     let plan = read_power_plan();
-    let frequency_signal = perf_varies && !clock_static;
-    let reason = if !perf_varies && !clock_static {
+    // The LEVEL of the counter is a ratio even when the counter is flat: 105 % of 3800 MHz is 3990 MHz.
+    let nominal = current.or(max);
+    let level = perf.last().copied();
+    let effective_clock_mhz = match (nominal, level) {
+        (Some(n), Some(p)) => effective_clock_mhz(n, p),
+        _ => None,
+    };
+    let effective_basis = match (effective_clock_mhz, nominal, level) {
+        (Some(mhz), Some(n), Some(p)) => format!(
+            "wmi nominal {n} MHz x pdh %ProcessorPerformance {p}% = {mhz} MHz (the counter is a level, not a range)"
+        ),
+        (_, Some(n), Some(p)) => format!(
+            "pdh %ProcessorPerformance {p}% is within 2 % of nominal {n} MHz; no effective clock claimed"
+        ),
+        (_, Some(n), None) => format!("no pdh %ProcessorPerformance sample; nominal {n} MHz only"),
+        _ => "no clock sample from either source".to_string(),
+    };
+    // A clock term carries information when the counter varies OR its level sits away from nominal.
+    let frequency_signal = perf_varies || effective_clock_mhz.is_some();
+    let reason = if let (Some(mhz), Some(n)) = (effective_clock_mhz, nominal) {
+        format!(
+            "the pdh counter is flat but its LEVEL is the ratio: {mhz} MHz against a nominal {n} MHz, so the \
+             f_actual/f_base term carries information even though nothing varies. 'Static, therefore \
+             uninformative' was measured on 2026-11-12 when that level read 99-100 %."
+        )
+    } else if !perf_varies && !clock_static {
         "the performance counter is flat and the WMI clock is static; cause unestablished".to_string()
     } else if !perf_varies {
         // REFUTED HYPOTHESIS, KEPT: the obvious explanation was that the power plan pins the clock,
@@ -664,6 +710,8 @@ pub fn probe_clock_sources(samples: usize) -> ClockProbe {
         perf_varies,
         clock_static,
         frequency_signal,
+        effective_clock_mhz,
+        effective_basis,
         power_plan: plan,
         reason,
     }
@@ -938,5 +986,31 @@ mod tests {
 
         let g_nom = evaluate_gate(true, 0.85, GATE_THRESHOLD_DEFAULT);
         assert!(g_nom.open, "nominal phi_v must open gate");
+    }
+}
+
+#[cfg(test)]
+mod clock_level_tests {
+    use super::*;
+
+    /// The live case: nominal 3800 with a flat 105 % counter means ~3990 MHz, not "no signal".
+    #[test]
+    fn a_flat_counter_above_nominal_is_a_real_clock() {
+        assert_eq!(effective_clock_mhz(3800.0, 105.0), Some(3990.0));
+        assert_eq!(effective_clock_mhz(3800.0, 105.94), Some(4025.7));
+    }
+
+    /// The old case keeps behaving as it did: a flat 100 % against nominal claims nothing new.
+    #[test]
+    fn a_counter_at_nominal_claims_nothing() {
+        assert_eq!(effective_clock_mhz(4000.0, 100.0), None);
+        assert_eq!(effective_clock_mhz(3800.0, 101.5), None, "inside the 2 % band is counter noise");
+    }
+
+    #[test]
+    fn nonsense_inputs_never_invent_a_clock() {
+        assert_eq!(effective_clock_mhz(0.0, 105.0), None);
+        assert_eq!(effective_clock_mhz(3800.0, 0.0), None);
+        assert_eq!(effective_clock_mhz(3800.0, -5.0), None);
     }
 }
