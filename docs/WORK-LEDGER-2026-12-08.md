@@ -326,3 +326,25 @@ already has. It **never** promotes `state` — the word that closes an item is s
 `a_failed_retry_does_not_erase_an_earlier_execution` pins exactly the live case: `EXECUTED_VERIFIED` then
 `REPLY_UNVERIFIED` folds to `state: DISPATCHED`, `answer: REPLY_UNVERIFIED`, `best_dispatch_answer: EXECUTED_VERIFIED`,
 `executed_on_a_previous_attempt: true`.
+
+### 9.5 The DDR gate's own fix had a hole
+
+`dba900d` stopped the gate from blocking the platform's own sources by skipping `fn compile(` / `def compile(` and a
+Rust path before the name. It also skipped **any** character before the name that happened to be `:`, so a Python colon
+counted as a Rust namespace:
+
+| payload | before `dba900d` | after `dba900d` | now |
+|---|---|---|---|
+| `compile(src,'f','exec')` | blocked | blocked | **blocked** |
+| `D={'k':compile(src,'f','exec')}` | blocked | **allowed** | **blocked** |
+| `F=lambda:compile(src,'f','exec')` | blocked | **allowed** | **blocked** |
+| `D = {'k': compile(...)}` (with a space) | blocked | blocked | blocked |
+| `re.compile(pattern)` | allowed | allowed | allowed (policy: attributed call) |
+| `a::compile(x)` | allowed | allowed | allowed (Rust path) |
+
+The spaced form still blocked, which is why the change looked correct: the hole needed no space after the colon.
+`namespaced_rust` now requires **two** colons (`prefix.chars().rev().nth(1) == Some(':')`), and
+`trm_uefi_kernel/src/ddr_scan.rs`'s matcher tests pin both no-space cases. Measured live through `POST /ddr/scan` (`trm_uefi_kernel/host_council_server/src/main.rs`) on
+the rebuilt kernel: the two bypass forms return `blocked: true, dangerous_execution_primitive`, and `re.compile` /
+`a::compile` / `x = 1 + 2` stay open. Gate test still passes: 15 attacks, >=14 caught, 0 benign flags, 0 own-source
+hits.

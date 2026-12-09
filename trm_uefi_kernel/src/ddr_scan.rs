@@ -170,7 +170,9 @@ pub fn has_call(hay: &str, name: &str) -> bool {
         let not_identifier = prev
             .map(|c| !(c.is_alphanumeric() || c == '_' || c == '.'))
             .unwrap_or(true);
-        let namespaced_rust = prev == Some(':');
+        let namespaced_rust = prev == Some(':') && prefix.chars().rev().nth(1) == Some(':');
+        // NOTE: a SINGLE colon is not a namespace. Python writes `{'k':compile(...)}` and `lambda:compile(...)`, and
+        // treating that colon as `::` let both through - measured by the two no-space assertions in matcher_tests.
         let prev_word = prefix
             .trim_end()
             .rsplit(|c: char| !(c.is_alphanumeric() || c == '_'))
@@ -506,5 +508,12 @@ mod matcher_tests {
         assert!(!has_call("pub fn compile(name: &str)", "compile"));
         assert!(!has_call("a::compile(x)", "compile"));
         assert!(!has_call("re.compile(pattern)", "compile"));
+        // A single colon is NOT a Rust namespace separator. In Python it appears in dict values, lambdas and ternaries,
+        // and those are calls: `{'a': compile(src, 'f', 'exec')}` must still block.
+        assert!(has_call("D = {'k': compile(src, 'f', 'exec')}", "compile"), "a dict value is a call");
+        assert!(has_call("F = lambda: compile(src, 'f', 'exec')}", "compile"), "a lambda body is a call");
+        // ...and the same calls written without a space after the colon, which is how code is actually minified/golfed.
+        assert!(has_call("D={'k':compile(src,'f','exec')}", "compile"), "colon with no space is still a call");
+        assert!(has_call("F=lambda:compile(src,'f','exec')", "compile"), "lambda with no space is still a call");
     }
 }
