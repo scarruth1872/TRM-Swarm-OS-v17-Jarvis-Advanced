@@ -313,3 +313,16 @@ the owner's. That was the whole point of refusing to let the dispatcher close it
   second, easier place to spoof and leaves the claim in exactly one field — it does not make the claim
   cryptographic. Per-node keys (each node signs with its own, the receiver verifies against that node's public
   key) are what would. Filed as a card rather than described as done.
+
+### 9.4 The fold stopped burying an execution
+
+Measured on the live ledger (`/council/work`, rows in `data/work_items.jsonl`): item `#7` reached **`EXECUTED`** (the owner reported it) while its only dispatch answer read
+`REPLY_UNVERIFIED` — the peer had answered before it was ready. The fold keeps the last try's answer, which is honest
+about the last try and misleading about the item, because an earlier successful row is still in the history.
+
+`fold_rows` (`trm_uefi_kernel/host_council_server/src/work_ledger.rs`) now derives `dispatch_attempts`,
+`best_dispatch_answer`, `best_dispatch_rank`, `best_dispatch_at` and `executed_on_a_previous_attempt` from the rows it
+already has. It **never** promotes `state` — the word that closes an item is still the owner's report. Unit test
+`a_failed_retry_does_not_erase_an_earlier_execution` pins exactly the live case: `EXECUTED_VERIFIED` then
+`REPLY_UNVERIFIED` folds to `state: DISPATCHED`, `answer: REPLY_UNVERIFIED`, `best_dispatch_answer: EXECUTED_VERIFIED`,
+`executed_on_a_previous_attempt: true`.

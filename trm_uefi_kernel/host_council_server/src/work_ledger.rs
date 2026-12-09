@@ -64,10 +64,25 @@ fn append(row: &Value) -> Result<(), String> {
 pub fn fold_rows(rows: &[Value]) -> Vec<Value> {
     let mut order: Vec<u64> = Vec::new();
     let mut by_id: std::collections::HashMap<u64, Value> = std::collections::HashMap::new();
+    // A dispatch attempt leaves an `answer`, and the newest one wins the fold. That is honest about the last try but it
+    // can hide a real execution: measured 2026-12-08, item #5 carried an `EXECUTED_VERIFIED` row and then a later retry
+    // recorded `REPLY_UNVERIFIED` (the peer had just restarted), so the folded item read as if the work never ran. The
+    // history stays intact; these two fields make it visible instead of buried.
+    let mut attempts: std::collections::HashMap<u64, u64> = std::collections::HashMap::new();
+    let mut best: std::collections::HashMap<u64, (u8, String, Value)> = std::collections::HashMap::new();
     for r in rows {
         let Some(id) = r.get("id").and_then(|v| v.as_u64()) else { continue };
         if !by_id.contains_key(&id) {
             order.push(id);
+        }
+        if let Some(a) = r.get("answer").and_then(|v| v.as_str()) {
+            *attempts.entry(id).or_insert(0) += 1;
+            let rank = answer_rank(a);
+            let at = r.get("timestamp").cloned().unwrap_or(Value::Null);
+            let weaker = best.get(&id).map(|(r0, _, _)| rank > *r0).unwrap_or(true);
+            if weaker {
+                best.insert(id, (rank, a.to_string(), at));
+            }
         }
         // merge: newest row's fields win, earlier fields are kept so the item still names its motion and route
         let entry = by_id.entry(id).or_insert_with(|| json!({ "id": id }));
@@ -77,7 +92,40 @@ pub fn fold_rows(rows: &[Value]) -> Vec<Value> {
             }
         }
     }
+    for (id, (rank, answer, at)) in best {
+        if let Some(entry) = by_id.get_mut(&id).and_then(|e| e.as_object_mut()) {
+            entry.insert("dispatch_attempts".into(), json!(attempts.get(&id).copied().unwrap_or(0)));
+            entry.insert("best_dispatch_answer".into(), json!(answer));
+            entry.insert("best_dispatch_rank".into(), json!(rank));
+            entry.insert("best_dispatch_at".into(), at);
+            // Say plainly whether the strongest answer on record is stronger than the last one tried.
+            let latest = entry.get("answer").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let superseded = answer_rank(&latest) < rank;
+            if superseded {
+                entry.insert("executed_on_a_previous_attempt".into(), json!(true));
+            }
+        }
+    }
+    for (id, n) in attempts {
+        if let Some(entry) = by_id.get_mut(&id).and_then(|e| e.as_object_mut()) {
+            entry.entry("dispatch_attempts").or_insert(json!(n));
+        }
+    }
     order.into_iter().filter_map(|id| by_id.remove(&id)).collect()
+}
+
+/// Ordering of dispatch answers, strongest first. Used only to report what the ledger already recorded - it never
+/// promotes an item's state.
+fn answer_rank(a: &str) -> u8 {
+    match a {
+        "EXECUTED_VERIFIED" => 6,
+        "ANSWERED_VERIFIED" => 5,
+        "REFUSED_VERIFIED" => 4,
+        "REPLY_UNVERIFIED" => 3,
+        "UNREACHABLE" => 2,
+        "UNKNOWN_NODE" | "NO_SECRET" | "BAD_METHOD" => 1,
+        _ => 0,
+    }
 }
 
 pub fn items() -> Vec<Value> {
@@ -335,5 +383,36 @@ mod tests {
         assert!(is_duplicate_report("EXECUTED", "NODE-004", "local:NODE-004"));
         assert!(!is_duplicate_report("EXECUTED", "NODE-004", "NODE-001"), "a stranger is never a duplicate");
         assert!(!is_duplicate_report("DISPATCHED", "NODE-004", "NODE-004"), "only an EXECUTED item can repeat");
+    }
+}
+
+#[cfg(test)]
+mod fold_tests {
+    use super::*;
+    use serde_json::json;
+
+    /// Measured 2026-12-08 on the live ledger: item #5 executed on NODE-004 (`EXECUTED_VERIFIED`), then a retry during
+    /// the peer's restart recorded `REPLY_UNVERIFIED`, and the folded item read as if the work had never run. The
+    /// history must keep both, the fold must still report the LAST attempt as the answer, and the state must not move.
+    #[test]
+    fn a_failed_retry_does_not_erase_an_earlier_execution() {
+        let rows = vec![
+            json!({"id": 5, "state": "FILED", "phase": "FILED", "timestamp": 1}),
+            json!({"id": 5, "state": "DISPATCHED", "answer": "EXECUTED_VERIFIED", "status_code": 200, "timestamp": 2}),
+            json!({"id": 5, "state": "DISPATCHED", "answer": "REPLY_UNVERIFIED", "status_code": 502, "timestamp": 3}),
+        ];
+        let folded = fold_rows(&rows);
+        let it = &folded[0];
+        assert_eq!(it["answer"], "REPLY_UNVERIFIED", "the fold reports the last attempt");
+        assert_eq!(it["dispatch_attempts"], 2);
+        assert_eq!(it["best_dispatch_answer"], "EXECUTED_VERIFIED");
+        assert_eq!(it["executed_on_a_previous_attempt"], true);
+        assert_eq!(it["state"], "DISPATCHED", "reporting history never promotes the state");
+
+        // and a single clean attempt carries no misleading extras
+        let one = fold_rows(&[json!({"id": 9, "state": "DISPATCHED", "answer": "EXECUTED_VERIFIED", "timestamp": 4})]);
+        assert_eq!(one[0]["dispatch_attempts"], 1);
+        assert_eq!(one[0]["best_dispatch_answer"], "EXECUTED_VERIFIED");
+        assert!(one[0].get("executed_on_a_previous_attempt").is_none());
     }
 }
