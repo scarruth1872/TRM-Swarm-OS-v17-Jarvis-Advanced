@@ -1,0 +1,13 @@
+[package]
+name = "theta_ws"
+version = "0.1.0"
+edition = "2021"
+description = "Pure-Rust weight-space primitives for Theta (weightspacelabs/theta-3B): tokenizer port, latent ops, training-free teacher distillation. Zero dependencies."
+license = "MIT"
+
+[dependencies]
+# Intentionally zero dependencies: no_std-friendly core, std only for IO.
+
+[profile.release]
+opt-level = 3
+lto = true
