@@ -8,6 +8,8 @@
 //! Linear weights follow PyTorch `nn.Linear` layout: `[out, in]` row-major,
 //! `y = x @ W^T + b`.
 
+use std::thread;
+
 /// Abramowitz & Stegun 7.1.26 erf approximation (|err| <= 1.5e-7).
 pub fn erf(x: f32) -> f32 {
     let sign = if x < 0.0 { -1.0 } else { 1.0 };
@@ -70,7 +72,48 @@ pub fn linear_rows(x: &[Vec<f32>], w: &[f32], out_dim: usize, b: Option<&[f32]>)
         if uniform && w.len() == out_dim * in_dim {
             let xf: Vec<f32> = x.iter().flatten().copied().collect();
             let mut c = vec![0.0f32; m * out_dim];
-            linear_blocked(&xf, w, m, in_dim, out_dim, &mut c);
+            // Row-parallel across cores for large workloads (std::thread::scope,
+            // zero deps). Chunking does not change per-element accumulation
+            // order, so results are bit-identical to the serial blocked path.
+            let par = thread::available_parallelism()
+                .map(|p| p.get())
+                .unwrap_or(1)
+                .min(m);
+            if m * out_dim >= (1 << 13) && par > 1 {
+                let chunk = m.div_ceil(par);
+                let mut rest = &mut c[..];
+                let mut assigned = 0usize;
+                let xf_ref = &xf;
+                thread::scope(|s| {
+                    let mut handles = Vec::with_capacity(par);
+                    for _ in 0..par {
+                        let rows = chunk.min(rest.len() / out_dim);
+                        if rows == 0 {
+                            break;
+                        }
+                        let (take, leave) = rest.split_at_mut(rows * out_dim);
+                        rest = leave;
+                        let start_row = assigned;
+                        assigned += rows;
+                        let end_row = assigned;
+                        handles.push(s.spawn(move || {
+                            linear_blocked(
+                                &xf_ref[start_row * in_dim..end_row * in_dim],
+                                w,
+                                rows,
+                                in_dim,
+                                out_dim,
+                                take,
+                            );
+                        }));
+                    }
+                    for h in handles {
+                        let _ = h.join();
+                    }
+                });
+            } else {
+                linear_blocked(&xf, w, m, in_dim, out_dim, &mut c);
+            }
             if let Some(b) = b {
                 for row in c.chunks_mut(out_dim) {
                     for (v, bv) in row.iter_mut().zip(b) {
@@ -295,6 +338,26 @@ pub fn linear_blocked(a: &[f32], w: &[f32], m: usize, k: usize, n: usize, c: &mu
 #[cfg(test)]
 mod matmul_tests {
     use super::*;
+    #[test]
+    fn linear_rows_parallel_matches_scalar() {
+        // Large enough to trigger the parallel path; compare against per-row
+        // scalar dots (the reference semantics).
+        let (m, k, n) = (256, 128, 192);
+        let x: Vec<Vec<f32>> = (0..m)
+            .map(|i| (0..k).map(|j| ((i * 7 + j * 13) % 101) as f32 / 101.0 - 0.5).collect())
+            .collect();
+        let w: Vec<f32> = (0..n * k).map(|i| ((i * 29) % 97) as f32 / 97.0 - 0.5).collect();
+        let out = linear_rows(&x, &w, n, None);
+        assert_eq!(out.len(), m);
+        for i in [0usize, 1, m / 2, m - 1] {
+            let expect = linear_vec(&x[i], &w, n, None);
+            for j in [0usize, 1, n / 2, n - 1] {
+                assert!((out[i][j] - expect[j]).abs() < 1e-4,
+                    "parallel mismatch at ({i},{j}): {} vs {}", out[i][j], expect[j]);
+            }
+        }
+    }
+
     #[test]
     fn linear_blocked_matches_linear_rows() {
         let (m, k, n) = (5, 7, 4);

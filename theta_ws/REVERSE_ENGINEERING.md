@@ -212,6 +212,18 @@ python3 tools/parquet_to_lines.py population.parquet population.txt
 cargo run --release --example cluster_population -- population.txt 8
 ```
 
+### Performance baseline (this 4-core sandbox, release, scalar f32)
+
+| path | GFLOP/s | notes |
+|---|---|---|
+| per-row scalar dots | ~2.6 | fallback for ragged/odd shapes |
+| serial blocked (`linear_blocked`) | ~3.9 | 1.5× scalar; PyTorch-layout weights, no transpose |
+| parallel `linear_rows` | up to ~14.9 | **5.7× scalar**; 2.4× at 4-token decode sizes |
+
+`linear_rows` dispatches: blocked+row-parallel (std::thread::scope, zero-dep)
+when `rows×out_dim ≥ 8192` and ≥2 cores; results bit-identical to serial.
+Reproduce: `cargo run --release --example bench_kernels`.
+
 ## 7. Quick reference
 
 ```bash
