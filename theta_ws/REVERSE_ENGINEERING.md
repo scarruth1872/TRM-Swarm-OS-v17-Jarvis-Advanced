@@ -159,6 +159,44 @@ The Rust port was cross-validated end-to-end against the reference
 - Debug hooks retained: `ThetaNet::decode_debug` / `decode_block_norms`
   (`#[doc(hidden)]`) expose per-stage intermediates for future cross-validation.
 
+### Real-weight distillation demo (theta-200M teacher → perturbed student)
+
+`examples/make_student.rs` builds a drifted "student" from a real teacher by
+adding deterministic noise (scale relative to tensor RMS). The council hook then
+runs end-to-end on real weights:
+
+```bash
+cargo run --release --example make_student -- teacher.safetensors student.safetensors 0.01
+# from swarm_v2_rust_kernel/:
+cargo run --release -- distill -m manifest.txt --top 2 -o out/
+```
+
+Result on theta-200M: 8 combos enumerated, top 2 (task-vector λ=0.25, slerp
+λ=0.25, proxy=1.000) voted 14/0 ENACTED, approved weights written as valid
+safetensors (157 tensors each).
+
+**Memory fix (streaming proposal):** `propose_variants` originally materialized
+every variant at once — 8×864 MB OOM-killed the 7.8 GB sandbox. It now scores
+all combos in pass 1 without retaining weights (peak = one variant), then
+re-materializes only the top `keep` in pass 2.
+
+### Derivative-free refinement validated on real weights
+
+`examples/refine_200m.rs`: perturbs the reference latents of theta-200M, then
+runs cycle-consistency refinement (finite-difference descent, `refine.rs`).
+Measured (deterministic, 8 steps × 32 probes, lr=1.0):
+
+- intrinsic cycle floor (reference latent round-trip): 0.4962
+- perturbed latent cycle loss: 0.5197 (excess 0.0235)
+- refined: 0.4980 — **92% of the excess eliminated**, monotone descent, no
+  oscillation.
+
+Note: cycle loss has an intrinsic floor because the VAE round-trip is lossy;
+refinement removes the *excess* over that floor, not the floor itself. The
+gradient-based reference (10 backprop steps) recovers benchmark accuracy; the
+derivative-free path is the sovereign/offline fallback and converges more slowly
+per step (~129× more forward passes).
+
 ## 7. Quick reference
 
 ```bash

@@ -379,14 +379,17 @@ fn run_distill_council_hook(manifest_path: &str, eval_cmd: Option<&str>, top: us
     }
 
     println!("[PHASE 1: VARIANT PROPOSAL] enumerating (teacher, strategy, λ) combos...");
-    let variants = match weight_space::propose_variants(&manifest, &lambdas, eval_cmd) {
+    let n_teachers = manifest.iter().filter(|e| e.role == "teacher").count();
+    let n_students = manifest.iter().filter(|e| e.role == "student").count();
+    let n_combos = n_teachers * n_students * (2 + 2 * lambdas.len());
+    let variants = match weight_space::propose_variants(&manifest, &lambdas, eval_cmd, top) {
         Ok(v) => v,
         Err(e) => {
             println!("  ERROR: {e}");
             return;
         }
     };
-    println!("  • Variants proposed:  {}", variants.len());
+    println!("  • Combos enumerated:  {} (top {} kept for council)", n_combos, variants.len());
     for v in &variants {
         println!("    - {} | proxy={:.3} ext={} rank={:.3}",
                  v.label(), v.proxy_score,

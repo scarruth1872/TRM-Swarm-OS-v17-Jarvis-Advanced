@@ -148,6 +148,7 @@ pub fn propose_variants(
     manifest: &[ManifestEntry],
     lambdas: &[f32],
     eval_cmd: Option<&str>,
+    keep: usize,
 ) -> Result<Vec<Variant>, String> {
     let teachers: Vec<&ManifestEntry> = manifest.iter().filter(|e| e.role == "teacher").collect();
     let students: Vec<&ManifestEntry> = manifest.iter().filter(|e| e.role == "student").collect();
@@ -155,7 +156,18 @@ pub fn propose_variants(
         return Err("manifest needs at least one teacher and one student".into());
     }
 
-    let mut variants = Vec::new();
+    // Pass 1: score every (student, teacher, strategy) combo WITHOUT retaining
+    // the variant weights — large checkpoints would OOM if all variants were
+    // materialized at once. Only scores/labels are kept.
+    struct Combo {
+        student_path: String,
+        teacher_path: String,
+        strategy: DistillStrategy,
+        lambda: Option<f32>,
+        proxy: f32,
+        external: Option<f32>,
+    }
+    let mut combos: Vec<Combo> = Vec::new();
     for student in &students {
         let stu = load_state(&student.path)?;
         for teacher in &teachers {
@@ -180,17 +192,42 @@ pub fn propose_variants(
                     (0.6 * align + 0.4 * preservation).clamp(0.0, 1.0)
                 };
                 let external_score = eval_cmd.map(|cmd| run_external_eval(cmd, &updated));
-                variants.push(Variant {
-                    student: student.path.clone(),
-                    teacher: teacher.path.clone(),
+                combos.push(Combo {
+                    student_path: student.path.clone(),
+                    teacher_path: teacher.path.clone(),
                     strategy,
                     lambda,
-                    proxy_score: proxy,
-                    external_score,
-                    data: updated,
+                    proxy,
+                    external: external_score,
                 });
+                // `updated` drops here; peak memory stays at one variant.
             }
         }
+    }
+
+    // Rank, keep the top `keep`, then re-materialize only those.
+    let keep = keep.max(1);
+    combos.sort_by(|a, b| {
+        let ra = a.external.unwrap_or(a.proxy);
+        let rb = b.external.unwrap_or(b.proxy);
+        rb.partial_cmp(&ra).unwrap()
+    });
+    combos.truncate(keep);
+
+    let mut variants = Vec::with_capacity(combos.len());
+    for c in combos {
+        let stu = load_state(&c.student_path)?;
+        let tch = load_state(&c.teacher_path)?;
+        let (data, _report) = distill(&stu, &tch, c.strategy);
+        variants.push(Variant {
+            student: c.student_path,
+            teacher: c.teacher_path,
+            strategy: c.strategy,
+            lambda: c.lambda,
+            proxy_score: c.proxy,
+            external_score: c.external,
+            data,
+        });
     }
     Ok(variants)
 }
