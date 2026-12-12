@@ -258,3 +258,4 @@ mod tests {
 pub mod k3_logic;
 pub mod silicon_crystallography;
 pub mod drug_cocktail_optimizer;
+pub mod weight_space;

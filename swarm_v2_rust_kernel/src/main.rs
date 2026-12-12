@@ -11,6 +11,7 @@ mod lcars_render;
 mod input_driver;
 mod mesh_discovery;
 mod cli;
+mod weight_space;
 
 use std::time::Instant;
 use std::path::Path;
@@ -42,6 +43,8 @@ fn main() {
         Command::Bench { tasks } => run_task_benchmark(tasks),
         Command::Spatial { points } => run_spatial_benchmark(points),
         Command::Verify => run_verification(),
+        Command::Distill { manifest, eval_cmd, top, out, lambdas } =>
+            run_distill_council_hook(&manifest, eval_cmd.as_deref(), top, &out, &lambdas),
         Command::Help => CLIConfig::print_help(),
     }
 }
@@ -335,6 +338,81 @@ fn run_council_deliberation(topic: &str, category_str: &str, proposer: &str) {
         println!("  STATUS: ✅ ENACTED BY UNIFIED 14-AGENT COUNCIL CONSENSUS");
     } else {
         println!("  STATUS: ❌ REJECTED BY COUNCIL QUORUM");
+    }
+    println!("{}", divider);
+    println!("\nAll Is One. The Monad has spoken in native Rust. 🦀🜁\n");
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  WEIGHT-SPACE DISTILLATION COUNCIL HOOK (theta_ws)
+// ═══════════════════════════════════════════════════════════════════════
+fn run_distill_council_hook(manifest_path: &str, eval_cmd: Option<&str>, top: usize, out_dir: &str, lambdas_str: &str) {
+    let divider = "=".repeat(75);
+    println!("{}", divider);
+    println!("  TRM SWARM OS — WEIGHT-SPACE DISTILLATION × COUNCIL HOOK");
+    println!("  Training-free teacher distillation; the Council gates enactment.");
+    println!("{}", divider);
+    println!("  • Manifest:           {}", manifest_path);
+    println!("  • External eval:      {}", eval_cmd.unwrap_or("(none — proxy scorer only)"));
+    println!("  • Council top-N:      {}", top);
+    println!("  • Output dir:         {}\n", out_dir);
+
+    if manifest_path.is_empty() {
+        println!("  ERROR: --manifest is required (line format: 'teacher <path>' / 'student <path>').");
+        return;
+    }
+    let manifest_text = match std::fs::read_to_string(manifest_path) {
+        Ok(t) => t,
+        Err(e) => {
+            println!("  ERROR: cannot read manifest: {e}");
+            return;
+        }
+    };
+    let manifest = weight_space::parse_manifest(&manifest_text);
+    let lambdas: Vec<f32> = lambdas_str
+        .split(',')
+        .filter_map(|s| s.trim().parse::<f32>().ok())
+        .collect();
+    if lambdas.is_empty() {
+        println!("  ERROR: no valid --lambdas parsed from '{lambdas_str}'.");
+        return;
+    }
+
+    println!("[PHASE 1: VARIANT PROPOSAL] enumerating (teacher, strategy, λ) combos...");
+    let variants = match weight_space::propose_variants(&manifest, &lambdas, eval_cmd) {
+        Ok(v) => v,
+        Err(e) => {
+            println!("  ERROR: {e}");
+            return;
+        }
+    };
+    println!("  • Variants proposed:  {}", variants.len());
+    for v in &variants {
+        println!("    - {} | proxy={:.3} ext={} rank={:.3}",
+                 v.label(), v.proxy_score,
+                 v.external_score.map(|e| format!("{e:.3}")).unwrap_or_else(|| "n/a".into()),
+                 v.rank_score());
+    }
+
+    println!("\n[PHASE 2: COUNCIL GATE] top {} variants through the 14-agent K3 vote...", top);
+    let verdicts = weight_space::council_gate(&variants, top);
+    println!("  {:<70} | {:<8} | {:<8} | {:>4}/{:<4}", "Variant", "Verdict", "Score", "Yes", "No");
+    for verdict in &verdicts {
+        println!("  {:<70} | {:<8} | {:<8.4} | {:>4}/{:<4}",
+                 verdict.variant_label.chars().take(70).collect::<String>(),
+                 if verdict.approved { "ENACTED" } else { "REJECTED" },
+                 verdict.weighted_score, verdict.approve_count, verdict.reject_count);
+    }
+
+    println!("\n[PHASE 3: ENACTMENT] writing council-approved weights...");
+    match weight_space::enact(&variants, &verdicts, out_dir) {
+        Ok(paths) if paths.is_empty() => println!("  • No variants reached quorum; nothing written."),
+        Ok(paths) => {
+            for p in &paths {
+                println!("  • ENACTED: {}", p);
+            }
+        }
+        Err(e) => println!("  ERROR: {e}"),
     }
     println!("{}", divider);
     println!("\nAll Is One. The Monad has spoken in native Rust. 🦀🜁\n");

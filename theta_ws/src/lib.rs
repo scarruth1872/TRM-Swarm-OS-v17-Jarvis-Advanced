@@ -26,7 +26,7 @@ pub mod tokenizer;
 
 pub use distill::{DistillStrategy, distill};
 pub use latent::{cosine, slerp, task_vector, l2_norm};
-pub use safetensors::{read_safetensors, Tensor};
+pub use safetensors::{read_safetensors, write_safetensors, Tensor};
 pub use tokenizer::{tokenize, detokenize, Tokenized};
 
 /// A model state dict: ordered (name, tensor) pairs, float tensors only.

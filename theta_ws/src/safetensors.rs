@@ -74,6 +74,37 @@ pub fn read_safetensors(path: &str) -> Result<BTreeMap<String, Tensor>, String> 
     Ok(out)
 }
 
+/// Write tensors as an F32 safetensors file (sorted by name, like HF).
+pub fn write_safetensors(path: &str, tensors: &BTreeMap<String, Tensor>) -> Result<(), String> {
+    let mut header_items: Vec<String> = Vec::new();
+    let mut blobs: Vec<Vec<u8>> = Vec::new();
+    let mut offset = 0u64;
+    for (name, t) in tensors {
+        let raw: Vec<u8> = t
+            .data
+            .iter()
+            .flat_map(|x| x.to_le_bytes())
+            .collect();
+        let shape: Vec<String> = t.shape.iter().map(|d| d.to_string()).collect();
+        header_items.push(format!(
+            "\"{name}\":{{\"dtype\":\"F32\",\"shape\":[{}],\"data_offsets\":[{},{}]}}",
+            shape.join(","),
+            offset,
+            offset + raw.len() as u64
+        ));
+        blobs.push(raw);
+        offset += blobs.last().unwrap().len() as u64;
+    }
+    let header = format!("{{{}}}", header_items.join(","));
+    let mut out: Vec<u8> = Vec::with_capacity(8 + header.len() + offset as usize);
+    out.extend_from_slice(&(header.len() as u64).to_le_bytes());
+    out.extend_from_slice(header.as_bytes());
+    for b in blobs {
+        out.extend_from_slice(&b);
+    }
+    std::fs::write(path, &out).map_err(|e| format!("{path}: {e}"))
+}
+
 fn f16_to_f32(h: u16) -> f32 {
     let sign = ((h >> 15) & 1) as u32;
     let exp = ((h >> 10) & 0x1F) as u32;
@@ -257,6 +288,21 @@ mod tests {
         assert_eq!(f16_to_f32(0xC000), -2.0);
         assert_eq!(f16_to_f32(0x3800), 0.5);
         assert_eq!(f16_to_f32(0x0000), 0.0);
+    }
+
+    #[test]
+    fn write_read_roundtrip() {
+        let mut m = BTreeMap::new();
+        m.insert("a".to_string(), Tensor { shape: vec![2, 2], data: vec![1.0, -2.5, 0.0, 3.25] });
+        m.insert("b".to_string(), Tensor { shape: vec![3], data: vec![7.0, 8.0, 9.0] });
+        let path = std::env::temp_dir().join("theta_ws_roundtrip.safetensors");
+        let p = path.to_str().unwrap();
+        write_safetensors(p, &m).unwrap();
+        let back = read_safetensors(p).unwrap();
+        assert_eq!(back["a"].data, m["a"].data);
+        assert_eq!(back["a"].shape, vec![2, 2]);
+        assert_eq!(back["b"].data, m["b"].data);
+        std::fs::remove_file(&path).ok();
     }
 
     #[test]

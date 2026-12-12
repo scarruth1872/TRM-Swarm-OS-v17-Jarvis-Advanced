@@ -16,6 +16,13 @@ pub enum Command {
     Bench { tasks: usize },
     Spatial { points: usize },
     Verify,
+    Distill {
+        manifest: String,
+        eval_cmd: Option<String>,
+        top: usize,
+        out: String,
+        lambdas: String,
+    },
     Help,
 }
 
@@ -117,6 +124,36 @@ impl CLIConfig {
                 Command::Spatial { points }
             }
             "verify" | "anchor" => Command::Verify,
+            "distill" | "theta" | "weight-space" => {
+                let mut manifest = String::new();
+                let mut eval_cmd: Option<String> = None;
+                let mut top = 3usize;
+                let mut out = "distilled_variants".to_string();
+                let mut lambdas = "0.25,0.5,0.75".to_string();
+                let mut i = 2;
+                while i < args.len() {
+                    let arg = &args[i];
+                    if (arg == "--manifest" || arg == "-m") && i + 1 < args.len() {
+                        manifest = args[i + 1].clone();
+                        i += 2;
+                    } else if arg == "--eval" && i + 1 < args.len() {
+                        eval_cmd = Some(args[i + 1].clone());
+                        i += 2;
+                    } else if (arg == "--top" || arg == "-n") && i + 1 < args.len() {
+                        top = args[i + 1].parse::<usize>().unwrap_or(top);
+                        i += 2;
+                    } else if (arg == "--out" || arg == "-o") && i + 1 < args.len() {
+                        out = args[i + 1].clone();
+                        i += 2;
+                    } else if arg == "--lambdas" && i + 1 < args.len() {
+                        lambdas = args[i + 1].clone();
+                        i += 2;
+                    } else {
+                        i += 1;
+                    }
+                }
+                Command::Distill { manifest, eval_cmd, top, out, lambdas }
+            }
             "help" | "--help" | "-h" => Command::Help,
             _ => Command::Boot,
         };
@@ -135,6 +172,9 @@ impl CLIConfig {
         println!("  gui [--frames N] [--headless]  Execute native Rust LCARS Framebuffer Compositor (120+ FPS)");
         println!("  mesh [--listen-only]           Broadcast & probe sovereign UDP peer mesh discovery");
         println!("  council [--topic T] [-c CAT]   Execute pure Rust 14-agent Council deliberation & K3 vote");
+        println!("  distill -m MANIFEST [--eval CMD] [--top N] [-o DIR] [--lambdas L]");
+        println!("                                   Propose (teacher, strategy, lambda) combos, score variants,");
+        println!("                                   gate through the Council; enacted weights are written as safetensors");
         println!("  council --bench [N]            Run high-throughput Council consensus benchmark");
         println!("  bench [--tasks N]              Execute Rayon multi-threaded task benchmark (default N=1,000,000)");
         println!("  spatial [--points N]           Run 3D Octree spatial indexing benchmark (default N=100,000)");
