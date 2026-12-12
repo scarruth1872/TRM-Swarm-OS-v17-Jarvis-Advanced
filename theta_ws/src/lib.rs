@@ -20,6 +20,7 @@
 //! separate concern; see `REVERSE_ENGINEERING.md` for the Rust kernel plan.
 
 pub mod distill;
+pub mod embeddings;
 pub mod kernels;
 pub mod refine;
 pub mod latent;
