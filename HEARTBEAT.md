@@ -26,5 +26,5 @@ This file is polled by the `HeartbeatScheduler` to trigger proactive agent actio
 
 ## neural_checkpoints
 
-- Last Heartbeat: 2026-11-13T09:26:45
-- Status: HEALTHY (checkpoint 2026-11-13 · see docs/CHECKPOINT-2026-11-13.md)
+- Last Heartbeat: 2026-12-12T16:45:00
+- Status: RUNNING (checkpoint 2026-12-12 · see docs/CHECKPOINT-2026-12-12.md · BIOS 3636 staged + hash-verified, reboot pending)

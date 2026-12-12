@@ -1,7 +1,7 @@
 # Swarm OS — Quickstart
 
 **Native Rust platform on this host. No Docker, no Ollama, no cloud, no Python in the decision path.**
-Working tree `F:\Development sites\TRM-Swarm-OS-v2`. Verified 2026-11-13. Pre-reboot state: `docs/CHECKPOINT-2026-11-13.md`.
+Working tree `F:\Development sites\TRM-Swarm-OS-v2`. Verified 2026-12-12. Pre-reboot state: `docs/CHECKPOINT-2026-12-12.md` (BIOS 3636 staged; flash, then re-apply DOCP/CPB — see `docs/BIOS-CHECKLIST-DOCP-CPB.md`).
 
 ---
 

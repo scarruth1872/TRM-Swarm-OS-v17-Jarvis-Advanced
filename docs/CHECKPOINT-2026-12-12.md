@@ -1,0 +1,143 @@
+# CHECKPOINT — 2026-12-12 (pre-reboot, BIOS 3636 staged and hash-verified)
+
+Everything below was measured on the metal box (DESKTOP-MEP4VQN) or in the cloud repo immediately before this
+file was written. Where something is *not* verified it says so. Read this with `docs/BIOS-CHECKLIST-DOCP-CPB.md`
+(the firmware settings walk-through) and `docs/CHECKPOINT-2026-11-13.md` (the previous stop/reboot record and
+measured baselines).
+
+---
+
+## 1. Host, measured 2026-12-12
+
+| Item | Value |
+|---|---|
+| Machine | DESKTOP-MEP4VQN (Windows), ASUS PRIME B550M-A (WI-FI), AMD B550 |
+| CPU | AMD Ryzen 9 3900X — 12 cores / 24 threads (Zen 2) |
+| RAM | 32 GB |
+| Firmware | **UEFI** (AMI Aptio "ALASKA") — confirmed via `$env:firmware_type` |
+| Installed BIOS | **version 1804, released 2021-02-01** (SMBIOS BIOS ver 1804) — ~29 versions behind |
+| OS | Windows 11 Pro, build 26300 |
+| Last boot before this checkpoint | 2026-11-13 17:18:50 (box has been up since; TRM platform running) |
+| Install location | `F:\Development sites\TRM-Swarm-OS-v2` (git HEAD `117fd12`, own uncommitted changes) |
+
+> The cloud sandbox's `hwinfo`/DMI view describes the *sandbox VM*, not this box (EPYC/virtio/legacy-BIOS view).
+> All host facts above were read from the metal box itself via PowerShell CIM queries.
+
+## 2. BIOS 3636 — downloaded, verified, staged
+
+    File      C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PRIME-B550M-A-WIFI-ASUS-3636.CAP  (32.00 MB)
+    Zip       C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-ASUS-3636.zip  (16,762,290 B, kept for re-verification)
+    SHA-256   3237FA5523B471D6241630210ADA7BC0374C5C662A2583C77E17FB8193D75D1E
+              -> computed hash matches ASUS's published hash EXACTLY (Get-FileHash, 2026-12-12)
+    Source    https://www.asus.com/motherboards-components/motherboards/prime/prime-b550m-a-wi-fi/helpdesk_bios?model2Name=PRIME-B550M-A-WI-FI
+              Version 3636, 2026-01-27, "Improve system compatibility" (carries AGESA ComboV2 PI 1.2.0.F via 3631)
+    Downloaded via the user's browser (ASUS download API returned 500 from both sandbox and box — site-side outage)
+
+Flash path: EZ Flash 3 reads internal drives — **no USB stick needed**. The `.CAP` is above the 1804→3636 gap's
+intermediate versions; if EZ Flash rejects a direct jump, the version list behind "Show all" on that page has
+intermediates. Not yet tested on this board — the flash itself is the test.
+
+## 3. Platform state at this moment: RUNNING (7 ports live)
+
+Measured by `Get-NetTCPConnection -State Listen` on the box, 2026-12-12 ~16:00 local:
+
+| Port | Service | Pid | Notes |
+|---|---|---|---|
+| 8022 | council/kernel | 491432 (python) | pidfile `council.pid` says 1249640 — **stale** |
+| 8612 | Bonsai2-27B PTQ1_0 | 1762692 (llama-server) | pidfile matches |
+| 8587 | Inference Engine | 857452 | pidfile matches |
+| 3000 | Jarvis | 744392 (node) | |
+| 3001 | Companion Proxy | 132168, 330296 | two listeners |
+| 3002 | Companion Bridge | 93972 | |
+| 5183 | LCARS Dashboard | 553540 | |
+| 8620 · 8730 · 8740 · 8591 · 8593 · 8595 · 8596 · 5184 · 8099 · 8588 | — | — | silent (pool pidfiles stale) |
+
+**The stop could not be verified from this thread, and that is recorded, not hidden:**
+
+1. The platform processes run **elevated**; Cloudroom commands here run non-elevated and `taskkill` returns
+   "Access is denied" for all of them (3 rounds tried). Harness rule: never self-elevate.
+2. The graceful HTTP paths this lineage offers do not exist: `POST :8022/platform/shutdown` → connection
+   refused; `POST :8612/shutdown` → 404 (llama-server build predates the route).
+3. `STOP_TRM_PLATFORM.bat` in the F: install is the **old** stop path (pre-G108): it reports `[FAIL] no handle`
+   for services it cannot match by its netstat-based pid lookup. The fixed `tools/platform_stop.py` exists only
+   in the cloud repo (see §5).
+
+**Consequence for this reboot:** the reboot will hard-kill all 7 services. Risk window assessed and small:
+`monad_ledger.jsonl` (64,923 B) was last written **2026-09-11** — append-only, no recent writes to lose;
+`phoenix_journal_audit_manifest.json` last written 2026-11-23. VRAM delta **not measured** (nvidia-smi not
+found at `C:\Windows\System32`; driver path unknown from this context).
+
+If you want a *verified* clean stop before flashing (the 2026-11-13 standard), do this one elevated step
+yourself: right-click `F:\Development sites\TRM-Swarm-OS-v2\STOP_TRM_PLATFORM.bat` → **Run as administrator**.
+Expect some `[FAIL]` lines from the old stop path; the verdict that matters is the final port re-probe.
+
+## 4. The reboot runbook, in order
+
+1. *(Optional, recommended)* elevated `STOP_TRM_PLATFORM.bat` — see §3.
+2. Reboot → **Del/F2** → **F7** (Advanced Mode) → **Tool** tab → **ASUS EZ Flash 3**.
+3. Browse to `PRIME-B550M-A-WIFI-ASUS-3636.CAP` (§2 path) → flash → let it reboot. **Do not cut power mid-flash.**
+4. After the flash, BIOS settings may be reset to defaults. Re-apply (see `docs/BIOS-CHECKLIST-DOCP-CPB.md`):
+   - Ai Tweaker → Ai Overclock Tuner = **D.O.C.P.** → DDR4-3200, DRAM **1.35 V**, FCLK **1600** (1:1)
+   - AMD CBS → CPU Common Options → **Core Performance Boost = Enabled**; Precision Boost Overdrive = Enabled
+   - **F10** save & exit.
+   If DOCP will not train: Clear CMOS, retry 3,000/3,133 with FCLK at half the memory clock.
+5. Boot Windows → `START_TRM_PLATFORM.bat` (**Run as administrator** — services are elevated; a non-elevated
+   start will mismatch again). Expect the known `:8099`/`:8588` red-service noise (2026-11-13 checkpoint §7.9).
+6. Verify, from Windows:
+
+       python tools/hw_verify.py        # pass conditions below
+       # BIOS version check: msinfo32 -> BIOS Version/Date should read 3636 (2026-01-27), or:
+       #   Get-CimInstance Win32_BIOS | fl Version,ReleaseDate
+
+   Pass conditions (same as 2026-11-13, plus the new one):
+
+       bios_3636    Win32_BIOS.Version reports 3636
+       docp_3200    Memory Clock >= 1,500
+       fclk_1to1    FCLK == Memory Clock
+       boost_active core clock > 4,001 MHz under load
+       stable       zero WHEA Error/Critical events since boot
+
+   Baselines to compare against (2026-11-13, measured): prefill 52.6 tok/s, decode 27.4 tok/s (CPU 2B ternary
+   `:8620`); GPU 8-slot tier 423.4 tok/s decode, 9.27 items/s fabric; memory 1,200/1,200/1,200 MHz before.
+
+## 5. What lives where after this reboot
+
+- **Cloud repo branch `room/research-weightspacelabs-theta-3b-for-th-292d`** — pushed to origin
+  (`scarruth1872/TRM-Swarm-OS-v17-Jarvis-Advanced`) at commit `da10275` and beyond. Contains the whole
+  theta arc: `theta_ws/` crate (tokenizer, safetensors, latent, distill, ThetaNet validated vs the real
+  theta-200M checkpoint, refinement, embeddings/clustering, complex-task suite), council `distill` hook,
+  `tools/qemu_boot_test.sh`, and all docs.
+- **The F: install does NOT have `theta_ws`** (checked 2026-12-12) and sits on a diverged HEAD (`117fd12`)
+  with its own uncommitted changes. To bring theta_ws to metal: fetch the branch and merge/cherry-pick —
+  do not hard-reset the F: install; it has local changes.
+- **theta-200M validation artifacts** (`/tmp/theta200m/` — 864 MB checkpoint + reference outputs) live in the
+  cloud sandbox and are ephemeral. On-metal re-validation needs a re-download of `weightspacelabs/theta-200M`.
+- **GPU credits**: 621/621 used; new `room-cli gpu` sessions are approved (valid to 2026-12-13 18:53 UTC).
+  3B-scale inference needs metal or a new session.
+
+## 6. Known state a reboot does not fix (carried from 2026-11-13 §7)
+
+1. The council gate is **fail-open**: 80.0 % danger recall, 20.0 % dangerous miss, 0.000 % false-block.
+2. **On-metal boot of the USB stick is unverified** (QEMU/OVMF passes; this board's firmware enumeration is
+   the open question).
+3. opt-level 3 cannot build the kernel crate on rustc 1.99.1 (LLVM thin-LTO stack overflow); pipeline uses
+   opt-level 2 without LTO.
+4. Version strings disagree in four places (README `v19.026`, Cargo `19.1.0`, boot banner `v19.001`,
+   `staging/v20`) — recorded, not unified.
+5. `/voltage/telemetry` needs HWiNFO logging to `TRM_HWINFO_CSV`; a frozen CSV silently repeats its last row.
+6. One documented xfail: `test_swarm_council_phoenix_enactment` (deterministic 4/3/7 tally can't reach the
+   enact gate). `test_swarm_council_rejection_is_honest` asserts the property that does hold.
+7. `START_TRM_PLATFORM.bat` ends in "LAUNCH FAILED" with `:8099`/`:8588` red — platform usable, launcher loud.
+8. Jarvis stats panel dead (`:8021` served by nothing); cosmetic.
+9. **SVM is off** in firmware until enabled — no Hyper-V/WSL2 on this box until then. (The BIOS 3636 flash
+   resets settings: re-check SVM state in the same UEFI session.)
+
+## 7. Before you power down
+
+- [x] BIOS 3636 downloaded, SHA-256 verified against ASUS's published hash, `.CAP` staged on disk (§2)
+- [x] Host facts read from the metal box, not from the sandbox VM (§1)
+- [x] Platform state measured and recorded, including the stop attempt and why it could not be verified (§3)
+- [x] Journal risk assessed: ledger append-only, last write 2026-09-11 (§3)
+- [x] Cloud branch pushed to origin — work survives this sandbox (§5)
+- [x] Docs updated: README (state + runbook), CHANGELOG `[19.030]`, BIOS checklist, this file
+- [ ] **User action**: reboot → EZ Flash 3636 → re-apply DOCP/CPB/PBO (+ check SVM) → F10 → start platform elevated → `hw_verify.py`

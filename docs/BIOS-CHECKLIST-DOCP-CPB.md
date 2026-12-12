@@ -1,7 +1,10 @@
-# BIOS CHECKLIST — PRIME B550M-A (WI-FI), BIOS 1804 (2021-02-01)
+# BIOS CHECKLIST — PRIME B550M-A (WI-FI): flash 3636, then DOCP + CPB
 
-Two firmware settings were measured as off. Neither can be changed from Windows (G107): boost mode was already
-"Aggressive" and minimum processor state 100 -> 99 -> 5 never moved the core off 4,000 MHz.
+Status 2026-12-12: the box still runs **BIOS 1804 (2021-02-01)**. BIOS **3636 (2026-01-27)** is downloaded,
+SHA-256-verified, and staged (see `docs/CHECKPOINT-2026-12-12.md` §2). Two firmware settings were measured as
+off (G106/G107). Neither can be changed from Windows: boost mode was already "Aggressive" and minimum processor
+state 100 -> 99 -> 5 never moved the core off 4,000 MHz. **A BIOS flash resets settings to defaults — do the
+flash first, then re-apply DOCP/CPB/PBO in the same UEFI session.**
 
 Baseline before the change (recorded 2026-11-13):
 
@@ -12,6 +15,19 @@ Baseline before the change (recorded 2026-11-13):
     Fabric            9.27 items/s latency tier
 
 ---
+
+## 0. Flash BIOS 3636 first (file staged, hash verified)
+
+    Reboot -> Del/F2 -> F7 (Advanced Mode) -> Tool tab -> ASUS EZ Flash 3
+    Select: C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PRIME-B550M-A-WIFI-ASUS-3636.CAP
+    (EZ Flash reads internal drives - no USB stick needed)
+    Flash -> let it reboot -> do NOT cut power mid-flash
+
+    SHA-256 (zip): 3237FA5523B471D6241630210ADA7BC0374C5C662A2583C77E17FB8193D75D1E  <- matches ASUS published
+
+The 1804 -> 3636 jump spans ~29 versions. If EZ Flash rejects a direct jump, the intermediates are listed
+behind "Show all" on the BIOS page. Verify after: `Get-CimInstance Win32_BIOS | fl Version,ReleaseDate`
+should read 3636 / 2026-01-27. Then continue with sections 1-2 below (settings will be at defaults).
 
 ## 1. DOCP — memory at its rated 3,200
 
@@ -40,10 +56,14 @@ Expected after: core clock under load above 4,000 MHz, up to the 4,440-4,625 MHz
 
 ## 4. Before you enter the BIOS
 
-    STOP_TRM_PLATFORM.bat        # verified: "every port re-probed and silent", rc=0
-                                 # VRAM drops 10.8 GB -> 1.6 GB; do not flash or retrain with the GPU occupied
+    STOP_TRM_PLATFORM.bat (Run as administrator)   # the F: install's copy is the old stop path and will print
+                                                   # [FAIL] lines; the verdict that matters is the final port
+                                                   # re-probe. A reboot kills everything anyway - the journal
+                                                   # ledger is append-only and was last written 2026-09-11,
+                                                   # so the risk window is small (CHECKPOINT-2026-12-12 §3).
 
-Nothing in the stack survives a reboot on its own; `START_TRM_PLATFORM.bat` brings it back afterwards.
+Nothing in the stack survives a reboot on its own; `START_TRM_PLATFORM.bat` (**Run as administrator** — the
+services are elevated) brings it back afterwards.
 
 ---
 
@@ -51,8 +71,8 @@ Nothing in the stack survives a reboot on its own; `START_TRM_PLATFORM.bat` brin
 
 1. Power off, hold Clear CMOS / short CLRTC for 10 s, POST at defaults.
 2. Re-enter BIOS, try DDR4-3000 or 3,133 instead of 3,200 (keep FCLK at half the memory clock: 1,500 / 1,566).
-3. BIOS 1804 predates several AGESA memory updates; a BIOS flash is the next lever but is riskier than a profile
-   change — an explicit decision, not a default.
+3. BIOS 3636 (flash 2026-12-12) carries AGESA ComboV2 PI 1.2.0.F — the memory fixes that 1804 predates are in.
+   If DOCP still will not train at 3636, the profile itself is the suspect; check the QVL for this board.
 
 ## After the reboot, from Windows
 

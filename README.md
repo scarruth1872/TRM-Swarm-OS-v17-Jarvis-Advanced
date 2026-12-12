@@ -10,14 +10,34 @@
 
 ---
 
-## 🔴 Current State — checkpoint 2026-11-13 (STOPPED, BIOS update pending)
+## 🔴 Current State — checkpoint 2026-12-12 (RUNNING → rebooting for BIOS 3636)
 
-**The platform is stopped and every port has been re-probed silent.** VRAM went 10.8 GB → 1.6 GB. Do not start it
-before the firmware change you are about to make; `START_TRM_PLATFORM.bat` afterwards.
+**The platform is running on metal** (7 ports live, measured 2026-12-12). The box is about to reboot to flash
+**BIOS 3636** — downloaded via the user's browser, SHA-256 verified against ASUS's published hash, and staged
+at `C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PRIME-B550M-A-WIFI-ASUS-3636.CAP` (EZ Flash 3 reads
+internal drives — no USB needed).
 
-Read `docs/CHECKPOINT-2026-11-13.md` before rebooting: it lists what was running, the pid files, the stop/start
-order, the measured baselines to compare against, the BIOS change and what it should buy, the artifact hashes, and
-what is **not** verified. `docs/BIOS-CHECKLIST-DOCP-CPB.md` is the firmware walk-through.
+Read `docs/CHECKPOINT-2026-12-12.md` before rebooting: it records the host facts read from the metal box (not
+the sandbox VM), the verified BIOS artifact, the live platform state, why a verified stop could not be performed
+from this thread (elevated processes; the graceful HTTP paths don't exist in this lineage), the full reboot
+runbook (flash → re-apply DOCP/CPB/PBO → start elevated → `hw_verify.py`), and the pass conditions.
+`docs/BIOS-CHECKLIST-DOCP-CPB.md` is the firmware-settings walk-through; `docs/CHECKPOINT-2026-11-13.md` holds
+the previous stop record and the measured baselines below.
+
+### New since 2026-11-13
+
+- **`theta_ws/`** — pure-Rust, zero-dependency reverse-engineering of Weight Space Labs' Theta (conditional VAE
+  over model weights): tokenizer, safetensors reader/writer, latent codec, and **ThetaNet validated bit-for-bit
+  against the real `theta-200M` checkpoint** (encode/decode max err ≤ 7e-6, cosine 1.000000). Training-free
+  weight distillation (Copy/ScaleAlign/TaskVector/Slerp) wired into the council via `trm_swarm_boot distill`;
+  derivative-free cycle-consistency refinement removed **92 %** of the cycle-loss excess in 8 steps; 50k-model
+  population clustering (k-means++ + unit normalization) recovers real model families. 39+ tests, documented in
+  `theta_ws/REVERSE_ENGINEERING.md` and `theta_ws/TESTING.md`. Lives on branch
+  `room/research-weightspacelabs-theta-3b-for-th-292d` (pushed to origin); **not yet in the F: install**.
+- **`tools/qemu_boot_test.sh`** — QEMU smoke test verified on the cloud sandbox (TCG mode, no KVM there).
+- Row-parallel `linear_rows`: 5.7× GFLOP/s on large matmuls, 2.4× at decode sizes, bit-identical to serial.
+
+### Measured baselines (2026-11-13) — compare against these after the reboot
 
 | Item | Value (measured) |
 |---|---|

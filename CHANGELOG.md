@@ -2,6 +2,57 @@
 
 All notable changes to Swarm OS will be documented in this file.
 
+## [19.030] — 2026-12-12: Theta weight-space arc, QEMU verification, BIOS 3636 staged, checkpoint for reboot
+
+### Added
+- **`theta_ws/` crate** (pure Rust, zero deps): reverse-engineering of Weight Space Labs' Theta (conditional VAE
+  over model weights, MIT). Tokenizer, safetensors reader/writer (F32/F16/BF16), latent codec, and ThetaNet
+  **validated against the real `theta-200M` checkpoint**: encode/decode max abs err ≤ 7e-6, cosine 1.000000,
+  all 17 per-block activation norms exact. Three-way verification: PyTorch on RTX 4090 + independent numpy +
+  this port. Root-caused the decode bug: adaLN gate broadcast zipped the gate against rows instead of
+  broadcasting per-feature across rows (cosine 0.40 → 1.00 after fix).
+- **Training-free weight distillation** (Copy/ScaleAlign/TaskVector/Slerp, fuzzy name match) + council hook:
+  `trm_swarm_boot distill -m MANIFEST [--eval "CMD {variant}"]`. Streaming two-pass variant proposal (peak
+  memory = one variant) fixed an OOM on the 7.8 GB sandbox. Demonstrated end-to-end on real weights: 8 combos,
+  top 2 voted 14/0 ENACTED, valid 865 MB safetensors written.
+- **Derivative-free refinement** (`refine.rs`): finite-difference descent on the VAE cycle loss with
+  deterministic LCG probes. Validated on real weights: **92 % of the cycle-loss excess eliminated in 8 steps**
+  (0.5197 → 0.4980, intrinsic floor 0.4962), monotone descent. Documented: the cycle objective has an intrinsic
+  floor; refinement removes the *excess*, not proximity to the original.
+- **Model-inventory clustering** (`embeddings.rs`): k-means with k-means++ init + unit normalization over the
+  50k `theta-embeddings` population — clusters in 0.8 s into real families (BERT/distilbert, Qwen2/3, ViT,
+  T5/ResNet). Farthest-point init was hijacked by heavy-tailed latent norms (median 0.57, max >2000); recorded
+  as a trap, not a bug.
+- **Complex task suite** (`theta_ws/tests/complex_tasks.rs`): 7 task groups with hard criteria; caught and fixed
+  four real bugs (NaN on empty latent, multi-position input validation, comment-line rejection, doctest fence).
+- **Row-parallel `linear_rows`**: blocked multiply in PyTorch `[out,in]` layout (no transpose copy) +
+  row-parallel dispatch via `std::thread::scope` (zero-dep, bit-identical to serial). Measured 2.6 → 3.9 →
+  **14.9 GFLOP/s (5.7×)**; at 4-token decode sizes **2.4×**. Gated by unchanged theta-200M validation and a
+  new parallel-vs-scalar test.
+- **`tools/qemu_boot_test.sh`**: QEMU smoke test, verified on the cloud sandbox (TCG mode — no KVM there; no
+  `/dev/kvm`, no vmx/svm passthrough). Alpine virt kernel boots to shell in ~50 s, clean ACPI powerdown.
+- **`docs/CHECKPOINT-2026-12-12.md`**: pre-reboot checkpoint. Host facts read from the metal box (ASUS PRIME
+  B550M-A WI-FI, Ryzen 9 3900X, 32 GB, Windows 11 Pro build 26300, UEFI/AMI Aptio — *not* the sandbox VM's
+  hwinfo view). BIOS **3636 (2026-01-27)** downloaded via the user's browser (ASUS API 500s site-side),
+  SHA-256 **verified match** against ASUS's published hash, `.CAP` staged at
+  `C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\`. Platform measured RUNNING (7 ports); verified stop
+  impossible from a non-elevated context (elevated processes; graceful HTTP routes absent in this lineage; the
+  F: install carries the pre-G108 stop path) — recorded honestly, journal risk assessed (append-only, last
+  write 2026-09-11). Full reboot runbook: flash → re-apply DOCP/CPB/PBO (flash resets settings) → start
+  elevated → `hw_verify.py` with pass conditions incl. `bios_3636`.
+
+### Changed
+- README current-state section rewritten for checkpoint 2026-12-12; BIOS checklist now leads with the flash
+  (section 0) and notes the flash resets settings.
+- Cloud branch `room/research-weightspacelabs-theta-3b-for-th-292d` pushed to origin so the arc survives the
+  sandbox. The F: install (`117fd12`, diverged, own uncommitted changes) does **not** have `theta_ws` — merge
+  or cherry-pick; do not hard-reset.
+
+### Known state carried (not fixed here)
+- Gate fail-open (80 % recall / 20 % dangerous miss); on-metal USB boot unverified; opt-level 3 kernel-crate
+  build broken on rustc 1.99.1; four disagreeing version strings; SVM off in firmware; `:8099`/`:8588` launcher
+  noise; Jarvis stats panel dead; one documented xfail.
+
 ## [19.029] — 2026-11-13: Launcher Fixed (It Could Never Pass Its Own Gate)
 
 ### Fixed
