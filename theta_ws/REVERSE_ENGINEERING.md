@@ -197,6 +197,21 @@ gradient-based reference (10 backprop steps) recovers benchmark accuracy; the
 derivative-free path is the sovereign/offline fallback and converges more slowly
 per step (~129× more forward passes).
 
+### Model-inventory clustering (theta-embeddings)
+
+`theta_ws::embeddings` loads the 50k-model population embeddings
+(`weightspacelabs/theta-embeddings`, via `tools/parquet_to_lines.py`) and
+classifies them with deterministic k-means (k-means++ init). Verified on the
+theta-200M population: clusters align with real model families (BERT family,
+Qwen family, ViT cluster, T5/ResNet, a 98.5%-vision cluster) in 0.8 s for
+50k×128. Latent norms have a heavy tail (median 0.57, max >2000) — unit-
+normalize before clustering, and never use farthest-point init on this space.
+
+```bash
+python3 tools/parquet_to_lines.py population.parquet population.txt
+cargo run --release --example cluster_population -- population.txt 8
+```
+
 ## 7. Quick reference
 
 ```bash
