@@ -21,7 +21,7 @@ pub fn load_embeddings(path: &str) -> Result<Vec<Embedding>, String> {
     let mut out = Vec::new();
     for (lineno, line) in text.lines().enumerate() {
         let line = line.trim_end();
-        if line.is_empty() {
+        if line.is_empty() || line.starts_with('#') {
             continue;
         }
         let mut it = line.split_whitespace();

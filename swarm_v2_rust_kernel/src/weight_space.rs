@@ -15,10 +15,12 @@
 //!
 //! Manifest format (line-based, sovereign, no JSON):
 //!
-//!     # comment
-//!     teacher /path/to/teacher_a.safetensors
-//!     teacher /path/to/teacher_b.safetensors
-//!     student /path/to/student.safetensors
+//! ```text
+//! # comment
+//! teacher /path/to/teacher_a.safetensors
+//! teacher /path/to/teacher_b.safetensors
+//! student /path/to/student.safetensors
+//! ```
 
 use std::collections::BTreeMap;
 use std::process::Command;

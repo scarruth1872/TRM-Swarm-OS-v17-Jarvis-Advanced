@@ -40,6 +40,15 @@ pub fn cycle_loss(
     lape: Option<&[f32]>,
     description: Option<&[f32]>,
 ) -> Result<f32, String> {
+    if z.is_empty() {
+        return Err("cycle_loss: empty latent".into());
+    }
+    if positions.len() != 1 {
+        return Err(format!(
+            "cycle_loss: single-latent refinement requires exactly one position, got {}",
+            positions.len()
+        ));
+    }
     let z_rows = vec![z.to_vec()];
     let tokens = net.decode(&z_rows, positions, description, lape)?;
     let z2 = net.encode(&tokens, positions, lape)?;
