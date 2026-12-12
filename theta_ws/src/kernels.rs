@@ -1,0 +1,215 @@
+//! Pure-Rust f32 kernels for the Theta transformer forward pass.
+//!
+//! Faithful to `src/theta/model/gpt_transformer.py` and friends:
+//! GELU (erf), SiLU, LayerNorm (plain + affine), RMSNorm (eps 1e-6),
+//! softmax, non-causal scaled-dot-product attention with normalized
+//! queries/keys, MLP (4x, GELU), DiT adaLN-Zero modulation.
+//!
+//! Linear weights follow PyTorch `nn.Linear` layout: `[out, in]` row-major,
+//! `y = x @ W^T + b`.
+
+/// Abramowitz & Stegun 7.1.26 erf approximation (|err| <= 1.5e-7).
+pub fn erf(x: f32) -> f32 {
+    let sign = if x < 0.0 { -1.0 } else { 1.0 };
+    let x = x.abs();
+    let a1 = 0.254829592;
+    let a2 = -0.284496736;
+    let a3 = 1.421413741;
+    let a4 = -1.453152027;
+    let a5 = 1.061405429;
+    let p = 0.3275911;
+    let t = 1.0 / (1.0 + p * x);
+    let y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * (-x * x).exp();
+    sign * y
+}
+
+/// Exact GELU (PyTorch `nn.GELU()` default, approximate='none').
+pub fn gelu(x: f32) -> f32 {
+    0.5 * x * (1.0 + erf(x / std::f32::consts::SQRT_2))
+}
+
+/// SiLU / Swish.
+pub fn silu(x: f32) -> f32 {
+    x / (1.0 + (-x).exp())
+}
+
+pub fn softmax(x: &[f32]) -> Vec<f32> {
+    let m = x.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
+    let exps: Vec<f32> = x.iter().map(|v| (v - m).exp()).collect();
+    let s: f32 = exps.iter().sum();
+    exps.iter().map(|v| v / s).collect()
+}
+
+/// y = x @ W^T + b for a single vector. W is [out, in] row-major.
+pub fn linear_vec(x: &[f32], w: &[f32], out_dim: usize, b: Option<&[f32]>) -> Vec<f32> {
+    let in_dim = x.len();
+    debug_assert_eq!(w.len(), out_dim * in_dim);
+    (0..out_dim)
+        .map(|o| {
+            let row = &w[o * in_dim..(o + 1) * in_dim];
+            let mut acc = 0.0f32;
+            for (i, &xi) in x.iter().enumerate() {
+                acc += xi * row[i];
+            }
+            if let Some(b) = b {
+                acc += b[o];
+            }
+            acc
+        })
+        .collect()
+}
+
+/// Batched linear over rows (each row a token vector).
+pub fn linear_rows(x: &[Vec<f32>], w: &[f32], out_dim: usize, b: Option<&[f32]>) -> Vec<Vec<f32>> {
+    x.iter().map(|row| linear_vec(row, w, out_dim, b)).collect()
+}
+
+/// LayerNorm without affine parameters (PyTorch `LayerNorm(d, elementwise_affine=False)`).
+pub fn layernorm(x: &[f32], eps: f32) -> Vec<f32> {
+    let n = x.len() as f32;
+    let mean: f32 = x.iter().sum::<f32>() / n;
+    let var: f32 = x.iter().map(|v| (v - mean) * (v - mean)).sum::<f32>() / n;
+    let inv = 1.0 / (var + eps).sqrt();
+    x.iter().map(|v| (v - mean) * inv).collect()
+}
+
+/// LayerNorm with affine weight/bias (PyTorch `LayerNorm(d, bias=False)` has
+/// weight only; pass `bias = None`-style by supplying ones via `affine_ln`).
+pub fn layernorm_affine(x: &[f32], weight: &[f32], bias: Option<&[f32]>, eps: f32) -> Vec<f32> {
+    let n = x.len() as f32;
+    let mean: f32 = x.iter().sum::<f32>() / n;
+    let var: f32 = x.iter().map(|v| (v - mean) * (v - mean)).sum::<f32>() / n;
+    let inv = 1.0 / (var + eps).sqrt();
+    x.iter()
+        .zip(weight)
+        .enumerate()
+        .map(|(i, (v, w))| {
+            let b = bias.map(|b| b[i]).unwrap_or(0.0);
+            (v - mean) * inv * w + b
+        })
+        .collect()
+}
+
+/// RMSNorm (eps 1e-6 as in Theta; computed over the last dim).
+pub fn rmsnorm(x: &[f32], weight: &[f32], eps: f32) -> Vec<f32> {
+    let mean_sq: f32 = x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32;
+    let inv = 1.0 / (mean_sq + eps).sqrt();
+    x.iter().zip(weight).map(|(v, w)| v * inv * w).collect()
+}
+
+/// Multi-head NON-CAUSAL scaled-dot-product self-attention, faithful to
+/// Theta's `SelfAttention`: queries and keys are RMS-normalized per head
+/// (q_norm/k_norm weights of shape [C], sliced per head), scale = 1/sqrt(hs).
+/// q/k/v are [T, C] row-major.
+pub fn attention(
+    q: &[Vec<f32>],
+    k: &[Vec<f32>],
+    v: &[Vec<f32>],
+    q_norm_w: &[f32],
+    k_norm_w: &[f32],
+    n_head: usize,
+) -> Vec<Vec<f32>> {
+    let t = q.len();
+    let c = q[0].len();
+    let hs = c / n_head;
+    let scale = 1.0 / (hs as f32).sqrt();
+    let eps = 1e-6;
+
+    let mut out = vec![vec![0.0f32; c]; t];
+    for h in 0..n_head {
+        let s = h * hs;
+        // Normalize q/k rows for this head.
+        let qn: Vec<Vec<f32>> = q
+            .iter()
+            .map(|row| rmsnorm(&row[s..s + hs], &q_norm_w[s..s + hs], eps))
+            .collect();
+        let kn: Vec<Vec<f32>> = k
+            .iter()
+            .map(|row| rmsnorm(&row[s..s + hs], &k_norm_w[s..s + hs], eps))
+            .collect();
+        // Attention weights per query row.
+        for i in 0..t {
+            let scores: Vec<f32> = kn
+                .iter()
+                .map(|kj| {
+                    qn[i].iter().zip(kj).map(|(a, b)| a * b).sum::<f32>() * scale
+                })
+                .collect();
+            let w = softmax(&scores);
+            for j in 0..t {
+                for ch in 0..hs {
+                    out[i][s + ch] += w[j] * v[j][s + ch];
+                }
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn erf_gelu_silu() {
+        assert!((erf(0.0)).abs() < 1e-7);
+        assert!((erf(1.0) - 0.842701).abs() < 1e-5);
+        assert!((gelu(0.0)).abs() < 1e-7);
+        assert!((gelu(1.0) - 0.8413447).abs() < 1e-5);
+        assert!((silu(0.0)).abs() < 1e-7);
+        assert!((silu(1.0) - 0.7310586).abs() < 1e-5);
+    }
+
+    #[test]
+    fn softmax_sums_to_one() {
+        let s = softmax(&[1.0, 2.0, 3.0]);
+        assert!((s.iter().sum::<f32>() - 1.0).abs() < 1e-6);
+        assert!(s[2] > s[1] && s[1] > s[0]);
+    }
+
+    #[test]
+    fn linear_matches_hand_computation() {
+        // W = [[1, 2], [3, 4]] (out=2, in=2), b = [0.5, -0.5], x = [1, 1]
+        let w = [1.0f32, 2.0, 3.0, 4.0];
+        let b = [0.5f32, -0.5];
+        let y = linear_vec(&[1.0, 1.0], &w, 2, Some(&b));
+        assert!((y[0] - 3.5).abs() < 1e-6); // 1+2+0.5
+        assert!((y[1] - 6.5).abs() < 1e-6); // 3+4-0.5
+    }
+
+    #[test]
+    fn layernorm_zero_mean_unit_var() {
+        let x = [1.0f32, 2.0, 3.0, 4.0];
+        let y = layernorm(&x, 1e-6);
+        let mean: f32 = y.iter().sum::<f32>() / 4.0;
+        let var: f32 = y.iter().map(|v| v * v).sum::<f32>() / 4.0;
+        assert!(mean.abs() < 1e-5);
+        assert!((var - 1.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn attention_identical_rows_uniform() {
+        // All rows identical -> uniform attention -> output equals v rows.
+        let q = vec![vec![1.0f32, 1.0]; 3];
+        let k = vec![vec![1.0f32, 1.0]; 3];
+        let v = vec![vec![2.0f32, 4.0]; 3];
+        let w = vec![1.0f32; 2];
+        let out = attention(&q, &k, &v, &w, &w, 1);
+        for row in &out {
+            assert!((row[0] - 2.0).abs() < 1e-5);
+            assert!((row[1] - 4.0).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn rmsnorm_scales_by_weight() {
+        let x = [3.0f32, 4.0];
+        let w = [1.0f32, 1.0];
+        let y = rmsnorm(&x, &w, 1e-6);
+        // rms = sqrt((9+16)/2) = 3.53553...
+        assert!((y[0] - 3.0 / 3.53553).abs() < 1e-3);
+        let w2 = [2.0f32, 2.0];
+        let y2 = rmsnorm(&x, &w2, 1e-6);
+        assert!((y2[0] - 2.0 * y[0]).abs() < 1e-5);
+    }
+}

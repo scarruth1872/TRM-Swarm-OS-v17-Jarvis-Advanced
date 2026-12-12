@@ -75,16 +75,26 @@ with round-trip tests.
 Done in `theta_ws` (zero deps):
 
 - `tokenizer` — faithful port + round-trip tests.
-- `safetensors` — minimal reader (F32/F16/BF16, hand-rolled header parser).
+- `safetensors` — minimal reader **and writer** (F32/F16/BF16, hand-rolled header parser).
 - `latent` — slerp, task vector, cosine, norms (weight-space algebra).
 - `distill` — training-free teacher distillation (§5).
+- `kernels` — **DONE**: erf/GELU/SiLU, LayerNorm (plain + affine), RMSNorm,
+  softmax, multi-head non-causal SDPA with per-head RMS-normalized q/k.
+- `theta_net` — **DONE**: full encoder + decoder + sampler forward pass
+  (`ThetaNet::from_state_dict` / `encode` / `decode`), faithful to the
+  checkpoint tensor names verified against the released safetensors header:
+  per-token VAE (256 → 128 latent, no pooling), encoder blocks unconditioned
+  (affine LN, eps 1e-5), decoder blocks adaLN-Zero (plain LN eps 1e-6,
+  gated attn/mlp, final adaLN), LAPE via positional-concat on both halves,
+  description via ConditionEmbedder bottleneck on the decoder only, learned
+  null description when absent, `fc_mean` sampler. Integration-tested
+  end-to-end: tokenize → encode → decode → detokenize.
 
-Needed for the full neural forward pass (future work, all CPU-feasible):
+Still needed for production use on real checkpoints:
 
-- Fused matmul kernel (f32; 3B params = 12 GB f32 / 6 GB f16 — on-metal only,
-  or `room-cli gpu`).
-- Non-causal self-attention + adaLN modulation + LayerNorm/RMSNorm kernels.
-- Sinusoidal position embeddings with projection.
+- Faster matmul kernels (current ones are O(n²) scalar loops; fine for
+  tests, slow for 3B). On-metal or `room-cli gpu` required: 12 GB f32 /
+  6 GB f16 weights.
 - Latent refinement (Theta's 10-step recovery) is **gradient-based**; pure-Rust
   options: (a) port autograd for the decoder only, (b) derivative-free
   latent search (CMA-ES / coordinate search) against a cheap proxy metric,
