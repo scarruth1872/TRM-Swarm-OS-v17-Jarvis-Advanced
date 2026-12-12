@@ -216,6 +216,11 @@ impl ThetaNet {
         })
     }
 
+    /// Number of transformer layers (encoder and decoder have the same).
+    pub fn num_layers(&self) -> usize {
+        self.enc_blocks.len()
+    }
+
     fn lape_signal(&self, lape: Option<&[f32]>, w: &[f32], b: &[f32]) -> Vec<f32> {
         let zeros = [0.0f32; 512];
         let z: &[f32] = lape.unwrap_or(&zeros);
@@ -378,12 +383,12 @@ impl ThetaNet {
                 });
             let attn = attention(&q, &k, &v, &b.q_norm, &b.k_norm, self.n_head);
             let proj = linear_rows(&attn, &b.c_proj, self.d_model, None);
+            // gate1 is a per-feature vector shared by all rows (broadcast, not row-zip).
             x = x
                 .iter()
                 .zip(&proj)
-                .zip(gate1)
-                .map(|((r, p), g)| {
-                    r.iter().zip(p).map(|(a, c)| a + *g * c).collect()
+                .map(|(r, p)| {
+                    r.iter().zip(p).zip(gate1).map(|((a, c), g)| a + *g * c).collect()
                 })
                 .collect();
 
@@ -394,12 +399,12 @@ impl ThetaNet {
                 .map(|row| row.iter().map(|&v| gelu(v)).collect())
                 .collect();
             let mlp = linear_rows(&h, &b.mlp_proj, self.d_model, None);
+            // gate2 broadcast per-feature across rows.
             x = x
                 .iter()
                 .zip(&mlp)
-                .zip(gate2)
-                .map(|((r, p), g)| {
-                    r.iter().zip(p).map(|(a, c)| a + *g * c).collect()
+                .map(|(r, p)| {
+                    r.iter().zip(p).zip(gate2).map(|((a, c), g)| a + *g * c).collect()
                 })
                 .collect();
         }
@@ -428,17 +433,189 @@ impl ThetaNet {
         x = linear_rows(&x, &self.dec_out_w, TOKEN_SIZE, Some(&self.dec_out_b));
         Ok(x)
     }
+
+    /// Debug: run the full decode, returning row-0 norm of x after each block.
+    #[doc(hidden)]
+    pub fn decode_block_norms(
+        &self,
+        latents: &[Vec<f32>],
+        positions: &[(u32, u32)],
+        description: Option<&[f32]>,
+        lape: Option<&[f32]>,
+    ) -> Result<Vec<f32>, String> {
+        let mut x = linear_rows(latents, &self.dec_input_w, self.d_model, None);
+        let extra = self.lape_signal(lape, &self.lape_dec_w, &self.lape_dec_b);
+        x = self.pos_mix(&x, positions, &extra, &self.dec_mix_w, &self.dec_mix_b);
+        let cond = self.description_condition(description);
+        let cond_silu: Vec<f32> = cond.iter().map(|&v| silu(v)).collect();
+        let nrm = |r: &[f32]| (r.iter().map(|x| x * x).sum::<f32>()).sqrt();
+        let mut norms = vec![nrm(&x[0])];
+        for b in &self.dec_blocks {
+            let modulation =
+                linear_vec(&cond_silu, &b.adaln_w, 6 * self.d_model, Some(&b.adaln_b));
+            let (shift1, scale1, gate1) = (
+                &modulation[0..self.d_model],
+                &modulation[self.d_model..2 * self.d_model],
+                &modulation[2 * self.d_model..3 * self.d_model],
+            );
+            let (shift2, scale2, gate2) = (
+                &modulation[3 * self.d_model..4 * self.d_model],
+                &modulation[4 * self.d_model..5 * self.d_model],
+                &modulation[5 * self.d_model..],
+            );
+            let modulate = |row: &[f32], sc: &[f32], sh: &[f32]| -> Vec<f32> {
+                let n = layernorm(row, 1e-6);
+                n.iter()
+                    .zip(sc)
+                    .map(|(v, s)| v * (1.0 + *s))
+                    .zip(sh)
+                    .map(|(v, shv)| v + *shv)
+                    .collect()
+            };
+            let ln: Vec<Vec<f32>> = x.iter().map(|row| modulate(row, scale1, shift1)).collect();
+            let qkv = linear_rows(&ln, &b.c_attn, 3 * self.d_model, None);
+            let (q, k, v): (Vec<Vec<f32>>, Vec<Vec<f32>>, Vec<Vec<f32>>) =
+                qkv.into_iter().fold((vec![], vec![], vec![]), |(mut q, mut k, mut v), row| {
+                    q.push(row[..self.d_model].to_vec());
+                    k.push(row[self.d_model..2 * self.d_model].to_vec());
+                    v.push(row[2 * self.d_model..].to_vec());
+                    (q, k, v)
+                });
+            let attn = attention(&q, &k, &v, &b.q_norm, &b.k_norm, self.n_head);
+            if norms.len() == 1 {
+                eprintln!("DBG0 attn[0,:3] {:?} norm {:.4}", &attn[0][..3], nrm(&attn[0]));
+                eprintln!("DBG0 q[0,:3] {:?} k[0,:3] {:?} v[0,:3] {:?}", &q[0][..3], &k[0][..3], &v[0][..3]);
+            }
+            let proj = linear_rows(&attn, &b.c_proj, self.d_model, None);
+            x = x
+                .iter()
+                .zip(&proj)
+                .map(|(r, p)| {
+                    r.iter().zip(p).zip(gate1).map(|((a, c), g)| a + *g * c).collect()
+                })
+                .collect();
+            norms.push(nrm(&x[0]));
+            let ln2: Vec<Vec<f32>> = x.iter().map(|row| modulate(row, scale2, shift2)).collect();
+            let h = linear_rows(&ln2, &b.mlp_fc, 4 * self.d_model, None);
+            let h: Vec<Vec<f32>> = h
+                .iter()
+                .map(|row| row.iter().map(|&v| gelu(v)).collect())
+                .collect();
+            let mlp = linear_rows(&h, &b.mlp_proj, self.d_model, None);
+            x = x
+                .iter()
+                .zip(&mlp)
+                .map(|(r, p)| {
+                    r.iter().zip(p).zip(gate2).map(|((a, c), g)| a + *g * c).collect()
+                })
+                .collect();
+            norms.push(nrm(&x[0]));
+        }
+        Ok(norms)
+    }
+
+    /// Debug: decode and return first-row intermediates at each stage,
+    /// for cross-validation against the reference implementation.
+    #[doc(hidden)]
+    pub fn decode_debug(
+        &self,
+        latents: &[Vec<f32>],
+        positions: &[(u32, u32)],
+        description: Option<&[f32]>,
+        lape: Option<&[f32]>,
+    ) -> Result<DecodeDebug, String> {
+        let mut x = linear_rows(latents, &self.dec_input_w, self.d_model, None);
+        let input_out = x[0].clone();
+        let extra = self.lape_signal(lape, &self.lape_dec_w, &self.lape_dec_b);
+        x = self.pos_mix(&x, positions, &extra, &self.dec_mix_w, &self.dec_mix_b);
+        let posemb_out = x[0].clone();
+        let cond = self.description_condition(description);
+        let cond_silu: Vec<f32> = cond.iter().map(|&v| silu(v)).collect();
+        let b = &self.dec_blocks[0];
+        let modulation = linear_vec(&cond_silu, &b.adaln_w, 6 * self.d_model, Some(&b.adaln_b));
+        let shift1_full = &modulation[0..self.d_model];
+        let scale1_full = &modulation[self.d_model..2 * self.d_model];
+        let gate1_full = &modulation[2 * self.d_model..3 * self.d_model];
+        let shift1 = shift1_full[..3].to_vec();
+        let scale1 = scale1_full[..3].to_vec();
+        let gate1 = gate1_full[..3].to_vec();
+        let n0 = layernorm(&x[0], 1e-6);
+        let h0: Vec<f32> = n0
+            .iter()
+            .zip(&scale1)
+            .map(|(v, s)| v * (1.0 + *s))
+            .zip(&shift1)
+            .map(|(v, sh)| v + *sh)
+            .take(3)
+            .collect();
+        // attention on the full h rows (full modulation vectors, broadcast per feature)
+        let ln: Vec<Vec<f32>> = x
+            .iter()
+            .map(|row| {
+                let n = layernorm(row, 1e-6);
+                n.iter()
+                    .zip(scale1_full)
+                    .map(|(v, s)| v * (1.0 + *s))
+                    .zip(shift1_full)
+                    .map(|(v, sh)| v + *sh)
+                    .collect()
+            })
+            .collect();
+        let qkv = linear_rows(&ln, &b.c_attn, 3 * self.d_model, None);
+        let nrm = |r: &[f32]| (r.iter().map(|x| x * x).sum::<f32>()).sqrt();
+        eprintln!(
+            "DBG x2n {:.4} lnn {:.4} qkvn {:.4} q0[:3] {:?} c_attn_row0_norm {:.4}",
+            nrm(&x[0]),
+            nrm(&ln[0]),
+            nrm(&qkv[0]),
+            &qkv[0][..self.d_model.min(3)],
+            nrm(&b.c_attn[..self.d_model])
+        );
+        let (q, k, v): (Vec<Vec<f32>>, Vec<Vec<f32>>, Vec<Vec<f32>>) =
+            qkv.into_iter().fold((vec![], vec![], vec![]), |(mut q, mut k, mut v), row| {
+                q.push(row[..self.d_model].to_vec());
+                k.push(row[self.d_model..2 * self.d_model].to_vec());
+                v.push(row[2 * self.d_model..].to_vec());
+                (q, k, v)
+            });
+        let attn = attention(&q, &k, &v, &b.q_norm, &b.k_norm, self.n_head);
+        let attn0: Vec<f32> = attn[0][..3].to_vec();
+        let proj_full = linear_vec(&attn[0], &b.c_proj, self.d_model, None);
+        let proj0: Vec<f32> = proj_full[..3].to_vec();
+        let x3_0: Vec<f32> = x[0]
+            .iter()
+            .zip(&proj_full)
+            .zip(gate1_full)
+            .map(|((a, c), g)| a + *g * *c)
+            .take(3)
+            .collect();
+        Ok(DecodeDebug { input_out, posemb_out, cond, shift1, h0, attn0, proj0, x3_0 })
+    }
+
+}
+/// Stage intermediates for decode debugging.
+#[derive(Debug)]
+pub struct DecodeDebug {
+    pub input_out: Vec<f32>,
+    pub posemb_out: Vec<f32>,
+    pub cond: Vec<f32>,
+    pub shift1: Vec<f32>,
+    pub h0: Vec<f32>,
+    pub attn0: Vec<f32>,
+    pub proj0: Vec<f32>,
+    pub x3_0: Vec<f32>,
 }
 
-    /// Deterministic pseudo-random weights (LCG), shape-agnostic.
+/// Deterministic pseudo-random weights (LCG), shape-agnostic.
 fn rnd(n: usize, seed: &mut u64) -> Vec<f32> {
-        (0..n)
-            .map(|_| {
-                *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-                (((*seed >> 11) % (1u64 << 24)) as f32 / (1u32 << 24) as f32) - 0.5
-            })
-            .collect()
-    }
+    (0..n)
+        .map(|_| {
+            *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (((*seed >> 11) % (1u64 << 24)) as f32 / (1u32 << 24) as f32) - 0.5
+        })
+        .collect()
+}
+
 
 /// Synthetic tiny checkpoint (d_model=64, 2 layers, latent 8) for tests
 /// and examples. Mirrors the released tensor naming.
@@ -499,6 +676,7 @@ pub fn synthetic_state_dict_for_tests() -> StateDict {
         push(&mut sd, &format!("{q}.final_adaln.linear.bias"), vec![2 * d]);
         sd
     }
+
 
 
 #[cfg(test)]

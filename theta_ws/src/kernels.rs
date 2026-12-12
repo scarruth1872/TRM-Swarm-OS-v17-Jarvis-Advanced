@@ -98,8 +98,9 @@ pub fn rmsnorm(x: &[f32], weight: &[f32], eps: f32) -> Vec<f32> {
 }
 
 /// Multi-head NON-CAUSAL scaled-dot-product self-attention, faithful to
-/// Theta's `SelfAttention`: queries and keys are RMS-normalized per head
-/// (q_norm/k_norm weights of shape [C], sliced per head), scale = 1/sqrt(hs).
+/// Theta's `SelfAttention`: queries and keys are RMS-normalized per head.
+/// q_norm/k_norm weights are per-head-size `[hs]` (same weights reused for
+/// every head, as in the checkpoint). scale = 1/sqrt(hs).
 /// q/k/v are [T, C] row-major.
 pub fn attention(
     q: &[Vec<f32>],
@@ -119,13 +120,15 @@ pub fn attention(
     for h in 0..n_head {
         let s = h * hs;
         // Normalize q/k rows for this head.
+        debug_assert_eq!(q_norm_w.len(), hs);
+        debug_assert_eq!(k_norm_w.len(), hs);
         let qn: Vec<Vec<f32>> = q
             .iter()
-            .map(|row| rmsnorm(&row[s..s + hs], &q_norm_w[s..s + hs], eps))
+            .map(|row| rmsnorm(&row[s..s + hs], q_norm_w, eps))
             .collect();
         let kn: Vec<Vec<f32>> = k
             .iter()
-            .map(|row| rmsnorm(&row[s..s + hs], &k_norm_w[s..s + hs], eps))
+            .map(|row| rmsnorm(&row[s..s + hs], k_norm_w, eps))
             .collect();
         // Attention weights per query row.
         for i in 0..t {

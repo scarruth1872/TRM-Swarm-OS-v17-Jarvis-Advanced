@@ -36,6 +36,9 @@ pub fn read_safetensors(path: &str) -> Result<BTreeMap<String, Tensor>, String> 
 
     let mut out = BTreeMap::new();
     for (name, (dtype, shape, off, end)) in meta {
+        if name.starts_with("__") {
+            continue; // e.g. __metadata__
+        }
         let start = off as usize;
         let stop = end as usize;
         if stop > data.len() || start > stop {

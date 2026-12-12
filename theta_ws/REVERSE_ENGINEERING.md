@@ -135,6 +135,30 @@ layer subsets, decode, and score — no training loop anywhere.
 - **Honesty guard**: reconstruction is lossy for some families (ViT on
   ImageNet: 0.8% raw → 30.6% refined). Always evaluate before promoting.
 
+## 6.5 Stage 3 — real-checkpoint validation (theta-200M, PASSED)
+
+The Rust port was cross-validated end-to-end against the reference
+`wsl-theta` pipeline on the real `weightspacelabs/theta-200M` checkpoint
+(d_model=1024, 8 layers, latent 128):
+
+- **Method**: reference latents + decoded tokens generated with PyTorch on an
+  RTX 4090 (`ThetaModel.from_pretrained`, seeded inputs); an independent
+  numpy re-implementation from raw safetensors weights confirmed the torch
+  reference (5e-6 agreement); Rust output compared against both.
+- **Result**: ENCODE max_abs_err=7e-6, DECODE max_abs_err=6e-6, cosine=1.000000.
+  Per-block activation norms match the reference exactly (17/17 checkpoints).
+  Reproduce: `cargo run --release --example validate_200m` (needs
+  `/tmp/theta200m/{model.safetensors,ref_out.json}`).
+- **Bug found and fixed (adaLN gate broadcast)**: the decoder's gated residual
+  updates (`x + gate_i * branch`) originally zipped the gate vector against
+  *rows*, so row `i` received scalar `gate_i[i]` instead of the full
+  per-feature gate shared by every row. Encoders are unconditioned (no gates),
+  which is why encode matched while decode diverged (cosine 0.40 → 1.00 after
+  fix). Lesson: adaLN modulation vectors broadcast across the sequence axis,
+  they are not per-token.
+- Debug hooks retained: `ThetaNet::decode_debug` / `decode_block_norms`
+  (`#[doc(hidden)]`) expose per-stage intermediates for future cross-validation.
+
 ## 7. Quick reference
 
 ```bash
