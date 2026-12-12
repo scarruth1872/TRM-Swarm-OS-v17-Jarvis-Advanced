@@ -21,6 +21,7 @@
 
 pub mod distill;
 pub mod kernels;
+pub mod refine;
 pub mod latent;
 pub mod safetensors;
 pub mod theta_net;
@@ -29,7 +30,7 @@ pub mod tokenizer;
 pub use distill::{DistillStrategy, distill};
 pub use latent::{cosine, slerp, task_vector, l2_norm};
 pub use safetensors::{read_safetensors, write_safetensors, Tensor};
-pub use theta_net::ThetaNet;
+pub use theta_net::{synthetic_state_dict_for_tests, ThetaNet};
 pub use tokenizer::{tokenize, detokenize, Tokenized, TOKEN_SIZE};
 
 /// A model state dict: ordered (name, tensor) pairs, float tensors only.

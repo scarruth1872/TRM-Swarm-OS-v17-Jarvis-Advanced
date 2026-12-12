@@ -430,12 +430,8 @@ impl ThetaNet {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
     /// Deterministic pseudo-random weights (LCG), shape-agnostic.
-    pub(super) fn rnd(n: usize, seed: &mut u64) -> Vec<f32> {
+fn rnd(n: usize, seed: &mut u64) -> Vec<f32> {
         (0..n)
             .map(|_| {
                 *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
@@ -444,9 +440,9 @@ mod tests {
             .collect()
     }
 
-    /// Build a tiny synthetic checkpoint state dict: d_model=64, n_head=2,
-    /// latent=8, 2 layers.
-    pub(super) fn synthetic_state_dict() -> StateDict {
+/// Synthetic tiny checkpoint (d_model=64, 2 layers, latent 8) for tests
+/// and examples. Mirrors the released tensor naming.
+pub fn synthetic_state_dict_for_tests() -> StateDict {
         let mut seed = 42u64;
         let d = 64usize;
         let mut sd: StateDict = Vec::new();
@@ -504,9 +500,14 @@ mod tests {
         sd
     }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
     #[test]
     fn encode_decode_shapes_and_determinism() {
-        let sd = super::tests::synthetic_state_dict();
+        let sd = synthetic_state_dict_for_tests();
         let net = ThetaNet::from_state_dict(&sd).expect("load");
         assert_eq!(net.d_model, 64);
         assert_eq!(net.latent_dim, 8);
@@ -538,7 +539,7 @@ mod tests {
 
     #[test]
     fn load_missing_tensor_errors() {
-        let mut sd = synthetic_state_dict();
+        let mut sd = synthetic_state_dict_for_tests();
         sd.retain(|(n, _)| n != "autoencoder.sampler.fc_mean.bias");
         assert!(ThetaNet::from_state_dict(&sd).is_err());
     }

@@ -213,3 +213,55 @@ mod tests {
         assert!((y2[0] - 2.0 * y[0]).abs() < 1e-5);
     }
 }
+/// Blocked matrix multiply for f32: C[m,n] += A[m,k] @ B[k,n], row-major.
+/// Tiling improves cache reuse over the naive loop; safe for large shapes
+/// (used by future fast paths; correctness is identical).
+pub fn matmul_blocked(a: &[f32], b: &[f32], m: usize, k: usize, n: usize, c: &mut [f32]) {
+    const TILE: usize = 64;
+    c.iter_mut().for_each(|v| *v = 0.0);
+    for i0 in (0..m).step_by(TILE) {
+        let i_end = (i0 + TILE).min(m);
+        for j0 in (0..n).step_by(TILE) {
+            let j_end = (j0 + TILE).min(n);
+            for k0 in (0..k).step_by(TILE) {
+                let k_end = (k0 + TILE).min(k);
+                for i in i0..i_end {
+                    let ci = &mut c[i * n..i * n + n];
+                    for j in j0..j_end {
+                        let mut acc = ci[j];
+                        for kk in k0..k_end {
+                            acc += a[i * k + kk] * b[kk * n + j];
+                        }
+                        ci[j] = acc;
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod matmul_tests {
+    use super::*;
+    #[test]
+    fn matmul_blocked_matches_naive() {
+        let (m, k, n) = (7, 5, 9);
+        let a: Vec<f32> = (0..m * k).map(|x| (x as f32) * 0.1 - 0.3).collect();
+        let b: Vec<f32> = (0..k * n).map(|x| (x as f32) * 0.05 + 0.2).collect();
+        let mut naive = vec![0.0f32; m * n];
+        for i in 0..m {
+            for j in 0..n {
+                let mut acc = 0.0;
+                for p in 0..k {
+                    acc += a[i * k + p] * b[p * n + j];
+                }
+                naive[i * n + j] = acc;
+            }
+        }
+        let mut blocked = vec![0.0f32; m * n];
+        matmul_blocked(&a, &b, m, k, n, &mut blocked);
+        for (i, (x, y)) in naive.iter().zip(&blocked).enumerate() {
+            assert!((x - y).abs() < 1e-5, "mismatch at {i}: {x} vs {y}");
+        }
+    }
+}
