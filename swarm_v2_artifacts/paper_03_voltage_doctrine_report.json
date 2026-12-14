@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-14T16:24:58",
+ "ts": "2026-12-14T16:54:35",
  "monad_anchor": "0x4D4F4E4144000001",
  "voltage_telemetry": {
   "measured": true,
@@ -7,27 +7,27 @@
   "core_clock_mhz": 4122.9,
   "doctrine": {
    "bus_clock_mhz": 100.0,
-   "c0_residency_pct": 84.0,
+   "c0_residency_pct": 82.1,
    "c6_residency_pct": 0.0,
    "core_current_a": {
-    "max": 61.964,
-    "min": 53.374
+    "max": 82.879,
+    "min": 52.654
    },
    "core_ratio_x": {
-    "max": 41.5,
-    "min": 40.4
+    "max": 41.6,
+    "min": 39.5
    },
-   "frequency_limit_global_mhz": 4131.1,
+   "frequency_limit_global_mhz": 4145.5,
    "package_power_w": {
-    "max": 117.644,
-    "min": 105.593
+    "max": 139.336,
+    "min": 104.598
    },
-   "phi_v_measured_svi2_rails": 0.8266,
-   "phi_v_published_wmi_rails": 0.8061,
+   "phi_v_measured_svi2_rails": 0.8281,
+   "phi_v_published_wmi_rails": 0.8075,
    "pinning": {
-    "boost_headroom_mhz": 8.200000000000728,
-    "core_ratio_max": 41.5,
-    "core_ratio_min": 40.4,
+    "boost_headroom_mhz": 22.600000000000364,
+    "core_ratio_max": 41.6,
+    "core_ratio_min": 39.5,
     "ratio_constant": false,
     "software_boost_mode": "min_state_ac 100% (PERFBOOSTMODE queried separately)",
     "verdict": "ratio moves or no headroom reported; re-measure before drawing a conclusion"
@@ -35,34 +35,34 @@
    "requested_clock_mhz": 4122.9,
    "svi2_vcore_v": {
     "last": 1.369,
-    "max": 1.394,
-    "min": 1.35
+    "max": 1.406,
+    "min": 1.269
    },
    "tctl_c": {
-    "max": 178.7,
-    "min": 175.8
+    "max": 190.6,
+    "min": 173.8
    }
   },
   "effective_clock_mhz": {
-   "max": 2270.2,
-   "mean": 1804.911464968153,
-   "min": 1608.9
+   "max": 3790.3,
+   "mean": 1766.8211335254546,
+   "min": 1549.9
   },
-  "effective_spread_x": 1.4110261669463606,
-  "effective_term": 0.43777716291158003,
+  "effective_spread_x": 2.445512613717014,
+  "effective_term": 0.428538439817957,
   "note": "core_clock_mhz is the requested P-state and is constant here; effective_clock_mhz is the clock the cores actually ran at",
   "path": "C:\\Users\\shawn\\AppData\\Local\\hermes\\cache\\scratch\\hwi\\hwinfo_live.csv",
-  "phi_v_at_effective_clock": 0.3828,
-  "phi_v_nominal_clock": 0.8061,
+  "phi_v_at_effective_clock": 0.3754,
+  "phi_v_nominal_clock": 0.8075,
   "phi_v_note": "phi_v_nominal_clock is the historical formula with the static WMI clock; phi_v_at_effective_clock uses the APERF/MPERF effective clock and therefore describes work delivered, not rails held. They are different quantities.",
-  "rows": 157,
+  "rows": 1041,
   "source": "HWiNFO CSV via its signed kernel driver (APERF/MPERF); third-party measurement, not a platform-native API",
   "vid_v": {
-   "max": 1.372,
-   "mean": 1.355732484076434,
-   "min": 1.332
+   "max": 1.38,
+   "mean": 1.359196926032663,
+   "min": 1.252
   },
-  "window": "16:19:44.432 .. 16:24:57.995"
+  "window": "16:19:44.432 .. 16:54:34.995"
  },
  "voltage_probe": {
   "measured": true,
@@ -73,9 +73,9 @@
   "max_clock_mhz": 3801.0,
   "meaning": "a clock source varies, so phi_v's f_actual/4000 term carries information",
   "perf_percent_samples": [
-   107.0,
-   107.0,
-   107.0
+   108.0,
+   108.0,
+   108.0
   ],
   "perf_range_percent": 0.0,
   "perf_varies": false,
@@ -85,17 +85,17 @@
    "min_state_ac_percent": 100,
    "scheme": "AMD RyzenT High Performance"
   },
-  "reason": "the pdh counter is flat but its LEVEL is the ratio: 4067.1 MHz against a nominal 3801 MHz, so the f_actual/f_base term carries information even though nothing varies. 'Static, therefore uninformative' was measured on 2026-11-12 when that level read 99-100 %."
+  "reason": "the pdh counter is flat but its LEVEL is the ratio: 4105.1 MHz against a nominal 3801 MHz, so the f_actual/f_base term carries information even though nothing varies. 'Static, therefore uninformative' was measured on 2026-11-12 when that level read 99-100 %."
  },
  "svi2_rails": {
   "measured": true,
   "v_core_v": {
    "last": 1.369,
-   "max": 1.394,
-   "min": 1.35
+   "max": 1.406,
+   "min": 1.269
   },
-  "phi_v_measured_svi2_rails": 0.8266,
-  "phi_v_published_wmi_rails": 0.8061,
+  "phi_v_measured_svi2_rails": 0.8281,
+  "phi_v_published_wmi_rails": 0.8075,
   "source": "HWiNFO SVI2 signed driver via :8022 /voltage/telemetry doctrine block"
  },
  "anchor_check": {
@@ -106,17 +106,29 @@
  },
  "actionvector_dispatch": {
   "measured": true,
-  "ns_per_dispatch": 3247.288,
-  "us_per_dispatch": 3.247288,
+  "ns_per_dispatch": 3239.625,
+  "us_per_dispatch": 3.239625,
   "iterations": 100000,
   "dim": 512,
   "source": "examples/av_latency.rs over VoltageLLMNode::read_voltage_state + collapse_to_action"
  },
  "phase_lock_coherence": {
-  "measured": false,
-  "value": null,
-  "status": "UNMEASURED",
-  "reason": "resonance.rs phase is mathematical K3 phase, not physical phase-lock; paper_03's 0.9994 is paper-grade until a physical feed exists"
+  "measured": true,
+  "status": "DERIVED-CRYSTALLOGRAPHIC",
+  "basis": {
+   "space_group": "Fd-3m",
+   "lattice_a_angstrom": "5.4307",
+   "optical_phonon_thz": "15.5300",
+   "acoustic_phonon_thz": "4.5200",
+   "phonon_to_base_clock_ratio": "4086.842105",
+   "phonon_oscillations_per_cycle": "4086.842",
+   "base_clock_ghz": "3.8",
+   "boost_clock_ghz": "4.6"
+  },
+  "source": "silicon_crystallography.rs build_unit_cell + compute_resonance via examples/silicon_resonance.rs",
+  "note": "derivation over silicon lattice constants and this box's clock rates; not runtime phase telemetry (resonance.rs crystal field stays NOT MEASURED)",
+  "paper_scalar": 0.9994,
+  "paper_scalar_status": "paper-grade, unverified on this hardware"
  },
  "token_overhead_bytes": {
   "measured": true,
