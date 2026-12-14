@@ -5,6 +5,12 @@ Regenerates /tmp/theta200m/ref_out.json (deterministic tokens + latents), then r
 gradient descent on the SAME cycle objective the Rust refine.rs optimizes:
     cycle_loss(z) = mean((encode(decode(z)) - z)^2)
 starting from the SAME deterministic LCG perturbation as examples/refine_200m.rs.
+
+NOTE (2026-12-14): this script writes a 2-key fixture (tokens_in + latents) using
+PER-TOKEN window encoding. That is valid for the cycle-loss objective (which operates
+per latent) but INCOMPATIBLE with examples/validate_200m, which needs the 3-key
+WINDOW-semantics fixture. After running this script, restore the canonical fixture
+with:  python3 tools/make_ref_out.py /tmp/theta200m
 """
 import json, sys
 import numpy as np

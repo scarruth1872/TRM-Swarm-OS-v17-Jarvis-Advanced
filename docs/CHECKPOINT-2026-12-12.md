@@ -171,7 +171,31 @@ source — never delete an archive source before the size check passes.
 Also pending from the flash: **memory still at 2400 MHz** (DOCP not applied — flash reset settings) and SVM
 off. Both need one BIOS session: DOCP DDR4-3200 / DRAM 1.35 V / FCLK 1600, CPB+PBO enabled, SVM enabled.
 
-## 8. Before you power down
+## 8. Metal bring-up of theta_ws (2026-12-14) — VALIDATED
+
+`theta_ws` (pure-Rust Theta port) is built and validated on the metal box, outside the diverged F: install
+repo (clean dir `F:\theta_ws`; formal repo integration still goes through `git merge origin/main` once the
+install's 145 uncommitted files are dealt with):
+
+- **Source pushed** via `room-cli mac push` (196 KB, `target/` excluded).
+- **Checkpoint downloaded on metal** from HF (`model/model.safetensors`, 864,820,232 B) — SHA-256
+  `b0cf54a4…c12bbc` **matches the cloud-verified copy exactly**. (First attempt truncated at 865 KB; retry
+  with `--retry 5` succeeded at ~2.2 MB/s.)
+- **Build**: rustc 1.99.1 + `lto = true` + `opt-level = 3` — **no LLVM crash** (the thin-LTO stack overflow
+  that broke the kernel crate build is specific to that crate; theta_ws is small enough to build clean).
+- **`cargo test`: 39/39 passed** (28 lib + 8 integration + 3 complex_tasks) — same count as cloud.
+- **`validate_200m` on metal: VALIDATION PASS** — ENCODE max err 4e-6, DECODE 8e-6, cosine 1.000000,
+  identical to the sandbox run. The Rust port is now proven on the user's actual hardware (Ryzen 9 3900X,
+  Windows, rustc 1.99.1) against the real theta-200M checkpoint.
+
+Two semantic findings recorded in `theta_ws/REVERSE_ENGINEERING.md` (§3): the encoder/decoder use **window
+semantics** (all T tokens/latents as ONE item with cross-attention — single-token-window encoding gives
+max diff 2.91 / cosine 0.714), and `wsl-theta`'s `batch_decode` has a broadcasting quirk at B>1/T=1 that
+produces a plausible-looking wrong shape `(B,B,256)`. The canonical 3-key fixture generator is now
+committed as `tools/make_ref_out.py`; `tools/grad_refine_headtohead.py` overwrites the fixture with an
+incompatible 2-key variant and its docstring now says to restore with `make_ref_out.py` afterwards.
+
+## 9. Before you power down
 
 - [x] BIOS 3636 downloaded, SHA-256 verified against ASUS's published hash, `.CAP` staged on disk (§2)
 - [x] Host facts read from the metal box, not from the sandbox VM (§1)
@@ -181,7 +205,9 @@ off. Both need one BIOS session: DOCP DDR4-3200 / DRAM 1.35 V / FCLK 1600, CPB+P
 - [x] Docs updated: README (state + runbook), CHANGELOG `[19.030]`, BIOS checklist, this file
 - [x] **BIOS 3636 flashed** (2026-12-14): `Win32_BIOS` reports smbios=3636, release 01/03/2026 ✓
 - [x] C: drive reclaimed 25.7 → 160.1 GB free; Docker store archived to D: (§7)
-- [ ] **User action**: one BIOS session — DOCP DDR4-3200 / DRAM 1.35 V / FCLK 1600, CPB+PBO enabled, SVM
-      enabled (flash reset settings; memory currently at 2400 MHz, SVM off, WSL2/Docker dormant) → F10
+- [x] **DOCP applied** (2026-12-14, measured): memory at **3200 MHz** ✓; **SVM enabled** ✓ (`SecondLevelAddress
+      TranslationExtensions: True` — WSL2/Hyper-V usable again; Docker can be revived from the D: archive)
+- [x] **theta_ws validated on metal** (2026-12-14, §9)
+- [ ] CPB/PBO: verify under load (`hw_verify.py` `boost_active` — 3900X boosts to ~4.6 GHz; idle reads 3801)
 - [ ] Start platform elevated (`START_TRM_PLATFORM.bat`, Run as administrator) → `python tools/hw_verify.py`
-      → expect `bios_3636` PASS, `docp_3200`/`fclk_1to1`/`boost_active` after DOCP, `stable` after a WHEA check
+      → expect `bios_3636` PASS, `docp_3200`/`fclk_1to1`, `boost_active` under load, `stable` after a WHEA check

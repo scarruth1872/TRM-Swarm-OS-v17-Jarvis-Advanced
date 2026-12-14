@@ -67,6 +67,25 @@ Position columns used by the transformer are `[1, 2]` = (layer, row).
 Windows (`windowing.py`) chunk the token stream for bounded memory and
 stitch back; padding positions advance in layer/row steps only.
 
+**Window semantics (validated 2026-12-14, metal + cloud)** — the encoder and
+decoder attend *across the tokens/latents within one window*; a window is ONE
+item, not N single-token items:
+
+- **Encode**: all T tokens go in as ONE `(T,256)` window item. Encoding T
+  single-token windows instead gives different latents (measured: max diff
+  2.91, cosine 0.714 vs the window form) — the cross-token attention is the
+  difference. `ThetaNet::encode` implements the window semantics.
+- **Decode**: the T latents go in as ONE `(1,T,128)` item so decoder attention
+  runs across them. `wsl-theta`'s `batch_decode` has a broadcasting quirk: with
+  B>1 latents and T=1 positions, `x (B,d) + pos_emb (B,1,·)` broadcasts to
+  `(B,B,·)` — a wrong-shaped output that looks plausible. Per-latent B=1 calls
+  dodge the quirk but skip cross-latent attention. The `(1,T,128)` form is the
+  verified-correct expression (output `(1,T,256)`).
+- **Fixture contract**: `tools/make_ref_out.py` generates the 3-key
+  `ref_out.json` (`tokens_in`, `latents`, `decoded`) that `validate_200m` needs,
+  using exactly these semantics. Sand-box and metal validation agree:
+  ENCODE max err 4e-6, DECODE 8e-6, cosine 1.000000.
+
 **This crate ports all of it**: `theta_ws::tokenizer::{tokenize, detokenize}`
 with round-trip tests.
 

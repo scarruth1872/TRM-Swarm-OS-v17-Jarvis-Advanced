@@ -83,11 +83,13 @@ Everything is on `origin/main` at `e57361a` and on the cloud branch
 ## 5. Post-reboot sequence
 
 1. Platform up (`START_TRM_PLATFORM.bat`, elevated) — see `docs/CHECKPOINT-2026-12-12.md` §4.
-2. `cd theta_ws && cargo test` — expect 39 passed (validated in cloud 2026-12-12).
-3. Re-download `weightspacelabs/theta-200M` for on-metal validation of the Rust port
-   (the cloud `/tmp/theta200m/` artifacts are ephemeral): `cargo run --release --example validate_200m`
-   expects `/tmp/theta200m/{model.safetensors, ref_out.json}` — on Windows, point the example at the local
-   paths or replicate the layout.
+2. ~~`cd theta_ws && cargo test`~~ **DONE on metal 2026-12-14**: 39/39 passed at `F:\theta_ws` (see
+   `docs/CHECKPOINT-2026-12-12.md` §8).
+3. ~~Re-download theta-200M for on-metal validation~~ **DONE on metal 2026-12-14**: checkpoint at
+   `F:\theta_ws\model.safetensors` (SHA-256 verified against the cloud copy); `validate_200m` **PASSES**
+   (ENCODE 4e-6 / DECODE 8e-6 / cosine 1.0). The 3-key fixture generator is committed as
+   `tools/make_ref_out.py` (window semantics — see `theta_ws/REVERSE_ENGINEERING.md` §3); regenerate any
+   time with `python3 tools/make_ref_out.py <MODEL_DIR>`.
 4. Write the production manifest (§2) with real checkpoint paths; run distill with the real eval (§3).
 5. Compare enacted variants against the cloud baseline (task-vector λ=0.25 under proxy; copy under the test
    external eval) — a different winner on metal with a real eval is the expected, desired outcome.
