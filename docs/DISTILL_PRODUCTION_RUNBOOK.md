@@ -1,5 +1,11 @@
 # DISTILL PRODUCTION RUNBOOK — post-reboot, on metal
 
+Status 2026-12-14: **executed end-to-end on metal** — see `docs/CHECKPOINT-2026-12-12.md` §9. Student
+generated on the real theta-200M teacher; real cycle-consistency eval (`theta_ws/examples/eval_variant.rs`)
+replaced the hash scorer; council enacted the top 2 unanimously (14/0). A cross-platform bug in
+`run_external_eval` (hardcoded `/tmp` variant path) was fixed first (commit `1b79d9b`). The metal run used
+`F:\swarm_v2_rust_kernel` (clean sibling of `F:\theta_ws`), leaving the diverged F: install untouched.
+
 Status 2026-12-12: everything below is pre-validated in the cloud sandbox against the real `theta-200M`
 checkpoint. What remains is metal-side: real checkpoint pairs, real external eval, platform up. This doc is the
 turnkey path once the box returns from the BIOS-3636 reboot (`docs/CHECKPOINT-2026-12-12.md`).

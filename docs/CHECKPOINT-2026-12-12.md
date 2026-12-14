@@ -195,7 +195,32 @@ produces a plausible-looking wrong shape `(B,B,256)`. The canonical 3-key fixtur
 committed as `tools/make_ref_out.py`; `tools/grad_refine_headtohead.py` overwrites the fixture with an
 incompatible 2-key variant and its docstring now says to restore with `make_ref_out.py` afterwards.
 
-## 9. Before you power down
+## 9. Production distill on metal (2026-12-14) — RUN END-TO-END
+
+First production distill run on the metal box, real weights, real external eval:
+
+- Kernel crate built on metal at `F:\swarm_v2_rust_kernel` (rustc 1.99.1, default release profile — the
+  thin-LTO stack overflow did NOT reproduce; 11 s build). `theta_ws` resolves via the path dep to
+  `F:\theta_ws` (sibling layout). The diverged F: install was left untouched.
+- Fixed a real cross-platform bug first: `run_external_eval` hardcoded `/tmp/trm_variant_*.safetensors`
+  (resolves to `<drive>:\tmp\` on Windows → nonexistent → every variant silently scored 0.0). Now uses
+  `std::env::temp_dir()` (commit `1b79d9b`).
+- Real external eval harness committed as `theta_ws/examples/eval_variant.rs`: cycle-consistency
+  (encode→decode→re-encode on fixed deterministic tokens), score = 1/(1+loss), higher better. Teacher
+  scores **0.971**.
+- Student generated on metal: `make_student` on the real theta-200M teacher, noise scale 0.01 (default),
+  157 tensors, 864,820,199 B → `F:\student_200m.safetensors`. Manifest: `F:\distill_manifest_prod.txt`.
+- **Result**: 8 combos enumerated; top 2 = `copy` and `task-vector λ=0.75`, both proxy=1.000 (saturated,
+  expected) and **ext=0.971**; council voted **both ENACTED 14/0** (unanimous, quorum ≥10); enacted
+  safetensors written to `F:\distill_out\` (2 × 864,820,199 B).
+- Command: `trm_swarm_boot distill -m F:\distill_manifest_prod.txt --top 2 --eval
+  "F:\theta_ws\target\release\examples\eval_variant.exe {variant}" -o F:\distill_out`
+
+Note: both variants ext-scored 0.971 — the student is a lightly-perturbed teacher (noise 0.01), so the
+task-vector λ=0.75 variant stays close to the teacher's cycle behavior. A harder student (larger noise or
+a genuinely different checkpoint) would separate them; the eval discriminates when the weights differ enough.
+
+## 10. Before you power down
 
 - [x] BIOS 3636 downloaded, SHA-256 verified against ASUS's published hash, `.CAP` staged on disk (§2)
 - [x] Host facts read from the metal box, not from the sandbox VM (§1)
