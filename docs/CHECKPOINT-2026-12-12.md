@@ -280,3 +280,17 @@ instead of crashing (commit on main); WMI/OS-counter checks still run without it
 - Cross-scale story now closed: 200M validated on metal (§8), production distill 14/0 (§9), 3B inference measured here; clustering already showed the same model families across 200M/1B/3B populations.
 - [x] Start platform elevated (`START_TRM_PLATFORM.bat`, Run as administrator) → `python tools/hw_verify.py`
       → DONE 2026-12-14 (§11): launch gate PASS; `docp_3200` PASS, `stable` PASS; `fclk_1to1`/`boost_active` UNMEASURED (conditions pending)
+## 14. Complex task suite on the full platform (2026-12-14, measured)
+
+Four multi-component tasks run against the live metal platform (llama-server ×5, ollama, kernel HTTP :8022, jarvis :3000, embeddings :8593). Raw artifacts in `F:\scratch\complex_tasks\`.
+
+- **T1 — cross-model constrained-reasoning bakeoff** (strict-JSON 3-day trip plan; C1 cost ≤ 600 int, C2 three days × three activities, C3 no repeats, C4 exact top-level keys; temperature 0.2):
+  - gpt-oss-20b (:8587, Vulkan GPU): **64.4 s, JSON valid, 4/4** (cost 450, 9 activities)
+  - qwen3.8:27b (ollama :11434, cold load included): **283.0 s, JSON valid, 4/4** (cost 450, 9 activities)
+  - Instella-MoE-16B-Think (:8596): **363.8 s, JSON invalid, 0/4** — the thinking model's `<think>` preamble and verbosity break strict-format tasks at this speed; honest lane failure, not a harness bug.
+  - Both passing lanes reached identical constraint scores (cost 450 / 9 activities).
+- **T2 — embeddings retrieval (:8593, 768-d)**: related-pair cosine **0.7336** vs unrelated **0.3299** → margin **0.4037**, retrieval OK. (First attempt's ±1.0 margin was a PowerShell extraction artifact, fixed and re-measured.)
+- **T3 — council routes (:8022)**: `/council/propose` → id 2679 EVALUATING (0.089 s propose) → `/council/enact/2679` → **ENACTED**, phoenix CONFIRMED → `/memory/query` → 8 lexical matches, 180 ms scan. Caveat carried from docs: HTTP votes are templated (any proposal → same 12/2/0); the flow plumbing + anchor is what this task validates.
+- **T4 — kernel CLI**: `trm_swarm_boot council` ran the 14-agent chamber banner/phases on a governance topic; `bench -n 1000` → **860,437 tasks/s, 1.16 µs/task** across Rayon threads.
+
+Not in the uploaded NotebookLM exec summary (it predates this suite).
