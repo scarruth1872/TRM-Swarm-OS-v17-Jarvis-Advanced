@@ -56,22 +56,29 @@ Replace the hash-based test scorer with whatever the platform can actually measu
 
 ## 4. Getting theta_ws onto metal (integration plan)
 
-The F: install's HEAD (`117fd12`) is **local-only** — it exists on no remote branch (checked 2026-12-12; remote
-branches are `main`, `snapshot`, `sovereign-v19-clean`, and the cloud `room/...` branch). So there is nothing to
-`git merge` against it directly. Two clean options:
+**Updated 2026-12-12: the whole arc is merged into `main`** (fast-forward `04f74f4..e57361a` — `main` was an
+ancestor of the cloud branch, no divergence). Primary path on metal, after dealing with the install's local
+state (it carries local-only commits and uncommitted changes — commit or stash them first):
 
-1. **Copy the self-contained crate** (recommended): `theta_ws/` has no dependencies beyond the Rust std and is
+    git fetch origin
+    git merge origin/main        # theta_ws/ is additive; kernel files may conflict with local edits
+
+The F: install's HEAD (`117fd12`) is **local-only** — it exists on no remote branch (checked 2026-12-12), so
+the merge above reconciles two histories, not one. If the kernel-file conflicts are messy, fall back to the
+clean options:
+
+1. **Copy the self-contained crate**: `theta_ws/` has no dependencies beyond the Rust std and is
    self-validating. Copy the directory **excluding `target/`** (source is a few MB; the 160 MB on disk is build
    artifacts), then `cargo test` inside it on metal.
 2. **Cherry-pick the kernel hook** separately: the council integration touches exactly
    `swarm_v2_rust_kernel/{Cargo.toml, Cargo.lock, src/cli.rs, src/lib.rs, src/main.rs, src/weight_space.rs}`
-   (`weight_space.rs` is new; the rest are small diffs). The F: install's kernel files have diverged — apply
-   the hook by hand if a cherry-pick conflicts, or take the cloud versions wholesale after diffing.
+   (`weight_space.rs` is new; the rest are small diffs). Apply by hand if a cherry-pick conflicts, or take the
+   main versions wholesale after diffing.
 
 Do **not** hard-reset the F: install; it carries local changes (checked 2026-12-12).
 
-Cloud branch with everything: `room/research-weightspacelabs-theta-3b-for-th-292d` (pushed to origin,
-commit `4fdcf12` and earlier).
+Everything is on `origin/main` at `e57361a` and on the cloud branch
+`room/research-weightspacelabs-theta-3b-for-th-292d`.
 
 ## 5. Post-reboot sequence
 

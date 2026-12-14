@@ -32,8 +32,8 @@ the previous stop record and the measured baselines below.
   weight distillation (Copy/ScaleAlign/TaskVector/Slerp) wired into the council via `trm_swarm_boot distill`;
   derivative-free cycle-consistency refinement removed **92 %** of the cycle-loss excess in 8 steps; 50k-model
   population clustering (k-means++ + unit normalization) recovers real model families. 39+ tests, documented in
-  `theta_ws/REVERSE_ENGINEERING.md` and `theta_ws/TESTING.md`. Lives on branch
-  `room/research-weightspacelabs-theta-3b-for-th-292d` (pushed to origin); **not yet in the F: install**.
+  `theta_ws/REVERSE_ENGINEERING.md` and `theta_ws/TESTING.md`. **Merged into `main`** (`e57361a`, 2026-12-12);
+  also on branch `room/research-weightspacelabs-theta-3b-for-th-292d`. Not yet in the F: install.
 - **`tools/qemu_boot_test.sh`** — QEMU smoke test verified on the cloud sandbox (TCG mode, no KVM there).
 - Row-parallel `linear_rows`: 5.7× GFLOP/s on large matmuls, 2.4× at decode sizes, bit-identical to serial.
 - **Cross-scale clustering verified**: the 1B and 3B populations (50k×128 each) cluster in <1 s into the same
