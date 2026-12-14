@@ -49,7 +49,16 @@ def latest(csv: Path, max_age_s: float = 120.0) -> dict:
       2. A frozen CSV is not a measurement. If nothing has written to the file recently, the numbers are
          history, so they are reported as UNMEASURED rather than scored.
     """
-    lines = csv.read_text(encoding="utf-8", errors="replace").splitlines()
+    try:
+        lines = csv.read_text(encoding="utf-8", errors="replace").splitlines()
+    except FileNotFoundError:
+        # Missing CSV (e.g. cleared cache, vendor tool not running) is not a crash:
+        # report UNMEASURED, same as a frozen file. WMI/OS-counter checks still run.
+        return {k: None for k in ("Memory Clock [MHz]", "Infinity Fabric Clock (FCLK) [MHz]",
+                                  "Memory Controller Clock (UCLK) [MHz]", "Core Clocks (avg) [MHz]",
+                                  "Core Effective Clocks (avg) [MHz]", "CPU Package Power [W]",
+                                  "CPU (Tctl/Tdie)", "CPU Core Voltage (SVI2 TFN) [V]",
+                                  "Frequency Limit - Global [MHz]", "Bus Clock [MHz]")} | {"_status": "no csv"}
     sentinel = "Memory Clock [MHz]"
     header_idx = [i for i, l in enumerate(lines) if sentinel in l]
     if not header_idx:
