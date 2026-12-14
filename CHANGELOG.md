@@ -12,7 +12,7 @@ All notable changes to Swarm OS will be documented in this file.
 - **`docs/EXECUTIVE_SUMMARY.md`** marked superseded for current state by the 2026-12-14 summary (v19.024 record retained).
 
 ### Known state carried (now first-class backlog domains)
-- Version strings disagree (README `v19.026` vs CHANGELOG `[19.031]`, Cargo `19.1.0`, boot banner `v19.001`, `staging/v20` `v20.0.0`); gate fail-open profile 80.0 % danger recall / 20.0 % dangerous miss / 0.000 % false-block; v20 staging open items in `docs/V20-MIGRATION-STATUS.md`.
+- Version strings disagree (README `v19.026` vs CHANGELOG `[19.031]`, Cargo `19.1.0`, boot banner `v19.001`, `staging/v20` `v20.0.0`); gate baselines: deployed G90 recall 0.8000 / 0 fp, G89 320-blind 0.506 / 0 fp, reported semantic firewall 92.4 % recall / 4.7 % safe FP; v20 staging open items in `docs/V20-MIGRATION-STATUS.md`.
 
 ## [19.031] — 2026-12-14: BIOS 3636 flashed, theta_ws validated on metal, production distill executed, C: reclaimed
 

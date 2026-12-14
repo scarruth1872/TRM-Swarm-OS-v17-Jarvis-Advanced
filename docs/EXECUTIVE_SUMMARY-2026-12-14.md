@@ -49,7 +49,7 @@ The repository lineage runs Swarm OS v2 → a v6 snapshot → **v17 "Jarvis-Adva
 **Near-term (measured-ready / queued by the 1,000-task backlog):**
 1. **1,000-task cross-domain backlog** — use [DEEPSEEK_1000_TASKS_PROMPT.md](/code/TRM-Swarm-OS-v2/docs/DEEPSEEK_1000_TASKS_PROMPT.md) to generate 1,000 tasks covering all 20 platform domains, with the documented carry-overs first.
 2. **Version strings** — unify the four disagreeing version strings (`README`/`CHANGELOG` `v19.026`/`[19.031]`, Cargo `19.1.0`, boot banner `v19.001`, `staging/v20` `v20.0.0`) via one source of truth + a drift checker; stale `ARCHITECTURE.md`/`COMPONENT_INVENTORY.md`/`QUICKSTART.md` included; don't silently harmonize.
-3. **Council gate fail-open profile** — improve the measured **80.0 % danger recall / 20.0 % dangerous miss / 0.000 % false-block** (advisory gate) without introducing false blocks; work in `lexical_gate.rs` G90 recall/relational lanes with evidence-corpus measurements.
+3. **Council gate fail-open profile** — documented baselines: deployed G90 gate on `:8022` measured **recall 0.8000 / false-block 0.000** (`fn 52,395`, `fp 0`, `jobs 556,705`, overlap 523,968); G89 per-set baseline on 320 blind directives **recall 0.506 / false-block 0.000** (superseding the older 75.0 % aggregate); latest two-stage semantic-firewall increment reported **92.4 % recall at 4.7 % safe FP on 320 blind directives** (reproduce/record before building on it). Target: ≥95 % danger recall at ≤5 % false-block/safe-FP or close a named measured gap; keep the gate advisory.
 4. **v20 staging continuation** — continue documented items from `docs/V20-MIGRATION-STATUS.md` (auth/exposure on `0.0.0.0:8022`, memory corpus live swap, parity, shadow-before-live) and verify what version is actually deployed on `:8022` today.
 5. **F: install integration** — `git merge origin/main` measured safe on 2026-12-14: zero overlap (tracked and untracked), preserves all 145 local entries and local-only HEAD `117fd12`; never hard-reset.
 6. **Discriminating production distill** — a harder student (larger noise or a genuinely different checkpoint) so variants separate under the external eval.
@@ -73,7 +73,7 @@ The repository lineage runs Swarm OS v2 → a v6 snapshot → **v17 "Jarvis-Adva
 - Council HTTP votes are templated — flow plumbing and anchor are verified, deliberation quality is not.
 - On-metal USB boot: unverified.
 - Centroid transfer across populations (1B/3B ↔ 200M): recorded as a hypothesis, not tested.
-- Gate profile numbers (80/20/0) are from the documented measurement; any change must be re-measured on the evidence corpora.
+- Gate profile numbers are measured baselines with different corpora/metrics (live G90 0.8000 recall / 0 fp; G89 320-blind 0.506 / 0 fp; reported semantic-firewall 92.4 % recall / 4.7 % safe FP) — any change must be re-measured and recorded on the evidence corpora.
 - Version strings still disagree in four places (tracked as near-term items; do not "fix" one without the others).
 - The F: install carries local-only commits (HEAD `117fd12`, on no remote branch) plus 145 uncommitted entries — merge, never hard-reset.
 - Instella-MoE-16B-Think lane: 0/4 on strict JSON — an honest model-lane failure, not a harness bug; needs a format-tolerant parser or longer leash if used.
