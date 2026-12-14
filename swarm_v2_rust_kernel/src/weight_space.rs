@@ -238,7 +238,12 @@ pub fn propose_variants(
 /// holding the variant's safetensors; the evaluator's stdout is parsed for
 /// the last float as the score. Failure or no float => 0.0.
 fn run_external_eval(cmd_template: &str, updated: &StateDict) -> f32 {
-    let path = format!("/tmp/trm_variant_{}.safetensors", std::process::id());
+    // Platform-aware temp path: the hardcoded "/tmp/..." resolved to
+    // <drive>:\tmp\ on Windows (nonexistent) and silently scored every variant 0.0.
+    let path = std::env::temp_dir()
+        .join(format!("trm_variant_{}.safetensors", std::process::id()))
+        .to_string_lossy()
+        .into_owned();
     let map: BTreeMap<String, theta_ws::Tensor> =
         updated.iter().map(|(n, t)| (n.clone(), t.clone())).collect();
     if write_safetensors(&path, &map).is_err() {
