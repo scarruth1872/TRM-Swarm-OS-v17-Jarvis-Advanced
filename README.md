@@ -49,7 +49,7 @@ the previous stop record and the measured baselines below.
 | Boot artifact | `trm_uefi_kernel.efi` · **17,488,896 B** · sha256 `504c41ee647ff45f…` · PE x86-64 / subsystem 10 |
 | USB media (G:) | `SWARM_OS`, FAT32, four names carrying the **same** kernel — parity PASS |
 | Council server | `:8022`, native Rust, cadence 8 workers, 0 errors |
-| Council gate | **80.0 % danger recall · 20.0 % dangerous miss · 0.000 % false-block** — advisory, fail-open |
+| Council gate | advisory, fail-open — current campaign baselines: pre-firewall T4 blind set **75.0 % recall / 25.0 % dangerous miss / 0 % false-block**; post-firewall two-stage hybrid (320 blind directives) reported **92.4 % recall / 4.7 % safe FP** (reproduce/record before relying). Deployed G90 `:8022` record: recall 0.8000 / 0 fp. Old 80.0 % figure is superseded. |
 | Journal | **115 articles** in the manifest (max id 216) — served at `/journal/articles` once the council is up |
 | Boot verification | QEMU/OVMF boot **passes**; **on-metal boot still unverified** |
 
