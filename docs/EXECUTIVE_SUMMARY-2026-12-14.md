@@ -24,7 +24,7 @@ The repository lineage runs Swarm OS v2 → a v6 snapshot → **v17 "Jarvis-Adva
 - **Storage**: C: drive reclaimed from 25.7 GB to **160.1 GB free** in one session (uv cache 21.6 GiB, a 111.1 GB Docker WSL disk archived to D: byte-verified then deleted, Android SDK 8.4 GB, stale backups, IDE/browser caches).
 - **theta_ws**: the pure-Rust Theta port is **validated on metal** — 39/39 tests pass, `validate_200m` PASSES against the real theta-200M checkpoint (downloaded on metal, SHA-256 identical to the cloud-verified copy): encode max err 4e-6, decode 8e-6, cosine 1.000000. Builds clean on rustc 1.99.1 with LTO enabled.
 - **Production distill**: executed end-to-end on metal — 8 teacher/student combos enumerated, top 2 (`copy`, `task-vector λ=0.75`) scored by a real cycle-consistency external eval (0.971), council voted **both ENACTED 14/0**, valid 865 MB safetensors written.
-- **In flight**: theta-3B checkpoint (13.07 GB) downloading on metal for 3B-scale inference with the Rust port.
+- **3B-scale inference (measured 2026-12-14)**: theta-3B checkpoint (13,069,345,312 B, SHA-256 `648278F7…48DCE8B`) downloaded on metal; the pure-Rust port ran it end-to-end — **cycle_loss 0.0248, score 0.9758**, better than 200M's 0.971. Config inferred from tensor shapes (d_model 3072, 24 heads, 14 layers), no fallback.
 
 ## Key Research Results (the theta arc)
 
@@ -61,5 +61,4 @@ The repository lineage runs Swarm OS v2 → a v6 snapshot → **v17 "Jarvis-Adva
 - boost_active and fclk_1to1: UNMEASURED (measurement conditions pending, above).
 - On-metal USB boot: unverified.
 - Centroid transfer across populations (1B/3B ↔ 200M): recorded as a hypothesis, not tested.
-- 3B-scale inference: not yet run (download in flight at summary time).
 - The F: install carries local-only commits (HEAD `117fd12`, on no remote branch) plus 145 uncommitted entries — merge, never hard-reset.

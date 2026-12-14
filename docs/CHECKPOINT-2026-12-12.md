@@ -268,5 +268,15 @@ instead of crashing (commit on main); WMI/OS-counter checks still run without it
       TranslationExtensions: True` — WSL2/Hyper-V usable again; Docker can be revived from the D: archive)
 - [x] **theta_ws validated on metal** (2026-12-14, §9)
 - [ ] CPB/PBO: verify under load (`hw_verify.py` `boost_active` — 3900X boosts to ~4.6 GHz; idle reads 3801)
-- [ ] Start platform elevated (`START_TRM_PLATFORM.bat`, Run as administrator) → `python tools/hw_verify.py`
-      → expect `bios_3636` PASS, `docp_3200`/`fclk_1to1`, `boost_active` under load, `stable` after a WHEA check
+
+## 13. theta-3B download complete + 3B-scale inference on metal (2026-12-14, measured)
+
+- **Download complete**: `F:\theta3b\model.safetensors` = **13,069,345,312 bytes** (exact target match; detached curl finished ~14:3x local).
+- **SHA-256** (metal-side): `648278F7303F30085F74D9A8131416C2C0D782BA0C32CB8C626AB05D648DCE8B`.
+- **3B-scale inference with the pure-Rust port**: `F:\theta_ws\target\release\examples\eval_variant.exe F:\theta3b\model.safetensors` → **cycle_loss=0.024800, score=0.975800**.
+  - Better cycle consistency than theta-200M's 0.971 (loss ~0.0299): the larger model reconstructs tokens more faithfully through the VAE cycle.
+  - **Config-driven, no fallback**: `theta_net.rs` infers `d_model`/`n_head` from tensor shapes in the safetensors header (`input_layer.weight`, `c_attn` = `[3*d_model, d_model]`); the 3B run used the file's own declared dims (d_model 3072, n_head 24, layers 14), not defaults.
+  - Ran inside the 32 GB box with the platform live; completed well within a 600 s budget.
+- Cross-scale story now closed: 200M validated on metal (§8), production distill 14/0 (§9), 3B inference measured here; clustering already showed the same model families across 200M/1B/3B populations.
+- [x] Start platform elevated (`START_TRM_PLATFORM.bat`, Run as administrator) → `python tools/hw_verify.py`
+      → DONE 2026-12-14 (§11): launch gate PASS; `docp_3200` PASS, `stable` PASS; `fclk_1to1`/`boost_active` UNMEASURED (conditions pending)
