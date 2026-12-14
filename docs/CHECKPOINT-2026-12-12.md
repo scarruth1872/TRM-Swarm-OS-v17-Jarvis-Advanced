@@ -1,4 +1,8 @@
-# CHECKPOINT — 2026-12-12 (pre-reboot, BIOS 3636 staged and hash-verified)
+# CHECKPOINT — 2026-12-12 (pre-reboot) — UPDATED 2026-12-14: BIOS 3636 flashed, C: reclaimed to 160 GB free
+
+Status 2026-12-14: BIOS 3636 is flashed and confirmed (`Win32_BIOS` smbios=3636). C: drive went from 25.7 GB
+to 160.1 GB free (§7). Remaining user action: one BIOS session for DOCP/CPB/PBO + SVM (§8), then start the
+platform elevated and run `hw_verify.py`.
 
 Everything below was measured on the metal box (DESKTOP-MEP4VQN) or in the cloud repo immediately before this
 file was written. Where something is *not* verified it says so. Read this with `docs/BIOS-CHECKLIST-DOCP-CPB.md`
@@ -140,7 +144,34 @@ Expect some `[FAIL]` lines from the old stop path; the verdict that matters is t
 9. **SVM is off** in firmware until enabled — no Hyper-V/WSL2 on this box until then. (The BIOS 3636 flash
    resets settings: re-check SVM state in the same UEFI session.)
 
-## 7. Before you power down
+## 7. C: drive space reclamation (2026-12-14, post-flash)
+
+C: went from **25.7 GB free (97% full) to 160.1 GB free** in one session. Everything removed was cache,
+temp, or stale backups — no user work touched. Downloads (option 2) deliberately untouched.
+
+| Item | Reclaimed | Notes |
+|---|---|---|
+| uv package cache | 21.6 GiB | `uv cache clean`; re-downloads on demand |
+| **Docker `docker_data.vhdx`** | **111.1 GB** | **archived to `D:\archives\docker_disk\docker_data.vhdx`, byte-verified (119,276,568,576 B both sides), then deleted from C:** |
+| Android SDK | 8.4 GB | `AppData\Local\Android\Sdk`; AVD `Medium_Phone.avd` (2.96 GB) kept — needs SDK reinstalled to run |
+| Hermes stale backups + cache | 3.9 GB | two Nov-1 `state.db.pre-update-emergency-*.bak` + cache |
+| JetBrains IDE caches | 1.5 GB | re-index on next IDE launch |
+| Chrome caches | ~1.8 GB | Cache/Code Cache/GPUCache/CacheStorage across 5 profiles; Chrome was running, locked files skipped |
+| Temp / CrashDumps / WU download cache | ~0.9 GB | |
+
+Docker context: Docker Desktop is installed but **dormant — SVM is off in firmware, so WSL2 cannot start**
+("virtualization is not enabled"). The archived vhdx holds the image/volume store from before that. Restore
+path: re-enable SVM in BIOS, and either point Docker at the archive or let it recreate a fresh data distro;
+the Docker Desktop app itself was left installed (~2-3 GB, harmless).
+
+Copy incident: the Cloudroom app on the box restarted mid-copy (job `817174814-17` → "lost"); the robocopy
+survived on the metal side and completed at ~90 MB/s. Verified by exact byte-size match before deleting the
+source — never delete an archive source before the size check passes.
+
+Also pending from the flash: **memory still at 2400 MHz** (DOCP not applied — flash reset settings) and SVM
+off. Both need one BIOS session: DOCP DDR4-3200 / DRAM 1.35 V / FCLK 1600, CPB+PBO enabled, SVM enabled.
+
+## 8. Before you power down
 
 - [x] BIOS 3636 downloaded, SHA-256 verified against ASUS's published hash, `.CAP` staged on disk (§2)
 - [x] Host facts read from the metal box, not from the sandbox VM (§1)
@@ -148,4 +179,9 @@ Expect some `[FAIL]` lines from the old stop path; the verdict that matters is t
 - [x] Journal risk assessed: ledger append-only, last write 2026-09-11 (§3)
 - [x] Cloud branch pushed to origin — work survives this sandbox (§5)
 - [x] Docs updated: README (state + runbook), CHANGELOG `[19.030]`, BIOS checklist, this file
-- [ ] **User action**: reboot → EZ Flash 3636 → re-apply DOCP/CPB/PBO (+ check SVM) → F10 → start platform elevated → `hw_verify.py`
+- [x] **BIOS 3636 flashed** (2026-12-14): `Win32_BIOS` reports smbios=3636, release 01/03/2026 ✓
+- [x] C: drive reclaimed 25.7 → 160.1 GB free; Docker store archived to D: (§7)
+- [ ] **User action**: one BIOS session — DOCP DDR4-3200 / DRAM 1.35 V / FCLK 1600, CPB+PBO enabled, SVM
+      enabled (flash reset settings; memory currently at 2400 MHz, SVM off, WSL2/Docker dormant) → F10
+- [ ] Start platform elevated (`START_TRM_PLATFORM.bat`, Run as administrator) → `python tools/hw_verify.py`
+      → expect `bios_3636` PASS, `docp_3200`/`fclk_1to1`/`boost_active` after DOCP, `stable` after a WHEA check
