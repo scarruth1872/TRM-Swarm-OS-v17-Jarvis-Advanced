@@ -220,7 +220,20 @@ Note: both variants ext-scored 0.971 — the student is a lightly-perturbed teac
 task-vector λ=0.75 variant stays close to the teacher's cycle behavior. A harder student (larger noise or
 a genuinely different checkpoint) would separate them; the eval discriminates when the weights differ enough.
 
-## 10. Before you power down
+## 11. F: install merge readiness (2026-12-14, measured)
+
+`git merge origin/main` on the F: install (`F:\Development sites\TRM-Swarm-OS-v2`, HEAD `117fd12`,
+merge-base `04f74f4`) is **safe to run at any time** — measured 2026-12-14:
+
+- tracked-file overlap between local modifications (90) and origin/main changes (38): **0**
+- untracked files (76) colliding with paths origin/main adds (28): **0**
+
+So the merge is conflict-free and preserves all local changes; no stash/commit of the 145 entries is
+needed first. The kernel's 6 hook files are locally clean (`weight_space.rs` simply absent at `117fd12`).
+Until then, the metal distill runs from the clean sibling layout `F:\swarm_v2_rust_kernel` + `F:\theta_ws`
+(§9), which does not touch the install.
+
+## 12. Before you power down
 
 - [x] BIOS 3636 downloaded, SHA-256 verified against ASUS's published hash, `.CAP` staged on disk (§2)
 - [x] Host facts read from the metal box, not from the sandbox VM (§1)
