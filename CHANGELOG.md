@@ -2,6 +2,18 @@
 
 All notable changes to Swarm OS will be documented in this file.
 
+## [19.032] — 2026-12-14: 1,000-task backlog prompt + executive summary refreshed to verified state
+
+### Added
+- **`docs/DEEPSEEK_1000_TASKS_PROMPT.md`** — prompt for DeepSeek to generate 1,000 creative, useful tasks across all 20 platform domains (50 each), with measured platform facts, hard honesty constraints, JSONL schema, and mandatory continuation blocks for the documented carry-overs: version strings, gate fail-open profile, v20 staging, executive summary maintenance.
+
+### Changed
+- **`docs/EXECUTIVE_SUMMARY-2026-12-14.md`** refreshed to the fully verified state: all four `hw_verify` verdicts PASS on the quiet machine (`boost_active` 4245 MHz = 111.7 % of 3800 nominal under its own burn, `docp_3200`, `fclk_1to1`, `stable`), voltage doctrine wired and live (HWiNFO hardlink, SVI2 rails 1.35–1.41 V, Phi_V 0.827–0.8525, ledger 8 measured / 0 unmeasured, coherence DERIVED-CRYSTALLOGRAPHIC from `silicon_crystallography.rs`), platform running elevated with `:8587` restored via `tools/start_vote_model_8587.bat`, complex task suite + fast-path results recorded, roadmap and honest ledger corrected.
+- **`docs/EXECUTIVE_SUMMARY.md`** marked superseded for current state by the 2026-12-14 summary (v19.024 record retained).
+
+### Known state carried (now first-class backlog domains)
+- Version strings disagree (README `v19.026` vs CHANGELOG `[19.031]`, Cargo `19.1.0`, boot banner `v19.001`, `staging/v20` `v20.0.0`); gate fail-open profile 80.0 % danger recall / 20.0 % dangerous miss / 0.000 % false-block; v20 staging open items in `docs/V20-MIGRATION-STATUS.md`.
+
 ## [19.031] — 2026-12-14: BIOS 3636 flashed, theta_ws validated on metal, production distill executed, C: reclaimed
 
 ### Added

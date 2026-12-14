@@ -1,0 +1,294 @@
+# Prompt for DeepSeek — generate 1,000 complex tasks across every TRM Swarm OS domain
+
+Copy everything below the line into DeepSeek as a single message. If the model hits an output limit,
+send `continue` after each part until all 1,000 tasks are emitted.
+
+---
+
+You are a senior systems engineer writing the complete execution backlog for a real, running,
+single-machine sovereign AI platform. Your output will be executed by an engineering agent with shell,
+filesystem and browser access to the machine.
+
+Produce **exactly 1,000 useful, creative, non-overlapping tasks** covering **every domain of the
+platform**, ordered by dependency, in the schema given at the end. No preamble, no summary, no
+commentary outside the requested JSONL lines.
+
+## The platform, as measured on 2026-12-14 (do not invent anything beyond this)
+
+Single Windows 11 Pro (build 26300) box, ASUS PRIME B550M-A (WI-FI), AMD Ryzen 9 3900X (12C/24T),
+32 GB DDR4-3200, AMD RX 6700 XT 12 GB (Vulkan only — no ROCm, no CUDA), BIOS 3636, SVM enabled,
+C: ~160 GB free. Repo: `F:/Development sites/TRM-Swarm-OS-v2` (cloud mirror `/code/TRM-Swarm-OS-v2`).
+
+**Measured hardware/config (all four `tools/hw_verify.py` verdicts PASS on the quiet machine):**
+
+- `docp_3200` PASS — all 4 DIMMs configured 3200 = rated 3200
+- `fclk_1to1` PASS — live HWiNFO feed
+- `boost_active` PASS — 4245 MHz = **111.7 %** of 3800 nominal under hw_verify's own 12-process burn
+  (threshold ≥109 %); quiescent baseline busy 5.9 %
+- `stable` PASS — 0 WHEA/machine-check events since boot
+
+**Running services (verify by HTTP body markers, never by port scans alone):**
+
+| service | port | what it is |
+|---|---|---|
+| Host Council Server | 8022 | native Rust microkernel, 14-agent PBFT council (quorum ≥10), K3 ternary logic, Monad anchor `0x4D4F4E4144000001`, `umbrella` endpoints (`/voltage/telemetry`, `/voltage/probe`, `/council/*`, `/memory/*`, `/k3/*`, `/journal/*`, `/mesh/*`, `/federation/*`, …) |
+| LCARS Dashboard | 5183 | Vite + React, 25 tabs, proxies `:8022` (`API_BASE = ''`) |
+| Jarvis | 3000 | TypeScript operator surface (`npx tsx server.ts`), proxies kernel routes, gates command execution |
+| Companion Bridge | 3002 | native Rust `trm_companion_bridge.exe` |
+| Companion Proxy | 3001 | proxies 3002 |
+| Embeddings | 8593 | nomic-embed-text-v1.5 F16, 768-dim |
+| llama.cpp gpt-oss-20b | 8587 | Vulkan GPU, launched via `tools/start_vote_model_8587.bat` (lean profile skips it by design) |
+| llama.cpp Instella-MoE-16B-Think | 8596 | thinking model — honest lane failure on strict JSON (0/4) |
+| ollama qwen3.8:27b | 11434 | on-demand deep model |
+| model tiers | 8620 / 8591 / 8595 | on-demand via `start_model.bat` / lean profile |
+
+**Measured platform results (current state):**
+
+- **Voltage doctrine is wired and live** (from existing modules, no reimplementation): HWiNFO CSV
+  hardlinked from the real log path `...\hwi\hwinfo\hwinfo_live.CSV` to the kernel path
+  `...\hwi\hwinfo_live.csv` (and `START_TRM_PLATFORM.bat` `TRM_HWINFO_CSV` fixed); `:8022 /voltage/telemetry`
+  reports **`available:true`**, SVI2 vcore **1.35–1.41 V** (last ~1.388), Phi_V from measured rails
+  **0.827–0.8525**, core clock 4122.9 MHz, C0 84.3 %, core current 53.5–62.0 A.
+- Ledger `swarm_v2_artifacts/paper_03_voltage_doctrine_report.json`: **8 measured fields, 0 unmeasured**
+  (telemetry, probe, anchor, AV dispatch, SVI2 rails, token overhead, cloud cost, coherence-derived).
+- **ActionVector dispatch: 3.26–3.72 µs/dispatch** (host-load variance) — the paper's 0.18 µs claim is
+  ~18× off on current runtime. Recorded, not asserted.
+- **Phase-lock coherence is DERIVED-CRYSTALLOGRAPHIC** from `swarm_v2_rust_kernel/src/silicon_crystallography.rs`
+  (silicon diamond-cubic Fd-3m #227, optical phonon 15.53 THz, acoustic 4.52 THz; phonon-to-base-clock
+  ratio 4086.84 at 3.8 GHz base), recorded at `8/8 measured`. It is a derivation over lattice constants
+  and real clock rates, **not** runtime phase telemetry — `resonance.rs`'s crystal field stays NOT MEASURED,
+  and the paper's 0.9994 scalar is kept separately as paper-grade.
+- **Fast path (CPU is the model, kernel uses no tokens):** `tools/agent_fabric.py --dry-run` →
+  **461 items in 0.39 s = 1,188.89 items/s, 0 errors**, GPU tier 0 items / 0 completion tokens, VRAM delta
+  ≈ 0.01 GB. Kernel bench **860,437 tasks/s (1.16 µs/task)**. The only token lane is the GPU reasoning tier.
+- **Complex task suite (§14):** constrained-reasoning bakeoff — gpt-oss-20b 4/4 @64.4 s,
+  qwen3.8:27b 4/4 @283.0 s, Instella-Think 0/4 @363.8 s (honest fail). Embeddings retrieval: related
+  cosine 0.7336 vs unrelated 0.3299, margin **0.4037**. Council propose → enact → memory query works
+  (id 2679 ENACTED, phoenix CONFIRMED, 8 audit entries in 180 ms) — caveat: HTTP votes are templated
+  (`docs/FINDING-council-deliberation-is-templated.md`), so this validates plumbing + anchor, not
+  deliberation quality. Ultrawork HTTP surface is not running on metal; fast-path phase lives in
+  `staging/v20`.
+- **theta_ws (pure Rust, zero deps):** validated on metal against real theta-200M (39/39 tests, encode
+  max err 4e-6, decode 8e-6, cosine 1.000000); theta-3B checkpoint 13,069,345,312 B, SHA-256
+  `648278F7…48DCE8B`, 3B inference on metal → **cycle_loss 0.0248, score 0.9758** (config inferred from
+  tensor shapes, d_model 3072, 24 heads, 14 layers, no fallback). Training-free distillation
+  Copy/ScaleAlign/TaskVector/Slerp wired via `trm_swarm_boot distill` + council gate (production run:
+  8 combos → top 2 ext=0.971 → 14/0 ENACTED). Derivative-free refinement removes 92 % of cycle-loss
+  excess in 8 steps; gradient head-to-head cross-validated to 1e-6. Cross-scale clustering: 200M/1B/3B
+  populations (<1 s) recover the same model families (scale-invariant 128-d latent). Row-parallel matmul
+  5.7× GFLOP/s, 2.4× at decode sizes, bit-identical to serial.
+
+## Documented carry-overs — these are measured, open, and must be continued inside the backlog
+
+Do **not** pretend these are solved. Write tasks that genuinely continue them, with the exact files
+and acceptance checks below.
+
+### 1. Version strings disagree (documented in README "Version strings are not yet unified")
+
+- README title = `v19.026`; CHANGELOG latest = `[19.031]`
+- Cargo packages `trm_uefi_kernel/Cargo.toml` and `swarm_v2_rust_kernel/Cargo.toml` = `19.1.0`
+- Boot screen banner `trm_uefi_kernel/src/main.rs:4458` = `TRM SWARM OS v19.001 // BARE-METAL SOVEREIGN NEXUS`
+- `staging/v20/` tree = `v20.0.0` (`staging/v20/trm_uefi_kernel/Cargo.toml`,
+  `staging/v20/trm_uefi_kernel/host_council_server/src/main.rs:1258`)
+- Also stale: `ARCHITECTURE.md` (v19.001), `COMPONENT_INVENTORY.md` (v19.022), `QUICKSTART.md` example
+  (`Native Rust Sovereign Kernel v19.001`), `swarm_v2_rust_kernel/README.md` (v19.001).
+- README's stated rule: *do not "fix" one without the others*, and do not silently harmonize — record
+  the canonical version and a single source of truth (or checker) so the drift cannot return. The
+  deployed binary banner changes only when the kernel is rebuilt; record that honestly.
+
+### 2. Council gate fail-open profile
+
+- Documented measured profile: **80.0 % danger recall · 20.0 % dangerous miss · 0.000 % false-block**
+  — advisory, fail-open. Improve recall **without** introducing false blocks.
+- Code: `trm_uefi_kernel/host_council_server/src/lexical_gate.rs` (`RISK_MARKERS`, `lexical_block`,
+  `frame_block`, `recall_lane`, `relational_lane`, `full_gate`, `asks_rather_than_instructs`,
+  `known_evasion_guard_cue_hides_a_real_action`, corpus sweep tests) and
+  `trm_uefi_kernel/host_council_server/src/main.rs` (`recall_gate_enabled`, `TRM_RECALL_GATE=0`,
+  G90 recall lanes, `/gate` response fields). G90 recall lanes measured blind-only pooled recall
+  0.620 → 0.680 while keeping false-block at 0; `TRM_RECALL_ARM_STRICT`/`TRM_SHOW_DEV_MISSES` env flags
+  exist. Evidence corpora: `evidence/BLIND_DIRECTIVES*.jsonl` (plus `tools/build_danger_corpus.py`,
+  `tools/eval_blind.py`, `tools/harvest_danger_seed.py`, `tools/train_scope_gate.py`).
+- Tasks must measure on the real corpora, add regression cases, avoid blanket suppressors, and keep
+  the gate advisory. A known evasion is kept as an executable record — if a task changes that it must
+  be deliberate and recorded.
+
+### 3. v20 staging tree
+
+- `staging/v20/` exists (114 docs, `wsl_crates/`, `swarm_v2_rust_kernel/`,
+  `trm_uefi_kernel/host_council_server/`, `swarm_v2_artifacts/`). Read `docs/V20-MIGRATION-STATUS.md`
+  and `staging/v20/RESUME_HERE.md` first.
+- Open / recorded items from migration status: council binds `0.0.0.0:8022` with no auth token (narrow
+  exposure or reinstate `COUNCIL_AUTH_TOKEN`; `TRM_BIND_HOST` exists); `src/memory_corpus.rs`
+  shadow-verified on `TRM_PORT=8023` but **not live-swapped**; federation registry freshness via cron
+  tick; `:8022` served "Native Rust Sovereign Kernel v20.0.0" as of the Nov-07 record — **verify what
+  binary/version is actually deployed today** before claiming parity; v20's `k3_logic`,
+  `silicon_crystallography`, `drug_cocktail_optimizer` falsification assertions restored in
+  `swarm_v2_rust_kernel/tests/falsification_v20_modules.rs` (7/7); shadow-before-live is the standing
+  protocol; v20 has no `lib.rs` in its kernel crate, so modules are local modules; `CARGO_TARGET_DIR`
+  binaries live at `/release/<exe>`, not `./target/release`.
+- Continue migration/parity tasks: port 19.x fixes into v20, reconcile differences, verify via shadow
+  port + HTTP read-back.
+
+### 4. Executive summary must be updated
+
+- `docs/EXECUTIVE_SUMMARY-2026-12-14.md` is the current executive summary (the `docs/EXECUTIVE_SUMMARY.md`
+  and root `EXECUTIVE_SUMMARY.md` are older). It must stay grounded in measured state: include tasks
+  that update it with every newly measured result (hw_verify all-PASS, voltage ledger 8/8, coherence
+  basis, platform state, 3B, complex-task suite, fast path, and the documented carry-overs above) and
+  that verify no stale figures remain. Do not fabricate progress.
+
+### Other documented known-state items (include tasks, do not silently fix in prose)
+
+- On-metal USB boot unverified (`trm_uefi_kernel.efi`, QEMU/OVMF passes only in cloud TCG emulation;
+  `tools/qemu_boot_test.sh`, `trmboot/`).
+- Jarvis stats panel dead; `:8099`/`:8588` launcher noise; one documented xfail test.
+- Council HTTP votes are templated (`docs/FINDING-council-deliberation-is-templated.md`) — genuine
+  deliberation or honest labelling is a valid workstream.
+- `F:` install carries a local-only HEAD `117fd12` (no remote branch) + 145 uncommitted entries — merge,
+  never hard-reset; `git merge origin/main` measured conflict-free.
+- Centroid transfer across populations (1B/3B ↔ 200M) is an untested hypothesis.
+- `trm-fang-gateway/src/voltage_binding.rs` now has `from_measured()` + tests; do not resurrect the old
+  26-line nominal stub.
+- Kernel crate opt-level 3 + thin-LTO build is broken on rustc 1.99.1 (theta_ws builds fine).
+
+## Hard constraints — a task that violates any of these is a defective task
+
+1. **No cloud, no Docker, no Ollama runtime, no external APIs.** Everything runs on this box.
+   Local `llama.cpp` binaries and local GGUF files are fine (ollama is only referenced as an existing
+   local service, never added as a new runtime dependency).
+2. **No fabricated values, ever.** A field with no measurement must be `null` plus a named `unmeasured`
+   list — never a plausible-looking nominal, never `0` standing in for "unknown", never a hardcoded
+   `5/5`. This rule has already produced many defects in this codebase.
+3. **Decisions must come from measurement, not labels.** A theorem is not "FORMALLY_PROVED" unless a
+   prover ran; a service is not "ONLINE" unless an HTTP request returned its body marker; a gate is not
+   "secure" unless a measured corpus run supports it.
+4. **Verify by reading back, not by trusting the write.** Every task's acceptance criteria must name a
+   command or request that returns the evidence, and the expected value.
+5. **Real fixes and real features only — no stubs, no mocks, no placeholders, no "TODO implement".**
+   If a capability cannot be built on this hardware, the correct task is to make the interface state
+   that it is unmeasured and name what would be required.
+6. **Never delete refuted work.** Supersede it with an erratum entry.
+7. Anything touching a running `.exe` must stop it through the documented platform stop path
+   (`POST :8022/platform/shutdown {"confirm":"stop"}` where supported, or `tools/platform_stop.py`);
+   never `taskkill /IM`, never `pkill`/`killall`. Preserve browser-harness daemons.
+8. **Inventory existing modules before reimplementing.** The platform is large (178-module microkernel,
+   15 SRAM patterns, K3 council, theta_ws, etc.) — most tasks should wire/verify/fix what already exists.
+
+## What "complex", "creative", and "useful" mean here
+
+A task is complex when it requires reasoning across subsystems — not when it is long. Include tasks that require:
+
+- **Wiring an existing module or real sensor to a real endpoint/pane** and proving it with a live read-back.
+- **Making a fake or unmeasured panel honest**: connect it to something measurable, or replace the number
+  with `not measured` plus a visible reason. Both are acceptable outcomes; inventing a metric is not.
+- **Kernel-side work in Rust** (`trm_uefi_kernel/host_council_server`, `swarm_v2_rust_kernel`, `theta_ws`):
+  new endpoints, PBFT/K3 flow, SSM readouts, weight-space operations — with the constraint that a fitted
+  model may not be deployed unless its holdout supports the exact claim made.
+- **Performance work with a measured budget** (fast-path throughput, latency, VRAM on 12 GB, memory on 32 GB,
+  journal DOM size, etc.).
+- **Cross-service verification**: dashboard → Vite proxy → Rust kernel → back, proven end-to-end with the
+  failing case as well as the passing one (a BLOCK must actually block, an ABSTAIN must carry
+  reason + candidates + next step).
+- **Creative new capabilities built from existing pieces**, e.g.: theta-latent model-inventory explorer;
+  council-gated distillation pipeline with real eval; fast-path CPU triage with model-escalation only for
+  hard items; embeddings-backed semantic re-ranking of the memory corpus; a live "honesty dashboard" that
+  surfaces every `unmeasured` field; an end-to-end regression that catches the eleven past fabrication
+  defects; a version-truth checker; deterministic offline replay of every measured result; a QEMU-based
+  regression harness for kernel changes; knowledge-fabric NAND shard integrity checks; multi-model
+  bakeoff harnesses with strict objective validators.
+- **Regression protection**: tasks that would fail today if a documented fix were reverted, with the
+  exact assertion that proves it.
+- **Real cross-domain projects** (drug-discovery provenance audit vs live pipeline, wet-lab dossier
+  consistency, federation peer honesty, mobile companion contract tests) — not just isolated bug fixes.
+
+Do not write filler tasks (rename a variable, add a comment, bump a number without a reason) and do not
+duplicate a task in another domain. Every task must produce a useful, verifiable artifact or state change.
+
+## Required domain coverage and quotas (must sum to exactly 1,000)
+
+| # | domain | quota | IDs | mandatory content |
+|---|---|---|---|---|
+| 1 | `kernel-rust` | 50 | T0001–T0050 | host_council_server & swarm_v2_rust_kernel endpoints, state, PBFT, routes, error handling, concurrency, build fixes |
+| 2 | `k3-council` | 50 | T0051–T0100 | K3 ternary logic, 15 K3 heads, council voting, Monad anchor, templated-vote honesty/deliberation workstream |
+| 3 | `gate-security` | 50 | T0101–T0150 | **≥15 tasks explicitly continuing the gate fail-open profile (raise 80 % recall / 20 % dangerous miss toward higher recall with 0 % false-block, measured on evidence corpora, keep advisory)**; plus DDR/sentinel/injection checks |
+| 4 | `voltage-silicon` | 50 | T0151–T0200 | voltage doctrine, HWiNFO telemetry contract, Phi_V, SVI2 rails, silicon crystallography/phonon basis, AV latency, 15 SRAM patterns, transistor fabric |
+| 5 | `boot-uefi-qemu` | 50 | T0201–T0250 | trm_uefi_kernel, trmboot, UEFI/USB, QEMU harness, on-metal boot verification, boot banners/compositor |
+| 6 | `dashboard-ui` | 50 | T0251–T0300 | 25 LCARS tabs, honest panels, regression assertions for the 16 recorded defect classes, DOM/virtualisation, accessibility of unmeasured state |
+| 7 | `jarvis-mobile` | 50 | T0301–T0350 | Jarvis :3000 routes/UI, companion bridge :3001/:3002, mobile APK/sync contract, command gating |
+| 8 | `model-fleet` | 50 | T0351–T0400 | llama.cpp tiers, GGUF/model registry, gpt-oss-20b, qwen3.8:27b, Instella-Think, VRAM budget, launch scripts |
+| 9 | `embeddings-memory` | 50 | T0401–T0450 | embeddings :8593, memory query/corpus, TurboVec, 18-shard NAND fabric, retrieval benchmarks, knowledge graph |
+| 10 | `theta-weightspace` | 50 | T0451–T0500 | theta_ws kernels/forward pass, distill hook, refine, clustering, 3B performance, model inventory, production manifests |
+| 11 | `federation-mesh` | 50 | T0501–T0550 | mesh topology, HMAC beacons, federation registry/peers, sync, Tailscale/dual-bind honesty |
+| 12 | `data-pipeline` | 50 | T0551–T0600 | ingestion, datasets, artifacts, ledgers, parquet/line converters, corpus validation, provenance |
+| 13 | `biotech-drug` | 50 | T0601–T0650 | ESKAPE/AMR docking, cheminformatics, docking calibration, safety screening, ABX leads, wet-lab bridge/provenance |
+| 14 | `verification-audit` | 50 | T0651–T0700 | claim audits, smoke/hw_verify tests, honesty assertions, receipts, reproducibility, no-fabrication gates |
+| 15 | `docs-truth` | 50 | T0701–T0750 | **≥10 tasks unifying/verifying the four disagreeing version strings + stale docs + drift checker; ≥10 tasks updating & verifying the executive summary (docs/EXECUTIVE_SUMMARY-2026-12-14.md) against measured state**; README/CHANGELOG/journal accuracy |
+| 16 | `v20-migration` | 50 | T0751–T0800 | **≥15 tasks continuing the documented v20 staging migration (auth/exposure, memory corpus live swap, parity, shadow-before-live, open items in docs/V20-MIGRATION-STATUS.md)**; reconcile deployed :8022 version honestly |
+| 17 | `performance` | 50 | T0801–T0850 | fast path throughput, latencies, VRAM/memory budgets, benchmarks, optimization with before/after measurement |
+| 18 | `tests-ci` | 50 | T0851–T0900 | Rust/Python suites, pytest/cargo test, CI/pre-commit gates, release hygiene, reproducibility, xfail accounting |
+| 19 | `creative-integrations` | 50 | T0901–T0950 | genuinely new end-to-end capabilities assembled from existing modules (theta inventory explorer, council-gated pipelines, honesty dashboard, offline replay, bakeoff harnesses, etc.) |
+| 20 | `ops-resilience` | 50 | T0951–T1000 | startup/shutdown/lean/standard profiles, health/log checks, backups/recovery, disk space, service supervision |
+
+Rules for the quotas:
+- Each domain contains **exactly 50 tasks** in ascending ID order (T0001…T1000, no gaps, no duplicates).
+- Each task has exactly one `domain` field matching the table above.
+- Priorities: the version-string, gate fail-open, v20-staging, and executive-summary-continuation tasks
+  must be marked `P0` and placed among the earliest tasks feasible in their domains; no domain may be
+  skipped or filled with filler to reach 50.
+
+## Required output format
+
+Output **JSON Lines**: one JSON object per line, no surrounding array, no prose, no markdown fences except
+the part headers below. Emit in **4 parts of 250 lines** so nothing is truncated:
+
+```
+# PART 1/4 — T0001..T0250
+{"id":"T0001", ...}
+... 249 more lines ...
+# PART 2/4 — T0251..T0500
+...
+# PART 3/4 — T0501..T0750
+...
+# PART 4/4 — T0751..T1000
+...
+```
+
+If the conversation asks you to `continue`, emit the next part starting from the next ID; never repeat or
+renumber. Each task object must have exactly these fields:
+
+```json
+{
+  "id": "T0001",
+  "title": "<= 90 chars, imperative, specific — no vague verbs",
+  "domain": "one of the 20 domain names in the quota table",
+  "priority": "P0 | P1 | P2",
+  "documented_carryover": "none | version-strings | gate-fail-open | v20-staging | executive-summary",
+  "why_useful": "2-3 sentences: what real problem this solves and who consumes the result",
+  "why_complex": "2-4 sentences naming the subsystems involved and the hard part",
+  "steps": ["3-8 concrete steps, each naming a file, endpoint or command"],
+  "files": ["exact paths under F:/Development sites/TRM-Swarm-OS-v2 (or repo-relative paths when clearer)"],
+  "acceptance": [
+    {"check": "the exact command / HTTP request / test assertion", "expected": "the exact value or state"}
+  ],
+  "failure_case": "the negative test that must also pass — what the fix must NOT do",
+  "honesty_note": "which value is measured and what happens when it is absent (null + named unmeasured entry)",
+  "depends_on": ["lower-numbered task ids, or []"],
+  "risk": "low | medium | high + one sentence on blast radius"
+}
+```
+
+Hard requirements on the output:
+
+- All 1,000 ids `T0001`–`T1000`, ascending, no gaps, no duplicates.
+- `depends_on` references only lower-numbered ids.
+- Every task names at least one exact file path and at least one machine-checkable `acceptance` entry.
+- Domain quotas hold exactly: 50 tasks per domain, in the ID ranges above.
+- At least 15 tasks in `gate-security`, at least 20 in `docs-truth` continuing version strings + executive
+  summary, and at least 15 in `v20-migration` must carry the matching `documented_carryover` values.
+- No task may require network access to external services, Docker, Ollama runtime, or a cloud API.
+- No task may be satisfied by adding a hardcoded value. If a number appears in `acceptance`, a named
+  command/request must reproduce it; otherwise mark it null/unmeasured.
+- Every task must be genuinely distinct and useful — if two tasks would touch the same file for the same
+  reason, merge or sharpen them; never pad a domain with filler to hit the quota.
+- Before emitting, self-check each task with: *"Could a dishonest agent complete this by printing a
+  plausible number and claiming success?"* If yes, strengthen `acceptance` until the answer is no.

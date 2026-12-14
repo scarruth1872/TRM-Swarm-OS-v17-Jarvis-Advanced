@@ -1,5 +1,7 @@
 # TRM Swarm OS — Executive Summary
 
+> **Superseded for current state by [`EXECUTIVE_SUMMARY-2026-12-14.md`](/code/TRM-Swarm-OS-v2/docs/EXECUTIVE_SUMMARY-2026-12-14.md)** (updated 2026-12-14 after all four `hw_verify` verdicts passed). This file is retained as the v19.024 (2026-09-22) record.
+
 **Version 19.024 · 2026-09-22 · supersedes the v18.266 summary**
 
 > This document replaces the earlier v18.266 executive summary. That version
