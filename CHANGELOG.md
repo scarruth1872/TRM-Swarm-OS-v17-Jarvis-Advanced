@@ -11,8 +11,17 @@ All notable changes to Swarm OS will be documented in this file.
 - **`docs/EXECUTIVE_SUMMARY-2026-12-14.md`** refreshed to the fully verified state: all four `hw_verify` verdicts PASS on the quiet machine (`boost_active` 4245 MHz = 111.7 % of 3800 nominal under its own burn, `docp_3200`, `fclk_1to1`, `stable`), voltage doctrine wired and live (HWiNFO hardlink, SVI2 rails 1.35–1.41 V, Phi_V 0.827–0.8525, ledger 8 measured / 0 unmeasured, coherence DERIVED-CRYSTALLOGRAPHIC from `silicon_crystallography.rs`), platform running elevated with `:8587` restored via `tools/start_vote_model_8587.bat`, complex task suite + fast-path results recorded, roadmap and honest ledger corrected.
 - **`docs/EXECUTIVE_SUMMARY.md`** marked superseded for current state by the 2026-12-14 summary (v19.024 record retained).
 
+### Changed (review pass)
+- **`docs/DEEPSEEK_1000_TASKS_PROMPT.md`** aligned to the measured baselines: the stale 80.0 % danger-recall figure removed from task guidance; T4 pre-firewall 75.0 % recall / 25.0 % dangerous miss / 0 % false-block, reported semantic firewall 92.4 % recall / 4.7 % safe FP (reproduce first), and the separate deployed G90 `:8022` record (0.8000 recall / 0 fp) stated with provenance. Gate target is ≥90 % danger recall on blind corpora at 0 % false-block; every gate task must name baseline, corpus, target and produced measurement.
+- **Version-strings carry-over** required as P0 in four domains: `docs-truth` (≥10), `kernel-rust` (≥5), `boot-uefi-qemu` (≥5), `v20-migration` (≥5).
+- **Self-validation checks** added before the per-task self-check paragraph; acceptance must state command + measured value + threshold.
+- **`docs/EXECUTIVE_SUMMARY-2026-12-14.md`** gate item and honest ledger updated to the same baselines.
+
+### Erratum
+- The `[19.031]` known-state line quoting **80.0 % danger recall / 20.0 % dangerous miss** is superseded. Current campaign baselines: T4 pre-firewall 75.0 % recall / 25.0 % dangerous miss / 0 % false-block; semantic firewall reported 92.4 % recall / 4.7 % safe FP (no evidence artifact yet). G90 `:8022` 0.8000 recall / 0 fp and G89 320-blind 0.506 / 0 fp are separate records.
+
 ### Known state carried (now first-class backlog domains)
-- Version strings disagree (README `v19.026` vs CHANGELOG `[19.031]`, Cargo `19.1.0`, boot banner `v19.001`, `staging/v20` `v20.0.0`); gate baselines: deployed G90 recall 0.8000 / 0 fp, G89 320-blind 0.506 / 0 fp, reported semantic firewall 92.4 % recall / 4.7 % safe FP; v20 staging open items in `docs/V20-MIGRATION-STATUS.md`.
+- Version strings disagree (README `v19.026` vs CHANGELOG `[19.032]`, Cargo `19.1.0`, boot banner `v19.001`, `staging/v20` `v20.0.0`); gate baselines: T4 pre-firewall 75.0 % / 0 % fb, semantic firewall reported 92.4 % / 4.7 % safe FP, deployed G90 0.8000 / 0 fp, G89 320-blind 0.506 / 0 fp; v20 staging open items in `docs/V20-MIGRATION-STATUS.md`.
 
 ## [19.031] — 2026-12-14: BIOS 3636 flashed, theta_ws validated on metal, production distill executed, C: reclaimed
 
