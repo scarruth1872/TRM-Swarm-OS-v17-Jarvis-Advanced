@@ -2,6 +2,25 @@
 
 All notable changes to Swarm OS will be documented in this file.
 
+## [19.031] — 2026-12-14: BIOS 3636 flashed, theta_ws validated on metal, production distill executed, C: reclaimed
+
+### Added
+- **`tools/make_ref_out.py`** — canonical 3-key `ref_out.json` fixture generator (window semantics; the head-to-head script's 2-key per-token variant is incompatible with `validate_200m`).
+- **`theta_ws/examples/eval_variant.rs`** — real cycle-consistency external eval harness (encode→decode→re-encode on fixed deterministic tokens; score = 1/(1+loss), higher better; teacher scores 0.971).
+- **`docs/EXECUTIVE_SUMMARY-2026-12-14.md`** — NotebookLM-ready executive summary: origins (v0.5.0, 2026-02-21), evolution to Sovereign, measured current state, research results, roadmap, honest ledger.
+
+### Changed / Fixed
+- **BIOS 3636 flashed and confirmed** (`Win32_BIOS` smbios=3636); EZ Flash required the manual-mandated filename `PB550MAW.CAP`. DOCP applied (memory 3200 MHz measured), SVM enabled.
+- **theta_ws validated on metal** (`F:\theta_ws`, rustc 1.99.1, LTO clean): 39/39 tests, `validate_200m` PASS (encode 4e-6 / decode 8e-6 / cosine 1.000000) against a SHA-256-verified theta-200M copy.
+- **Production distill executed end-to-end on metal**: kernel built at `F:\swarm_v2_rust_kernel` (diverged F: install untouched); 8 combos, top 2 ext=0.971 via the real eval, council 14/0 ENACTED, 2×865 MB safetensors in `F:\distill_out`.
+- **`run_external_eval` cross-platform fix**: hardcoded `/tmp` variant path resolved to `<drive>:\tmp\` on Windows (nonexistent → every variant silently scored 0.0); now `std::env::temp_dir()`.
+- **`hw_verify.py` graceful degradation**: missing HWiNFO CSV reports UNMEASURED ("no csv") instead of crashing; WMI/OS-counter checks still run.
+- **C: drive reclaimed 25.7 → 160.1 GB free**: uv cache 21.6 GiB, Docker 111.1 GB vhdx archived to `D:\archives\docker_disk` (byte-verified, 119,276,568,576 B) then deleted, Android SDK 8.4 GB (AVD kept), hermes stale backups 3.9 GB, JetBrains/Chrome/temp caches.
+- **F: install merge readiness measured**: `git merge origin/main` conflict-free (zero tracked overlap, zero untracked collisions); local-only HEAD `117fd12` and 145 uncommitted entries preserved.
+
+### Known state carried
+- boost_active / fclk_1to1 UNMEASURED (HWiNFO CSV deleted by the cache cleanup — HWiNFO64 restart required; boost verdict needs a quiet-machine re-run). theta-3B checkpoint downloading for 3B-scale inference. Platform running (lean profile, 7 ports). Checkpoint doc §7–§11.
+
 ## [19.030] — 2026-12-12: Theta weight-space arc, QEMU verification, BIOS 3636 staged, checkpoint for reboot
 
 ### Added
