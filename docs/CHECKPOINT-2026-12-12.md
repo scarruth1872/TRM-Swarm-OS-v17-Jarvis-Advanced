@@ -83,7 +83,7 @@ Expect some `[FAIL]` lines from the old stop path; the verdict that matters is t
 
 1. *(Optional, recommended)* elevated `STOP_TRM_PLATFORM.bat` — see §3.
 2. Reboot → **Del/F2** → **F7** (Advanced Mode) → **Tool** tab → **ASUS EZ Flash 3**.
-3. Browse to `PRIME-B550M-A-WIFI-ASUS-3636.CAP` (§2 path) → flash → let it reboot. **Do not cut power mid-flash.**
+3. Browse to `PB550MAW.CAP` (§2 path — the required name) → flash → let it reboot. **Do not cut power mid-flash.**
 4. After the flash, BIOS settings may be reset to defaults. Re-apply (see `docs/BIOS-CHECKLIST-DOCP-CPB.md`):
    - Ai Tweaker → Ai Overclock Tuner = **D.O.C.P.** → DDR4-3200, DRAM **1.35 V**, FCLK **1600** (1:1)
    - AMD CBS → CPU Common Options → **Core Performance Boost = Enabled**; Precision Boost Overdrive = Enabled

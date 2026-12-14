@@ -14,8 +14,8 @@
 
 **The platform is running on metal** (7 ports live, measured 2026-12-12). The box is about to reboot to flash
 **BIOS 3636** — downloaded via the user's browser, SHA-256 verified against ASUS's published hash, and staged
-at `C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PRIME-B550M-A-WIFI-ASUS-3636.CAP` (EZ Flash 3 reads
-internal drives — no USB needed).
+at `C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PB550MAW.CAP` — the name this board's manual
+requires; EZ Flash validates it (EZ Flash 3 reads internal drives — no USB needed).
 
 Read `docs/CHECKPOINT-2026-12-12.md` before rebooting: it records the host facts read from the metal box (not
 the sandbox VM), the verified BIOS artifact, the live platform state, why a verified stop could not be performed
