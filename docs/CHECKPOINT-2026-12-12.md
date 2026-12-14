@@ -294,3 +294,15 @@ Four multi-component tasks run against the live metal platform (llama-server ×5
 - **T4 — kernel CLI**: `trm_swarm_boot council` ran the 14-agent chamber banner/phases on a governance topic; `bench -n 1000` → **860,437 tasks/s, 1.16 µs/task** across Rayon threads.
 
 Not in the uploaded NotebookLM exec summary (it predates this suite).
+
+## 15. Fast path, pipeline, performance, and the voltage doctrine (2026-12-14, measured)
+
+Operator ask: verify the belief that "the CPU is the model and the kernel doesn't use tokens", check pipeline + fast path + performance, and check the voltage doctrine.
+
+- **Fast-path performance re-measured on metal** with the platform's own fabric (`tools/agent_fabric.py --n 500 --dry-run`, F: install copy): **461 items in 0.39 s = 1,188.89 items/s, 0 errors**. GPU tier: 0 items, **0 completion tokens**. Host: CPU 40.8 → 48.7 %, VRAM 4.37 → 4.36 GB (delta ≈ 0.01), RAM free flat. G98 (2026-11-13) measured 1,599 items/s at 60 items — same order, current host is busier.
+- **Belief CONFIRMED, with receipts**: the fast-path tier is CPU, no model, no VRAM, no queue (fabric docstring + this run's zero-VRAM/zero-token deltas); the kernel's bench tasks and council votes use no tokens (860k tasks/s bench; ternary K3 votes); ultrawork's FastPath phase is "K3-decidable: executed natively, no LLM" (staging/v20 `ultrawork_loop.rs`). The only token-using lane is the GPU reasoning tier — the same lane the bakeoff showed is slow (Instella-Think 363.8 s).
+- **Voltage doctrine — two forms, two verdicts**:
+  - *Operational* (fabric BINDING header: "each tier gets the resource it is best at"): **holds, measured** — fast_path ran CPU-only with zero VRAM and zero tokens this run.
+  - *Literal* (`trm-fang-gateway/src/voltage_binding.rs`): a 26-line stub — `v_core_mv=1250`, `v_soc_mv=1100`, `is_bound=true` hardcoded; `verify_anchor()` compares constants. No voltage is measured anywhere. The ledger the paper cites (`swarm_v2_artifacts/paper_03_voltage_doctrine_report.json`) **does not exist in the repo**. Paper claims (0.18 µs ActionVector dispatch, 0.9994 phase-lock coherence, "pre-softmax voltage states in GPU cache") are paper-grade, not runtime-verified on this hardware; no live voltage-rail telemetry exists until HWiNFO64 is restarted.
+- **Pipeline status**: the ultrawork loop (respond/decide/ultrawork) exists in code (`swarm_v2/core/ultrawork_loop.py`, staging/v20 Rust twin) but its HTTP surface (`/ultrawork/missions`) is **not running on metal** (probed 8888/9012/9013/9014/8000/8080 — none serve it). The fast-path phase lives in staging/v20, not the current main kernel CLI; the live routing body is the fabric tool (G98's "body that was missing"), which is what §15's numbers measure.
+- Artifacts: `F:\Development sites\TRM-Swarm-OS-v2\scratch\fabric\prod_fastpath_check_summary.json`; ledger appended at `swarm_v2_artifacts\AGENT_FABRIC_LEDGER.jsonl`.
