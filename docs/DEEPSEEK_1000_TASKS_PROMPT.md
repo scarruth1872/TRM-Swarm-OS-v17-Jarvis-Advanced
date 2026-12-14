@@ -13,6 +13,63 @@ Produce **exactly 1,000 useful, creative, non-overlapping tasks** covering **eve
 platform**, ordered by dependency, in the schema given at the end. No preamble, no summary, no
 commentary outside the requested JSONL lines.
 
+## What the system is (identity, architecture, specs)
+
+**TRM Swarm OS** is a bare-metal, zero-cloud, sovereign AI microkernel and swarm operating system —
+one architect's single-machine system, written in pure Rust with a `no_std`-friendly core, running on
+Windows 11 on the owner's workstation with no cloud dependency. Doctrine: **measure, never fabricate**;
+every claim must name the command/endpoint that produced it, and unmeasured values are `null` +
+reason. The platform spans v19 (current main lineage, CHANGELOG `19.031`) and a **v20 staging tree**
+(`staging/v20/`, next major version line).
+
+**Core architecture (documented + measured in-repo):**
+
+- **Host Council Server (`:8022`, native Rust)** — `trm_uefi_kernel/host_council_server/`: HTTP kernel
+  with PBFT-style council voting (**14 agents, quorum ≥ 10**), **K3 ternary logic** (Kleene
+  `+1/-1/0`), **Monad truth anchor `0x4D4F4E4144000001`**, `phoenix_status` ledger sealing,
+  `/council/*`, `/gate/check`, `/k3/*`, `/voltage/*`, `/memory/*`, `/mesh/*`, `/federation/*`,
+  `/journal/*`, `/system/*`, `/sync`, `/platform/*` routes. HTTP council votes are currently
+  **templated** (any proposal → same 12/2/0) — the flow plumbing + anchor are real, deliberation
+  quality is an open problem (`docs/FINDING-council-deliberation-is-templated.md`).
+- **Rust kernel crate (`swarm_v2_rust_kernel/`, lib `swarm_rust_kernel`, CLI `trm_swarm_boot`)** —
+  modules for 178-module microkernel registry, **15 virtual SRAM patterns** (Ising, systolic, TCAM, HDC,
+  GNN, ONN, Fourier, etc.), K3 logic, `silicon_crystallography.rs` (Fd-3m #227 diamond cubic, optical
+  phonon 15.53 THz, acoustic 4.52 THz), ActionVector collapse (`collapse_to_action`), voltage binding,
+  weight-space/distill hook, `council`, `bench`, `mesh`, `verify` CLI subcommands.
+- **UEFI/bare-metal boot line** — `trm_uefi_kernel/` (`trm_uefi_kernel.efi`, x86_64 UEFI, AMI Aptio
+  firmware on the board), `trmboot/` (USB bootable tooling), `tools/qemu_boot_test.sh` (QEMU/OVMF
+  software-emulation smoke test; on-metal USB boot still unverified).
+- **`theta_ws/`** — pure-Rust, zero-dependency reverse-engineering of Weight Space Labs' Theta
+  conditional VAE over model weights: tokenizer, safetensors reader/writer, latent codec, ThetaNet
+  forward pass (`theta_net.rs`), `distill.rs` (Copy/ScaleAlign/TaskVector/Slerp), `refine.rs`
+  (derivative-free), `embeddings.rs` (k-means++ clustering), `kernels.rs` (blocked + row-parallel
+  matmul, 5.7× GFLOP/s). 39/39 tests; validated against real theta-200M and run on theta-3B on metal.
+- **Model fleet (local, Vulkan GPU + CPU)** — llama.cpp tiers on `:8587` (gpt-oss-20b), `:8596`
+  (Instella-MoE-16B-Think — honest strict-JSON failure), `:8593` (nomic-embed-text-v1.5 F16, 768-dim),
+  and on-demand tiers configured in `START_TRM_PLATFORM.bat` (`:8591` Bonsai-27B, `:8595` Qwen3-4B,
+  `:8620` CPU tier; lean/standard/full profiles), plus ollama `qwen3.8:27b` on `:11434`;
+  launch scripts `start_model.bat` / `tools/start_vote_model_8587.bat`.
+- **Operator/UI layer** — LCARS Dashboard (`dashboard/`, Vite + React, 25 tabs, `:5183`, proxies `:8022`);
+  Jarvis (`:3000`, TypeScript operator surface); Companion Bridge (`:3002`, Rust) + proxy (`:3001`);
+  mobile companion (`mobile-companion-android/`, APK `trm-sovereign-companion-v19.001.apk`).
+- **Knowledge/memory/lifecycle** — TurboVec vector retrieval (NAND knowledge fabric, 18-shard
+  ledger `swarm_v2_global_memory/`), event/phoenix ledgers, DDR (Digital DNA Repository) lexical
+  security scanner + encrypted vault, federation registry/peers, mesh beacons with HMAC-SHA256.
+- **Extensions / research tracks** — drug discovery & wet-lab package (`docs/DRUG_DISCOVERY*`,
+  docking calibration, ABX leads, `WET*` artifacts), `papers/`, `docs/SYSTEM_SELF_KNOWLEDGE.md`,
+  `docs/PHASE-6-GAPS.md` (G-series measured findings), `docs/CHECKPOINT-2026-12-12.md` (§1–§18 latest
+  measured state), `docs/EXECUTIVE_SUMMARY-2026-12-14.md`, `docs/V20-MIGRATION-STATUS.md`.
+
+**Specs (measured; do not invent beyond this):**
+
+| spec | value |
+|---|---|
+| Machine | ASUS PRIME B550M-A (WI-FI), AMD Ryzen 9 3900X (12C/24T, Zen 2), 32 GB DDR4-3200 (4× TEAMGROUP-UD4-3200, DOCP 3200 verified, FCLK 1:1), AMD RX 6700 XT 12 GB (Vulkan only, no ROCm/CUDA), NVMe, Windows 11 Pro build 26300, AMI UEFI BIOS **3636**, SVM enabled |
+| Repo / toolchain | `F:/Development sites/TRM-Swarm-OS-v2` (cloud mirror `/code/TRM-Swarm-OS-v2`); Rust 1.99.1; Python tests via pytest; Node/Vite for dashboard; branch lineage `main` / `sovereign-v19-clean` + cloud branch |
+| Build state | theta_ws builds clean with LTO on rustc 1.99.1; kernel crate **opt-level 3 + thin-LTO known broken on rustc 1.99.1**; v20 staging has 113 kernel modules, no `lib.rs` in its kernel crate |
+| Measured perf | `hw_verify` all 4 PASS (boost 4245 MHz = 111.7 % nominal under 12-proc burn; baseline busy 5.9 %; 0 WHEA); fast path 1,188.89 items/s (0 tokens, ~0 VRAM delta); kernel bench 860,437 tasks/s (1.16 µs/task); theta_ws matmul 14.9 GFLOP/s; AV dispatch 3.26–3.72 µs; embeddings margin 0.4037; 3B cycle_loss 0.0248 / score 0.9758 |
+| Hard constraints | single machine, no cloud/Docker/Ollama runtime/external APIs; raw JSON + line-based manifest formats (no unnecessary deps); every claim requires read-back measurement; `known-state` open items listed below must be continued, not hidden |
+
 ## The platform, as measured on 2026-12-14 (do not invent anything beyond this)
 
 Single Windows 11 Pro (build 26300) box, ASUS PRIME B550M-A (WI-FI), AMD Ryzen 9 3900X (12C/24T),
