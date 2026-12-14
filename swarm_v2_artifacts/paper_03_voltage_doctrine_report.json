@@ -1,0 +1,67 @@
+{
+ "ts": "2026-12-14T16:08:02",
+ "monad_anchor": "0x4D4F4E4144000001",
+ "voltage_telemetry": {
+  "measured": false,
+  "available": false,
+  "path": "C:\\Users\\shawn\\AppData\\Local\\hermes\\cache\\scratch\\hwi\\hwinfo_live.csv",
+  "reason": "file missing, empty, or missing the Core Clocks/Effective Clocks/VID columns"
+ },
+ "voltage_probe": {
+  "measured": true,
+  "clock_static": true,
+  "clock_term_inert": false,
+  "current_clock_mhz": 3801.0,
+  "frequency_signal": true,
+  "max_clock_mhz": 3801.0,
+  "meaning": "a clock source varies, so phi_v's f_actual/4000 term carries information",
+  "perf_percent_samples": [
+   107.0,
+   108.0,
+   107.0
+  ],
+  "perf_range_percent": 1.0,
+  "perf_varies": false,
+  "power_plan": {
+   "clock_pinned_by_policy": true,
+   "max_state_ac_percent": 100,
+   "min_state_ac_percent": 100,
+   "scheme": "AMD RyzenT High Performance"
+  },
+  "reason": "the pdh counter is flat but its LEVEL is the ratio: 4067.1 MHz against a nominal 3801 MHz, so the f_actual/f_base term carries information even though nothing varies. 'Static, therefore uninformative' was measured on 2026-11-12 when that level read 99-100 %."
+ },
+ "svi2_rails": {
+  "measured": false,
+  "reason": "file missing, empty, or missing the Core Clocks/Effective Clocks/VID columns"
+ },
+ "anchor_check": {
+  "measured": true,
+  "verified": true,
+  "anchor": "0x4D4F4E4144000001",
+  "excerpt": "=== TRM MONAD TRUTH ANCHOR VERIFICATION (v19.001) ===\n  \u00e2\u0153\u201c Monad Constant: 0x4D4F4E4144000001\n  \u00e2\u0153\u201c Status: VERIFIED BARE-METAL CONSTANT\n  \u00e2\u0153\u201c Version: v19.001"
+ },
+ "actionvector_dispatch": {
+  "measured": true,
+  "ns_per_dispatch": 3201.793,
+  "us_per_dispatch": 3.201793,
+  "iterations": 100000,
+  "dim": 512,
+  "source": "examples/av_latency.rs over VoltageLLMNode::read_voltage_state + collapse_to_action"
+ },
+ "phase_lock_coherence": {
+  "measured": false,
+  "value": null,
+  "status": "UNMEASURED",
+  "reason": "resonance.rs phase is mathematical K3 phase, not physical phase-lock; paper_03's 0.9994 is paper-grade until a physical feed exists"
+ },
+ "token_overhead_bytes": {
+  "measured": true,
+  "value": 0,
+  "source": "fast path is tokenless: fabric dry-run measured 461 items, 0 completion tokens, VRAM delta 0.01 GB (checkpoint section 15)"
+ },
+ "external_cloud_api_cost_usd": {
+  "measured": true,
+  "value": 0.0,
+  "source": "100% sovereign on-premise execution"
+ }
+}

@@ -306,3 +306,19 @@ Operator ask: verify the belief that "the CPU is the model and the kernel doesn'
   - *Literal* (`trm-fang-gateway/src/voltage_binding.rs`): a 26-line stub — `v_core_mv=1250`, `v_soc_mv=1100`, `is_bound=true` hardcoded; `verify_anchor()` compares constants. No voltage is measured anywhere. The ledger the paper cites (`swarm_v2_artifacts/paper_03_voltage_doctrine_report.json`) **does not exist in the repo**. Paper claims (0.18 µs ActionVector dispatch, 0.9994 phase-lock coherence, "pre-softmax voltage states in GPU cache") are paper-grade, not runtime-verified on this hardware; no live voltage-rail telemetry exists until HWiNFO64 is restarted.
 - **Pipeline status**: the ultrawork loop (respond/decide/ultrawork) exists in code (`swarm_v2/core/ultrawork_loop.py`, staging/v20 Rust twin) but its HTTP surface (`/ultrawork/missions`) is **not running on metal** (probed 8888/9012/9013/9014/8000/8080 — none serve it). The fast-path phase lives in staging/v20, not the current main kernel CLI; the live routing body is the fabric tool (G98's "body that was missing"), which is what §15's numbers measure.
 - Artifacts: `F:\Development sites\TRM-Swarm-OS-v2\scratch\fabric\prod_fastpath_check_summary.json`; ledger appended at `swarm_v2_artifacts\AGENT_FABRIC_LEDGER.jsonl`.
+
+## 16. Voltage doctrine wired from existing modules (2026-12-14, measured)
+
+Operator rule honored: inventory existing modules first, wire, do not reimplement. Inventory found the live binder already exists (`host_council_server/src/voltage.rs`, 744 lines, dynamic Phi_V from real telemetry, served at :8022 `/voltage/telemetry` + `/voltage/probe`), the anchor CLI (`trm_swarm_boot verify`), and real ActionVector code in the kernel (`VoltageLLMNode::read_voltage_state` + `collapse_to_action`). The fang-gateway `VoltageBinding` was a 26-line nominal stub with no callers.
+
+Wiring added (thin, over existing code only):
+- `swarm_v2_rust_kernel/examples/av_latency.rs` — latency harness over the existing kernel functions (lib target is named `swarm_rust_kernel`, not the package name — E0432 root-caused).
+- `tools/write_voltage_ledger.py` — calls the existing :8022 endpoints, the existing `verify` CLI, and the harness; writes every field with a `measured` flag; UNMEASURED fields carry a reason, never an assertion.
+- `trm-fang-gateway/src/voltage_binding.rs` — `from_measured(v_core_mv, v_soc_mv, source)` + `measured` flag + supersession note; 3 unit tests, **3 passed on metal**.
+
+Measured on metal:
+- **ActionVector dispatch: 3.26 µs/dispatch** (200k iterations, 652 ms total, mean confidence 0.130). The paper's 0.18 µs claim is ~18× off on current runtime — recorded, not asserted.
+- Ledger `swarm_v2_artifacts/paper_03_voltage_doctrine_report.json`: **5 measured fields, 3 unmeasured** (HWiNFO feed absent, SVI2 rails absent, phase-lock coherence paper-grade).
+- :8022 `/voltage/telemetry` honestly reports `available:false, reason: file missing` for the HWiNFO path; `/voltage/probe` reports the power plan pins the clock (min state 100%).
+
+Remaining gap (one user click): HWiNFO64 is running (pid 30128) but **not logging CSV** — enable sensor logging to the `TRM_HWINFO_CSV` path (`C:\Users\shawn\AppData\Local\hermes\cache\scratch\hwi\hwinfo_live.csv`) and re-run the ledger script; SVI2 rails and `available:true` then become measured without code changes (the server already reads that path).
