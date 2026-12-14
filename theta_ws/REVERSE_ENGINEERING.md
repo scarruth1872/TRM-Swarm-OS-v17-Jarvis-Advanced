@@ -184,18 +184,44 @@ re-materializes only the top `keep` in pass 2.
 
 `examples/refine_200m.rs`: perturbs the reference latents of theta-200M, then
 runs cycle-consistency refinement (finite-difference descent, `refine.rs`).
-Measured (deterministic, 8 steps × 32 probes, lr=1.0):
+Measured (deterministic, 8 steps × 32 probes, lr=1.0; original reference run):
 
-- intrinsic cycle floor (reference latent round-trip): 0.4962
+- cycle loss at the reference latent (`z_ref`): 0.4962
 - perturbed latent cycle loss: 0.5197 (excess 0.0235)
 - refined: 0.4980 — **92% of the excess eliminated**, monotone descent, no
   oscillation.
 
-Note: cycle loss has an intrinsic floor because the VAE round-trip is lossy;
-refinement removes the *excess* over that floor, not the floor itself. The
-gradient-based reference (10 backprop steps) recovers benchmark accuracy; the
-derivative-free path is the sovereign/offline fallback and converges more slowly
-per step (~129× more forward passes).
+**Head-to-head vs gradient descent (2026-12-12, same starting point, same
+objective, regenerated reference):** `tools/grad_refine_headtohead.py` runs the
+torch side (Adam, lr=0.05, 10 steps) from the identical LCG perturbation.
+
+- **Cross-validation: the two implementations agree to 1e-6 on the objective**
+  (Rust floor-at-z_ref 0.587717 vs torch 0.587716) — an independent check of
+  the Rust port against the `wsl-theta` package, on top of the earlier
+  numpy/torch agreement.
+- Rust derivative-free: 0.618791 → 0.582857 in 8 steps (256 encode/decode
+  pairs), cosine 0.9696 with the original latent preserved.
+- Torch gradient: 0.618790 → **0.235019** in 10 Adam steps (~60
+  forward-equivalents).
+- Efficiency: gradient removes ~10.7× more loss per forward-equivalent than
+  the derivative-free search at this scale (earlier estimate ~129×; same
+direction, newly measured).
+
+**Correction to the earlier framing:** the loss at `z_ref` is *not* an
+"intrinsic floor" — it is just the objective's value at one particular latent.
+The gradient run proves latents with far better round-trip consistency exist
+(0.235 « 0.588). The two optimizers characterize differently:
+
+- derivative-free = **conservative**: small movement, token fidelity preserved
+  (cosine 0.9696; decoded token stats stay near the original)
+- gradient = **aggressive**: far lower cycle loss, but the decoded token
+  statistics drift (mean −0.73 vs −0.14 original) — it trades token fidelity
+  for round-trip consistency
+
+Both are legitimate points on the manifold (the refined latent is not a
+degenerate fixed point: std 1.20, range ±3.2, loss independently re-measured).
+Use the derivative-free path when fidelity matters and no autograd is available;
+the gradient path when cycle consistency is the goal and torch is present.
 
 ### Model-inventory clustering (theta-embeddings)
 

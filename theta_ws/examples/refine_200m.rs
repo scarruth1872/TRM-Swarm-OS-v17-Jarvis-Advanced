@@ -30,7 +30,7 @@ fn main() {
     }
 
     let floor = cycle_loss(&net, &z_ref, &positions, None, None).expect("floor");
-    println!("cycle loss reference (intrinsic floor): {floor:.6}");
+    println!("cycle loss at z_ref (not a global min — see RE doc): {floor:.6}");
     let base = cycle_loss(&net, &z_pert, &positions, None, None).expect("cycle");
     println!("cycle loss perturbed : {base:.6}");
 
