@@ -2,7 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 REM HWiNFO sensor feed (measured 2026-11-13: SVI2 vcore 1.27 V vs WMI's constant 1.1 V).
 REM Without this the voltage routes report a nominal and no domain is measurable.
-if not defined TRM_HWINFO_CSV set "TRM_HWINFO_CSV=C:\Users\shawn\AppData\Local\hermes\cache\scratch\hwi\hwinfo_live.csv"
+if not defined TRM_HWINFO_CSV set "TRM_HWINFO_CSV=C:\Users\shawn\AppData\Local\hermes\cache\scratch\hwi\hwinfo\hwinfo_live.CSV"
 title TRM Swarm OS - Platform Launcher
 
 set ROOT_DIR=F:\Development sites\TRM-Swarm-OS-v2

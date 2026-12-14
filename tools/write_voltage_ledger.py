@@ -64,9 +64,19 @@ def main() -> int:
 
     # --- SVI2 rails from the HWiNFO feed (present only when HWiNFO is logging) --
     tel = ledger.get("voltage_telemetry", {})
-    svi2 = tel.get("svi2") or tel.get("rails")
-    if isinstance(svi2, dict) and svi2.get("v_core") is not None:
-        ledger["svi2_rails"] = {"measured": True, **svi2}
+    # The /voltage/telemetry route publishes the feed summary; the measured rails
+    # live in its `doctrine` block: `svi2_vcore_v` {last,min,max} and
+    # `phi_v_measured_svi2_rails` (Phi_V computed from the measured rails).
+    do = tel.get("doctrine") or {}
+    rails = do.get("svi2_vcore_v")
+    if isinstance(rails, dict) and rails.get("last") is not None:
+        ledger["svi2_rails"] = {
+            "measured": True,
+            "v_core_v": rails,
+            "phi_v_measured_svi2_rails": do.get("phi_v_measured_svi2_rails"),
+            "phi_v_published_wmi_rails": do.get("phi_v_published_wmi_rails"),
+            "source": "HWiNFO SVI2 signed driver via :8022 /voltage/telemetry doctrine block",
+        }
     else:
         ledger["svi2_rails"] = {
             "measured": False,

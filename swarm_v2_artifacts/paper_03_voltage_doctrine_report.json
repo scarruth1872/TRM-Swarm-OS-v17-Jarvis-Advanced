@@ -1,11 +1,68 @@
 {
- "ts": "2026-12-14T16:15:22",
+ "ts": "2026-12-14T16:24:58",
  "monad_anchor": "0x4D4F4E4144000001",
  "voltage_telemetry": {
-  "measured": false,
-  "available": false,
+  "measured": true,
+  "available": true,
+  "core_clock_mhz": 4122.9,
+  "doctrine": {
+   "bus_clock_mhz": 100.0,
+   "c0_residency_pct": 84.0,
+   "c6_residency_pct": 0.0,
+   "core_current_a": {
+    "max": 61.964,
+    "min": 53.374
+   },
+   "core_ratio_x": {
+    "max": 41.5,
+    "min": 40.4
+   },
+   "frequency_limit_global_mhz": 4131.1,
+   "package_power_w": {
+    "max": 117.644,
+    "min": 105.593
+   },
+   "phi_v_measured_svi2_rails": 0.8266,
+   "phi_v_published_wmi_rails": 0.8061,
+   "pinning": {
+    "boost_headroom_mhz": 8.200000000000728,
+    "core_ratio_max": 41.5,
+    "core_ratio_min": 40.4,
+    "ratio_constant": false,
+    "software_boost_mode": "min_state_ac 100% (PERFBOOSTMODE queried separately)",
+    "verdict": "ratio moves or no headroom reported; re-measure before drawing a conclusion"
+   },
+   "requested_clock_mhz": 4122.9,
+   "svi2_vcore_v": {
+    "last": 1.369,
+    "max": 1.394,
+    "min": 1.35
+   },
+   "tctl_c": {
+    "max": 178.7,
+    "min": 175.8
+   }
+  },
+  "effective_clock_mhz": {
+   "max": 2270.2,
+   "mean": 1804.911464968153,
+   "min": 1608.9
+  },
+  "effective_spread_x": 1.4110261669463606,
+  "effective_term": 0.43777716291158003,
+  "note": "core_clock_mhz is the requested P-state and is constant here; effective_clock_mhz is the clock the cores actually ran at",
   "path": "C:\\Users\\shawn\\AppData\\Local\\hermes\\cache\\scratch\\hwi\\hwinfo_live.csv",
-  "reason": "file missing, empty, or missing the Core Clocks/Effective Clocks/VID columns"
+  "phi_v_at_effective_clock": 0.3828,
+  "phi_v_nominal_clock": 0.8061,
+  "phi_v_note": "phi_v_nominal_clock is the historical formula with the static WMI clock; phi_v_at_effective_clock uses the APERF/MPERF effective clock and therefore describes work delivered, not rails held. They are different quantities.",
+  "rows": 157,
+  "source": "HWiNFO CSV via its signed kernel driver (APERF/MPERF); third-party measurement, not a platform-native API",
+  "vid_v": {
+   "max": 1.372,
+   "mean": 1.355732484076434,
+   "min": 1.332
+  },
+  "window": "16:19:44.432 .. 16:24:57.995"
  },
  "voltage_probe": {
   "measured": true,
@@ -16,11 +73,11 @@
   "max_clock_mhz": 3801.0,
   "meaning": "a clock source varies, so phi_v's f_actual/4000 term carries information",
   "perf_percent_samples": [
-   108.0,
+   107.0,
    107.0,
    107.0
   ],
-  "perf_range_percent": 1.0,
+  "perf_range_percent": 0.0,
   "perf_varies": false,
   "power_plan": {
    "clock_pinned_by_policy": true,
@@ -31,8 +88,15 @@
   "reason": "the pdh counter is flat but its LEVEL is the ratio: 4067.1 MHz against a nominal 3801 MHz, so the f_actual/f_base term carries information even though nothing varies. 'Static, therefore uninformative' was measured on 2026-11-12 when that level read 99-100 %."
  },
  "svi2_rails": {
-  "measured": false,
-  "reason": "file missing, empty, or missing the Core Clocks/Effective Clocks/VID columns"
+  "measured": true,
+  "v_core_v": {
+   "last": 1.369,
+   "max": 1.394,
+   "min": 1.35
+  },
+  "phi_v_measured_svi2_rails": 0.8266,
+  "phi_v_published_wmi_rails": 0.8061,
+  "source": "HWiNFO SVI2 signed driver via :8022 /voltage/telemetry doctrine block"
  },
  "anchor_check": {
   "measured": true,
@@ -42,8 +106,8 @@
  },
  "actionvector_dispatch": {
   "measured": true,
-  "ns_per_dispatch": 3717.984,
-  "us_per_dispatch": 3.717984,
+  "ns_per_dispatch": 3247.288,
+  "us_per_dispatch": 3.247288,
   "iterations": 100000,
   "dim": 512,
   "source": "examples/av_latency.rs over VoltageLLMNode::read_voltage_state + collapse_to_action"

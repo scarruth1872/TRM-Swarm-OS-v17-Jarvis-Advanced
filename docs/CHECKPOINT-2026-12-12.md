@@ -322,3 +322,11 @@ Measured on metal:
 - :8022 `/voltage/telemetry` honestly reports `available:false, reason: file missing` for the HWiNFO path; `/voltage/probe` reports the power plan pins the clock (min state 100%).
 
 Remaining gap (one user click): HWiNFO64 is running (pid 30128) but **not logging CSV** — enable sensor logging to the `TRM_HWINFO_CSV` path (`C:\Users\shawn\AppData\Local\hermes\cache\scratch\hwi\hwinfo_live.csv`) and re-run the ledger script; SVI2 rails and `available:true` then become measured without code changes (the server already reads that path).
+
+### §16 addendum — doctrine now measuring live rails (2026-12-14, ~16:2x local)
+
+HWiNFO logs to `...\hwi\hwinfo\hwinfo_live.CSV` (extra subdir, uppercase ext) while the kernel reads `...\hwi\hwinfo_live.csv` via `TRM_HWINFO_CSV`. Wired without a platform restart: parent dir recreated, then a **hardlink** at the expected path (PS 5.1 .NET lacks `File::CreateHardLink` → P/Invoke `kernel32!CreateHardLink`; `mklink /H` kept failing on MSYS/cmd arg mangling). A hardlink is the same MFT entry, so HWiNFO's live writes are visible through it.
+
+Server now reports `available:true` with real telemetry: core clock 4122.9 MHz, C0 residency 84.3 %, core current 53.5–62.0 A, ratio 40.4–41.5×, and **SVI2 vcore 1.35–1.394 V (last 1.369–1.388)** with **Phi_V from measured rails 0.8266–0.8522** (`doctrine.svi2_vcore_v`, `doctrine.phi_v_measured_svi2_rails`). Ledger re-run: **7 measured fields, 1 unmeasured** (only phase-lock coherence, paper-grade).
+
+`START_TRM_PLATFORM.bat` fixed in place on metal and in the repo: `TRM_HWINFO_CSV` now points at the real log path, so future platform launches read the file directly and the hardlink becomes moot. Caveat recorded: if HWiNFO ever recreates the log file (fresh logging session writing a new file), the hardlink goes stale — re-point or re-link then.
