@@ -36,6 +36,11 @@ the previous stop record and the measured baselines below.
   `room/research-weightspacelabs-theta-3b-for-th-292d` (pushed to origin); **not yet in the F: install**.
 - **`tools/qemu_boot_test.sh`** — QEMU smoke test verified on the cloud sandbox (TCG mode, no KVM there).
 - Row-parallel `linear_rows`: 5.7× GFLOP/s on large matmuls, 2.4× at decode sizes, bit-identical to serial.
+- **Cross-scale clustering verified**: the 1B and 3B populations (50k×128 each) cluster in <1 s into the same
+  model families as the 200M population — the latent carries family identity scale-invariantly.
+- **`docs/DISTILL_PRODUCTION_RUNBOOK.md`**: turnkey post-reboot path — production manifest template, the
+  `--eval` external-eval contract (proven end-to-end 2026-12-12: external scores re-ranked and enacted a
+  different variant than the saturated proxy), and the integration plan for the diverged F: install.
 
 ### Measured baselines (2026-11-13) — compare against these after the reboot
 

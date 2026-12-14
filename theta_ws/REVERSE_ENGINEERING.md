@@ -212,6 +212,11 @@ python3 tools/parquet_to_lines.py population.parquet population.txt
 cargo run --release --example cluster_population -- population.txt 8
 ```
 
+**Cross-scale validation (2026-12-12):** the same pipeline clustered the theta-1B and theta-3B populations
+(50k×128 each, 0.8 s / 0.7 s) and recovers the same family structure — BERT/Qwen/distilbert, Qwen2/LLaMA,
+ViT/T5/ResNet, Florence2/Whisper clusters appear at all three scales. The 128-d latent carries family identity
+scale-invariantly. Hypothesis, not yet tested: centroids transfer across populations as seeds/initializers.
+
 ### Performance baseline (this 4-core sandbox, release, scalar f32)
 
 | path | GFLOP/s | notes |
