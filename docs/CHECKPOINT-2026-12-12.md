@@ -233,7 +233,28 @@ needed first. The kernel's 6 hook files are locally clean (`weight_space.rs` sim
 Until then, the metal distill runs from the clean sibling layout `F:\swarm_v2_rust_kernel` + `F:\theta_ws`
 (§9), which does not touch the install.
 
-## 11. Before you power down
+## 11. Platform up + hw_verify on metal (2026-12-14, measured)
+
+Platform started elevated (`START_TRM_PLATFORM.bat`, UAC): launch log `RESULT: PASS`, "final readiness
+gate: all services healthy". Listening (netstat): 8022, 5183, 3000, 3001, 3002, 8587, 8593 — lean profile,
+model tiers on demand (8620/8591/8595 not started). `hw_verify.py` (cloud version, pushed to
+`F:\theta_ws\hw_verify_cloud.py`; the install's copy is older):
+
+- **docp_3200 PASS** — all 4 DIMMs TEAMGROUP-UD4-3200, configured 3200 = rated 3200 (DOCP fully applied)
+- **stable PASS** — zero WHEA/machine-check events since boot
+- **fclk_1to1 UNMEASURED**, rails UNMEASURED — needs the HWiNFO CSV
+- **boost_active UNMEASURED (withheld)** — host not quiescent (46.4 % CPU util: fleet + load test + 3B
+  download). Supporting evidence only: OS counter read 4078 MHz = 107.3 % of 3800 nominal (> 4001 base).
+  Verdict requires a quiet-machine re-run with the fleet stopped.
+- Record: `F:\scratch\hw_verify\20261214_134054_verify.json`
+
+**HWiNFO CSV side effect (honest record)**: the hermes cache cleanup earlier today deleted
+`hermes\cache\scratch\hwi\hwinfo_live.csv`, which HWiNFO64 (elevated, running) had an open handle to — it
+writes to the orphaned handle, so the CSV will not reappear until HWiNFO is restarted. That is a user
+action (close + reopen HWiNFO64). `hw_verify.py` was fixed to treat a missing CSV as UNMEASURED ("no csv")
+instead of crashing (commit on main); WMI/OS-counter checks still run without it.
+
+## 12. Before you power down
 
 - [x] BIOS 3636 downloaded, SHA-256 verified against ASUS's published hash, `.CAP` staged on disk (§2)
 - [x] Host facts read from the metal box, not from the sandbox VM (§1)
