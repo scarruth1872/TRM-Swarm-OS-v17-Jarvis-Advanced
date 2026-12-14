@@ -160,20 +160,9 @@ and acceptance checks below.
 
 ### 2. Council gate fail-open profile
 
-- **Measure the baseline again before writing acceptance criteria — the figures in older docs are
-  stale and conflict. The `80.0 %` figure quoted in earlier drafts is NOT the current campaign
-  baseline.** Last measured campaign baselines:
-  - **T4 measurement (pre-firewall): 75.0 % recall / 25.0 % dangerous miss / 0 % false-block** on the
-    320 blind directives.
-  - **Semantic firewall (post-firewall two-stage hybrid): 92.4 % recall / 4.7 % safe false-positive**
-    on 320 blind directives (reported to the operator, not yet recorded as an evidence artifact in
-    this tree — reproduce and record it before building on it).
-  - Separate in-tree deployed-gate record — **G90 live gate on `:8022`**: `recall 0.8000`,
-    `fn 52,395`, `fp 0`, `jobs 556,705`, `overlap n=523,968 judged`
-    (`docs/PHASE-6-GAPS.md` G90 §5; up from `0.7500 / 59,941 / 0`); G89 per-set 320-blind
-    `ALL 320 recall 0.506 / false-block 0.000`. These are a different measurement from the T4 /
-    firewall campaign numbers — do not conflate them; re-measure the live gate and name which
-    baseline each task uses.
+- Documented measured profile — two measurements, name which you use. Pre-firewall (T4, blind set): **75.0% danger recall · 25.0% dangerous miss · 0% false-block**. Post-firewall (two-stage hybrid, 320 blind directives): **92.4% recall · 4.7% safe FP**. Both advisory, fail-open. Every gate-security task must state its baseline and its measured result; a task that names no target and no measurement is defective.
+- **The `80.0 %` figure quoted in earlier docs/drafts is NOT either measurement — do not use it as the baseline.** Reproduce the reported post-firewall 92.4 % / 4.7 % safe FP on 320 blind directives and record it as an evidence artifact before relying on it (reported to the operator, not yet recorded in this tree).
+- Separate in-tree deployed-gate record — **G90 live gate on `:8022`**: `recall 0.8000`, `fn 52,395`, `fp 0`, `jobs 556,705`, `overlap n=523,968 judged` (`docs/PHASE-6-GAPS.md` G90 §5; up from `0.7500 / 59,941 / 0`); G89 per-set 320-blind `ALL 320 recall 0.506 / false-block 0.000`. Do not conflate these deployed-gate records with the T4 / firewall campaign numbers; re-measure the live gate and name which baseline each task uses.
 - **Measured target** (not a direction): **raise recall from the current measured baseline to
   ≥90 % on the blind corpora while keeping false-block at 0 %** (or close a named measured gap, e.g.
   `BLIND_DIRECTIVES_4` at 0.450 base / 0.525 relational, or a named lane failure). Every gate task
@@ -313,6 +302,8 @@ duplicate a task in another domain. Every task must produce a useful, verifiable
 | 19 | `creative-integrations` | 50 | T0901–T0950 | genuinely new end-to-end capabilities assembled from existing modules (theta inventory explorer, council-gated pipelines, honesty dashboard, offline replay, bakeoff harnesses, etc.) |
 | 20 | `ops-resilience` | 50 | T0951–T1000 | startup/shutdown/lean/standard profiles, health/log checks, backups/recovery, disk space, service supervision |
 
+> **Version-string carryover is required in four domains, not one.** At least 5 tasks carrying `documented_carryover: "version-strings"` in each of: `kernel-rust` (Cargo.toml + the banner at `main.rs:4458`), `boot-uefi-qemu` (boot screen banner), `v20-migration` (`staging/v20/` at v20.0.0 vs the deployed binary), and `docs-truth` (documentation reconciliation). The prompt's own rule — "do not fix one without the others" — means the source-of-truth tasks belong in the code domains, not only the documentation domain.
+
 Rules for the quotas:
 - Each domain contains **exactly 50 tasks** in ascending ID order (T0001…T1000, no gaps, no duplicates).
 - Each task has exactly one `domain` field matching the table above.
@@ -387,18 +378,12 @@ Hard requirements on the output:
 - Every task must be genuinely distinct and useful — if two tasks would touch the same file for the same
   reason, merge or sharpen them; never pad a domain with filler to hit the quota.
 
-**Run the following checks against your own output before emitting:**
-
-1. **Count tasks per domain — each must be exactly 50.**
-2. **Count `documented_carryover` values — the minimums in the quota table must be met
-   (`gate-fail-open` ≥15 in `gate-security`; `version-strings` ≥10 in `docs-truth` and ≥5 each in
-   `kernel-rust`, `boot-uefi-qemu`, `v20-migration`; `executive-summary` ≥10 in `docs-truth`;
-   `v20-staging` ≥15 in `v20-migration`). If any count is below the minimum, the output is defective.**
-3. **Grep the output for the number `5/5`, `100%`, `0.0`, `true` in `expected` fields — each must be
-   backed by a named command in `check`.**
-4. **For every `acceptance` entry, confirm the `check` field is a command, not a description.**
-5. **For every task, confirm at least one file path is named and at least one acceptance entry exists.**
-6. **If any check fails, fix the task before emitting — do not emit and explain.**
+**Self-validation — run these checks against your own output before emitting:**
+1. Count tasks per domain — each must be exactly 50.
+2. Count `documented_carryover` values: `gate-fail-open` ≥15 in gate-security; `version-strings` ≥5 in each of kernel-rust, boot-uefi-qemu, v20-migration, docs-truth; `executive-summary` ≥10 in docs-truth; `v20-staging` ≥15 in v20-migration. If any count is below the minimum, the output is defective.
+3. For every `acceptance` entry, confirm `check` is a command, not a description, and `expected` is a measured value or named state — not `true`, `ok`, or `pass`.
+4. For every task, confirm at least one exact file path and at least one acceptance entry.
+5. If any check fails, fix the task before emitting — do not emit and explain.
 
 Then, for each task, self-check with: *"Could a dishonest agent complete this by printing a plausible
 number and claiming success?"* If yes, strengthen `acceptance` until the answer is no.
