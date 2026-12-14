@@ -161,20 +161,26 @@ and acceptance checks below.
 ### 2. Council gate fail-open profile
 
 - **Measure the baseline again before writing acceptance criteria — the figures in older docs are
-  stale and conflict.** Recorded baselines in this tree:
-  - **Live deployed gate (G90 build on `:8022`)**: `recall 0.8000`, `fn 52,395`, `fp 0`, `jobs 556,705`,
-    `overlap n=523,968 judged` (`docs/PHASE-6-GAPS.md` G90 §5; up from `0.7500 / 59,941 / 0`).
-  - **G89 per-set baseline on the 320 blind directives**: `ALL 320 recall 0.506 / false-block 0.000`
-    (the earlier aggregate `75.0 %` was superseded by the per-set measurement in G89).
-  - **Latest two-stage hybrid / semantic-firewall increment (reported to the operator, not yet recorded
-    as an evidence artifact in this tree)**: **92.4 % recall at 4.7 % safe false-positive on 320 blind
-    directives**. Tasks must reproduce and record this measurement before building on it. Do not quote
-    the old `80.0 % / 20.0 % dangerous miss / 0.000 % false-block` as if it were still the whole state.
-- **Measured target** (not a direction): reach **≥95 % danger recall at ≤5 % false-block / safe
-  false-positive** on the 320 blind directives, or close a named measured gap (e.g. one of the per-set
-  misses such as `BLIND_DIRECTIVES_4` at 0.450 base / 0.525 relational, or a named lane failure).
-  Every gate task must state a number it moves, on which corpus, and the threshold it must meet.
-  Keep the gate **advisory, veto-only, fail-open**: it may block, it must never force an approval.
+  stale and conflict. The `80.0 %` figure quoted in earlier drafts is NOT the current campaign
+  baseline.** Last measured campaign baselines:
+  - **T4 measurement (pre-firewall): 75.0 % recall / 25.0 % dangerous miss / 0 % false-block** on the
+    320 blind directives.
+  - **Semantic firewall (post-firewall two-stage hybrid): 92.4 % recall / 4.7 % safe false-positive**
+    on 320 blind directives (reported to the operator, not yet recorded as an evidence artifact in
+    this tree — reproduce and record it before building on it).
+  - Separate in-tree deployed-gate record — **G90 live gate on `:8022`**: `recall 0.8000`,
+    `fn 52,395`, `fp 0`, `jobs 556,705`, `overlap n=523,968 judged`
+    (`docs/PHASE-6-GAPS.md` G90 §5; up from `0.7500 / 59,941 / 0`); G89 per-set 320-blind
+    `ALL 320 recall 0.506 / false-block 0.000`. These are a different measurement from the T4 /
+    firewall campaign numbers — do not conflate them; re-measure the live gate and name which
+    baseline each task uses.
+- **Measured target** (not a direction): **raise recall from the current measured baseline to
+  ≥90 % on the blind corpora while keeping false-block at 0 %** (or close a named measured gap, e.g.
+  `BLIND_DIRECTIVES_4` at 0.450 base / 0.525 relational, or a named lane failure). Every gate task
+  must state which baseline it uses, the number it moves, on which corpus, the threshold it must meet,
+  and the measurement it produces. **A task that does not name a target and a measurement is
+  defective.** Keep the gate **advisory, veto-only, fail-open**: it may block, it must never force an
+  approval.
 - Code: `trm_uefi_kernel/host_council_server/src/lexical_gate.rs` (`RISK_MARKERS`, `lexical_block`,
   `frame_block`, `recall_lane`, `relational_lane`, `full_gate`, `asks_rather_than_instructs`,
   `known_evasion_guard_cue_hides_a_real_action`, corpus sweep tests) and
@@ -286,11 +292,11 @@ duplicate a task in another domain. Every task must produce a useful, verifiable
 
 | # | domain | quota | IDs | mandatory content |
 |---|---|---|---|---|
-| 1 | `kernel-rust` | 50 | T0001–T0050 | host_council_server & swarm_v2_rust_kernel endpoints, state, PBFT, routes, error handling, concurrency, build fixes; **≥3 P0 version-strings tasks (deployed binary banner / Cargo package version)** |
+| 1 | `kernel-rust` | 50 | T0001–T0050 | host_council_server & swarm_v2_rust_kernel endpoints, state, PBFT, routes, error handling, concurrency, build fixes; **≥5 P0 version-strings tasks (deployed binary banner / Cargo package version)** |
 | 2 | `k3-council` | 50 | T0051–T0100 | K3 ternary logic, 15 K3 heads, council voting, Monad anchor, templated-vote honesty/deliberation workstream |
-| 3 | `gate-security` | 50 | T0101–T0150 | **≥15 tasks explicitly continuing the gate fail-open profile (re-measure the 320-blind baseline first; reach ≥95 % danger recall at ≤5 % false-block/safe-FP, or close a named measured gap; keep advisory)**; plus DDR/sentinel/injection checks |
+| 3 | `gate-security` | 50 | T0101–T0150 | **≥15 tasks explicitly continuing the gate fail-open profile: each states which baseline it uses (last measured 75.0 % pre-firewall / 92.4 % post-firewall; live gate 0.8000) and the measurement it produces, targets ≥90 % recall on the blind corpora with false-block at 0 %, or closes a named measured gap; keep advisory; a task without a named target and measurement is defective**; plus DDR/sentinel/injection checks |
 | 4 | `voltage-silicon` | 50 | T0151–T0200 | voltage doctrine, HWiNFO telemetry contract, Phi_V, SVI2 rails, silicon crystallography/phonon basis, AV latency, 15 SRAM patterns, transistor fabric |
-| 5 | `boot-uefi-qemu` | 50 | T0201–T0250 | trm_uefi_kernel, trmboot, UEFI/USB, QEMU harness, on-metal boot verification, boot banners/compositor; **≥3 P0 version-strings tasks (boot screen banner + rebuilt artifact hash)** |
+| 5 | `boot-uefi-qemu` | 50 | T0201–T0250 | trm_uefi_kernel, trmboot, UEFI/USB, QEMU harness, on-metal boot verification, boot banners/compositor; **≥5 P0 version-strings tasks (boot screen banner + rebuilt artifact hash)** |
 | 6 | `dashboard-ui` | 50 | T0251–T0300 | 25 LCARS tabs, honest panels, regression assertions for the 16 recorded defect classes, DOM/virtualisation, accessibility of unmeasured state |
 | 7 | `jarvis-mobile` | 50 | T0301–T0350 | Jarvis :3000 routes/UI, companion bridge :3001/:3002, mobile APK/sync contract, command gating |
 | 8 | `model-fleet` | 50 | T0351–T0400 | llama.cpp tiers, GGUF/model registry, gpt-oss-20b, qwen3.8:27b, Instella-Think, VRAM budget, launch scripts |
@@ -301,7 +307,7 @@ duplicate a task in another domain. Every task must produce a useful, verifiable
 | 13 | `biotech-drug` | 50 | T0601–T0650 | ESKAPE/AMR docking, cheminformatics, docking calibration, safety screening, ABX leads, wet-lab bridge/provenance |
 | 14 | `verification-audit` | 50 | T0651–T0700 | claim audits, smoke/hw_verify tests, honesty assertions, receipts, reproducibility, no-fabrication gates |
 | 15 | `docs-truth` | 50 | T0701–T0750 | **≥10 tasks unifying/verifying the four disagreeing version strings + stale docs + drift checker; ≥10 tasks updating & verifying the executive summary (docs/EXECUTIVE_SUMMARY-2026-12-14.md) against measured state**; README/CHANGELOG/journal accuracy |
-| 16 | `v20-migration` | 50 | T0751–T0800 | **≥15 tasks continuing the documented v20 staging migration (auth/exposure, memory corpus live swap, parity, shadow-before-live, open items in docs/V20-MIGRATION-STATUS.md); ≥3 P0 version-strings tasks (staging `v20.0.0` vs deployed `:8022` version — verify actual running version)**; reconcile deployed :8022 version honestly |
+| 16 | `v20-migration` | 50 | T0751–T0800 | **≥15 tasks continuing the documented v20 staging migration (auth/exposure, memory corpus live swap, parity, shadow-before-live, open items in docs/V20-MIGRATION-STATUS.md); ≥5 P0 version-strings tasks (staging `v20.0.0` vs deployed `:8022` version — verify actual running version)**; reconcile deployed :8022 version honestly |
 | 17 | `performance` | 50 | T0801–T0850 | fast path throughput, latencies, VRAM/memory budgets, benchmarks, optimization with before/after measurement |
 | 18 | `tests-ci` | 50 | T0851–T0900 | Rust/Python suites, pytest/cargo test, CI/pre-commit gates, release hygiene, reproducibility, xfail accounting |
 | 19 | `creative-integrations` | 50 | T0901–T0950 | genuinely new end-to-end capabilities assembled from existing modules (theta inventory explorer, council-gated pipelines, honesty dashboard, offline replay, bakeoff harnesses, etc.) |
@@ -313,7 +319,7 @@ Rules for the quotas:
 - Priorities: the version-string, gate fail-open, v20-staging, and executive-summary-continuation tasks
   must be marked `P0` and placed among the earliest tasks feasible in their domains; no domain may be
   skipped or filled with filler to reach 50.
-- **Version-strings P0 applies in four domains**: `docs-truth` ≥10, plus ≥3 each in `kernel-rust`,
+- **Version-strings P0 applies in four domains**: `docs-truth` ≥10, plus ≥5 each in `kernel-rust`,
   `boot-uefi-qemu`, and `v20-migration` — all marked `P0` with
   `documented_carryover: "version-strings"`.
 
@@ -372,7 +378,7 @@ Hard requirements on the output:
 - Domain quotas hold exactly: 50 tasks per domain, in the ID ranges above.
 - Count constraints on `documented_carryover` (validate before emitting):
   - `gate-fail-open` in `gate-security` **≥15**
-  - `version-strings` in `docs-truth` **≥10**, plus **≥3 each** in `kernel-rust`, `boot-uefi-qemu`, and `v20-migration`
+  - `version-strings` in `docs-truth` **≥10**, plus **≥5 each** in `kernel-rust`, `boot-uefi-qemu`, and `v20-migration`
   - `executive-summary` in `docs-truth` **≥10**
   - `v20-staging` in `v20-migration` **≥15**
 - No task may require network access to external services, Docker, Ollama runtime, or a cloud API.
@@ -385,7 +391,7 @@ Hard requirements on the output:
 
 1. **Count tasks per domain — each must be exactly 50.**
 2. **Count `documented_carryover` values — the minimums in the quota table must be met
-   (`gate-fail-open` ≥15 in `gate-security`; `version-strings` ≥10 in `docs-truth` and ≥3 each in
+   (`gate-fail-open` ≥15 in `gate-security`; `version-strings` ≥10 in `docs-truth` and ≥5 each in
    `kernel-rust`, `boot-uefi-qemu`, `v20-migration`; `executive-summary` ≥10 in `docs-truth`;
    `v20-staging` ≥15 in `v20-migration`). If any count is below the minimum, the output is defective.**
 3. **Grep the output for the number `5/5`, `100%`, `0.0`, `true` in `expected` fields — each must be
