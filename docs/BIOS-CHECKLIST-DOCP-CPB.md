@@ -19,14 +19,20 @@ Baseline before the change (recorded 2026-11-13):
 ## 0. Flash BIOS 3636 first (file staged, hash verified)
 
     Reboot -> Del/F2 -> F7 (Advanced Mode) -> Tool tab -> ASUS EZ Flash 3
-    Select: C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PRIME-B550M-A-WIFI-ASUS-3636.CAP
+    Select: C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PB550MAW.CAP
     (EZ Flash reads internal drives - no USB stick needed)
     Flash -> let it reboot -> do NOT cut power mid-flash
 
-    SHA-256 (zip): 3237FA5523B471D6241630210ADA7BC0374C5C662A2583C77E17FB8193D75D1E  <- matches ASUS published
+**The file MUST be named `PB550MAW.CAP`** — the board manual (E16551 §2.2/2.3) requires this exact name and
+EZ Flash validates it; the download's default name was rejected on the first attempt (2026-12-12). The staged
+file is already renamed. Zip hash (ASUS-published): 3237FA55…D75D1E; the CAP's own hash:
+C13F282E05A44C38100B7A47C3F9165154857C508C9E16A523814E80B13010EB.
 
-The 1804 -> 3636 jump spans ~29 versions. If EZ Flash rejects a direct jump, the intermediates are listed
-behind "Show all" on the BIOS page. Verify after: `Get-CimInstance Win32_BIOS | fl Version,ReleaseDate`
+If EZ Flash still rejects it: copy `PB550MAW.CAP` to the root of a FAT32 USB stick (USB BIOS FlashBack route).
+If the board demands an intermediate version: download it from the BIOS page ("Show all"), rename to
+`PB550MAW.CAP`, flash, repeat.
+
+Verify after: `Get-CimInstance Win32_BIOS | fl Version,ReleaseDate`
 should read 3636 / 2026-01-27. Then continue with sections 1-2 below (settings will be at defaults).
 
 ## 1. DOCP — memory at its rated 3,200

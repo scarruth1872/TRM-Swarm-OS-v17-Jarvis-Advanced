@@ -25,17 +25,25 @@ measured baselines).
 
 ## 2. BIOS 3636 — downloaded, verified, staged
 
-    File      C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PRIME-B550M-A-WIFI-ASUS-3636.CAP  (32.00 MB)
-    Zip       C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-ASUS-3636.zip  (16,762,290 B, kept for re-verification)
-    SHA-256   3237FA5523B471D6241630210ADA7BC0374C5C662A2583C77E17FB8193D75D1E
-              -> computed hash matches ASUS's published hash EXACTLY (Get-FileHash, 2026-12-12)
+    File      C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-BIOS-3636\PB550MAW.CAP  (33,558,528 B)
+              sha256 C13F282E05A44C38100B7A47C3F9165154857C508C9E16A523814E80B13010EB  (the CAP's own hash)
+    Zip       C:\Users\shawn\Downloads\PRIME-B550M-A-WIFI-ASUS-3636.zip  (16,762,290 B)
+              sha256 3237FA5523B471D6241630210ADA7BC0374C5C662A2583C77E17FB8193D75D1E
+              -> matches ASUS's published hash EXACTLY (Get-FileHash, 2026-12-12)
     Source    https://www.asus.com/motherboards-components/motherboards/prime/prime-b550m-a-wi-fi/helpdesk_bios?model2Name=PRIME-B550M-A-WI-FI
               Version 3636, 2026-01-27, "Improve system compatibility" (carries AGESA ComboV2 PI 1.2.0.F via 3631)
     Downloaded via the user's browser (ASUS download API returned 500 from both sandbox and box — site-side outage)
 
-Flash path: EZ Flash 3 reads internal drives — **no USB stick needed**. The `.CAP` is above the 1804→3636 gap's
-intermediate versions; if EZ Flash rejects a direct jump, the version list behind "Show all" on that page has
-intermediates. Not yet tested on this board — the flash itself is the test.
+**Required filename (2026-12-12, after the first flash attempt was rejected):** this board's manual (§2.2/2.3,
+E16551) states — *"When downloading or updating the BIOS file, rename it as **PB550MAW.CAP** for this
+motherboard."* EZ Flash validates the name; the download's default name
+(`PRIME-B550M-A-WIFI-ASUS-3636.CAP`) is rejected. The file has been renamed accordingly (content unchanged;
+the zip above remains as the hash-verified original).
+
+Flash path: EZ Flash 3 reads internal drives — **no USB stick needed**. If EZ Flash still rejects the file
+after the rename, the fallback is a FAT32 USB stick with `PB550MAW.CAP` at its root (the manual's USB BIOS
+FlashBack route). The 1804→3636 jump spans ~29 versions; if the board demands an intermediate, the versions
+behind "Show all" on the BIOS page list them (rename each to `PB550MAW.CAP` before flashing).
 
 ## 3. Platform state at this moment: RUNNING (7 ports live)
 
