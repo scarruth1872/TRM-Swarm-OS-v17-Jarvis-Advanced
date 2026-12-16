@@ -107,8 +107,8 @@ Platform notes (measured, not guessed):
 - GPU path (RX 6700 XT via torch-directml, isolated venv) verified working
   end-to-end — identical mse trajectory (0.000044 -> 0.000027) and same ~9 s/step
   as CPU: at theta-200M scale the 24-core CPU already saturates the workload and
-  DirectML dispatch overhead cancels the compute win. GPU is the right tool for
-  theta-3B scale (fp16 decoder = ~6.5 GB, fits the 12 GB card).
+  DirectML dispatch overhead cancels the compute win. (At theta-3B scale the GPU
+  path is blocked by fp16 precision + no bf16 support; see the 3B section below.)
 
 ## Proper LAPE via qwen3-embedding-8b — measured, does not help K3 keys
 
@@ -129,3 +129,30 @@ its own key vocabulary; K3 head keys are out-of-distribution, so LAPE
 conditioning adds noise. Zero-LAPE + gradient refinement (0.1787) remains
 the canonical path. The `qwen3-embed` ollama model stays installed for
 future use (`ollama rm qwen3-embed` to remove, frees 4.68 GB on C:).
+
+## theta-3B on GPU — measured, does NOT beat theta-200M
+
+Hypothesis tested: a stronger decoder (theta-3B, 3072-dim / 14 layers vs
+200M's 1024-dim / 8 layers) might lower recon error below the 200M refined
+result (0.1787 mean). It does not.
+
+GPU blockers (all measured on the RX 6700 XT via torch-directml):
+- fp32 weights (13 GB) exceed 12 GB VRAM; fp16 conversion fits (6.5 GB) but
+  **destroys recon quality** — rel L2 ~0.87-0.99 vs 0.26 in fp32. The model
+  was trained in fp32; fp16's 10-bit mantissa is too coarse for precise
+  weight recovery.
+- bf16 (same exponent range as fp32) is **unsupported on this DML device**
+  (`Invalid or unsupported data type BFloat16`).
+- So GPU is locked to fp16, which is unusable for 3B. 3B must run on CPU fp32.
+
+CPU fp32 results (window 2048, the training window; 10 refine steps):
+- Shield:  0.2601 -> 0.2045  (200M reference: 0.2276 -> 0.1772)
+- Verify:  0.2614 -> 0.2053  (200M reference: 0.2226 -> 0.1760)
+
+3B's baseline is already worse than 200M's, and refine improves both by a
+similar ~21-22%, so 3B lands worse. The 128-dim latent is the bottleneck,
+not decoder capacity — a bigger decoder can't recover information the latent
+doesn't carry. `tools/theta3b_gpu.py` (GPU path, kept for reference) and
+`tools/theta3b_cpu_canary.py` (the measurement above) are in the repo.
+
+**Verdict: theta-200M remains canonical. 3B is not worth the ~3h CPU run.**
