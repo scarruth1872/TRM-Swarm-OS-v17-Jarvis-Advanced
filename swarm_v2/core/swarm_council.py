@@ -443,6 +443,31 @@ class RustCouncilClient:
             return None
         return out
 
+    def gate(self, text: str) -> dict | None:
+        """Trained sparse gate: which of the 15 experts owns this task.
+
+        Uses artifacts/gate_router.json (tools/train_gate_router.py) — the only
+        cross-head gate that cleared the docs/NEEDS-AND-MODELS.md Stage-1 rule
+        (held-out AUC >= 0.80; measured 0.907 on the 24-item post-freeze holdout).
+        The heads' own P(analyze) does NOT gate: G118 measured it at AUC 0.493.
+
+        One of the 15 heads is active per task (BLOCK -> Shield, else -> Flow);
+        the other 14 stay cold. Returns None when the router artifact is missing
+        or did not clear the AUC target — same silence rule as classify(): a gate
+        that answers when its model is missing is worse than one that stays quiet.
+        """
+        if not text:
+            return None
+        try:
+            from swarm_v2.core.sparse_gate import SparseGate
+            r = SparseGate.load().route_trained(text)
+        except Exception:
+            return None
+        return {"expert": r.expert, "trit": r.trit, "label": r.label,
+                "confidence": round(r.confidence, 4),
+                "fired_subagents": [f["expert"] for f in r.fired_experts],
+                "policy": r.policy}
+
     def _post(self, path: str, body: dict) -> dict:
         req = urllib.request.Request(
             self.base_url + path,
