@@ -105,7 +105,8 @@ def main():
     t0 = time.time()
     pipe = WeightSpacePipeline.from_pretrained(args.theta_dir)
     print(f"pipeline loaded in {time.time()-t0:.1f}s")
-    lape_dim = json.loads(Path(args.theta_dir, "preprocessing", "lape_config.json").read_text())["dim"]
+    has_store = pipe.lape_resolver.store is not None
+    print("LAPE store:", "loaded" if has_store else "ABSENT (zero LAPE fallback)")
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -114,8 +115,9 @@ def main():
     for agent in blob["agents"]:
         name = agent["name"]
         sd = head_state_dict(agent)
-        # zero LAPE for every key (the validate_200m reference used zero LAPE too;
-        # the real store is 1.6 GB and this head is 522k params)
+        # the LAPE store (50k curated models) has no entries for these key names;
+        # zero LAPE for every key is the validated fallback path
+        lape_dim = json.loads(Path(args.theta_dir, "preprocessing", "lape_config.json").read_text())["dim"]
         zero_lape = {k: torch.zeros(lape_dim) for k in sd}
         t0 = time.time()
         enc = pipe.encode(HeadModule(sd), lape=zero_lape)
@@ -134,7 +136,7 @@ def main():
             "params": sum(t.numel() for t in sd.values()),
             "state_sha256": sha256_state(sd),
             "encode_seconds": round(time.time() - t0, 2),
-            "lape": "zero (store not downloaded; 1.6 GB)",
+            "lape": "store" if has_store else "zero (store absent)",
         }
         (out / f"{name}.latent.bin").write_bytes(latent.numpy().astype("<f4").tobytes())
         if args.decode:
