@@ -1,0 +1,351 @@
+{
+ "model": "theta-200M",
+ "blob": "/code/TRM-Swarm-OS-v2/trm_uefi_kernel/assets/k3_heads_v2.bin",
+ "capsules": [
+  {
+   "agent": "Shield",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "60c4bd163862b43faa9fb9269e1f4f05465ec84fa03e4d7dac62bc5297cc5880",
+   "encode_seconds": 6.08,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.1558130383491516,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.22756598663093847,
+    "decode_seconds": 6.7
+   },
+   "latent_ref": "Shield.capsule.json"
+  },
+  {
+   "agent": "Logic",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "9ade655bd0a43bdc9ed6c6f3f98ef8dab5413035e6c14ee2eb2a8ca32c252ec4",
+   "encode_seconds": 5.84,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.15012282133102417,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.2293138345509471,
+    "decode_seconds": 6.94
+   },
+   "latent_ref": "Logic.capsule.json"
+  },
+  {
+   "agent": "Devo",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "1bf091931d36e3f11cb7291cfc943a011ccb752c19e8ad9720715e3b21d46a69",
+   "encode_seconds": 5.88,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.16723179817199707,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.22894397431490993,
+    "decode_seconds": 7.04
+   },
+   "latent_ref": "Devo.capsule.json"
+  },
+  {
+   "agent": "Seeker",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "d7e5cce9895f8252eaf3cf50e3744f0204ff32b333f3ce50c46f5c438a06bebf",
+   "encode_seconds": 5.77,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.1384584903717041,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.24210221275453883,
+    "decode_seconds": 6.56
+   },
+   "latent_ref": "Seeker.capsule.json"
+  },
+  {
+   "agent": "Verify",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "567b810b8ef69968ccaade1ed18bfecf935dd47a57ed5114df77a684430da730",
+   "encode_seconds": 5.93,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.13188862800598145,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.222630305252069,
+    "decode_seconds": 6.62
+   },
+   "latent_ref": "Verify.capsule.json"
+  },
+  {
+   "agent": "Archi",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "e5c93100c5ca40c3e05b9dc9c83622ebbfbfede66c995c82655166adae76ca8f",
+   "encode_seconds": 5.86,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.14269238710403442,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.23432132119974614,
+    "decode_seconds": 6.62
+   },
+   "latent_ref": "Archi.capsule.json"
+  },
+  {
+   "agent": "Flow",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "9cb277fe5080f66a8d894d515282dc14ea0992504e8a0dd24a7b494ab260a543",
+   "encode_seconds": 5.88,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.1429542899131775,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.23729209723328784,
+    "decode_seconds": 6.9
+   },
+   "latent_ref": "Flow.capsule.json"
+  },
+  {
+   "agent": "Bridge",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "2c76adc7ee5f954cc3f6cfd488460aeba11e2211d99a45c4caf979bcf6cfc51b",
+   "encode_seconds": 5.9,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.13848555088043213,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.23629207977054592,
+    "decode_seconds": 6.45
+   },
+   "latent_ref": "Bridge.capsule.json"
+  },
+  {
+   "agent": "Orchestra",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "58d84b9be01992d7c9434bb54b327745ebfb2dc81676816c90825f4e022d46be",
+   "encode_seconds": 5.97,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.15708351135253906,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.23820731298134784,
+    "decode_seconds": 6.76
+   },
+   "latent_ref": "Orchestra.capsule.json"
+  },
+  {
+   "agent": "EventLedger",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "2778cd24529fcd9bba25f664dd83601463cca7aa21c4ea897cbde68750c69b65",
+   "encode_seconds": 5.95,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.15421223640441895,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.22805110740785417,
+    "decode_seconds": 6.83
+   },
+   "latent_ref": "EventLedger.capsule.json"
+  },
+  {
+   "agent": "LogicMaster",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "32506e73992ceaf478c4aab8a19e9254756b984e4743909e0ea74ced573140be",
+   "encode_seconds": 6.05,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.15046238899230957,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.24305842609066872,
+    "decode_seconds": 6.32
+   },
+   "latent_ref": "LogicMaster.capsule.json"
+  },
+  {
+   "agent": "Pulse",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "7c9e598db25de930356ee849e273462b0ac78dfde404ec6e2bc24157e69adb87",
+   "encode_seconds": 5.9,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.14520800113677979,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.24317415918847649,
+    "decode_seconds": 6.55
+   },
+   "latent_ref": "Pulse.capsule.json"
+  },
+  {
+   "agent": "THzGateway",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "9e06b2941e112e8ba4bdb394858036184c6a9231252f93f4ae6f6871b0e8e21a",
+   "encode_seconds": 5.74,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.1370362639427185,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.23564646234329578,
+    "decode_seconds": 6.61
+   },
+   "latent_ref": "THzGateway.capsule.json"
+  },
+  {
+   "agent": "Jarvis",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "4eb7786990fccf49c43e0d5bda1f1ec94185b024e9cdc8c2b8dfa259e812ccfb",
+   "encode_seconds": 5.89,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.14252519607543945,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.23447728191194914,
+    "decode_seconds": 6.28
+   },
+   "latent_ref": "Jarvis.capsule.json"
+  },
+  {
+   "agent": "Hermes",
+   "latent_dim": 128,
+   "windows": 3,
+   "latent_shape": [
+    3,
+    2048,
+    128
+   ],
+   "latent_bytes": 3145728,
+   "head_param_bytes": 2088108,
+   "params": 522027,
+   "state_sha256": "66e53da5fdd435169861b532ffa3515a1168bf7052ea46df57f68dca3dc5dfec",
+   "encode_seconds": 5.4,
+   "lape": "zero (store not downloaded; 1.6 GB)",
+   "reconstruction": {
+    "worst_tensor_max_abs": 0.15016943216323853,
+    "worst_tensor": "out.b",
+    "overall_rel_l2": 0.23695346824107694,
+    "decode_seconds": 6.54
+   },
+   "latent_ref": "Hermes.capsule.json"
+  }
+ ]
+}
