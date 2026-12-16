@@ -31,6 +31,17 @@ and re-measured it here on SET3: all 15 heads flat, max danger/benign separation
 - Artifact: `artifacts/gate_router.json`; loaded via `SparseGate.route_trained()`.
   p(block) > 0 → Shield active, else → Flow active. **One of the 15 heads is hot
   per task; the other 14 stay cold** — that is the sparse gating.
+- **Council integration:** `RustCouncilClient.gate(text)` in
+  `swarm_v2/core/swarm_council.py` exposes the gate to the platform with the
+  client's silence rule: returns None (never fabricates) when the router artifact
+  is missing or did not clear the AUC target. Same philosophy as `classify()`.
+
+### 2b. Latent refinement — `tools/theta_refine.py`
+Theta's 10-step recovery implemented with torch autograd through the decoder
+(wsl-theta has no refine API; window-by-window decode keeps peak RAM under the
+sandbox cap — the batched version OOM-killed at 7.8 GB, fixed 2026-12-16).
+Measured on Shield, 2 steps: rel L2 **0.2276 → 0.2036**. Full 15-head × 10-step
+run: see `theta_capsules/refine_report.json` when it lands.
 
 ### 3. Theta VAE capsules — `tools/theta_capsules.py` → `theta_capsules/`
 Each head encoded with the **theta-200M** weight-space VAE (the checkpoint
@@ -47,10 +58,12 @@ validated end-to-end in `theta_ws/REVERSE_ENGINEERING.md` Stage 3):
    clusterable, interpolable, refinable, and decodable on demand. For real
    compression of heads this small, the latent would need refinement or a
    smaller-VAE variant; measured first, claimed second.
-2. **Zero LAPE.** The LAPE store is 1.6 GB and was not downloaded; the validated
-   reference path allows zero LAPE, but reconstruction would improve with the
-   real store and Theta's 10-step latent refinement (gradient-based; option (c)
-   in `theta_ws/REVERSE_ENGINEERING.md`).
+2. **LAPE store downloaded but unusable for these heads.** The 1.6 GB store holds
+   1.59M name+shape entries from curated models; NONE of the K3 heads' key names
+   ('A', 'experts.0.w1', …) are in it (checked all 13). Generating them needs the
+   qwen3-embedding-8b endpoint from `lape_config.json`. Zero LAPE is the validated
+   fallback (the Stage-3 reference used it); refinement is the measured path to
+   lower error instead.
 3. **The default cross-head policy is untrained** (heads are flat on SET3).
    Only the trained router (AUC 0.907) may gate; the default is a dispatch
    convention and says so in code.
