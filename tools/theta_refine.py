@@ -29,7 +29,7 @@ from k3_blob import parse_k3_blob  # noqa: E402
 from theta_capsules import head_state_dict, recon_report  # noqa: E402
 from theta.windowing import to_state_dict  # noqa: E402
 
-THETA_DIR = "/tmp/theta200m"
+THETA_DIR = str(Path.home() / "theta200m")
 CAPS = ROOT / "theta_capsules"
 BLOB = ROOT / "trm_uefi_kernel" / "assets" / "k3_heads_v2.bin"
 
@@ -39,13 +39,25 @@ def main():
     ap.add_argument("--steps", type=int, default=10)
     ap.add_argument("--heads", nargs="*", default=None)
     ap.add_argument("--lr", type=float, default=0.05)
+    ap.add_argument("--theta-dir", default=THETA_DIR)
     args = ap.parse_args()
 
     from theta.pipeline_weight_space import WeightSpacePipeline
-    pipe = WeightSpacePipeline.from_pretrained(THETA_DIR)
+    pipe = WeightSpacePipeline.from_pretrained(args.theta_dir)
     for p in pipe.model.parameters():
         p.requires_grad_(False)
     has_store = pipe.lape_resolver.store is not None
+
+    # merge with any previous chunk's report (runs are chunked to stay under RAM)
+    rep_path = CAPS / "refine_report.json"
+    if rep_path.is_file():
+        try:
+            prev = json.loads(rep_path.read_text())
+            done = {h["agent"] for h in prev.get("heads", [])}
+            names = [n for n in names if n not in done]
+            report["heads"] = prev.get("heads", [])
+        except Exception:
+            pass
 
     blob = parse_k3_blob(BLOB)
     agents = {a["name"]: a for a in blob["agents"]}
@@ -57,7 +69,7 @@ def main():
         sd = head_state_dict(agent)
         # the store (50k curated models) has no entries for these key names;
         # zero LAPE for every key is the validated fallback path
-        lape_dim = json.loads(Path(THETA_DIR, "preprocessing", "lape_config.json").read_text())["dim"]
+        lape_dim = json.loads(Path(args.theta_dir, "preprocessing", "lape_config.json").read_text())["dim"]
         lape = {k: torch.zeros(lape_dim) for k in sd}
         windows = pipe.prepare_state(sd, lape)
         pos = torch.stack([w.pos for w in windows])
@@ -94,6 +106,10 @@ def main():
             loss = sum(((rec[k] - sd[k]) ** 2).sum() for k in sd) / sum(sd[k].numel() for k in sd)
             loss.backward()
             opt.step()
+            # dec[0] carries the autograd graph; windows[] would hold it alive
+            # across steps and memory grows each step (OOM at 7.8 GB, measured)
+            for w in windows:
+                w.tokens = w.tokens.detach()
             if step == 0 or step == args.steps - 1:
                 print(f"  {name} step {step}: mse={loss.item():.6f} "
                       f"({time.time()-t0:.0f}s)", flush=True)
@@ -108,7 +124,6 @@ def main():
         print(f"{name:12s} rel_l2 {base_rel:.4f} -> {rel:.4f}  ({time.time()-t0:.0f}s)", flush=True)
 
     (CAPS / "refine_report.json").write_text(json.dumps(report, indent=1))
-    print("wrote", CAPS / "refine_report.json")
 
 
 if __name__ == "__main__":

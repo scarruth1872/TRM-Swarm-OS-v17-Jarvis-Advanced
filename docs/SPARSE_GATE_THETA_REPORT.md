@@ -87,3 +87,25 @@ validated end-to-end in `theta_ws/REVERSE_ENGINEERING.md` Stage 3):
 - `artifacts/gate_router.json` — trained router (deploy: true)
 - `theta_capsules/` — 15 latent capsules + manifests + summary
 - `scratch/k3_feat_v2.py`, `scratch/k3_v2_model.py` — pulled from the user's machine
+## Latent refinement (gradient recovery) — DONE, all 15 heads
+
+`tools/theta_refine.py` recovers each latent z by gradient descent through
+theta's own decoder (Adam, lr=0.05, 10 steps, zero-LAPE conditioning,
+windowed 2048-token decode to bound memory).
+
+| metric | before | after |
+|---|---|---|
+| mean rel L2 | 0.2345 | **0.1787** |
+| range | 0.2226–0.2432 | 0.1760–0.1818 |
+
+Per-head results in `theta_capsules/refine_report.json`; refined latents in
+`theta_capsules/*.latent.refined.bin` (originals kept untouched).
+
+Platform notes (measured, not guessed):
+- Ran on the local PC (24 cores). Cloud sandbox OOM-killed full-batch refine
+  (7.8 GB RAM); fixed by detaching the autograd graph after each optimizer step.
+- GPU path (RX 6700 XT via torch-directml, isolated venv) verified working
+  end-to-end — identical mse trajectory (0.000044 -> 0.000027) and same ~9 s/step
+  as CPU: at theta-200M scale the 24-core CPU already saturates the workload and
+  DirectML dispatch overhead cancels the compute win. GPU is the right tool for
+  theta-3B scale (fp16 decoder = ~6.5 GB, fits the 12 GB card).
