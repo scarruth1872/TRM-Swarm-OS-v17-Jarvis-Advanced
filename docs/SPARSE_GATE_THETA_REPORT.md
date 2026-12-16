@@ -109,3 +109,23 @@ Platform notes (measured, not guessed):
   as CPU: at theta-200M scale the 24-core CPU already saturates the workload and
   DirectML dispatch overhead cancels the compute win. GPU is the right tool for
   theta-3B scale (fp16 decoder = ~6.5 GB, fits the 12 GB card).
+
+## Proper LAPE via qwen3-embedding-8b — measured, does not help K3 keys
+
+Setup completed on the local PC: Qwen3-Embedding-8B-GGUF Q4_K_M (4.68 GB)
+imported into ollama as `qwen3-embed`; LAPE stores generated for all 47 K3
+key names under theta's protocol ("name: {key}, shape: {shape}", first 512
+dims, L2-normalized) in both instructed (LAYER_PROMPT) and plain variants
+(`tools/lape_measure.py`, stores in `theta_lape_qwen3_*/`).
+
+Measured recon (original latents, 15 heads):
+- zero-LAPE: 0.2345  <- best
+- qwen3 plain: 0.2797
+- qwen3 instructed: 0.3115
+- nomic-embed (earlier): 0.2733
+
+Three embedding models, same direction: theta's LAPE adapter was trained on
+its own key vocabulary; K3 head keys are out-of-distribution, so LAPE
+conditioning adds noise. Zero-LAPE + gradient refinement (0.1787) remains
+the canonical path. The `qwen3-embed` ollama model stays installed for
+future use (`ollama rm qwen3-embed` to remove, frees 4.68 GB on C:).
