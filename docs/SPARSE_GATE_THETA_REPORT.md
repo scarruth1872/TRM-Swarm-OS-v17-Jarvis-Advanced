@@ -85,6 +85,9 @@ validated end-to-end in `theta_ws/REVERSE_ENGINEERING.md` Stage 3):
 - `tools/train_gate_router.py` — router trainer + honest holdout eval
 - `tools/theta_capsules.py` — capsule encode/decode pipeline
 - `tools/turbovec_parity.py` — TurboVec weight + function parity (all 15 heads)
+- `swarm_v2/core/turbovec_capsule.py` — TurboVec capsule format (encode/decode/parity)
+- `tools/test_turbovec_capsule.py` — capsule self-test (round-trip + routing)
+- `turbovec_capsules/` — 15 capsule JSONs + summary (the compressed format)
 - `artifacts/gate_router.json` — trained router (deploy: true)
 - `theta_capsules/` — 15 latent capsules + manifests + summary
 - `scratch/k3_feat_v2.py`, `scratch/k3_v2_model.py` — pulled from the user's machine
@@ -193,3 +196,21 @@ comes from the head-forward port, mathematically identical to ternary matmul.)
 **Verdict.** TurboVec is safe for the routing decision on 13/15 heads and gives
 ~13x storage. Flow/Bridge need higher fidelity. Expert-level accuracy requires
 keeping `emb` FP32 — but `emb` is 75% of the head, so that only compresses 25%.
+
+## TurboVec capsule format — built and shipped
+
+`swarm_v2/core/turbovec_capsule.py` implements the format end-to-end:
+`encode()` quantizes a head's 2-D matrices to ternary trits (per-row gamma, the
+canonical 4-trits/byte packing), `decode()` rebuilds an agent dict that loads
+straight into `sparse_gate.K3Head` with no runtime change, and `parity_report()`
+re-measures weight + function parity over held-out inputs. 1-D tensors stay FP32.
+
+`tools/test_turbovec_capsule.py` verifies: encode/decode round-trips the
+dequantized weights exactly, the packing matches the canonical exporter's
+encoding, and a decoded capsule routes identically on real corpus inputs.
+
+Built artifacts: `turbovec_capsules/*.capsule.json` (15 heads) + `summary.json`.
+Mean weight rel-L2 0.3753, mean Trit agreement 0.9052 — reproduces the parity
+measurement exactly (Flow/Bridge Trit failures confirmed, deterministic).
+Packed trits are ~130 KB/head; the JSON is ~330 KB/head because the per-row gamma
+scales are stored as text floats (a 5,771-float scale vector per head).
