@@ -84,6 +84,7 @@ validated end-to-end in `theta_ws/REVERSE_ENGINEERING.md` Stage 3):
 - `tools/test_sparse_gate_parity.py` — parity vs the real torch model
 - `tools/train_gate_router.py` — router trainer + honest holdout eval
 - `tools/theta_capsules.py` — capsule encode/decode pipeline
+- `tools/turbovec_parity.py` — TurboVec weight + function parity (all 15 heads)
 - `artifacts/gate_router.json` — trained router (deploy: true)
 - `theta_capsules/` — 15 latent capsules + manifests + summary
 - `scratch/k3_feat_v2.py`, `scratch/k3_v2_model.py` — pulled from the user's machine
@@ -156,3 +157,39 @@ doesn't carry. `tools/theta3b_gpu.py` (GPU path, kept for reference) and
 `tools/theta3b_cpu_canary.py` (the measurement above) are in the repo.
 
 **Verdict: theta-200M remains canonical. 3B is not worth the ~3h CPU run.**
+
+## TurboVec ternary quantization — measured on all 15 heads
+
+`tools/turbovec_parity.py` measures both parities of TurboVec — the repo's own
+ternary scheme (`gamma = mean(|row|)`, `trit = clip(round(W/(gamma+1e-9)), -1, 1)`,
+`dequant = trit*gamma`; 1-D vectors stay FP32; 2 bits/trit) — on all 15 K3 heads
+over 128 held-out directive inputs each.
+
+**Footprint.** 2.11 MB fp32 -> ~156 KB per head = **~13x compression**. The 2-D
+params (520,480 = 99.7% of the head) become ternary trits; 1-D biases stay FP32.
+
+**Weight parity (rel L2):**
+- quantize everything (incl. `emb`): 0.375
+- keep `emb` FP32, quantize only compute weights: 0.219
+
+**Function parity — does routing survive?**
+- Trit (BLOCK/ANALYZE/PROCEED) agreement: **90.5%** mean; **13 of 15 heads at 100%**.
+- Logits barely move (mean |delta| = 0.017).
+- Top-2 *expert* pick is the weak point: only ~60% agreement — expert selection
+  flips even when the Trit doesn't.
+
+**Why Flow and Bridge are the only Trit failures — measured, not guessed:**
+- The top1-top2 logit margin predicts compression safety exactly. The 13 safe
+  heads have margins 0.028-0.158.
+- Flow = 0.0047, Bridge = 0.0041 — near coin-flips, inherently uncertain, so any
+  perturbation resolves them differently (agreement 0.086 and 0.49). TurboVec
+  didn't break them.
+
+**SRAM computer.** Compressed heads are ternary trits — the SRAM-computable format
+(GEMM -> add/sub). 520k trits/head is ~0.39% of the 134M-trit fabric; all 15 fit.
+(The pattern computer is a utilization/latency model, not real compute; parity
+comes from the head-forward port, mathematically identical to ternary matmul.)
+
+**Verdict.** TurboVec is safe for the routing decision on 13/15 heads and gives
+~13x storage. Flow/Bridge need higher fidelity. Expert-level accuracy requires
+keeping `emb` FP32 — but `emb` is 75% of the head, so that only compresses 25%.
